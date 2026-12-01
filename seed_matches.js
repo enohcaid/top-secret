@@ -3155,6 +3155,16 @@ const SEED_MATCHES = [
   // VPUG — United Mito — 2026-11-24 (3-3) · resultado de la liga (EA inconsistente)
   {rival:'United Mito', league:'VPUG', date:'2026-11-24', match_result:'3-3', uploadedAt:'2026-11-28T03:45:40.422Z', ea_match_id:'212340396140355', origen:'ea-auto', notes:'22:30 hs · resultado de la web de la liga (EA dice 0-3, la liga 3-3); estadísticas de EA descartadas. Falta completar con el reporte del video (posesión, xG, córners, goleadores y minutos, posiciones)', team_stats:{posesion:null, tiros:null, tiros_arco:null, goles_esperados:null, pases:null, precision_pases:null, entradas:null, entradas_exito:null, intercepciones:null, paradas:null, faltas:null, fuera_juego:null, corneres:null, regates_exito:null, precision_tiro:null},
   players:[]},
+
+  // VPN — United Mito FC — 2026-11-30 (4-0) · resultado de la liga (EA inconsistente)
+  {rival:'United Mito FC', league:'VPN', date:'2026-11-30', match_result:'4-0', isHome:false, uploadedAt:'2026-12-01T03:32:22.564Z', origen:'ea-auto', notes:'resultado de la web de VPN (EA no guardó el partido); falta completar con el reporte del video (estadísticas, goleadores y minutos, valoraciones)', team_stats:{posesion:null, tiros:null, tiros_arco:null, goles_esperados:null, pases:null, precision_pases:null, entradas:null, entradas_exito:null, intercepciones:null, paradas:null, faltas:null, fuera_juego:null, corneres:null, regates_exito:null, precision_tiro:null},
+  players:[]},
+  // VPN — Al Hueso — 2026-11-30 (0-0) · resultado de la liga (EA inconsistente)
+  {rival:'Al Hueso', league:'VPN', date:'2026-11-30', match_result:'0-0', isHome:true, uploadedAt:'2026-12-01T03:32:22.564Z', origen:'ea-auto', notes:'resultado de la web de VPN (EA no guardó el partido); falta completar con el reporte del video (estadísticas, goleadores y minutos, valoraciones)', team_stats:{posesion:null, tiros:null, tiros_arco:null, goles_esperados:null, pases:null, precision_pases:null, entradas:null, entradas_exito:null, intercepciones:null, paradas:null, faltas:null, fuera_juego:null, corneres:null, regates_exito:null, precision_tiro:null},
+  players:[]},
+  // VPN — Cambaceres — 2026-11-30 (2-0) · resultado de la liga (EA inconsistente)
+  {rival:'Cambaceres', league:'VPN', date:'2026-11-30', match_result:'2-0', isHome:false, uploadedAt:'2026-12-01T03:32:22.564Z', origen:'ea-auto', notes:'resultado de la web de VPN (EA no guardó el partido); falta completar con el reporte del video (estadísticas, goleadores y minutos, valoraciones)', team_stats:{posesion:null, tiros:null, tiros_arco:null, goles_esperados:null, pases:null, precision_pases:null, entradas:null, entradas_exito:null, intercepciones:null, paradas:null, faltas:null, fuera_juego:null, corneres:null, regates_exito:null, precision_tiro:null},
+  players:[]},
 ];
 
 
