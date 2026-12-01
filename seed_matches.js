@@ -3168,6 +3168,22 @@ const SEED_MATCHES = [
     {name:'Guiidow', matched:'Guiidow', rating:null, goals:1, assists:0},
     {name:'nikileo527', matched:'nikileo527', rating:null, goals:1, assists:0},
   ]},
+
+  // VPUG — moron esp — 2026-11-30 (1-0) · cargado automático desde EA
+  {rival:'moron esp', league:'VPUG', date:'2026-11-30', match_result:'1-0', uploadedAt:'2026-12-01T18:05:56.262Z', ea_match_id:'225292018340103', origen:'ea-auto', notes:'22:30 hs · cargado automático desde EA (cargar-partidos-ea.mjs): falta completar con el reporte del video (posesión, xG, córners, minutos de los goles, posiciones)', team_stats:{posesion:null, tiros:4, tiros_arco:null, goles_esperados:null, pases:233, precision_pases:82, entradas:15, entradas_exito:4, intercepciones:null, paradas:2, faltas:null, fuera_juego:null, corneres:null, regates_exito:null, precision_tiro:null},
+  players:[
+    {name:'NicoBJ_96', matched:'NicoBJ_96', played_pos:'DC', rating:7.2, goals:1, assists:0, passes:12, pass_accuracy:92, distance_km:null, sprints:null, tackles:0, interceptions:null, shots:2, tackle_attempts:1, saves:0, red_cards:0, minutes:93, mom:false, archetype_id:12, ea_pos:'forward'},
+    {name:'Juan_Martinez4', matched:'Juan_Martinez4', played_pos:'MC', rating:7.3, goals:0, assists:0, passes:31, pass_accuracy:77, distance_km:null, sprints:null, tackles:0, interceptions:null, shots:0, tackle_attempts:0, saves:0, red_cards:0, minutes:93, mom:false, archetype_id:8, ea_pos:'midfielder'},
+    {name:'Huber236', matched:'Huber236', played_pos:'DFC', rating:7.2, goals:0, assists:0, passes:15, pass_accuracy:87, distance_km:null, sprints:null, tackles:0, interceptions:null, shots:0, tackle_attempts:0, saves:0, red_cards:0, minutes:93, mom:false, archetype_id:4, ea_pos:'defender'},
+    {name:'Cabers14', matched:'Cabers14', played_pos:'DFC', rating:7.6, goals:0, assists:0, passes:19, pass_accuracy:95, distance_km:null, sprints:null, tackles:0, interceptions:null, shots:0, tackle_attempts:0, saves:0, red_cards:0, minutes:93, mom:false, archetype_id:4, ea_pos:'defender'},
+    {name:'pepolemmo2710', matched:'pepolemmo2710', played_pos:'MC', rating:7.2, goals:0, assists:0, passes:30, pass_accuracy:77, distance_km:null, sprints:null, tackles:2, interceptions:null, shots:0, tackle_attempts:4, saves:0, red_cards:0, minutes:93, mom:false, archetype_id:8, ea_pos:'midfielder'},
+    {name:'RS32-DaniStone', matched:'RS32-DaniStone', played_pos:'MC', rating:7, goals:0, assists:0, passes:21, pass_accuracy:95, distance_km:null, sprints:null, tackles:0, interceptions:null, shots:0, tackle_attempts:0, saves:0, red_cards:0, minutes:93, mom:false, archetype_id:7, ea_pos:'midfielder'},
+    {name:'Guiidow', matched:'Guiidow', played_pos:'DC', rating:6.5, goals:0, assists:0, passes:22, pass_accuracy:73, distance_km:null, sprints:null, tackles:0, interceptions:null, shots:0, tackle_attempts:1, saves:0, red_cards:0, minutes:93, mom:false, archetype_id:12, ea_pos:'forward'},
+    {name:'Ivan_Cabj_La12', matched:'Ivan_Cabj_La12', played_pos:'PO', rating:6.4, goals:0, assists:0, passes:6, pass_accuracy:83, distance_km:null, sprints:null, tackles:0, interceptions:null, shots:0, tackle_attempts:1, saves:2, red_cards:0, minutes:93, mom:false, archetype_id:2, ea_pos:'goalkeeper'},
+    {name:'endiabladorojo66', matched:'endiabladorojo66', played_pos:'DFC', rating:7.4, goals:0, assists:0, passes:31, pass_accuracy:87, distance_km:null, sprints:null, tackles:0, interceptions:null, shots:1, tackle_attempts:0, saves:0, red_cards:0, minutes:93, mom:false, archetype_id:4, ea_pos:'defender'},
+    {name:'nikileo527', matched:'nikileo527', played_pos:'DC', rating:7.6, goals:0, assists:1, passes:23, pass_accuracy:78, distance_km:null, sprints:null, tackles:1, interceptions:null, shots:1, tackle_attempts:2, saves:0, red_cards:0, minutes:93, mom:false, archetype_id:10, ea_pos:'forward'},
+    {name:'Elianja20', matched:'Elianja20', played_pos:'DFC', rating:8.7, goals:0, assists:0, passes:23, pass_accuracy:74, distance_km:null, sprints:null, tackles:1, interceptions:null, shots:0, tackle_attempts:6, saves:0, red_cards:0, minutes:93, mom:true, archetype_id:4, ea_pos:'defender'},
+  ]},
 ];
 
 
