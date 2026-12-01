@@ -3163,8 +3163,11 @@ const SEED_MATCHES = [
   {rival:'Al Hueso', league:'VPN', date:'2026-11-30', match_result:'0-0', isHome:true, uploadedAt:'2026-12-01T03:32:22.564Z', origen:'ea-auto', notes:'resultado de la web de VPN (EA no guardó el partido); falta completar con el reporte del video (estadísticas, goleadores y minutos, valoraciones)', team_stats:{posesion:null, tiros:null, tiros_arco:null, goles_esperados:null, pases:null, precision_pases:null, entradas:null, entradas_exito:null, intercepciones:null, paradas:null, faltas:null, fuera_juego:null, corneres:null, regates_exito:null, precision_tiro:null},
   players:[]},
   // VPN — Cambaceres — 2026-11-30 (2-0) · resultado de la liga (EA inconsistente)
-  {rival:'Cambaceres', league:'VPN', date:'2026-11-30', match_result:'2-0', isHome:false, uploadedAt:'2026-12-01T03:32:22.564Z', origen:'ea-auto', notes:'resultado de la web de VPN (EA no guardó el partido); falta completar con el reporte del video (estadísticas, goleadores y minutos, valoraciones)', team_stats:{posesion:null, tiros:null, tiros_arco:null, goles_esperados:null, pases:null, precision_pases:null, entradas:null, entradas_exito:null, intercepciones:null, paradas:null, faltas:null, fuera_juego:null, corneres:null, regates_exito:null, precision_tiro:null},
-  players:[]},
+  {rival:'Cambaceres', league:'VPN', date:'2026-11-30', match_result:'2-0', isHome:false, uploadedAt:'2026-12-01T03:32:22.564Z', origen:'ea-auto', notes:'resultado de la web de VPN (EA no guardó el partido); falta completar con el reporte del video (estadísticas, goleadores y minutos, valoraciones) Goleadores: Guiidow, nikileo527 (web de VPN (partido 785152); completar-goleadores.mjs).', team_stats:{posesion:null, tiros:null, tiros_arco:null, goles_esperados:null, pases:null, precision_pases:null, entradas:null, entradas_exito:null, intercepciones:null, paradas:null, faltas:null, fuera_juego:null, corneres:null, regates_exito:null, precision_tiro:null},
+  players:[
+    {name:'Guiidow', matched:'Guiidow', rating:null, goals:1, assists:0},
+    {name:'nikileo527', matched:'nikileo527', rating:null, goals:1, assists:0},
+  ]},
 ];
 
 
