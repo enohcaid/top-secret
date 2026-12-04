@@ -3287,6 +3287,11 @@ const SEED_MATCHES = [
     {name:'nikileo527', matched:'nikileo527', played_pos:'DC', rating:5.8, goals:0, assists:0, passes:8, pass_accuracy:75, distance_km:null, sprints:null, tackles:1, interceptions:null, shots:1, tackle_attempts:3, saves:0, red_cards:0, minutes:91, mom:false, archetype_id:10, ea_pos:'forward'},
     {name:'davidelapaternal', matched:'davidelapaternal', played_pos:'MC', rating:6.4, goals:0, assists:0, passes:21, pass_accuracy:76, distance_km:null, sprints:null, tackles:0, interceptions:null, shots:0, tackle_attempts:1, saves:0, red_cards:0, minutes:91, mom:false, archetype_id:8, ea_pos:'midfielder'},
   ]},
+
+  // VPUG — AtleticoMoneiro — 2026-12-03 (Visita, 1-0, W.O. Victoria) · la tabla de la liga lo cuenta 1-0 (GF 16, 6G)
+  {rival:'AtleticoMoneiro', league:'VPUG', date:'2026-12-03', match_result:'1-0', uploadedAt:'2026-12-04T21:50:00.000Z', notes:'W.O.',
+  team_stats:{posesion:null,tiros:null,tiros_arco:null,goles_esperados:null,pases:null,precision_pases:null,entradas:null,entradas_exito:null,intercepciones:null,paradas:null,faltas:null,fuera_juego:null,corneres:null,regates_exito:null,precision_tiro:null},
+  players:[]},
 ];
 
 

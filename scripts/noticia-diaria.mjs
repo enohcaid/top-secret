@@ -154,6 +154,14 @@ for (const c of delCalendario) {
 // Sin resultados no hay nota (Juan, 2026-11-20: salían notas "los resultados todavía no están cargados"). Si ayer hubo
 // partidos oficiales y alguno no tiene resultado, no se escribe: el próximo horario del cron del Worker vuelve a mirar.
 const sinResultado = jugadosRecientes.filter(p => p.resultado === 'sin resultado cargado');
+// Pero si la pide una persona (botón Generar / Rehacer de aprobar.html → --forzar), no se frena en silencio (2026-12-04:
+// el WO con AtleticoMoneiro no estaba cargado y el botón "no hacía nada"): el resultado que falta lo puede dar el pedido
+// ("resultado de ayer wo por vpug"); si el pedido no lo da, ese partido no se nombra, como con --sin-resultados.
+if (sinResultado.length && FORZAR && MOTIVO) {
+  for (const p of sinResultado) { p.resultado = 'no cargado en el sitio: usá SOLO lo que diga el pedido del editor (al final); si no lo dice, no nombres este partido'; p.notas = 'Resultado no cargado.'; }
+  log(`Falta el resultado de ${sinResultado.map(p => `${p.liga} vs ${p.rival}`).join(', ')}: lo pidió una persona, se escribe con lo que diga el pedido.`);
+  sinResultado.length = 0;
+} else if (sinResultado.length && FORZAR) argv.push('--sin-resultados');
 if (sinResultado.length && !argv.includes('--sin-resultados')) {
   log(`Ayer hubo partido(s) sin resultado cargado (${sinResultado.map(p => `${p.liga} vs ${p.rival}`).join(', ')}): no hay nota todavía, se vuelve a mirar en el próximo horario.`);
   process.exit(0);
@@ -327,7 +335,7 @@ function controlar(n) {
   const resumen = publicadoEnRedes.find(t => /resumen|quincen|15 d[ií]as|balance|n[uú]meros|semana/i.test(t));
   if (resumen && (n.angulo === 'BALANCE' || /balance|resumen|tras \w+ fechas/i.test(n.title))) err.push(`esta semana ya salió un resumen ("${resumen}"): hoy no va un balance ni un repaso de resultados; elegí otro ángulo`);
   if (['PREVIA', 'RESULTADO'].includes(n.angulo)) {
-    const objetivo = (n.angulo === 'PREVIA' ? partidosHoy : jugadosRecientes).map(m => m.rival);
+    const objetivo = (n.angulo === 'PREVIA' ? partidosHoy : jugadosRecientes.filter(m => !String(m.resultado).startsWith('no cargado'))).map(m => m.rival);
     const sinRival = objetivo.filter(r => { const w = norm(r).split(' ').filter(x => x.length > 2 && !['esports', 'esp'].includes(x)); return !w.some(x => norm(todo).includes(x)); });
     if (sinRival.length) err.push(`la nota no habla de: ${sinRival.join(', ')}. Cada rival lleva su dato (puesto, puntos, cómo viene, historial contra Top Secret) de DATOS.rivales`);
   }
