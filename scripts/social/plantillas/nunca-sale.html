@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- "Las que intentás siempre y nunca salen": intentos fallidos reales del vivo, cortos y seguidos con un contador que
+     sube, y al final la que sí salió en cámara lenta (base: excusas.html).
+     Video (story 1080x1920): 0 gancho · 1..N intentos · N+1 el contador se dispara · N+2 la que sale (cámara lenta) · N+3 cierre.
+     Los cuadros del vivo están en disco a D.K veces 1280x720 (tr.fps cuadros por segundo de video); la franja recorta el
+     HUD. Franja de arriba (0-170) libre: ahí va el rótulo del tema. Todo sale de t (determinístico). -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050505;--gold:#C9A84C;--gold2:#E6CF85;--text:#F7F2E4}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);overflow:hidden}
+#lienzo{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--text);font-family:Barlow,sans-serif}
+canvas{position:absolute;left:0;top:0}
+.capa{position:absolute;will-change:transform,opacity}
+.oc{display:none!important}
+/* contador */
+#ck{left:0;right:0;top:236px;text-align:center;font:800 44px/1 'Barlow Condensed';letter-spacing:.34em;color:var(--gold2);text-shadow:0 3px 14px rgba(0,0,0,.8)}
+#cn{left:0;right:0;top:292px;text-align:center;font-family:'Bebas Neue';font-size:300px;line-height:.8;color:var(--text);text-shadow:0 10px 40px rgba(0,0,0,.7)}
+#res{left:0;right:0;top:1530px;text-align:center}
+#res span{display:inline-block;background:#0c0b09;border:4px solid var(--gold2);border-radius:14px;padding:12px 30px;font:800 64px/1 'Barlow Condensed';letter-spacing:.12em;color:var(--gold2);box-shadow:0 14px 40px rgba(0,0,0,.6)}
+/* gancho */
+#g1{left:60px;right:60px;top:560px;text-align:center;font-family:'Bebas Neue';font-size:170px;line-height:.9;text-shadow:0 10px 50px rgba(0,0,0,.85)}
+#g1 em,#c1 em,#sale em{font-style:normal;color:var(--gold2)}
+#g2{left:80px;right:80px;top:1250px;text-align:center;font-family:'Bebas Neue';font-size:150px;line-height:1;color:var(--gold2);text-shadow:0 6px 30px rgba(0,0,0,.9)}
+#gk{left:90px;right:90px;top:240px;text-align:center;font:800 44px/1.15 'Barlow Condensed';letter-spacing:.14em;color:var(--gold2);text-shadow:0 3px 18px rgba(0,0,0,.8)}
+/* la que sale */
+#hasta{left:60px;right:60px;top:290px;text-align:center;font:800 104px/1.05 'Barlow Condensed';text-shadow:0 4px 24px rgba(0,0,0,.85)}
+#hasta .no{color:transparent;text-shadow:none}
+#sale{left:0;right:0;top:250px;text-align:center;font-family:'Bebas Neue';font-size:300px;line-height:.85;color:var(--gold2);text-shadow:0 10px 60px rgba(0,0,0,.8)}
+#tag{left:0;right:0;top:1520px;text-align:center}
+#tag span{display:inline-block;background:var(--gold2);color:#0c0b09;font:800 50px/1 'Barlow Condensed';letter-spacing:.04em;padding:14px 30px;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#sub{left:0;right:0;top:1620px;text-align:center;font:700 38px/1 'Barlow Condensed';letter-spacing:.12em;color:rgba(247,242,228,.85);text-shadow:0 3px 14px rgba(0,0,0,.9)}
+#lento{left:60px;top:1500px;font:800 34px/1 'Barlow Condensed';letter-spacing:.3em;color:rgba(247,242,228,.7)}
+/* cierre */
+#c1{left:40px;right:40px;top:600px;text-align:center;font-family:'Bebas Neue';font-size:210px;line-height:.86;text-shadow:0 10px 60px rgba(0,0,0,.8)}
+#c2{left:40px;right:40px;top:1030px;text-align:center;font:800 74px/1.05 'Barlow Condensed';color:var(--gold2);letter-spacing:.02em}
+#esc{left:50%;top:1300px;height:170px;margin-left:-77px}
+#destello{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="lienzo">
+  <canvas id="fondo" width="1080" height="1920"></canvas>
+  <canvas id="marcas" width="1080" height="1920"></canvas>
+  <div id="gk" class="capa oc"></div>
+  <div id="g1" class="capa oc"></div>
+  <div id="g2" class="capa oc"></div>
+  <div id="ck" class="capa oc">INTENTO</div>
+  <div id="cn" class="capa oc"></div>
+  <div id="res" class="capa oc"><span></span></div>
+  <div id="hasta" class="capa oc"></div>
+  <div id="sale" class="capa oc"></div>
+  <div id="lento" class="capa oc">CÁMARA LENTA</div>
+  <div id="tag" class="capa oc"><span></span></div>
+  <div id="sub" class="capa oc"></div>
+  <div id="c1" class="capa oc"></div>
+  <div id="c2" class="capa oc"></div>
+  <img id="esc" class="capa oc">
+  <div id="destello"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const eOut = p => 1 - Math.pow(1 - clamp(p), 3);
+const eIn = p => Math.pow(clamp(p), 2.2);
+const lerp = (a, b, p) => a + (b - a) * p;
+const W = 1080, H = 1920;
+let D, cache = new Map();
+const fondo = $('#fondo').getContext('2d'), marcas = $('#marcas').getContext('2d');
+fondo.imageSmoothingQuality = 'high';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const oro = s => esc(s).replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+async function img(src) {
+  if (cache.has(src)) return cache.get(src);
+  const i = new Image(); i.src = src; await i.decode();
+  if (cache.size > 12) cache.delete(cache.keys().next().value);
+  cache.set(src, i);
+  return i;
+}
+// Cuadro del tramo en el segundo `s` de video del tramo (0 = su comienzo)
+async function cuadro(tr, s) {
+  const k = Math.round(clamp(s * tr.fps, 0, tr.n - 1));
+  return img(`${tr.dir}/${String(k + 1).padStart(4, '0')}.jpg`);
+}
+function ventana(ctx, im, cx, cy, ancho, r, filtro = 'none') {
+  const alto = ancho * r[3] / r[2], K = D.K;
+  const x = clamp(cx - ancho / 2, 0, 1280 - ancho), y = clamp(cy - alto / 2, 0, 720 - alto);
+  ctx.save(); ctx.filter = filtro;
+  ctx.drawImage(im, x * K, y * K, ancho * K, alto * K, r[0], r[1], r[2], r[3]);
+  ctx.restore();
+}
+function esmerilado(im, tr, oscuro = .32) { ventana(fondo, im, tr.cx, 330, 405, [0, 0, W, H], `blur(26px) brightness(${oscuro})`); }
+// Franja: el cuadro sin el HUD, con bordes que se funden; el centro (cx, cy) puede moverse en el tramo (tr.mueve)
+const BANDA = [0, 600, 1080, 880];
+function centro(tr, s) {
+  if (!tr.mueve) return [tr.cx, tr.cy || 328];
+  const [a, b, cx2, cy2] = tr.mueve, p = clamp((s - a) / (b - a));
+  const e = p * p * (3 - 2 * p);
+  return [lerp(tr.cx, cx2, e), lerp(tr.cy || 328, cy2, e)];
+}
+function franja(im, tr, s, filtro = 'contrast(1.06) saturate(1.05)', zoom = 1) {
+  const [cx, cy] = centro(tr, s);
+  esmerilado(im, { cx });
+  const [x, y, w, h] = BANDA;
+  const alto = tr.alto || 496;
+  ventana(fondo, im, cx, cy, alto * w / h / zoom, [x, y, w, h], filtro);
+  for (const [yy, dir] of [[y, 1], [y + h, -1]]) {
+    const g = fondo.createLinearGradient(0, yy, 0, yy + dir * 70);
+    g.addColorStop(0, 'rgba(5,5,5,.9)'); g.addColorStop(1, 'rgba(5,5,5,0)');
+    fondo.fillStyle = g; fondo.fillRect(0, Math.min(yy, yy + dir * 70), W, 70);
+  }
+  marcas.fillStyle = '#E6CF85'; marcas.fillRect(x, y - 3, w, 4); marcas.fillRect(x, y + h - 1, w, 4);
+}
+function golpe(el, t, en, de = 1.4, dur = .24) { const p = eOut((t - en) / dur); el.style.transform = `scale(${lerp(de, 1, p)})`; el.style.opacity = clamp((t - en) / .07); }
+function entra(el, t, en, de = 40) { const p = eOut((t - en) / .3); el.style.opacity = clamp((t - en) / .1); el.style.transform = `translateY(${(1 - p) * de}px)`; }
+function ver(sel, on = true) { $(sel).classList.toggle('oc', !on); }
+function escribir(el, texto, t, desde, cps) {
+  const n = clamp(Math.floor((t - desde) * cps), 0, texto.length);
+  el.innerHTML = esc(texto.slice(0, n)) + `<span class="no">${esc(texto.slice(n))}</span>`;
+}
+
+async function pintar(datos) {
+  D = datos;
+  $('#esc').src = D.escudo;
+  await document.fonts.ready;
+  await Promise.all(["800 76px 'Barlow Condensed'", "700 30px 'Barlow Condensed'", "60px 'Bebas Neue'", "500 40px Barlow"].map(f => document.fonts.load(f)));
+  await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  return 4 + D.intentos.length;
+}
+function ocultarTodo() {
+  document.querySelectorAll('.capa').forEach(e => e.classList.add('oc'));
+  $('#destello').style.opacity = 0;
+  marcas.clearRect(0, 0, W, H);
+  fondo.fillStyle = '#050505'; fondo.fillRect(0, 0, W, H);
+}
+function corte(t, f = .32) { $('#destello').style.opacity = clamp(1 - t / .14) * f; }
+function contador(t, n, en = .02) { ver('#ck'); entra($('#ck'), t, 0, -12); ver('#cn'); $('#cn').textContent = n; golpe($('#cn'), t, en, 1.7, .18); }
+
+// 0 · gancho: el primer intento, oscuro, con la frase
+async function gancho(t, o) {
+  const tr = D.tramos[D.intentos[0].tramo], im = await cuadro(tr, t * .5);
+  franja(im, tr, t * .5, `brightness(${lerp(.8, .38, eOut((t - .1) / .3))}) contrast(1.05) saturate(.8)`, lerp(1.08, 1, eOut(t / .5)));
+  corte(t);
+  if (o?.sinTexto) return;
+  ver('#gk'); $('#gk').textContent = D.textos.kicker; entra($('#gk'), t, .05, -20);
+  ver('#g1'); $('#g1').innerHTML = oro(D.textos.gancho[0]); golpe($('#g1'), t, .05, 1.3);
+  if (t >= D.T.g2) { ver('#g2'); $('#g2').textContent = D.textos.gancho[1]; golpe($('#g2'), t, D.T.g2, 1.5, .2); }
+}
+
+// 1..N · un intento real: corre la jugada, el contador sube, y al errar se marca el resultado
+async function intento(i, t, o) {
+  const P = D.intentos[i], tr = D.tramos[P.tramo];
+  const im = await cuadro(tr, t);
+  const fallo = t >= P.fin;
+  const k = fallo ? eOut((t - P.fin) / .25) : 0;
+  franja(im, tr, t, `contrast(1.06) saturate(${lerp(1.05, .55, k)}) brightness(${lerp(1, .82, k)})`, lerp(1.05, 1, eOut(t / .3)) + (fallo ? .03 * Math.sin(Math.min(1, (t - P.fin) / .3) * Math.PI) : 0));
+  corte(t);
+  if (o?.sinTexto) return;
+  contador(t, i + 1);
+  if (fallo) { ver('#res'); $('#res span').textContent = P.res; golpe($('#res'), t, P.fin, 1.35, .2); }
+}
+
+// N+1 · el contador se dispara (son muchos más): último cuadro del último intento, desenfocado
+async function rueda(t, o) {
+  const P = D.intentos[D.intentos.length - 1], tr = D.tramos[P.tramo], im = await cuadro(tr, tr.n / tr.fps);
+  franja(im, tr, tr.n / tr.fps, `blur(${lerp(2, 10, eOut(t / D.T.rueda))}px) saturate(.4) brightness(.55)`);
+  corte(t, .2);
+  if (o?.sinTexto) return;
+  const n = Math.round(lerp(D.intentos.length + 1, D.textos.tope, eIn(t / (D.T.rueda - .15))));
+  ver('#ck'); ver('#cn'); $('#cn').textContent = n;
+  $('#cn').style.opacity = 1; $('#cn').style.transform = `scale(${1 + .06 * ((t * 14) % 1)})`;
+}
+
+// N+2 · la que sale: cámara lenta hasta el gol, después velocidad real
+async function sale(t, o) {
+  const tr = D.tramos.sale, T = D.T, gol = T.gol;
+  const s = t < gol ? t * T.lento : gol * T.lento + (t - gol);
+  const im = await cuadro(tr, s), pasado = t >= gol;
+  const z = pasado ? lerp(1.12, 1.03, eOut((t - gol) / .6)) : lerp(1, 1.12, t / gol);
+  franja(im, tr, s, pasado ? 'contrast(1.08) saturate(1.1)' : `contrast(1.1) saturate(${lerp(.7, .45, t / gol)}) brightness(.9)`, z);
+  if (pasado) $('#destello').style.opacity = clamp(1 - (t - gol) / .3) * .75; else corte(t, .5);
+  if (o?.sinTexto) return;
+  if (!pasado) {
+    ver('#hasta'); escribir($('#hasta'), D.textos.hasta, t, .25, 22);
+    ver('#lento'); $('#lento').style.opacity = .4 + .4 * Math.abs(Math.sin(t * 2.4));
+  } else {
+    ver('#sale'); $('#sale').innerHTML = oro(D.textos.sale); golpe($('#sale'), t, gol, 1.8, .22);
+    if (t >= gol + .35) { ver('#tag'); $('#tag span').textContent = D.textos.tag; golpe($('#tag'), t, gol + .35, 1.25); }
+    if (t >= gol + .6) { ver('#sub'); $('#sub').textContent = D.textos.sub; entra($('#sub'), t, gol + .6, 20); }
+  }
+}
+
+// N+3 · cierre
+async function cierre(t, o) {
+  const tr = D.tramos.sale, im = await cuadro(tr, tr.n / tr.fps);
+  esmerilado(im, tr, .22);
+  corte(t);
+  if (o?.sinTexto) return;
+  ver('#c1'); $('#c1').innerHTML = oro(D.textos.cierre[0]); golpe($('#c1'), t, .04, 1.3);
+  ver('#c2'); $('#c2').textContent = D.textos.cierre[1]; entra($('#c2'), t, .45, 30);
+  ver('#esc'); entra($('#esc'), t, .8, 30);
+}
+
+async function mostrar(n, t, o) {
+  ocultarTodo();
+  const N = D.intentos.length;
+  if (n === 0) return gancho(t, o);
+  if (n <= N) return intento(n - 1, t, o);
+  if (n === N + 1) return rueda(t, o);
+  if (n === N + 2) return sale(t, o);
+  return cierre(t, o);
+}
+</script>
+</body>
+</html>

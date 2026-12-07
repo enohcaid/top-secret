@@ -118,3 +118,4 @@ Formato: cada nota tiene *frontmatter* (`name`, `description`, `type`) y los lin
 - [Lyric videos de Tacet Sin](project_videos_youtube_tacet_sin.md) — The Shorts para YouTube y /music: loop de Canva, letra solo de lo cantado, comandos de scripts/beats/videos-youtube.mjs
 - [project_reportes_ligas](project_reportes_ligas.md) — reportes de partido en las webs de VPUG (/panel-dt) y VPN (/my-vpn): en empates los carga el equipo; plan para automatizarlo (pendiente ver el formulario real)
 - [project_vpug_primera_t4](project_vpug_primera_t4.md) — VPUG T4 = Primera División en la web propia de la liga (vpug-liga, dejó CopáFácil): API pública/con token, ids (temp 7, club 107, div 1), Worker /vpug-table-primera
+- [reference_intentos_fallidos_vivo](reference_intentos_fallidos_vivo.md) — remates errados en los vivos: qué señales no sirven, cómo buscarlos a mano, jugadas verificadas y el tiempo real de la tijera de Lautavester7 (remate 2124,65, entra 2125,05)
