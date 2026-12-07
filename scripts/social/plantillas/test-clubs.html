@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- "Test: ¿cuánto sabés de Clubs Pro?": cinco preguntas con tres opciones sobre imágenes reales del vivo. Cada pregunta:
+     la imagen esmerilada (no regala la respuesta) mientras se lee, cuenta de 3 s con aro, y revelación: la imagen nítida
+     con un recuadro dorado sobre lo que prueba la respuesta, la opción correcta en dorado y una casilla más del marcador.
+     Escenas (story): 0 gancho · 1+3q pregunta · 2+3q cuenta · 3+3q respuesta (q = 0..4) · 16 cierre con la escala.
+     Placas (post, 1080x1350): D.placas (portada, clave, idea, resumen, cta). Todo sale de t (determinístico).
+     Coordenadas de recorte en píxeles del video original (1280x720); los cuadros en disco van a D.K veces ese tamaño.
+     Franja de arriba (0-170) libre: ahí va el rótulo del tema. Basada en adivina.html. -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Barlow+Condensed:wght@700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050505;--gold:#C9A84C;--gold2:#E6CF85;--text:#F7F2E4}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);overflow:hidden}
+#lienzo{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--text);font-family:Barlow,sans-serif}
+#lienzo.post{height:1350px}
+canvas#fondo{position:absolute;inset:0;width:1080px;height:1920px}
+.capa{position:absolute;left:0;right:0;text-align:center;will-change:transform,opacity}
+.capa em,#c1 em,.pl em{font-style:normal;color:var(--gold2)}
+#marcador{position:absolute;left:0;right:0;top:196px;display:flex;justify-content:center;align-items:center;gap:16px}
+#marcador .tit{font:800 30px/1 'Barlow Condensed';letter-spacing:.2em;color:var(--gold2);margin-right:14px}
+#marcador span{width:78px;height:78px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:60px;line-height:1;padding-top:6px;background:rgba(12,12,12,.8);box-shadow:inset 0 0 0 3px rgba(247,242,228,.3);color:rgba(247,242,228,.45);will-change:transform}
+#marcador span.ya{background:var(--gold2);color:#111;box-shadow:0 0 30px rgba(230,207,133,.45)}
+#marcador span.ahora{box-shadow:inset 0 0 0 4px var(--gold2);color:var(--text)}
+#kicker{top:318px;font:800 40px/1 'Barlow Condensed';letter-spacing:.16em;color:var(--gold2);text-shadow:0 3px 18px rgba(0,0,0,.8)}
+#preg{top:374px;padding:0 60px;font-family:'Bebas Neue';font-size:92px;line-height:.95;text-shadow:0 8px 40px rgba(0,0,0,.7)}
+#titulo{top:420px;padding:0 50px;font-family:'Bebas Neue';font-size:150px;line-height:.88;text-shadow:0 8px 40px rgba(0,0,0,.8)}
+#sub{top:1450px;padding:0 70px;font:800 56px/1.15 'Barlow Condensed';color:var(--text)}
+#ctx{top:1768px;padding:0 60px;font:800 46px/1.1 'Barlow Condensed';letter-spacing:.02em;color:var(--gold2)}
+#reloj{position:absolute;left:420px;top:880px;width:240px;height:240px;will-change:transform}
+#reloj b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-weight:400;font-size:180px;line-height:1;padding-top:14px}
+#opciones{position:absolute;left:70px;right:70px;top:1340px;display:flex;flex-direction:column;gap:18px}
+.op{height:120px;border-radius:20px;display:flex;align-items:center;gap:26px;padding:0 34px;background:rgba(12,12,12,.88);box-shadow:inset 0 0 0 4px rgba(247,242,228,.5);will-change:transform,opacity}
+.op i{font-style:normal;font-family:'Bebas Neue';font-size:70px;line-height:1;padding-top:8px;color:var(--gold2);width:40px}
+.op b{font:800 58px/1 'Barlow Condensed';color:var(--text);letter-spacing:.01em}
+.op.bien{background:var(--gold2);box-shadow:inset 0 0 0 4px var(--gold2),0 0 60px rgba(230,207,133,.55)}
+.op.bien b,.op.bien i{color:#111}
+#cierre{position:absolute;inset:0}
+#c1{position:absolute;left:0;right:0;top:330px;text-align:center;font-family:'Bebas Neue';font-size:150px;line-height:.9;text-shadow:0 10px 60px rgba(0,0,0,.8)}
+#escala{position:absolute;left:90px;right:90px;top:640px;display:flex;flex-direction:column;gap:26px}
+#escala div{display:flex;align-items:center;justify-content:space-between;height:150px;padding:0 44px;border-radius:24px;background:rgba(12,12,12,.85);box-shadow:inset 0 0 0 4px rgba(247,242,228,.4);will-change:transform,opacity}
+#escala div:last-child{background:var(--gold2);box-shadow:0 0 70px rgba(230,207,133,.5)}
+#escala div:last-child b,#escala div:last-child span{color:#111}
+#escala b{font-family:'Bebas Neue';font-weight:400;font-size:110px;line-height:1;padding-top:10px;color:var(--gold2)}
+#escala span{font-family:'Bebas Neue';font-size:100px;line-height:1;padding-top:10px}
+#c2{position:absolute;left:0;right:0;top:1200px;text-align:center;font:800 70px/1.1 'Barlow Condensed';color:var(--text)}
+#esc{position:absolute;left:50%;top:1340px;height:240px;margin-left:-108px;will-change:transform,opacity}
+#destello{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+/* Placas del carrusel */
+.pl{position:absolute;left:0;right:0;text-align:center}
+#pk{font:800 38px/1 'Barlow Condensed';letter-spacing:.18em;color:var(--gold2)}
+#pt{padding:0 70px;font-family:'Bebas Neue';font-size:104px;line-height:.92}
+#px{padding:0 90px;font:700 44px/1.25 Barlow;color:rgba(247,242,228,.88)}
+#pr{left:70px;right:70px;top:70px;height:96px;border-radius:18px;background:var(--gold2);color:#111;display:flex;align-items:center;justify-content:center;gap:18px}
+#pr small{font:800 30px/1 'Barlow Condensed';letter-spacing:.16em}
+#pr b{font:800 50px/1 'Barlow Condensed'}
+#pops{left:80px;right:80px;display:flex;flex-direction:column;gap:22px}
+#pops div{height:116px;border-radius:18px;display:flex;align-items:center;gap:26px;padding:0 34px;background:rgba(12,12,12,.88);box-shadow:inset 0 0 0 4px rgba(247,242,228,.45);text-align:left}
+#pops i{font-style:normal;font-family:'Bebas Neue';font-size:70px;line-height:1;padding-top:8px;color:var(--gold2);width:38px}
+#pops b{font:800 56px/1 'Barlow Condensed'}
+#plist{left:100px;right:100px;display:flex;flex-direction:column;gap:26px;text-align:left}
+#plist div{display:flex;align-items:center;gap:30px;font:800 58px/1.1 'Barlow Condensed'}
+#plist i{font-style:normal;flex:0 0 92px;height:92px;border-radius:16px;background:var(--gold2);color:#111;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:70px;padding-top:8px}
+#pesc{position:absolute;left:50%;height:170px;margin-left:-77px}
+#px.grande{font-size:54px}
+</style>
+</head>
+<body>
+<div id="lienzo">
+  <canvas id="fondo" width="1080" height="1920"></canvas>
+  <div id="marcador"><div class="tit">TU PUNTAJE</div><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+  <div id="kicker" class="capa"></div>
+  <div id="preg" class="capa"></div>
+  <div id="titulo" class="capa"></div>
+  <div id="sub" class="capa"></div>
+  <div id="reloj"><canvas id="aro" width="240" height="240" style="width:240px;height:240px"></canvas><b></b></div>
+  <div id="opciones"><div class="op"><i>A</i><b></b></div><div class="op"><i>B</i><b></b></div><div class="op"><i>C</i><b></b></div></div>
+  <div id="ctx" class="capa"></div>
+  <div id="cierre"><div id="c1"></div><div id="escala"></div><div id="c2"></div><img id="esc"></div>
+  <div id="placa">
+    <div id="pr" class="pl"><small></small><b></b></div>
+    <div id="pk" class="pl"></div><div id="pt" class="pl"></div><div id="px" class="pl"></div>
+    <div id="pops" class="pl"></div><div id="plist" class="pl"></div><img id="pesc">
+  </div>
+  <div id="destello"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const eOut = p => 1 - Math.pow(1 - clamp(p), 3);
+const eIO = p => { p = clamp(p); return p * p * (3 - 2 * p); };
+const lerp = (a, b, p) => a + (b - a) * p;
+const W = 1080;
+let H = 1920, POST = false;
+const fondo = $('#fondo').getContext('2d'), aro = $('#aro').getContext('2d');
+fondo.imageSmoothingQuality = 'high';
+const dorado = t => t.replace(/\*(.+?)\*/g, '<em>$1</em>');
+const LETRA = ['A', 'B', 'C'];
+let D, cache = new Map();
+
+async function img(src) {
+  if (cache.has(src)) return cache.get(src);
+  const i = new Image(); i.src = src; await i.decode();
+  if (cache.size > 24) cache.delete(cache.keys().next().value);
+  cache.set(src, i);
+  return i;
+}
+// Cuadro del tramo en el segundo `seg` del video original (mezcla los dos cuadros vecinos)
+async function cuadro(tr, seg) {
+  const f = clamp((seg - tr.desde) * D.fps, 0, tr.n - 1), a = Math.floor(f), b = Math.min(tr.n - 1, a + 1);
+  const nom = k => `${tr.dir}/${String(k + 1).padStart(4, '0')}.jpg`;
+  return { a: await img(nom(a)), b: await img(nom(b)), m: f - a };
+}
+// Recorte (cx, cy, ancho en px de 1280x720) dibujado en el rectángulo r; devuelve la transformación para marcar zonas
+function ventana(ctx, c, cx, cy, ancho, r, filtro = 'none') {
+  const alto = ancho * r[3] / r[2], K = D.K;
+  const x = clamp(cx - ancho / 2, 0, 1280 - ancho), y = clamp(cy - alto / 2, 0, 720 - alto);
+  ctx.save(); ctx.filter = filtro;
+  ctx.drawImage(c.a, x * K, y * K, ancho * K, alto * K, r[0], r[1], r[2], r[3]);
+  if (c.m > .02) { ctx.globalAlpha = c.m; ctx.drawImage(c.b, x * K, y * K, ancho * K, alto * K, r[0], r[1], r[2], r[3]); }
+  ctx.restore();
+  const s = r[2] / ancho;
+  return ([mx, my, mw, mh]) => [r[0] + (mx - x) * s, r[1] + (my - y) * s, mw * s, mh * s];
+}
+function sombras(b) {
+  for (const [y, dir] of [[b[1], 1], [b[1] + b[3], -1]]) {
+    const g = fondo.createLinearGradient(0, y, 0, y + dir * 70);
+    g.addColorStop(0, 'rgba(5,5,5,.85)'); g.addColorStop(1, 'rgba(5,5,5,0)');
+    fondo.fillStyle = g; fondo.fillRect(0, Math.min(y, y + dir * 70), W, 70);
+  }
+}
+// Imagen de la pregunta: fondo esmerilado + banda; `nitido` 0 = esmerilada (no regala la respuesta), 1 = nítida
+const BANDA = [0, 700, 1080, 600];
+function banda(c, w, nitido, b = BANDA) {
+  ventana(fondo, c, w[0], w[1], Math.min(1280, w[2] * 1.6), [0, 0, W, H], 'blur(26px) brightness(.28)');
+  const bl = lerp(16, 0, nitido), br = lerp(.42, 1, nitido);
+  const tf = ventana(fondo, c, w[0], w[1], w[2], b, `blur(${bl.toFixed(1)}px) brightness(${br.toFixed(2)})`);
+  sombras(b);
+  return tf;
+}
+function recuadro(r, p) {
+  if (p <= 0) return;
+  const pad = 14 * (1 + 1.2 * (1 - eOut(p)));
+  fondo.save(); fondo.globalAlpha = clamp(p / .2);
+  fondo.lineWidth = 7; fondo.strokeStyle = '#E6CF85'; fondo.shadowColor = 'rgba(230,207,133,.8)'; fondo.shadowBlur = 24;
+  fondo.beginPath(); fondo.roundRect(r[0] - pad, r[1] - pad, r[2] + 2 * pad, r[3] + 2 * pad, 14); fondo.stroke();
+  fondo.restore();
+}
+function golpe(el, t, en, de = 1.5, dur = .24) { const p = eOut((t - en) / dur); el.style.transform = `scale(${lerp(de, 1, p)})`; el.style.opacity = clamp((t - en) / .07); }
+function entra(el, t, en, de = 40) { const p = eOut((t - en) / .3); el.style.opacity = clamp((t - en) / .1); el.style.transform = `translateY(${(1 - p) * de}px)`; }
+function quieto(el) { el.style.opacity = 1; el.style.transform = ''; }
+function ver(sel, on = true) { $(sel).style.display = on ? '' : 'none'; }
+
+async function pintar(datos, formato) {
+  D = datos; POST = formato === 'post'; H = POST ? 1350 : 1920;
+  $('#lienzo').classList.toggle('post', POST);
+  $('#esc').src = D.escudo; $('#pesc').src = D.escudo;
+  await document.fonts.ready;
+  await Promise.all(["800 34px 'Barlow Condensed'", "60px 'Bebas Neue'", "700 36px Barlow"].map(f => document.fonts.load(f)));
+  return POST ? D.placas.length : 17;
+}
+function ocultarTodo() {
+  for (const s of ['#marcador', '#kicker', '#preg', '#titulo', '#sub', '#reloj', '#opciones', '#ctx', '#cierre', '#placa']) ver(s, false);
+  $('#destello').style.opacity = 0;
+  fondo.filter = 'none'; fondo.fillStyle = '#050505'; fondo.fillRect(0, 0, W, 1920);
+}
+// Marcador: casillas ya reveladas en dorado, la pregunta actual con borde; `pop` = la que acaba de sumarse
+function marcador(q, ya, pop = -1, r = 0) {
+  ver('#marcador'); quieto($('#marcador'));
+  [...document.querySelectorAll('#marcador span')].forEach((s, i) => {
+    s.className = i < ya ? 'ya' : i === q ? 'ahora' : '';
+    s.style.transform = i === pop ? `scale(${1 + .35 * Math.sin(Math.PI * clamp(r / .35))})` : '';
+  });
+}
+function opciones(P, t, estado, r = -1) {
+  ver('#opciones');
+  [...document.querySelectorAll('.op')].forEach((b, i) => {
+    b.querySelector('b').textContent = P.opciones[i];
+    const ok = i === P.correcta;
+    b.className = 'op' + (estado === 'final' && ok ? ' bien' : '');
+    if (estado === 'final') {
+      const p = eOut(r / .3);
+      b.style.opacity = ok ? 1 : lerp(1, .2, p);
+      b.style.transform = ok ? `scale(${1 + .06 * Math.sin(Math.PI * clamp(r / .35))})` : `scale(${lerp(1, .95, p)})`;
+      return;
+    }
+    if (estado === 'cuenta') { b.style.opacity = 1; b.style.transform = `scale(${1 + .02 * Math.max(0, 1 - (t % 1) / .2)})`; return; }
+    const p = eOut((t - D.T.opciones - i * .12) / .3);
+    b.style.opacity = clamp((t - D.T.opciones - i * .12) / .12);
+    b.style.transform = `translateX(${(1 - p) * 120}px)`;
+  });
+}
+// Segundo del tramo de la pregunta q en el tiempo `u` desde que arrancó la pregunta (corre a P.velo)
+const segQ = (q, u) => { const P = D.preguntas[q]; return D.tramos[P.tramo].desde + u * P.velo; };
+
+// 0 · Gancho: la previa con los nuestros, título y la regla
+async function gancho(t) {
+  const tr = D.tramos.gancho, c = await cuadro(tr, tr.desde + t);
+  ventana(fondo, c, 640, 300, 1280, [0, 0, W, H], 'blur(24px) brightness(.32)');
+  ventana(fondo, c, 640, 340, 560, [0, 640, 1080, 760], 'brightness(.8)');
+  sombras([0, 640, 1080, 760]);
+  $('#destello').style.opacity = clamp(1 - t / .14) * .2;
+  ver('#kicker'); $('#kicker').innerHTML = D.textos.kicker; $('#kicker').style.top = '250px'; entra($('#kicker'), t, .05, -20);
+  ver('#titulo'); $('#titulo').innerHTML = dorado(D.textos.titulo); $('#titulo').style.top = '320px'; golpe($('#titulo'), t, 0, 1.3);
+  ver('#sub'); $('#sub').innerHTML = dorado(D.textos.regla); $('#sub').style.top = '1450px'; entra($('#sub'), t, .3, 20);
+}
+async function pregunta(q, t) {
+  const P = D.preguntas[q], c = await cuadro(D.tramos[P.tramo], segQ(q, t));
+  banda(c, P.win, 0);
+  $('#destello').style.opacity = clamp(1 - t / .12) * .25;
+  marcador(q, q);
+  ver('#kicker'); $('#kicker').style.top = '318px'; $('#kicker').innerHTML = P.kicker; entra($('#kicker'), t, 0, -20);
+  ver('#preg'); $('#preg').innerHTML = dorado(P.texto); golpe($('#preg'), t, .05, 1.15, .3);
+  opciones(P, t, 'entra');
+}
+async function cuenta(q, t) {
+  const P = D.preguntas[q], c = await cuadro(D.tramos[P.tramo], segQ(q, D.T.preg[q] + t));
+  banda(c, P.win, 0);
+  fondo.fillStyle = 'rgba(5,5,5,.35)'; fondo.fillRect(BANDA[0], BANDA[1], BANDA[2], BANDA[3]);
+  marcador(q, q);
+  ver('#kicker'); $('#kicker').innerHTML = P.kicker; quieto($('#kicker'));
+  ver('#preg'); $('#preg').innerHTML = dorado(P.texto); quieto($('#preg'));
+  ver('#reloj'); const n = Math.max(1, 3 - Math.floor(t)), f = t % 1, p = clamp(t / 3);
+  $('#reloj b').textContent = n; $('#reloj b').style.color = n === 1 ? '#E6CF85' : '#F7F2E4';
+  $('#reloj').style.transform = `scale(${1 + .2 * Math.max(0, 1 - f / .25)})`;
+  aro.clearRect(0, 0, 240, 240);
+  aro.lineWidth = 12; aro.strokeStyle = 'rgba(247,242,228,.18)'; aro.beginPath(); aro.arc(120, 120, 104, 0, 7); aro.stroke();
+  aro.strokeStyle = '#E6CF85'; aro.lineCap = 'round'; aro.beginPath(); aro.arc(120, 120, 104, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * (1 - p)); aro.stroke();
+  opciones(P, t, 'cuenta');
+}
+async function respuesta(q, t) {
+  const P = D.preguntas[q], c = await cuadro(D.tramos[P.tramo], segQ(q, D.T.preg[q] + 3 + t));
+  const tf = banda(c, P.win, eOut(t / .35));
+  for (const m of P.marcas) recuadro(tf(m), (t - .3) / .4);
+  $('#destello').style.opacity = clamp(1 - t / .14) * .4;
+  marcador(q, q + 1, q, t);
+  ver('#kicker'); $('#kicker').innerHTML = P.kicker; quieto($('#kicker'));
+  ver('#preg'); $('#preg').innerHTML = dorado(P.texto); quieto($('#preg'));
+  opciones(P, t, 'final', t);
+  ver('#ctx'); $('#ctx').innerHTML = dorado(P.explica); entra($('#ctx'), t, .35, 16);
+}
+// 16 · Cierre: la escala y el pedido de puntaje
+async function cierre(t) {
+  const tr = D.tramos.cierre, c = await cuadro(tr, tr.desde + t);
+  ventana(fondo, c, 640, 360, 1280 - t * 60, [0, 0, W, H], 'blur(14px) brightness(.32)');
+  marcador(-1, 5);
+  ver('#cierre');
+  $('#c1').innerHTML = dorado(D.textos.cierre[0]); golpe($('#c1'), t, .05, 1.3);
+  const esc = $('#escala');
+  if (!esc.children.length) esc.innerHTML = D.textos.escala.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  [...esc.children].forEach((d, i) => entra(d, t, .45 + i * .3, 60));
+  $('#c2').innerHTML = dorado(D.textos.cierre[1]); entra($('#c2'), t, 1.6, 30);
+  entra($('#esc'), t, 2.0, 20);
+}
+
+// ── Placas del carrusel (1080x1350) ──
+async function placa(i) {
+  const P = D.placas[i];
+  ver('#placa');
+  for (const s of ['#pr', '#pk', '#pt', '#px', '#pops', '#plist', '#pesc']) ver(s, false);
+  const pon = (sel, html, top) => { ver(sel); $(sel).innerHTML = html; $(sel).style.top = top + 'px'; return $(sel); };
+  const debajo = (el, gap) => el.offsetTop + el.offsetHeight + gap;
+  if (P.tipo === 'portada') {
+    const tr = D.tramos[P.tramo], c = await cuadro(tr, P.seg);
+    ventana(fondo, c, P.win[0], P.win[1], P.win[2], [0, 0, 1080, 1350], 'brightness(.78) contrast(1.05)');
+    const g = fondo.createLinearGradient(0, 480, 0, 860); g.addColorStop(0, 'rgba(5,5,5,0)'); g.addColorStop(1, 'rgba(5,5,5,.97)');
+    fondo.fillStyle = g; fondo.fillRect(0, 480, 1080, 380); fondo.fillStyle = 'rgba(5,5,5,.97)'; fondo.fillRect(0, 860, 1080, 490);
+    const k = pon('#pk', P.kicker, 830), tt = pon('#pt', dorado(P.titulo), debajo(k, 26));
+    pon('#px', P.texto, debajo(tt, 30)).classList.add('grande');
+    return;
+  }
+  const g = fondo.createRadialGradient(540, 500, 60, 540, 500, 1000); g.addColorStop(0, '#16130e'); g.addColorStop(1, '#040404');
+  fondo.fillStyle = g; fondo.fillRect(0, 0, 1080, 1350);
+  let y = 120;
+  if (P.prev) { const r = pon('#pr', `<small>RESPUESTA ${P.prev.n}</small><b>${P.prev.texto}</b>`, 70); y = debajo(r, 40); }
+  if (P.tipo === 'idea') {
+    const Q = D.preguntas[P.q], c = await cuadro(D.tramos[Q.tramo], segQ(P.q, 0));
+    const b = [0, y, 1080, 470];
+    ventana(fondo, c, Q.win[0], Q.win[1], Q.win[2] * 1.15, b, 'blur(10px) brightness(.45)'); sombras(b);
+    const k = pon('#pk', Q.kicker, y + 110), tt = pon('#pt', dorado(P.titulo), debajo(k, 20));
+    $('#pt').style.fontSize = '96px';
+    const o = pon('#pops', Q.opciones.map((x, j) => `<div><i>${LETRA[j]}</i><b>${x}</b></div>`).join(''), Math.max(debajo(tt, 60), y + 510));
+    return;
+  }
+  $('#pt').style.fontSize = ''; $('#px').classList.remove('grande');
+  if (P.tipo === 'clave') {
+    const k = pon('#pk', P.kicker, y + 260), tt = pon('#pt', dorado(P.titulo), debajo(k, 30));
+    const x = pon('#px', P.texto, debajo(tt, 44)); x.classList.add('grande');
+    ver('#pesc'); $('#pesc').style.top = debajo(x, 70) + 'px';
+  } else if (P.tipo === 'resumen') {
+    const tt = pon('#pt', dorado(P.titulo), y + 50);
+    pon('#plist', P.items.map((x, j) => `<div><i>${j + 1}</i><span>${x}</span></div>`).join(''), debajo(tt, 44));
+  } else if (P.tipo === 'cta') {
+    const k = pon('#pk', P.kicker, 250), tt = pon('#pt', dorado(P.titulo), debajo(k, 30));
+    pon('#plist', P.items.map(([a, b]) => `<div><i style="flex-basis:200px">${a}</i><span>${b}</span></div>`).join(''), debajo(tt, 80));
+    ver('#pesc'); $('#pesc').style.top = '1080px';
+  }
+}
+
+async function mostrar(n, t) {
+  ocultarTodo();
+  if (POST) return placa(n);
+  if (n === 0) return gancho(t);
+  if (n === 16) return cierre(t);
+  const q = Math.floor((n - 1) / 3), k = (n - 1) % 3;
+  if (k === 0) return pregunta(q, t);
+  if (k === 1) return cuenta(q, t);
+  return respuesta(q, t);
+}
+</script>
+</body>
+</html>
