@@ -70,7 +70,7 @@ canvas#fondo{position:absolute;inset:0;width:1080px;height:1920px}
 <body>
 <div id="lienzo">
   <canvas id="fondo" width="1080" height="1920"></canvas>
-  <div id="marcador"><div class="tit">TU PUNTAJE</div><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+  <div id="marcador"><div class="tit">PREGUNTA</div><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
   <div id="kicker" class="capa"></div>
   <div id="preg" class="capa"></div>
   <div id="titulo" class="capa"></div>
@@ -166,7 +166,7 @@ function ocultarTodo() {
   $('#destello').style.opacity = 0;
   fondo.filter = 'none'; fondo.fillStyle = '#050505'; fondo.fillRect(0, 0, W, 1920);
 }
-// Marcador: casillas ya reveladas en dorado, la pregunta actual con borde; `pop` = la que acaba de sumarse
+// Marcador de avance (no es el puntaje de nadie: cada uno lleva el suyo): casillas ya reveladas en dorado, la pregunta actual con borde; `pop` = la que acaba de sumarse
 function marcador(q, ya, pop = -1, r = 0) {
   ver('#marcador'); quieto($('#marcador'));
   [...document.querySelectorAll('#marcador span')].forEach((s, i) => {
@@ -245,7 +245,6 @@ async function respuesta(q, t) {
 async function cierre(t) {
   const tr = D.tramos.cierre, c = await cuadro(tr, tr.desde + t);
   ventana(fondo, c, 640, 360, 1280 - t * 60, [0, 0, W, H], 'blur(14px) brightness(.32)');
-  marcador(-1, 5);
   ver('#cierre');
   $('#c1').innerHTML = dorado(D.textos.cierre[0]); golpe($('#c1'), t, .05, 1.3);
   const esc = $('#escala');
