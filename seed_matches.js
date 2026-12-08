@@ -3292,6 +3292,11 @@ const SEED_MATCHES = [
   {rival:'AtleticoMoneiro', league:'VPUG', date:'2026-12-03', match_result:'1-0', uploadedAt:'2026-12-04T21:50:00.000Z', notes:'W.O.',
   team_stats:{posesion:null,tiros:null,tiros_arco:null,goles_esperados:null,pases:null,precision_pases:null,entradas:null,entradas_exito:null,intercepciones:null,paradas:null,faltas:null,fuera_juego:null,corneres:null,regates_exito:null,precision_tiro:null},
   players:[]},
+
+  // VPUG — Belgrano eSports — 2026-12-07 (Local, 1-0, W.O. Victoria) · informado por Juan
+  {rival:'Belgrano eSports', league:'VPUG', date:'2026-12-07', match_result:'1-0', uploadedAt:'2026-12-08T01:55:00.000Z', notes:'W.O.',
+  team_stats:{posesion:null,tiros:null,tiros_arco:null,goles_esperados:null,pases:null,precision_pases:null,entradas:null,entradas_exito:null,intercepciones:null,paradas:null,faltas:null,fuera_juego:null,corneres:null,regates_exito:null,precision_tiro:null},
+  players:[]},
 ];
 
 
