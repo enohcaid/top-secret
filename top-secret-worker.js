@@ -1052,7 +1052,8 @@ export default {
           result = { live: !!gqlData?.data?.user?.stream };
         } catch (e) { /* deja result = { live:false } */ }
 
-        try { await env.TS_KV.put(cacheKey, JSON.stringify(result), { expirationTtl: 300 }); } catch (e) {}
+        // "No está en vivo" se guarda 1 min (el mínimo de KV): con 5 min la home tardaba en mostrar el vivo recién arrancado (7/12)
+        try { await env.TS_KV.put(cacheKey, JSON.stringify(result), { expirationTtl: result.live ? 300 : 60 }); } catch (e) {}
         return jsonResp(result);
       }
 
