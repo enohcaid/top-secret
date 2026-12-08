@@ -325,6 +325,15 @@ function relevos(lista) {
       const duro = Date.now() - t0;
       if (duro > 30000) { d.fallas = 0; log(`${d.nombre}: relevo cortado tras ${Math.round(duro / 1000)} s (ffmpeg ${code}), lo reconecto. ${ultimo}`); }
       else if (++d.fallas % 10 === 0) log(`${d.nombre}: el relevo no logra conectar (${d.fallas} intentos). ${ultimo}`);
+      // Instagram: la clave es de un solo uso. Si el vivo se cerró (7/12: cortó a los 63 s y no volvió más), se crea uno
+      // nuevo y el relevo sigue con la URL nueva. Las otras redes no se enteran.
+      if (d.renovar && d.fallas >= 6 && !d.renovando) {
+        d.renovando = true;
+        d.renovar().then(u => { if (u) { d.url = u; d.fallas = 0; } })
+          .catch(e => log(`${d.nombre}: no pude crear un vivo nuevo:`, String(e.message || e).slice(0, 200)))
+          .finally(() => { d.renovando = false; setTimeout(() => lanzar(d), d.fallas ? 60000 : 1000); });
+        return;
+      }
       setTimeout(() => lanzar(d), Math.min(20000, 1000 * 2 ** Math.min(d.fallas, 4)));
     });
   };
@@ -443,14 +452,21 @@ async function sesion() {
     salud = vigilarSalud({ obs, reiniciarObs, rearmar: rearmarCadena, ocupado: () => rearmando, log });
     // Instagram: vivo nuevo por sesión, con el partido de la noche como título; si falla, siguen las otras redes
     let ig = null;
+    const igTitulo = tituloDeNoche(partidos || []);   // el mismo título que Twitch/Kick/YouTube
+    const igPractica = PRUEBA || process.argv.includes('--ig-practica');
     if (!process.argv.includes('--sin-instagram')) {
       try {
-        const titulo = tituloDeNoche(partidos || []);   // el mismo título que Twitch/Kick/YouTube
-        ig = await crearVivoIg({ titulo, practica: PRUEBA || process.argv.includes('--ig-practica'), log });
+        ig = await crearVivoIg({ titulo: igTitulo, practica: igPractica, log });
       } catch (e) { log('Instagram no disponible:', e.message.slice(0, 200)); }
     }
+    const renovarIg = async () => {
+      log('Instagram: el vivo se cerró, creo uno nuevo.');
+      const n = await crearVivoIg({ titulo: igTitulo, practica: igPractica, log });
+      n.transmitir().catch(e => log('Instagram:', e.message.slice(0, 200)));
+      return n.url;
+    };
     // Un relevo por red desde MediaMTX local; el codificador (retransmitir()) solo escribe ahí
-    const rel = relevos([...destinos.map(d => ({ ...d, entrada: LOCAL_H })), ...(ig ? [{ nombre: 'Instagram', url: ig.url, entrada: LOCAL_V }] : [])]);
+    const rel = relevos([...destinos.map(d => ({ ...d, entrada: LOCAL_H })), ...(ig ? [{ nombre: 'Instagram', url: ig.url, entrada: LOCAL_V, renovar: renovarIg }] : [])]);
     const yt = destinos.some(d => d.nombre === 'YouTube') ? vigilarYouTube(rel) : null;
     let fallas = 0, igIntento = null;
     while (Date.now() < limite && await seguirSesion()) {
