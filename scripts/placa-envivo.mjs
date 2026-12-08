@@ -51,6 +51,13 @@ const un = v => v.mapValue ? Object.fromEntries(Object.entries(v.mapValue.fields
 let est = {};
 try { est = un({ mapValue: (await (await fetch('https://firestore.googleapis.com/v1/projects/top-secret-fc/databases/(default)/documents/calendario/estado')).json()) }); }
 catch (e) { console.warn('Firestore no responde, uso solo calendario.html:', e.message); }
+const normN = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const { SEED_MATCHES } = await import('../seed_matches.js');
+const WO = new Set(SEED_MATCHES.filter(m => /W\.?O\.?/i.test(m.notes || '')).map(m => `${m.date}|${normN(m.rival)}`));
+// Escudos de VPN: los que no están en torneos-datos.js salen de la tabla de la liga (Worker /vpn-table)
+let tablaVPN = [];
+try { tablaVPN = await (await fetch('https://top-secret-proxy.juan-c-m-1985.workers.dev/vpn-table', { signal: AbortSignal.timeout(20000) })).json(); } catch {}
+const escudoVPN = r => tablaVPN.find(t => normN(t.team?.name) === normN(r))?.team?.logoUrl || null;
 const partidos = [
   ...RAW.map((m, k) => { const x = { ...m, ...(est.edits?.[k] || {}), date: est.suspended?.[k]?.newDate || m.date };
     // Playoffs: el antetítulo es la instancia ("Fase Oro · Octavos de final") y cada fila dice IDA/VUELTA
@@ -61,7 +68,9 @@ const partidos = [
     .map(c => /^Fecha \d+$/i.test(c.instancia || '') ? { ...c, torneo: ligaVisible(c), etapa: c.instancia }
       : ({ ...c, torneo: c.league === 'Amistoso' ? 'Amistoso' : c.instancia ? `${ligaVisible(c)} · ${c.instancia}` : ligaVisible(c) })),
 ].filter(m => m.date === FECHA).sort((x, y) => x.time.localeCompare(y.time))
-  .map(m => ({ hora: m.time, rival: m.rival, liga: ligaVisible(m), torneo: m.torneo, etapa: m.etapa || '', escudo: BADGES[m.rival] || m.badge || null }));
+  // Un W.O. ya cargado no se juega: no va en la placa ni en el vivo (Belgrano eSports, 7/12)
+  .filter(m => !WO.has(`${m.date}|${normN(m.rival)}`))
+  .map(m => ({ hora: m.time, rival: m.rival, liga: ligaVisible(m), torneo: m.torneo, etapa: m.etapa || '', escudo: BADGES[m.rival] || m.badge || escudoVPN(m.rival) || null }));
 if (process.argv.includes('--json')) { console.log(JSON.stringify(partidos)); process.exit(0); }
 const ligas = [...new Set(partidos.map(p => p.liga).filter(l => CFG.ligas[l]))];
 const torneos = [...new Set(partidos.map(p => p.torneo))];
