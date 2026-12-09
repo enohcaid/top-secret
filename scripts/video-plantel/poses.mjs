@@ -3,7 +3,7 @@
 // jugador: un gesto distinto por jugador, mirando a cámara, a partir de su Frente4 aprobado (misma cara,
 // mismo kit). Guarda Renders/<gt>/Gesto4.png (cutout de cuerpo entero, fondo transparente).
 //
-//   node scripts/video-plantel/poses.mjs [gamertag ...]     (sin argumentos: todo ROSTER_T4)
+//   node scripts/video-plantel/poses.mjs [gamertag ...]     (sin argumentos: todo ROSTER_T5)
 //   FORCE=1 → regenera aunque exista
 //
 // Para cambiar el gesto de alguien, editar GESTOS y correr con su gamertag y FORCE=1.
@@ -11,7 +11,7 @@ import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
 import { generateImage, deleteChatById, currentChatId } from '../generate-image-chatgpt.mjs';
-import { ROSTER_T4 } from '../../roster.js';
+import { ROSTER_T5 } from '../../roster.js';
 
 // Todas distintas (pedido de Juan). Las marcadas T3 retoman la pose que ese jugador tuvo en su Pose3 de la
 // temporada 3, que Juan aprobó; el resto son nuevas en el mismo espíritu ("pose fachera").
@@ -55,7 +55,7 @@ Generá la imagen ahora.`;
 
 if ((process.argv[1] || '').endsWith('poses.mjs')) {
   const pedidos = process.argv.slice(2);
-  const lista = ROSTER_T4.map(p => p.key).filter(k => !pedidos.length || pedidos.includes(k));
+  const lista = ROSTER_T5.map(p => p.key).filter(k => !pedidos.length || pedidos.includes(k));
   const browser = await chromium.connectOverCDP('http://localhost:9222');
   const page = await browser.contexts()[0].newPage();
   page.setDefaultTimeout(0);

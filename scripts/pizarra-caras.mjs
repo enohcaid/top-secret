@@ -6,7 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
-import { ROSTER_T4 } from '../roster.js';
+import { ROSTER_T5 } from '../roster.js';
 
 const SRC = path.resolve('Renders/T4-Frentes');
 const OUT = path.resolve('fuentes/pizarra-caras');
@@ -39,7 +39,7 @@ async function recorte(file, ajuste = {}) {
 }
 
 const hoja = [];
-for (const { key, num } of ROSTER_T4) {
+for (const { key, num } of ROSTER_T5) {
   const file = path.join(SRC, `${key}.png`);
   if (!fs.existsSync(file)) { console.warn('Falta render:', key); continue; }
   const r = await recorte(file, AJUSTES[key]);

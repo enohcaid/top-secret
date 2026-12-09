@@ -3,9 +3,9 @@
 // scripts/social (al cargar un lote y antes de publicar). No bloquea: avisa. 'error' = la red lo va a rechazar
 // o queda mal seguro; 'aviso' = revisalo.
 //   revisarPieza(pieza, lote) → [{ nivel: 'error'|'aviso', msg }]
-import { ROSTER_T3, ROSTER_T4 } from './roster.js';
+import { ROSTER_T3, ROSTER_T4, ROSTER_T5 } from './roster.js';
 
-const GAMERTAGS = [...new Set([...ROSTER_T3, ...ROSTER_T4].map(j => j.key)), 'nikileo527', 'adri_cai'];
+const GAMERTAGS = [...new Set([...ROSTER_T3, ...ROSTER_T4, ...ROSTER_T5].map(j => j.key)), 'nikileo527', 'adri_cai'];
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const VIDEO = new Set(['ig-reel', 'tiktok', 'youtube', 'x-video', 'fb-video']);
 const CARRUSEL = new Set(['ig-carrusel', 'fb-album', 'x-imagenes']);

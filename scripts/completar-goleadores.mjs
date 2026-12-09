@@ -39,8 +39,8 @@ const DESDE = oa('--desde') || new Date(Date.parse(hoy) - 10 * 864e5).toISOStrin
 const log = m => console.log(`[goleadores] ${m}`);
 
 const { SEED_MATCHES } = await import(pathToFileURL(SEED).href + '?t=' + Date.now());
-const { ROSTER_T4 } = await import(pathToFileURL(path.join(ROOT, 'roster.js')).href);
-const ROSTER = ROSTER_T4.map(r => r.key);
+const { ROSTER_T5 } = await import(pathToFileURL(path.join(ROOT, 'roster.js')).href);
+const ROSTER = ROSTER_T5.map(r => r.key);
 const plano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 const delPlantel = n => ROSTER.find(g => plano(g) === plano(n)) || null;   // "elianja20" → "Elianja20"
 const traer = async (url, opt = {}) => { try { const r = await fetch(url, { signal: AbortSignal.timeout(40000), ...opt }); return r.ok ? r : null; } catch { return null; } };

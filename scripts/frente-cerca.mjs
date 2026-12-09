@@ -1,6 +1,6 @@
 // Imagen "Frente4 cerca" de cada jugador del plantel actual: recorte de cabeza y torso del
 // render Frente4 con fondo transparente, 1200x1200. Es la que descarga el botón de plantilla.html.
-//   node scripts/frente-cerca.mjs [--subir] [gamertag…]   (sin gamertags = todo ROSTER_T4)
+//   node scripts/frente-cerca.mjs [--subir] [gamertag…]   (sin gamertags = todo ROSTER_T5)
 import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,8 +13,8 @@ const args = process.argv.slice(2);
 const subir = args.includes('--subir');
 let keys = args.filter(a => !a.startsWith('--'));
 if (!keys.length) {
-  const { ROSTER_T4 } = await import(pathToFileURL(path.resolve('roster.js')).href);
-  keys = ROSTER_T4.map(p => p.folderOverride || p.key);
+  const { ROSTER_T5 } = await import(pathToFileURL(path.resolve('roster.js')).href);
+  keys = ROSTER_T5.map(p => p.folderOverride || p.key);
 }
 fs.mkdirSync(OUT, { recursive: true });
 for (const k of keys) {

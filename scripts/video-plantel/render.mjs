@@ -3,7 +3,7 @@
 // cada jugador entra grande con su clip (acercamiento a cámara), muestra número / nombre / puesto y
 // vuela a su lugar en la grilla, hasta que quedan todos.
 //
-//   node scripts/video-plantel/render.mjs                    → plantel completo (ROSTER_T4)
+//   node scripts/video-plantel/render.mjs                    → plantel completo (ROSTER_T5)
 //   node scripts/video-plantel/render.mjs --modo equipo      → equipo de la noche (formación de la convocatoria, Firestore)
 //   opciones: --fecha YYYY-MM-DD (equipo; default hoy ART) · --musica "<nombre>" · --sin-musica · --out archivo.mp4
 //
@@ -15,7 +15,7 @@ import { spawn, execFileSync } from 'child_process';
 import { chromium } from 'playwright';
 import ffmpegPath from 'ffmpeg-static';
 import { elegirMusica, rotuloEntrada } from '../lib/musica.mjs';
-import { ROSTER_T4 } from '../../roster.js';
+import { ROSTER_T5 } from '../../roster.js';
 import { list as r2list, del as r2del } from '../lib/r2.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '../..');
@@ -30,10 +30,10 @@ const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', '
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 // ── Jugadores y textos según el modo ──────────────────────────────────────────
-const porKey = Object.fromEntries(ROSTER_T4.map(p => [p.key, p]));
+const porKey = Object.fromEntries(ROSTER_T5.map(p => [p.key, p]));
 let items, layout, header;
 if (MODO === 'plantel') {
-  items = ROSTER_T4.map(p => ({ key: p.key, num: p.num, puesto: p.posn }));
+  items = ROSTER_T5.map(p => ({ key: p.key, num: p.num, puesto: p.posn }));
   layout = { tipo: 'grilla', cols: 4 };
   header = { eyebrow: 'Temporada 4 · 2026', title: 'Plantel' };
 } else if (MODO === 'equipo') {

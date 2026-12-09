@@ -10,7 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
-import { ROSTER_T4 } from '../../roster.js';
+import { ROSTER_T5 } from '../../roster.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '../..');
 const FR = path.join(ROOT, 'fuentes/video-plantel/Gesto4/frames');
@@ -19,7 +19,7 @@ const OUT = path.resolve(i > 0 ? process.argv[i + 1] : path.join(ROOT, 'fuentes/
 const CREST = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/rebrand/clean-dorado.webp';
 
 // Tarjeta = pose completa (cuadro 1 del clip), recortada arriba en 3:4
-const tarjetas = await Promise.all(ROSTER_T4.map(async p => {
+const tarjetas = await Promise.all(ROSTER_T5.map(async p => {
   const buf = await sharp(path.join(FR, p.key, '001.jpg')).extract({ left: 0, top: 0, width: 720, height: 960 }).resize(360, 480).jpeg({ quality: 88 }).toBuffer();
   return `<div class="t"><img src="data:image/jpeg;base64,${buf.toString('base64')}"><b>${p.num}</b><span>${p.key}</span></div>`;
 }));

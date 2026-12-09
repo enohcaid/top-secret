@@ -1,4 +1,4 @@
-// Links cortos de descarga, por cada jugador del plantel actual (ROSTER_T4):
+// Links cortos de descarga, por cada jugador del plantel actual (ROSTER_T5):
 //   https://topsecret.ar/plantilla/<gamertag>/FotoVPUG → Renders/<gamertag>/Frente4-cerca.png
 //   https://topsecret.ar/plantilla/<gamertag>/FotoVPN  → Renders/<gamertag>/Frente4.png
 // GitHub Pages es estático: escribe una página plantilla/<gamertag>/<link>/index.html que dispara la descarga
@@ -13,10 +13,10 @@ const FOTOS = [
   { link: 'FotoVPUG', archivo: 'Frente4-cerca.png', v: '2026-10-30' }, // se subió sin fondo el 2026-10-30
   { link: 'FotoVPN', archivo: 'Frente4.png', v: '2026-11-04' },        // mismo valor que RENDER_V
 ];
-const { ROSTER_T4 } = await import(pathToFileURL(path.resolve('roster.js')).href);
+const { ROSTER_T5 } = await import(pathToFileURL(path.resolve('roster.js')).href);
 
 fs.rmSync('plantilla', { recursive: true, force: true });
-for (const p of ROSTER_T4) {
+for (const p of ROSTER_T5) {
   const folder = p.folderOverride || p.key;
   for (const { link, archivo, v } of FOTOS) {
     const url = `${MEDIA}/Renders/${encodeURIComponent(folder)}/${archivo}?v=${v}&dl=${encodeURIComponent(`${p.key}-${link}.png`)}`;

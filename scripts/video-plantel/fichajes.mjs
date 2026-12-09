@@ -15,7 +15,7 @@ import { chromium } from 'playwright';
 import sharp from 'sharp';
 import ffmpegPath from 'ffmpeg-static';
 import { elegirMusica, rotuloEntrada } from '../lib/musica.mjs';
-import { ROSTER_T4 } from '../../roster.js';
+import { ROSTER_T5 } from '../../roster.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '../..');
 const HERE = path.join(ROOT, 'scripts/video-plantel');
@@ -24,8 +24,8 @@ const opt = (k, def = null) => { const i = argv.indexOf(k); return i < 0 ? def :
 const valores = new Set(['--out', '--musica', '--id'].map(k => opt(k)).filter(Boolean));
 const keys = argv.filter(a => !a.startsWith('--') && !valores.has(a));
 if (!keys.length) { console.error('uso: node scripts/video-plantel/fichajes.mjs gt1 gt2 ...'); process.exit(1); }
-const porKey = Object.fromEntries(ROSTER_T4.map(p => [p.key, p]));
-const items = keys.map(k => { if (!porKey[k]) throw new Error('no está en ROSTER_T4: ' + k); return { key: k, num: String(porKey[k].num), puesto: porKey[k].posn }; });
+const porKey = Object.fromEntries(ROSTER_T5.map(p => [p.key, p]));
+const items = keys.map(k => { if (!porKey[k]) throw new Error('no está en ROSTER_T5: ' + k); return { key: k, num: String(porKey[k].num), puesto: porKey[k].posn }; });
 
 const DIR = { brazos: path.join(ROOT, 'fuentes/video-plantel/Brazos4/frames'), gesto: path.join(ROOT, 'fuentes/video-plantel/Gesto4/frames') };
 for (const it of items) for (const [p, d] of Object.entries(DIR))

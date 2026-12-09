@@ -1,8 +1,8 @@
 // Portada: noticias, plantel, competencias y redes. Módulo cargado por index.html.
 import { SEED_MATCHES } from './seed_matches.js';
 import { generateMatchNews } from './auto-noticias.js';
-import './plantel-datos.js?v=1';
-import { ROSTER_T4 } from './roster.js';
+import './plantel-datos.js?v=2';
+import { ROSTER_T4, ROSTER_T5 } from './roster.js';
 
 const WORKER     = 'https://top-secret-proxy.juan-c-m-1985.workers.dev';
 const MEDIA_BASE = WORKER + '/media';
@@ -195,8 +195,8 @@ const newsTimeout = setTimeout(localNews, 2500);
 })();
 
 /* ── MIEMBROS ── */
-$('squad-count').textContent = ROSTER_T4.length;
-$('squad-rail').innerHTML = ROSTER_T4.map(p => `
+$('squad-count').textContent = ROSTER_T5.length;
+$('squad-rail').innerHTML = ROSTER_T5.map(p => `
   <a class="sq-card" href="plantilla.html?player=${encodeURIComponent(p.key)}">
     <div class="sq-img"><img data-sq="${p.key}" alt="${p.key}" loading="lazy"><span class="sq-num">${p.num}</span></div>
     <div class="sq-info"><div class="sq-name">${p.key}</div><div class="sq-pos">${p.posn}</div></div>

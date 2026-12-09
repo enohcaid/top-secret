@@ -87,8 +87,8 @@ if (!FORZAR && !PRUEBA) {
 // ── 1. Datos ─────────────────────────────────────────────────────────────────
 log(`Juntando datos para ${HOY} (${dia(HOY)})…`);
 const { SEED_MATCHES } = await import(pathToFileURL(path.join(ROOT, 'seed_matches.js')).href + `?t=${Date.now()}`);
-const { ROSTER_T4 } = await import(pathToFileURL(path.join(ROOT, 'roster.js')).href);
-const PLANTEL = ROSTER_T4.map(r => r.key);
+const { ROSTER_T5 } = await import(pathToFileURL(path.join(ROOT, 'roster.js')).href);
+const PLANTEL = ROSTER_T5.map(r => r.key);
 const LIGA = l => l === '11x11' ? 'Espacio Gamer' : l;
 const oficial = l => ['VPN', 'VPUG', '11x11'].includes(l);
 // Las notas del seed mezclan datos del partido ("Cuartos de Final · Ida") con notas internas de carga (EA, vigía, web de
@@ -250,7 +250,7 @@ const DATOS = {
   partidos_de_la_temporada: partidos, proximos_partidos: fixture,
   rivales,   // ficha de cada rival de hoy / de ayer / de lo que viene: USARLA, la nota es sobre ellos
   tabla_espacio_gamer: tablaEG,
-  plantel: ROSTER_T4.map(r => ({ gt: r.key, dorsal: r.num, puesto: r.posn })),
+  plantel: ROSTER_T5.map(r => ({ gt: r.key, dorsal: r.num, puesto: r.posn })),
   bajas: bajas.map(({ realKey, ...b }) => b), reclutas, eventos_ultimos_7_dias: eventos,
   notas_recientes: topicos.slice(0, 5),
   protagonistas_recientes: [...new Set(destacados.filter(e => e.date >= sumar(HOY, -7)).map(e => e.player))],

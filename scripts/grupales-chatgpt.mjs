@@ -14,7 +14,7 @@ import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
-import { ROSTER_T4 } from '../roster.js';
+import { ROSTER_T5 } from '../roster.js';
 import { PLAYER_TRAITS, brandFormatBlock, generateImage, currentChatId, deleteChatById, fetchJerseyOverrides } from './generate-image-chatgpt.mjs';
 
 const OUT = path.resolve('fuentes/grupales-ia');
@@ -58,8 +58,8 @@ const FORMATOS = {
 const planTexto = escena => PLANES[escena].map(([donde, letras]) => `- ${donde} (de izquierda a derecha): ${letras}  → ${letras.split(',').length} jugadores`).join('\n');
 
 // ── 1 · Referencias ─────────────────────────────────────────
-const players = ROSTER_T4.map(p => p.key).filter(k => fs.existsSync(path.join(FRENTES, `${k}.png`)));
-if (players.length !== ROSTER_T4.length) console.warn('Faltan renders en Renders/T4-Frentes para:', ROSTER_T4.map(p => p.key).filter(k => !players.includes(k)));
+const players = ROSTER_T5.map(p => p.key).filter(k => fs.existsSync(path.join(FRENTES, `${k}.png`)));
+if (players.length !== ROSTER_T5.length) console.warn('Faltan renders en Renders/T4-Frentes para:', ROSTER_T5.map(p => p.key).filter(k => !players.includes(k)));
 
 async function bust(key) {
   const src = path.join(FRENTES, `${key}.png`);

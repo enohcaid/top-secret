@@ -44,7 +44,7 @@ async function escudosVPN() {
 
 export async function cargar() {
   const { SEED_MATCHES } = await import(pathToFileURL(path.join(ROOT, 'seed_matches.js')).href + `?t=${Date.now()}`);
-  const { ROSTER_T4 } = await import(pathToFileURL(path.join(ROOT, 'roster.js')).href).catch(() => ({}));
+  const { ROSTER_T5 } = await import(pathToFileURL(path.join(ROOT, 'roster.js')).href).catch(() => ({}));
   const mapas = {
     VPUG: globalThis.TSTorneos[TEMPORADA.badges],
     '11x11': globalThis.TSTorneos.E11_T4_BADGES,
@@ -68,7 +68,7 @@ export async function cargar() {
       const fx = fixture.find(f => f.date === m.date && clave(f.rival) === clave(m.rival));
       return { ...m, isHome: m.isHome ?? fx?.isHome ?? null, gf, gc, res: gf > gc ? 'V' : gf < gc ? 'D' : 'E', escudo: escudo(m.league, m.rival) };
     });
-  return { partidos, fixture, escudos: mapas.VPUG, escudo, roster: ROSTER_T4 || null };
+  return { partidos, fixture, escudos: mapas.VPUG, escudo, roster: ROSTER_T5 || null };
 }
 
 // Resumen de un tramo de partidos: récord, goles y figuras individuales (de los players[] de cada partido).

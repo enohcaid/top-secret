@@ -3,7 +3,7 @@
 // video-equipo.js). Por jugador, una hoja de cuadros (sprite) con la entrada ya en el orden en que se ve
 // (del primer plano a la pose completa) + la música recortada. Se sube a R2 en video-equipo/<VER>/.
 //
-//   node scripts/video-plantel/web-assets.mjs            (todo ROSTER_T4; necesita prep.mjs antes)
+//   node scripts/video-plantel/web-assets.mjs            (todo ROSTER_T5; necesita prep.mjs antes)
 //   node scripts/video-plantel/web-assets.mjs <gt> ...   (solo esos — p. ej. un jugador nuevo)
 //
 // Si cambian los cuadros de alguien, subir VER (y el mismo VER en video-equipo.js): el Worker sirve /media con
@@ -11,7 +11,7 @@
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
-import { ROSTER_T4 } from '../../roster.js';
+import { ROSTER_T5 } from '../../roster.js';
 import { putFile } from '../lib/r2.mjs';
 
 export const VER = 'v2';
@@ -26,8 +26,8 @@ const NF = 150, outCubic = t => 1 - Math.pow(1 - t, 3);
 const indices = Array.from({ length: SPRITE.n }, (_, i) => Math.round(NF - (NF - 1) * outCubic(i / (SPRITE.n - 1))));
 
 const pedidos = process.argv.slice(2);
-// Sin argumentos: todo ROSTER_T4 + variantes "<gt>-campo" que tengan cuadros
-const lista = pedidos.length ? pedidos : [...ROSTER_T4.map(p => p.key), ...ROSTER_T4.map(p => p.key + '-campo').filter(k => fs.existsSync(path.join(FR, k, '150.jpg')))];
+// Sin argumentos: todo ROSTER_T5 + variantes "<gt>-campo" que tengan cuadros
+const lista = pedidos.length ? pedidos : [...ROSTER_T5.map(p => p.key), ...ROSTER_T5.map(p => p.key + '-campo').filter(k => fs.existsSync(path.join(FR, k, '150.jpg')))];
 const rows = Math.ceil(SPRITE.n / SPRITE.cols);
 for (const gt of lista) {
   if (!fs.existsSync(path.join(FR, gt, '150.jpg'))) { console.log('sin cuadros (correr prep.mjs):', gt); continue; }

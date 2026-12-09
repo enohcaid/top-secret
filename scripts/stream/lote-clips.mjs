@@ -4,7 +4,7 @@
 //   node scripts/stream/lote-clips.mjs [gamertag …]      (sin gamertags: todo el plantel T4, habituales primero)
 // Log: fuentes/stream/lote-clips.log. La tarea programada "TopSecret - Clips overlay" (lote-clips.vbs) lo lanza cada
 // hora: si ya hay una tanda corriendo (lock con PID vivo) sale, y si está todo hecho termina enseguida.
-// El plantel sale de roster.js (ROSTER_T4): un alta o una baja ahí ya entra o sale de la tanda. Emociones: acá y en clip-jugador.mjs.
+// El plantel sale de roster.js (ROSTER_T5): un alta o una baja ahí ya entra o sale de la tanda. Emociones: acá y en clip-jugador.mjs.
 import fs from 'fs';
 import path from 'path';
 import { spawnSync, execFileSync } from 'child_process';
@@ -19,8 +19,8 @@ const LOG = path.join(ROOT, 'fuentes', 'stream', 'lote-clips.log');
 fs.mkdirSync(path.dirname(LOG), { recursive: true });
 // Índice que lee el overlay: {gt: {num, emociones}} con lo que ya está generado.
 const CLIPS = path.join(ROOT, 'fuentes', 'stream', 'clips');
-const { ROSTER_T4 } = await import(pathToFileURL(path.join(ROOT, 'roster.js')).href);
-const PLANTEL = ROSTER_T4.map(p => p.key);
+const { ROSTER_T5 } = await import(pathToFileURL(path.join(ROOT, 'roster.js')).href);
+const PLANTEL = ROSTER_T5.map(p => p.key);
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'));
 // Habituales primero (son los que más aparecen en el vivo); en cada ronda pasan todos antes de la siguiente.
 const jugadores = args.length ? args : [...HABITUALES.filter(g => PLANTEL.includes(g)), ...PLANTEL.filter(g => !HABITUALES.includes(g))];
@@ -29,7 +29,7 @@ function indice() {
   for (const gt of fs.readdirSync(CLIPS)) {
     if (!fs.statSync(path.join(CLIPS, gt)).isDirectory()) continue;
     const emociones = fs.readdirSync(path.join(CLIPS, gt)).filter(n => n.endsWith('.webm')).map(n => n.slice(0, -5));
-    if (emociones.length) out[gt] = { num: ROSTER_T4.find(p => p.key === gt)?.num || '', emociones };
+    if (emociones.length) out[gt] = { num: ROSTER_T5.find(p => p.key === gt)?.num || '', emociones };
   }
   fs.writeFileSync(path.join(CLIPS, 'indice.json'), JSON.stringify(out, null, 1));
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Prepara el material de cada jugador para los videos de plantel / equipo de la noche.
 //
-//   node scripts/video-plantel/prep.mjs [gamertag ...]      (sin argumentos: todo ROSTER_T4)
+//   node scripts/video-plantel/prep.mjs [gamertag ...]      (sin argumentos: todo ROSTER_T5)
 //
 // POSE (env, default Gesto4) elige el render de origen: Renders/<gt>/<POSE>.png. Gesto4 = gesto propio de cada
 // jugador mirando a cámara (scripts/video-plantel/poses.mjs). Brazos4 = brazos cruzados (reusa el reel de fichajes).
@@ -17,7 +17,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import sharp from 'sharp';
 import ffmpegPath from 'ffmpeg-static';
-import { ROSTER_T4 } from '../../roster.js';
+import { ROSTER_T5 } from '../../roster.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '../..');
 const POSE = process.env.POSE || 'Gesto4';
@@ -89,9 +89,9 @@ async function frames(gt, img) {
 
 fs.mkdirSync(D, { recursive: true });
 const pedidos = process.argv.slice(2);
-// Sin argumentos: todo ROSTER_T4 + las variantes de campo que tengan su pose (Renders/<gt>/<POSE>-campo.png)
-const variantes = ROSTER_T4.filter(p => fs.existsSync(path.join(ROOT, 'Renders', p.key, POSE + '-campo.png'))).map(p => ({ key: p.key + '-campo' }));
-const lista = pedidos.length ? pedidos.map(k => ({ key: k })) : [...ROSTER_T4, ...variantes];
+// Sin argumentos: todo ROSTER_T5 + las variantes de campo que tengan su pose (Renders/<gt>/<POSE>-campo.png)
+const variantes = ROSTER_T5.filter(p => fs.existsSync(path.join(ROOT, 'Renders', p.key, POSE + '-campo.png'))).map(p => ({ key: p.key + '-campo' }));
+const lista = pedidos.length ? pedidos.map(k => ({ key: k })) : [...ROSTER_T5, ...variantes];
 const res = { canva: [], provisorio: [] };
 for (const p of lista) {
   const img = await base(p.key);

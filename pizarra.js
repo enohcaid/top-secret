@@ -5,7 +5,7 @@
 // jugador guarda en `l` la alineación para la que se hizo: si la convocatoria cambia, deja de valer.
 // Coordenadas en un marco único de cancha: x 0→1 de nuestro arco al rival, y 0→1 a lo ancho. La PC la
 // ve acostada y el celular parada (nuestro arco abajo): el giro se resuelve solo al dibujar (toPx/fromPx).
-import { ROSTER_T4 } from './roster.js';
+import { ROSTER_T5 } from './roster.js';
 
 const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';
 const FB_CONFIG = {
@@ -88,7 +88,7 @@ function agregar(id, tipo, def, html, titulo) {
   porId[id] = { id, tipo, def, el };
   fichas.push(porId[id]);
 }
-ROSTER_T4.forEach(j => {
+ROSTER_T5.forEach(j => {
   const img = `<img alt="" draggable="false" src="${MEDIA}/logos/pizarra/caras/${encodeURIComponent(j.key)}.webp">`;
   agregar(j.key, 'j', EN_BANCO, `${img}<b>${j.num}</b>`, `${j.key} · ${j.num}`);
 });

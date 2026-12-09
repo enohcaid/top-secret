@@ -7,13 +7,13 @@ import os from 'os';
 import path from 'path';
 import sharp from 'sharp';
 import { list, getFile, putBuffer } from './lib/r2.mjs';
-import { ROSTER_T4 } from '../roster.js';
+import { ROSTER_T5 } from '../roster.js';
 
 const FORZAR = process.argv.includes('--forzar');
 const existentes = new Set((await list('Renders/')).map(o => o.key));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ts-stats-'));
 
-for (const p of ROSTER_T4) {
+for (const p of ROSTER_T5) {
   const gt = p.folderOverride || p.key;
   const hecho = [];
   const webpKey = `Renders/${gt}/Unica4.webp`;

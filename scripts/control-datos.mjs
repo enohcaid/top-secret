@@ -15,7 +15,7 @@ await import('../torneos-datos.js');
 await import('../plantel-datos.js');
 const { SEED_MATCHES } = await import('../seed_matches.js');
 const { RAW, cabeceras, vpugBadge, e11Badge } = globalThis.TSTorneos;
-const { ROSTER_T4, paraConvocatoria } = globalThis.TSPlantel;
+const { ROSTER_T5, paraConvocatoria } = globalThis.TSPlantel;
 const LIGAS = ['VPN', 'VPUG', '11x11'];
 const T4 = '2026-09-28';
 
@@ -58,9 +58,9 @@ for (const s of SEED_MATCHES.filter(x => x.date > T4))
 
 // ── Plantel ──
 const dup = (xs, que) => xs.filter((x, i) => xs.indexOf(x) !== i).forEach(x => err.push(`plantel: ${que} repetido: ${x}`));
-dup(ROSTER_T4.map(p => p.key), 'gamertag');
-dup(ROSTER_T4.map(p => p.num), 'dorsal');
-dup(ROSTER_T4.filter(p => p.conv).map(p => p.conv.n), 'orden de convocatoria');
+dup(ROSTER_T5.map(p => p.key), 'gamertag');
+dup(ROSTER_T5.map(p => p.num), 'dorsal');
+dup(ROSTER_T5.filter(p => p.conv).map(p => p.conv.n), 'orden de convocatoria');
 if (paraConvocatoria().some(p => !p.pos || !p.num)) err.push('plantel: conv sin pos o sin dorsal');
 
 // ── Versión de caché igual en todas las páginas ──

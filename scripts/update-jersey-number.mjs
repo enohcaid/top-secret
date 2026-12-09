@@ -9,7 +9,7 @@
 // writes to disk if nothing conflicted (or --force was passed). No partial writes.
 //
 // Touches:
-//   - plantel-datos.js                       (ROSTER_T4; convocatoria takes its number from here)
+//   - plantel-datos.js                       (ROSTER_T5; convocatoria takes its number from here)
 //   - scripts/generate-image-chatgpt.mjs     (PLAYER_TRAITS dorsal)
 //   - scripts/chatgpt-project-instructions.md (roster table — mirror of the live ChatGPT project;
 //     you must still paste the updated table into the ChatGPT project yourself)
@@ -41,27 +41,27 @@ const conflicts = [];
 const pendingWrites = []; // { rel, content }
 const skipped = [];       // files where the gamertag wasn't found (not every file lists everyone)
 
-/* ─── plantel-datos.js : ROSTER_T4 ─── */
+/* ─── plantel-datos.js : ROSTER_T5 ─── */
 {
   const rel = 'plantel-datos.js';
   const src = readUtf8(rel);
-  const startMarker = 'const ROSTER_T4 = [';
+  const startMarker = 'const ROSTER_T5 = [';
   const start = src.indexOf(startMarker);
-  if (start === -1) throw new Error(`No se encontró ROSTER_T4 en ${rel}`);
+  if (start === -1) throw new Error(`No se encontró ROSTER_T5 en ${rel}`);
   const end = src.indexOf('\n];', start);
-  if (end === -1) throw new Error(`No se encontró el cierre de ROSTER_T4 en ${rel}`);
+  if (end === -1) throw new Error(`No se encontró el cierre de ROSTER_T5 en ${rel}`);
 
   const block = src.slice(start, end);
   const numRe = new RegExp(`num:'${newNumber}'`);
   const keyRe = new RegExp(`key:'${gamertag}'`);
   const conflictLine = block.split('\n').find(l => numRe.test(l) && !keyRe.test(l));
   if (conflictLine) {
-    conflicts.push(`${rel} (ROSTER_T4): el dorsal ${newNumber} ya está asignado a otro jugador → ${conflictLine.trim()}`);
+    conflicts.push(`${rel} (ROSTER_T5): el dorsal ${newNumber} ya está asignado a otro jugador → ${conflictLine.trim()}`);
   }
 
   const playerRe = new RegExp(`(key:'${gamertag}'[^\\n]*?num:')(\\d+)(')`);
   if (!playerRe.test(block)) {
-    throw new Error(`No se encontró a '${gamertag}' en ROSTER_T4 de ${rel}`);
+    throw new Error(`No se encontró a '${gamertag}' en ROSTER_T5 de ${rel}`);
   }
   const newBlock = block.replace(playerRe, `$1${newNumber}$3`);
   if (newBlock !== block) {

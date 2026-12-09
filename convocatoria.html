@@ -572,7 +572,7 @@ html body .pitch .stoken.empty{width:var(--tok-w) !important;height:var(--tok-h)
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="torneos-datos.js?v=3"></script>
-<script src="plantel-datos.js?v=1"></script>
+<script src="plantel-datos.js?v=2"></script>
 <script>
 /* ─────────────────────────────────────────────
    ROSTER — posiciones siguen la nomenclatura
@@ -1551,9 +1551,9 @@ function assignPlayerToSelectedSlot(name) {
 function autoLineup() {
   lineup.formation = '4-3-3';
   lineup.slots = {
-    'GK':'Ivan_Cabj_La12','RB':'Huber236','CB1':'Alexisraies23',
-    'CB2':'Cabers14','LB':'Guiidow','RM':'Juan_Martinez4','CM':null,
-    'LM':'Ciprimancini32','RW':null,'CF':null,'LW':'Lautavester7',
+    'GK':'Ivan_Cabj_La12','RB':'Huber236','CB1':'rivarola90',
+    'CB2':'Cabers14','LB':'Guiidow','RM':'Juan_Martinez4','CM':'RS32-DaniStone',
+    'LM':null,'RW':null,'CF':'fedeavv9','LW':null,
   };
   saveState(); render();
   showToast('Alineación cargada ⚡');
