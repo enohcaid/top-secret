@@ -16,5 +16,6 @@ Juan, 2026-12-08 (edit de Guiidow): "no quiero que parezca un juego en ningún m
 - **Runway** (Aleph 2.0 / FLUX Video Edit, video a video exacto): el plan gratis no genera video; Standard US$15/mes alcanza ~22 s de Aleph por mes.
 - **Wan2.1 VACE 1.3B en Colab gratis** (T4; cuaderno en `fuentes/redes/edit-guiidow/comparacion/`): respeta el movimiento real cuadro por cuadro pero sale a 480p, borroso y saturado, y conserva los triangulitos del juego. En T4 hay que usar float16 (bf16 emulado pide 15 GB), `vae.enable_tiling()`, `enable_model_cpu_offload()` y `expandable_segments`; tarda ~25 min por clip de 2,6 s. La GTX 1070 local no alcanza.
 
+- **Nada repetido** (Juan, 2026-12-08): ningún cuadro puede aparecer dos veces en el edit. Cada tramo de cada clip se usa una sola vez (sin solaparse), todo a velocidad >= 1 (la cámara lenta duplica cuadros) y sin congelar el final del clip. `montar.mjs` lo chequea antes de renderizar.
 **Why:** el edit tiene que mostrar al jugador como futbolista real, con sus jugadas de verdad.
 **How to apply:** en edits de jugadores, jugadas reales transformadas con el método de cuadros clave; nunca un plano crudo del juego. Reglas del uniforme en las imágenes: [[feedback_imagenes_uniforme_short]].
