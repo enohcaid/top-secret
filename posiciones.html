@@ -339,6 +339,7 @@ td[data-pts], .pts-col { font-variant-numeric: tabular-nums; }
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
 }
 
+.td-logo-abbr{display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:.65rem;font-weight:900;color:#888;}
 </style>
 </head>
 <body>
@@ -607,52 +608,52 @@ const VPUG_DATA = [
 ];
 
 const VPN_T1_DATA = [
-  {name:"Nueva Chicago eSports",   abbr:"NCH", gp:19, w:13, d:4, l:2,  gf:42, gc:16, gd:26,  pts:43, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/633176c7c630787658d1ed70a4ffba42_thumb.png"},
-  {name:"FERRO",                   abbr:"FCO", gp:19, w:13, d:4, l:2,  gf:27, gc:12, gd:15,  pts:43, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/6cd7e7c07697de8ec9e0e6cb4767972f_thumb.png"},
-  {name:"TOP Secret",              abbr:"TOP", gp:19, w:12, d:5, l:2,  gf:46, gc:18, gd:28,  pts:41, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/a2a3f8adaad49ef85faa99771d647716_thumb.png", us:true},
-  {name:"Olimpo Esports",          abbr:"OLI", gp:19, w:12, d:5, l:2,  gf:42, gc:18, gd:24,  pts:41, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/1c05434106f1182ef03e973e41c4faa5_thumb.png"},
-  {name:"InfinitX",                abbr:"INF", gp:19, w:12, d:3, l:4,  gf:38, gc:9,  gd:29,  pts:39, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/fb3abd33372047f8f95ffdf1b85c9440_thumb.png"},
-  {name:"Instituto Reserva",       abbr:"ACC", gp:19, w:12, d:3, l:4,  gf:31, gc:19, gd:12,  pts:39, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/ceb0395a176d64ce6375847dfc59fa8a_thumb.png"},
-  {name:"4BDOMIFL4NES",            abbr:"4BD", gp:19, w:10, d:7, l:2,  gf:30, gc:23, gd:7,   pts:37, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/4e9bc65c234dd420e7ccc42198214697_thumb.png"},
-  {name:"Camioneros eSports",      abbr:"CAM", gp:19, w:10, d:5, l:4,  gf:33, gc:19, gd:14,  pts:35, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/0d45131e2603593e52d54abc7a979f44_thumb.png"},
-  {name:"Parke Avellane",          abbr:"Pke", gp:19, w:10, d:4, l:5,  gf:41, gc:20, gd:21,  pts:34, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/588dc5e55fcd21fa4196b426cc89cb0c_thumb.png"},
-  {name:"SUB 21CF",                abbr:"SUB", gp:19, w:9,  d:5, l:5,  gf:31, gc:20, gd:11,  pts:32, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/5bc60aad3e9b33ab6594760eda698f84_thumb.png"},
-  {name:"Villa Dalmine Esports",   abbr:"VDE", gp:19, w:6,  d:6, l:7,  gf:20, gc:20, gd:0,   pts:24, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/bbf2edffc3530734e828c16da3c8d5d4_thumb.png"},
-  {name:"Suda Esports",            abbr:"SUE", gp:19, w:7,  d:3, l:9,  gf:32, gc:34, gd:-2,  pts:24, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/eb1b645942c28338527e707562bdb40f_thumb.png"},
-  {name:"All Boys",                abbr:"ALB", gp:19, w:6,  d:3, l:10, gf:27, gc:59, gd:-32, pts:21, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/e9dca9b4358d6ca8230688227442d9f1_thumb.png"},
-  {name:"Los Lesionados",          abbr:"Les", gp:19, w:6,  d:1, l:12, gf:17, gc:32, gd:-15, pts:19, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/e15b97a117c1691c69f2edeab8839d5a_thumb.png"},
-  {name:"Deportivo Ballester",     abbr:"DBe", gp:19, w:6,  d:0, l:13, gf:26, gc:40, gd:-14, pts:18, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/62cae8af8c2f2059f96ed7f78625fd78_thumb.png"},
-  {name:"Instituto Cantera",       abbr:"INS", gp:19, w:5,  d:2, l:12, gf:16, gc:31, gd:-15, pts:17, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/67004976dd4706b30d022daedba9e066_thumb.png"},
-  {name:"Lirico FC",               abbr:"LFC", gp:19, w:5,  d:1, l:13, gf:19, gc:46, gd:-27, pts:16, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/56091e46d57317f912b07fc45b0aae53_thumb.png"},
-  {name:"La ResaKa",               abbr:"RsK", gp:19, w:2,  d:5, l:12, gf:21, gc:45, gd:-24, pts:11, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/fc81dad1a3f07d8a6b64e21f30f0704c_thumb.png"},
-  {name:"Almirante Brown eSport",  abbr:"ALM", gp:19, w:1,  d:0, l:18, gf:9,  gc:48, gd:-39, pts:3,  logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/d73c1f44aee85a6730f0143baff406a4_thumb.png"},
-  {name:"Team Ceniza",             abbr:"TCE", gp:19, w:0,  d:0, l:19, gf:0,  gc:19, gd:-19, pts:0,  logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/bb1cd50452b4d3b0f28a7415c1ba73e2_thumb.png"},
+  {name:"Nueva Chicago eSports",   abbr:"NCH", gp:19, w:13, d:4, l:2,  gf:42, gc:16, gd:26,  pts:43, logo:"https://media.virtualpronetwork.com/teamlogos/633176c7c630787658d1ed70a4ffba42_thumb.png"},
+  {name:"FERRO",                   abbr:"FCO", gp:19, w:13, d:4, l:2,  gf:27, gc:12, gd:15,  pts:43, logo:"https://media.virtualpronetwork.com/teamlogos/6cd7e7c07697de8ec9e0e6cb4767972f_thumb.png"},
+  {name:"TOP Secret",              abbr:"TOP", gp:19, w:12, d:5, l:2,  gf:46, gc:18, gd:28,  pts:41, logo:"https://media.virtualpronetwork.com/teamlogos/620f22701badec31d4a20f716e317b67_thumb.png", us:true},
+  {name:"Olimpo Esports",          abbr:"OLI", gp:19, w:12, d:5, l:2,  gf:42, gc:18, gd:24,  pts:41, logo:"https://media.virtualpronetwork.com/teamlogos/a348c39b65cf484346544ce409aff3f6_thumb.png"},
+  {name:"InfinitX",                abbr:"INF", gp:19, w:12, d:3, l:4,  gf:38, gc:9,  gd:29,  pts:39, logo:"https://media.virtualpronetwork.com/teamlogos/fb3abd33372047f8f95ffdf1b85c9440_thumb.png"},
+  {name:"Instituto Reserva",       abbr:"ACC", gp:19, w:12, d:3, l:4,  gf:31, gc:19, gd:12,  pts:39, logo:"https://media.virtualpronetwork.com/teamlogos/ceb0395a176d64ce6375847dfc59fa8a_thumb.png"},
+  {name:"4BDOMIFL4NES",            abbr:"4BD", gp:19, w:10, d:7, l:2,  gf:30, gc:23, gd:7,   pts:37, logo:"https://media.virtualpronetwork.com/teamlogos/4e9bc65c234dd420e7ccc42198214697_thumb.png"},
+  {name:"Camioneros eSports",      abbr:"CAM", gp:19, w:10, d:5, l:4,  gf:33, gc:19, gd:14,  pts:35, logo:"https://media.virtualpronetwork.com/teamlogos/0d45131e2603593e52d54abc7a979f44_thumb.png"},
+  {name:"Parke Avellane",          abbr:"Pke", gp:19, w:10, d:4, l:5,  gf:41, gc:20, gd:21,  pts:34, logo:"https://media.virtualpronetwork.com/teamlogos/588dc5e55fcd21fa4196b426cc89cb0c_thumb.png"},
+  {name:"SUB 21CF",                abbr:"SUB", gp:19, w:9,  d:5, l:5,  gf:31, gc:20, gd:11,  pts:32, logo:"https://media.virtualpronetwork.com/teamlogos/5bc60aad3e9b33ab6594760eda698f84_thumb.png"},
+  {name:"Villa Dalmine Esports",   abbr:"VDE", gp:19, w:6,  d:6, l:7,  gf:20, gc:20, gd:0,   pts:24, logo:"https://media.virtualpronetwork.com/teamlogos/25ee5cc4f4c90fa6078dc5c49eaefb3b_thumb.png"},
+  {name:"Suda Esports",            abbr:"SUE", gp:19, w:7,  d:3, l:9,  gf:32, gc:34, gd:-2,  pts:24, logo:"https://media.virtualpronetwork.com/teamlogos/9474fad6617350c950c9ddb38325d8f3_thumb.png"},
+  {name:"All Boys",                abbr:"ALB", gp:19, w:6,  d:3, l:10, gf:27, gc:59, gd:-32, pts:21, logo:"https://media.virtualpronetwork.com/teamlogos/e9dca9b4358d6ca8230688227442d9f1_thumb.png"},
+  {name:"Los Lesionados",          abbr:"Les", gp:19, w:6,  d:1, l:12, gf:17, gc:32, gd:-15, pts:19, logo:"https://media.virtualpronetwork.com/teamlogos/e15b97a117c1691c69f2edeab8839d5a_thumb.png"},
+  {name:"Deportivo Ballester",     abbr:"DBe", gp:19, w:6,  d:0, l:13, gf:26, gc:40, gd:-14, pts:18, logo:"https://media.virtualpronetwork.com/teamlogos/b4e7026725c434e97ef5da649b8ffe1a_thumb.png"},
+  {name:"Instituto Cantera",       abbr:"INS", gp:19, w:5,  d:2, l:12, gf:16, gc:31, gd:-15, pts:17, logo:"https://media.virtualpronetwork.com/teamlogos/67004976dd4706b30d022daedba9e066_thumb.png"},
+  {name:"Lirico FC",               abbr:"LFC", gp:19, w:5,  d:1, l:13, gf:19, gc:46, gd:-27, pts:16, logo:"https://media.virtualpronetwork.com/teamlogos/56091e46d57317f912b07fc45b0aae53_thumb.png"},
+  {name:"La ResaKa",               abbr:"RsK", gp:19, w:2,  d:5, l:12, gf:21, gc:45, gd:-24, pts:11, logo:"https://media.virtualpronetwork.com/teamlogos/fc81dad1a3f07d8a6b64e21f30f0704c_thumb.png"},
+  {name:"Almirante Brown eSport",  abbr:"ALM", gp:19, w:1,  d:0, l:18, gf:9,  gc:48, gd:-39, pts:3,  logo:"https://media.virtualpronetwork.com/teamlogos/d73c1f44aee85a6730f0143baff406a4_thumb.png"},
+  {name:"Team Ceniza",             abbr:"TCE", gp:19, w:0,  d:0, l:19, gf:0,  gc:19, gd:-19, pts:0,  logo:"https://media.virtualpronetwork.com/teamlogos/bb1cd50452b4d3b0f28a7415c1ba73e2_thumb.png"},
 ];
 
 // VPN T2 (Liga Argentina 1ra División, season 6395) — temporada finalizada, tabla congelada.
 // El endpoint /vpn-table del Worker ahora apunta a la temporada en curso (T3, 2da Division);
 // esta tabla queda como snapshot estatico para no perder el historial de T2.
 const VPN_T2_DATA = [
-  {name:"San Jorge de Tucuman", abbr:"SJT", gp:19, w:13, d:2, l:4, gf:39, gc:20, gd:19, pts:41, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/3ad24487b1acdb570648de7e1b74b1c4_thumb.png"},
-  {name:"CAI Esports", abbr:"CAI", gp:19, w:12, d:3, l:4, gf:41, gc:28, gd:13, pts:39, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/e233240f06fe484dce79857afbc77b4e_thumb.png"},
-  {name:"San Lorenzo Esports", abbr:"SLO", gp:19, w:11, d:4, l:4, gf:28, gc:11, gd:17, pts:37, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/445461dd7198b181ee324a134b1a3507_thumb.png"},
-  {name:"Hacha eSports", abbr:"HES", gp:19, w:12, d:1, l:6, gf:34, gc:31, gd:3, pts:37, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/9546a732f0ed2863ffc14243a88070ac_thumb.png"},
-  {name:"Real Black", abbr:"RBK", gp:19, w:11, d:2, l:6, gf:47, gc:31, gd:16, pts:35, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/3fe27386523e81ebdbf8ad260ac036ee_thumb.png"},
-  {name:"BNA San Jorge", abbr:"BNA", gp:19, w:10, d:3, l:6, gf:35, gc:21, gd:14, pts:33, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/fd9882c9643b941b9e096696e8251f6f_thumb.png"},
-  {name:"Bugadores Do Elite", abbr:"BDE", gp:19, w:9, d:6, l:4, gf:21, gc:9, gd:12, pts:33, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/091659a8c81c8960e635f606b7222c28_thumb.png"},
-  {name:"Estudiantes LP", abbr:"EST", gp:19, w:9, d:5, l:5, gf:32, gc:24, gd:8, pts:32, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/0dfd7138f334c4a2f929db6f8308944c_thumb.png"},
-  {name:"Instituto Esports", abbr:"IAC", gp:19, w:9, d:3, l:7, gf:34, gc:36, gd:-2, pts:30, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/cb78feee2f66e4a92f6951688c6f9c20_thumb.png"},
-  {name:"Chacarita Esports", abbr:"CEP", gp:19, w:7, d:8, l:4, gf:40, gc:25, gd:15, pts:29, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/471a0d9ab3e744a788c3ab941c8d7787_thumb.png"},
-  {name:"Aesma Gaming", abbr:"AEG", gp:19, w:8, d:5, l:6, gf:24, gc:25, gd:-1, pts:29, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/daa20413dcbfc518c90db1661a727aaf_thumb.png"},
-  {name:"FCO Kannabiense", abbr:"FCO", gp:19, w:8, d:4, l:7, gf:24, gc:25, gd:-1, pts:28, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/1cab9a840028164e12748c777b73783c_thumb.png"},
-  {name:"Comunicaciones", abbr:"CCC", gp:19, w:6, d:5, l:8, gf:27, gc:34, gd:-7, pts:23, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/2b40094d80de05b2f6d75e62541464f9_thumb.png"},
-  {name:"Belgrano Esports", abbr:"CBE", gp:19, w:6, d:5, l:8, gf:20, gc:35, gd:-15, pts:23, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/238af9152db6292d0572d0c24512bcf7_thumb.png"},
-  {name:"InfinitX", abbr:"INF", gp:19, w:6, d:4, l:9, gf:27, gc:27, gd:0, pts:22, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/fb3abd33372047f8f95ffdf1b85c9440_thumb.png"},
-  {name:"Talleres Esports", abbr:"CAT", gp:19, w:4, d:7, l:8, gf:23, gc:24, gd:-1, pts:19, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/5adcfb724faca2bf9f66296f4af84ed7_thumb.png"},
-  {name:"Nueva Chicago eSports", abbr:"NCH", gp:19, w:4, d:4, l:11, gf:22, gc:29, gd:-7, pts:16, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/633176c7c630787658d1ed70a4ffba42_thumb.png"},
-  {name:"Escuela Vieja", abbr:"ESC", gp:19, w:3, d:2, l:14, gf:18, gc:52, gd:-34, pts:11, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/8d89f72e10e4e729733e96fd3fc62b49_thumb.png"},
-  {name:"Monoidales", abbr:"MON", gp:19, w:2, d:3, l:14, gf:12, gc:33, gd:-21, pts:9, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/3524f24b6b3b3a5e0f87082eb2960712_thumb.png"},
-  {name:"TOP Secret", abbr:"TOP", gp:19, w:1, d:2, l:16, gf:24, gc:52, gd:-28, pts:5, us:true, logo:"https://www.virtualpronetwork.com/api/media/images/teamlogos/a2a3f8adaad49ef85faa99771d647716_thumb.png"},
+  {name:"San Jorge de Tucuman", abbr:"SJT", gp:19, w:13, d:2, l:4, gf:39, gc:20, gd:19, pts:41, logo:"https://media.virtualpronetwork.com/teamlogos/3ad24487b1acdb570648de7e1b74b1c4_thumb.png"},
+  {name:"CAI Esports", abbr:"CAI", gp:19, w:12, d:3, l:4, gf:41, gc:28, gd:13, pts:39, logo:"https://media.virtualpronetwork.com/teamlogos/e233240f06fe484dce79857afbc77b4e_thumb.png"},
+  {name:"San Lorenzo Esports", abbr:"SLO", gp:19, w:11, d:4, l:4, gf:28, gc:11, gd:17, pts:37, logo:"https://media.virtualpronetwork.com/teamlogos/445461dd7198b181ee324a134b1a3507_thumb.png"},
+  {name:"Hacha eSports", abbr:"HES", gp:19, w:12, d:1, l:6, gf:34, gc:31, gd:3, pts:37, logo:"https://media.virtualpronetwork.com/teamlogos/9546a732f0ed2863ffc14243a88070ac_thumb.png"},
+  {name:"Real Black", abbr:"RBK", gp:19, w:11, d:2, l:6, gf:47, gc:31, gd:16, pts:35, logo:"https://media.virtualpronetwork.com/teamlogos/3fe27386523e81ebdbf8ad260ac036ee_thumb.png"},
+  {name:"BNA San Jorge", abbr:"BNA", gp:19, w:10, d:3, l:6, gf:35, gc:21, gd:14, pts:33, logo:"https://media.virtualpronetwork.com/teamlogos/3ad24487b1acdb570648de7e1b74b1c4_thumb.png"},
+  {name:"Bugadores Do Elite", abbr:"BDE", gp:19, w:9, d:6, l:4, gf:21, gc:9, gd:12, pts:33, logo:"https://media.virtualpronetwork.com/teamlogos/091659a8c81c8960e635f606b7222c28_thumb.png"},
+  {name:"Estudiantes LP", abbr:"EST", gp:19, w:9, d:5, l:5, gf:32, gc:24, gd:8, pts:32, logo:"https://media.virtualpronetwork.com/teamlogos/0dfd7138f334c4a2f929db6f8308944c_thumb.png"},
+  {name:"Instituto Esports", abbr:"IAC", gp:19, w:9, d:3, l:7, gf:34, gc:36, gd:-2, pts:30, logo:"https://media.virtualpronetwork.com/teamlogos/cb78feee2f66e4a92f6951688c6f9c20_thumb.png"},
+  {name:"Chacarita Esports", abbr:"CEP", gp:19, w:7, d:8, l:4, gf:40, gc:25, gd:15, pts:29, logo:"https://media.virtualpronetwork.com/teamlogos/aefeb9bb5ab34f638455ca74334a5b55_thumb.png"},
+  {name:"Aesma Gaming", abbr:"AEG", gp:19, w:8, d:5, l:6, gf:24, gc:25, gd:-1, pts:29, logo:"https://media.virtualpronetwork.com/teamlogos/daa20413dcbfc518c90db1661a727aaf_thumb.png"},
+  {name:"FCO Kannabiense", abbr:"FCO", gp:19, w:8, d:4, l:7, gf:24, gc:25, gd:-1, pts:28, logo:"https://media.virtualpronetwork.com/teamlogos/1cab9a840028164e12748c777b73783c_thumb.png"},
+  {name:"Comunicaciones", abbr:"CCC", gp:19, w:6, d:5, l:8, gf:27, gc:34, gd:-7, pts:23, logo:"https://media.virtualpronetwork.com/teamlogos/2b40094d80de05b2f6d75e62541464f9_thumb.png"},
+  {name:"Belgrano Esports", abbr:"CBE", gp:19, w:6, d:5, l:8, gf:20, gc:35, gd:-15, pts:23, logo:"https://media.virtualpronetwork.com/teamlogos/238af9152db6292d0572d0c24512bcf7_thumb.png"},
+  {name:"InfinitX", abbr:"INF", gp:19, w:6, d:4, l:9, gf:27, gc:27, gd:0, pts:22, logo:"https://media.virtualpronetwork.com/teamlogos/fb3abd33372047f8f95ffdf1b85c9440_thumb.png"},
+  {name:"Talleres Esports", abbr:"CAT", gp:19, w:4, d:7, l:8, gf:23, gc:24, gd:-1, pts:19, logo:"https://media.virtualpronetwork.com/teamlogos/5adcfb724faca2bf9f66296f4af84ed7_thumb.png"},
+  {name:"Nueva Chicago eSports", abbr:"NCH", gp:19, w:4, d:4, l:11, gf:22, gc:29, gd:-7, pts:16, logo:"https://media.virtualpronetwork.com/teamlogos/633176c7c630787658d1ed70a4ffba42_thumb.png"},
+  {name:"Escuela Vieja", abbr:"ESC", gp:19, w:3, d:2, l:14, gf:18, gc:52, gd:-34, pts:11, logo:"https://media.virtualpronetwork.com/teamlogos/8d89f72e10e4e729733e96fd3fc62b49_thumb.png"},
+  {name:"Monoidales", abbr:"MON", gp:19, w:2, d:3, l:14, gf:12, gc:33, gd:-21, pts:9, logo:"https://media.virtualpronetwork.com/teamlogos/3524f24b6b3b3a5e0f87082eb2960712_thumb.png"},
+  {name:"TOP Secret", abbr:"TOP", gp:19, w:1, d:2, l:16, gf:24, gc:52, gd:-28, pts:5, us:true, logo:"https://media.virtualpronetwork.com/teamlogos/620f22701badec31d4a20f716e317b67_thumb.png"},
 ];
 
 const E11_DATA = [
@@ -785,7 +786,7 @@ function renderTable(tableId, data, accentColor, zonas = []) {
     const rowClass = t.us ? 'highlight' : '';
     const logo = t.us ? OUR_LOGO : t.logo;
     const logoHtml = logo
-      ? `<img class="td-logo${t.us ? ' us' : ''}" src="${logo}" alt="${t.abbr}" onerror="this.style.display='none'">`
+      ? `<img class="td-logo${t.us ? ' us' : ''}" src="${logo}" alt="${t.abbr}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'td-logo td-logo-abbr',textContent:this.alt}))">`
       : `<div class="td-logo" style="display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:.65rem;font-weight:900;color:#888">${t.abbr}</div>`;
 
     const tr = document.createElement('tr');

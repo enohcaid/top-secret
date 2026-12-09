@@ -10,7 +10,8 @@ import path from 'path';
 import { generateImage, deleteChatById, currentChatId } from './generate-image-chatgpt.mjs';
 
 const OUT = path.resolve('logos/duos');
-const R = k => path.resolve(`Renders/${k}/Frente4.png`);
+const R = (k, kit2) => path.resolve(`Renders/${k}/Frente4${kit2 ? '-k2' : ''}.png`);
+const KIT2 = 'el KIT SECUNDARIO de los renders adjuntos — camiseta AZUL FRANCIA con cuello polo, textura tono sobre tono, vivos amarillos finos en hombros y costados, swoosh de Nike AMARILLO y escudo dorado del club en el pecho; short azul francia con vivo amarillo; medias BLANCAS con banda azul. Nada de "CHELSEA" ni leones: el único escudo es el del club.';
 
 const KIT1 = 'el kit de los renders adjuntos — camiseta NEGRA con ribetes dorados ornamentales en cuello y mangas, vivos dorados a los costados, swoosh de Nike dorado y escudo dorado del club (espía con sombrero) en el pecho, short negro con el escudo dorado en una pierna, medias negras con banda dorada.';
 // Reglas del short (Juan, 2026-12-08): sin bolsillos, número en la pierna IZQUIERDA del jugador.
@@ -33,18 +34,31 @@ const DUOS = [
     who: 'Ivan_Cabj_La12 (#12, ARQUERO: piel oscura, trenzas largas azul oscuro recogidas, barba corta canosa, sin anteojos) y Huber236 (#8, pelo oscuro peinado hacia arriba, barba prolija, cejas marcadas)',
     kit: `Ivan_Cabj_La12 lleva el kit de ARQUERO de su render — camiseta naranja con ondas amarillas, short y medias rojas, swoosh de Nike blanco y escudo BLANCO del club en el pecho, guantes de arquero puestos. Huber236 lleva ${KIT1}`,
     scene: 'Ivan de pie sosteniendo una pelota con ambas manos a la altura del pecho; Huber a su lado, un paso adelante y girado tres cuartos, con los brazos cruzados. Los dos mirando a cámara.' },
+  // Kit 2 con los modelos de frente azules (Renders/<gk>/Frente4-k2.png): reemplaza a la de los laterales que se fueron.
+  { slug: 'duo-t5-k2', players: ['Juan_Martinez4', 'Guiidow'], kit2: true,
+    who: 'Juan_Martinez4 (#6, pelo castaño claro, barba) y Guiidow (#20, cresta/mohicano corto oscuro con los costados rapados, piel trigueña, perilla)',
+    kit: KIT2,
+    scene: 'Uno sentado de costado sobre una pelota y el otro de pie apoyando la mano en su hombro, los dos mirando a cámara.' },
+  // Foto de "El club" (home) y portada de nosotros.html: el plantel T5 saliendo del túnel. HORIZONTAL.
+  { slug: 'manada-t5', players: ['Juan_Martinez4', 'Guiidow', 'RS32-DaniStone', 'fedeavv9', 'Cabers14', 'rivarola90', 'Huber236', 'Ivan_Cabj_La12'],
+    who: 'en el orden de los renders adjuntos: 1) Juan_Martinez4 #6 (pelo castaño claro, barba), 2) Guiidow #20 (cresta corta oscura, costados rapados, perilla), 3) RS32-DaniStone #13 (pelo violeta con rulos), 4) fedeavv9 #9 (pelo rubio platinado corto, brazos y cuello tatuados), 5) Cabers14 #5 (rasgos del este asiático, pelo negro corto lacio), 6) rivarola90 #2 (piel oscura, pelo largo gris plateado con vincha negra), 7) Huber236 #8 (pelo oscuro peinado hacia arriba, barba prolija), 8) Ivan_Cabj_La12 #12 ARQUERO (piel oscura, trenzas largas azul oscuro, barba canosa)',
+    kit: `los siete jugadores de campo llevan ${KIT1} Ivan_Cabj_La12 lleva el kit de ARQUERO de su render (naranja con ondas amarillas, short y medias rojas, escudo BLANCO, guantes).`,
+    horizontal: true,
+    scene: 'Los ocho caminan saliendo de un túnel de estadio oscuro hacia la cancha, con luces cálidas al fondo y un poco de humo en el piso. Formación SUELTA y natural, a distintas profundidades, NADA de fila ni de soldados: Juan_Martinez4 y Guiidow adelante, el resto escalonado detrás. Mirada al frente, paso firme. Cuerpo entero.' },
 ];
 
 function prompt(d) {
   return `Sos fotógrafo de campañas de moda deportiva. Necesito una foto de campaña de Top Secret FC (club argentino de EA Sports FC Clubs Pro) para la portada de la web de la Temporada 5.
 
-JUGADORES: ${d.who}. Te adjunto el render oficial de cada jugador: copiá exactamente sus caras, pelo, barba, tatuajes, tono de piel, contextura y accesorios. Son exactamente ${d.players.length} personas, ni una más.
+JUGADORES (${d.players.length}): ${d.who}. Te adjunto el render oficial de cada jugador: copiá exactamente sus caras, pelo, barba, tatuajes, tono de piel, contextura y accesorios. Son exactamente ${d.players.length} personas, ni una más.
 
 UNIFORME: ${d.kit} No cambies nada del kit. Sin sponsor en el pecho. ${SHORT}
 
-ESCENA: estilo editorial de campaña de moda. ${d.scene} Encuadre vertical de los muslos hacia arriba, cámara levemente contrapicada. Fondo de estudio liso NEGRO / gris muy oscuro (#0B0A07) con una luz lateral cálida suave que recorta las siluetas — el fondo tiene que fundirse con una web de fondo negro, sin objetos, sin texto, sin logos extra, sin marcas de agua.
+${d.horizontal ? `ESCENA: ${d.scene} Sin texto, sin logos extra, sin marcas de agua.
 
-FORMATO: vertical 1024x1536, fotorrealista, iluminación de estudio de alta gama, grano fino.
+FORMATO: HORIZONTAL 1536x1024, fotorrealista, cinematográfico, grano fino.` : `ESCENA: estilo editorial de campaña de moda. ${d.scene} Encuadre vertical de los muslos hacia arriba, cámara levemente contrapicada. Fondo de estudio liso NEGRO / gris muy oscuro (#0B0A07) con una luz lateral cálida suave que recorta las siluetas — el fondo tiene que fundirse con una web de fondo negro, sin objetos, sin texto, sin logos extra, sin marcas de agua.
+
+FORMATO: vertical 1024x1536, fotorrealista, iluminación de estudio de alta gama, grano fino.`}
 
 Generá la imagen ahora.`;
 }
@@ -58,8 +72,8 @@ const results = [];
 for (const d of DUOS.filter(x => !only || only.includes(x.slug))) {
   const dest = path.join(OUT, `${d.slug}.png`);
   if (fs.existsSync(dest) && process.env.FORCE !== '1') { results.push(`= ${d.slug} (ya estaba)`); continue; }
-  const attachments = d.players.map(R).filter(f => fs.existsSync(f));
-  if (attachments.length !== d.players.length) { results.push(`FALTA ${d.slug}: sin Frente4 de ${d.players.filter(k => !fs.existsSync(R(k))).join(', ')}`); continue; }
+  const attachments = d.players.map(k => R(k, d.kit2)).filter(f => fs.existsSync(f));
+  if (attachments.length !== d.players.length) { results.push(`FALTA ${d.slug}: sin render de ${d.players.filter(k => !fs.existsSync(R(k, d.kit2))).join(', ')}`); continue; }
   let ok = false;
   for (let attempt = 1; attempt <= 2 && !ok; attempt++) {
     console.log(`\n==== ${d.slug} (intento ${attempt}) ====`);

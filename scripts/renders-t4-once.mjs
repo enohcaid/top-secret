@@ -36,6 +36,9 @@ const PLAYERS = [
   // recortada de ese render y, como referencia del kit, el Frente4 aprobado de un compañero.
   { key: 'fedeavv9',         num: 9, idRefs: [path.join(SRC_DIR, 'fedeavv9 - cara.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
     lookNote: 'La imagen es SOLO su cara (recorte de su render anterior): pelo corto rubio platinado, barba candado corta, piel trigueña, cuello tatuado. Además tiene los DOS brazos cubiertos de tatuajes y una muñequera blanca en la muñeca derecha. El segundo render adjunto es de un COMPAÑERO (otra persona): de él copiá SOLO el uniforme completo, nunca la cara.' },
+  // Alta T5 (2026-12-09): lateral derecho, #4. Carta y cuerpo recortados de la captura que mandó Juan.
+  { key: 'menardi__14',      num: 4, idRefs: [...t4('menardi__14', true), path.join(SRC_DIR, 'menardi__14 - cara.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
+    lookNote: 'Pelo negro corto con los costados rapados, barba negra tupida y prolija, piel trigueña, contextura atlética. En la carta lleva otro uniforme (negro de otro club): IGNORALO. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
   { key: 'Ivan_Cabj_La12',   num: 12, gk: true, idRefs: [path.join(SRC_DIR, 'Ivan_Cabj_La12-v2 - carta.png')],
     lookNote: 'Look NUEVO (reemplaza por completo al anterior): piel oscura, trenzas/rastas largas AZUL oscuro recogidas hacia atrás, barba corta canosa (blanca/gris), SIN anteojos, SIN tatuajes visibles en los brazos.' },
   { key: 'rivarola90',       num: 2  },

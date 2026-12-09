@@ -59,9 +59,10 @@ const ROSTER_T5 = [
   {key:'Cabers14',         pos:'DEF', posn:'Defensa central', num:'5',  nvl:'—', arq:'—', build:'—', stats:[], total:0, photo:true, plataforma:'xbox', conv:{n:3, pos:'DFC'}},
   {key:'Huber236',         pos:'LAT', posn:'Lateral',         num:'8',  nvl:'—', arq:'—', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:4, pos:'LD'}},
   {key:'Guiidow',          pos:'LAT', posn:'Lateral',         num:'20', nvl:'—', arq:'—', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:5, pos:'LD'}},
-  {key:'Juan_Martinez4',   pos:'MED', posn:'Mediocampista',   num:'6',  nvl:'—', arq:'—', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:6, pos:'MCD'}},
-  {key:'RS32-DaniStone',   pos:'MED', posn:'Mediocampista',   num:'13', nvl:'—', arq:'—', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:7, pos:'MCI'}},
-  {key:'fedeavv9',         pos:'DEL', posn:'Delantero',       num:'9',  nvl:'—', arq:'—', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:8, pos:'DC'}},
+  {key:'menardi__14',      pos:'LAT', posn:'Lateral',         num:'4',  nvl:'—', arq:'BOSS', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:6, pos:'LD'}},
+  {key:'Juan_Martinez4',   pos:'MED', posn:'Mediocampista',   num:'6',  nvl:'—', arq:'—', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:7, pos:'MCD'}},
+  {key:'RS32-DaniStone',   pos:'MED', posn:'Mediocampista',   num:'13', nvl:'—', arq:'—', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:8, pos:'MCI'}},
+  {key:'fedeavv9',         pos:'DEL', posn:'Delantero',       num:'9',  nvl:'—', arq:'—', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:9, pos:'DC'}},
 ];
 
 const paraConvocatoria = () => ROSTER_T5.filter(p => p.conv).sort((a, b) => a.conv.n - b.conv.n)

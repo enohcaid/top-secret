@@ -1,7 +1,7 @@
 // Portada: noticias, plantel, competencias y redes. Módulo cargado por index.html.
 import { SEED_MATCHES } from './seed_matches.js';
 import { generateMatchNews } from './auto-noticias.js';
-import './plantel-datos.js?v=2';
+import './plantel-datos.js?v=3';
 import { ROSTER_T4, ROSTER_T5 } from './roster.js';
 
 const WORKER     = 'https://top-secret-proxy.juan-c-m-1985.workers.dev';
@@ -155,7 +155,7 @@ const PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="
 const webp = url => /\/media\/.+\.(png|jpe?g)(\?.*)?$/i.test(url || '') ? url.replace(/\.(png|jpe?g)(\?|$)/i, '.webp$2') : url;
 
 function newsMedia(n) {
-  if (n.image) return `<img src="${webp(n.image)}" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${n.image}'}">`;
+  if (n.image) return `<img src="${webp(n.image)}" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${n.image}'}else if(this.dataset.f==='1'){this.dataset.f=2;this.src='${mediaUrl('logos/rebrand/clean-white.webp')}';this.style.objectFit='contain';this.style.padding='18%';this.style.opacity='.35'}">`;
   if (n.videoId && n.videoProvider !== 'tiktok') return `<img src="https://i.ytimg.com/vi/${n.videoId}/hqdefault.jpg" alt="" loading="lazy">`;
   return `<div class="news-fallback"><img src="${mediaUrl('logos/rebrand/clean-white.webp')}" alt=""></div>`;
 }

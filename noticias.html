@@ -1055,8 +1055,10 @@ function findNews(id) {
 function webp(url) {
   return /\/media\/.+\.(png|jpe?g)(\?.*)?$/i.test(url || '') ? url.replace(/\.(png|jpe?g)(\?|$)/i, '.webp$2') : url;
 }
+// Si tampoco está el original (ej. imagen diaria que nunca se generó), escudo del club en vez de una foto rota.
+const CREST_FALLBACK = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/rebrand/clean-white.webp';
 function webpFallback(url) {
-  return `if(!this.dataset.f&&this.src!=='${url}'){this.dataset.f=1;this.src='${url}';return;}`;
+  return `if(!this.dataset.f&&this.src!=='${url}'){this.dataset.f=1;this.src='${url}';return;}if(this.dataset.f!=='2'){this.dataset.f='2';this.src=CREST_FALLBACK;this.style.objectFit='contain';this.style.padding='18%';this.style.opacity='.35';return;}`;
 }
 
 function expId(n) {

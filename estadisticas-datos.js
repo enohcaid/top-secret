@@ -1,7 +1,7 @@
 // Cálculos de estadisticas.html: temporadas, competencias, agregados de equipo y jugadores, líderes.
 // Funciones puras sobre SEED_MATCHES + roster.js (sin DOM), para poder verificarlas desde Node.
 import { SEED_MATCHES } from './seed_matches.js';
-import './plantel-datos.js?v=2';
+import './plantel-datos.js?v=3';
 import { ROSTER_T3, ROSTER_T4, ROSTER_T5 } from './roster.js';
 import { ESCUDOS } from './estadisticas-escudos.js?v=7';
 
