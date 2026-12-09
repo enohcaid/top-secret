@@ -1,0 +1,23 @@
+---
+name: project-t5
+description: Temporada 5 — éxodo del 2026-12-09 (se fueron 11 del plantel T4), plantel ROSTER_T5, cortes provisorios y qué falta
+metadata:
+  type: project
+---
+
+**Éxodo del 2026-12-09** (grupo de WhatsApp "Top Secret FC", leído con `node scripts/wa-grupo.mjs "top secret" --textos`, vía el puente del consultorio):
+- Se fueron: nikileo527, Lil_Dekuroko, endiabladorojo66, pepolemmo2710, Elianja20, NicoBJ_96, davidelapaternal, Lautavester7 y adri_cai ("dejo mi lugar"). Juan sacó del grupo a Alexisraies23 y Ciprimancini32.
+- Ivan_Cabj_La12 se fue y Juan lo volvió a agregar: sigue (único arquero).
+- Quedan: Ivan_Cabj_La12, rivarola90, Cabers14, Huber236, Guiidow, Juan_Martinez4, RS32-DaniStone.
+- Entraron: "Fede Avellaneda" = **fedeavv9** (vuelve; jugó T3 de DC, #9) y **"Menardi"** (gamertag sin confirmar: no se cargó).
+
+**Sitio:**
+- `ROSTER_T5` en `plantel-datos.js` es el plantel actual (convocatoria, home, nosotros, pizarra, scripts). `ROSTER_T4` queda como historial de la T4 (estadísticas y pestaña T4 de plantilla). Firestore `plantel/activo` quedó con `jugadores` y `numeros` vacíos.
+- **Cortes PROVISORIOS:** `T5_CUTOFF = '2026-12-08'` (último partido de la T4: 7/12) en `estadisticas-datos.js`, `index-home.js`, `plantilla.html`, `calendario.html`; `T5_DESDE = '2026-12-09'` en `scripts/stream/datos-vivo.mjs`. Cuando se sepa el arranque real, cambiarlos todos (día anterior al primer partido).
+- Mientras la T5 no tenga partidos, la home y estadísticas siguen mostrando la T4. Plantilla abre en la pestaña T5 (grilla del plantel actual); la foto grupal con expedientes queda en la pestaña T4. En el calendario (grilla por meses) la T5 arranca en enero: un partido T5 de diciembre se ve en el mes de la T4.
+- Kit: se sigue con el de la T4 (negro y dorado) hasta que haya uno nuevo; los T5 usan sus renders `*4.png`.
+
+**Pendiente:**
+- Gamertag de Menardi → alta en `ROSTER_T5` con su `conv`, renders y foto en la portada.
+- `PLAYER_TRAITS` en `scripts/generate-image-chatgpt.mjs` (noticia diaria) sigue con los que se fueron: ese archivo tenía cambios sin commitear de otra sesión.
+- Fotos editoriales con jugadores que se fueron: encabezados de páginas internas (`PAGE_ART` en `layout.js`, `logos/duos/`), `nosotros.html`, la foto grupal de estadísticas y el escenario de plantilla (T4).

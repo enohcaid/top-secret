@@ -7,14 +7,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Top Secret FC">
 <meta property="og:title" content="El Plantel · Top Secret FC">
-<meta property="og:description" content="Los jugadores de Top Secret FC en la Temporada 4.">
+<meta property="og:description" content="Los jugadores de Top Secret FC en la Temporada 5.">
 <meta property="og:url" content="https://topsecret.ar/plantilla.html">
 <meta property="og:image" content="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/og/og-plantel-v3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="El Plantel · Top Secret FC">
-<meta name="twitter:description" content="Los jugadores de Top Secret FC en la Temporada 4.">
+<meta name="twitter:description" content="Los jugadores de Top Secret FC en la Temporada 5.">
 <meta name="twitter:image" content="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/og/og-plantel-v3.jpg">
 <link rel="icon" type="image/png" href="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/rebrand/favicon-64.png">
 <link rel="apple-touch-icon" href="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/rebrand/favicon-180.png">
@@ -556,7 +556,7 @@ body.season-4 .page-header{display:none;}
 <!-- TOPBAR -->
 <!-- PAGE HEADER -->
 <div class="page-header">
-  <div class="ph-eyebrow" id="ph-eyebrow">Temporada 4 · 2026</div>
+  <div class="ph-eyebrow" id="ph-eyebrow">Temporada 5 · 2026</div>
   <h1 class="ph-title">El <span>Plantel</span></h1>
   <p class="ph-sub">Top Secret Football Club</p>
 </div>
@@ -579,7 +579,8 @@ body.season-4 .page-header{display:none;}
   <button class="season-pill" onclick="switchSeason(1, this)">T1 · 2026</button>
   <button class="season-pill" onclick="switchSeason(2, this)">T2 · 2026 <span style="font-size:.6rem;padding:1px 5px;border-radius:3px;margin-left:4px;font-weight:800;background:rgba(255,255,255,.1);color:var(--muted);">FINALIZADA</span></button>
   <button class="season-pill" onclick="switchSeason(3, this)">T3 · 2026 <span style="font-size:.6rem;padding:1px 5px;border-radius:3px;margin-left:4px;font-weight:800;background:rgba(255,255,255,.1);color:var(--muted);">FINALIZADA</span></button>
-  <button class="season-pill active" onclick="switchSeason(4, this)">T4 · 2026</button>
+  <button class="season-pill" onclick="switchSeason(4, this)">T4 · 2026 <span style="font-size:.6rem;padding:1px 5px;border-radius:3px;margin-left:4px;font-weight:800;background:rgba(255,255,255,.1);color:var(--muted);">FINALIZADA</span></button>
+  <button class="season-pill active" onclick="switchSeason(5, this)">T5 · 2026</button>
 </div>
 
 <!-- T1 CONTENT -->
@@ -632,6 +633,19 @@ body.season-4 .page-header{display:none;}
     <button class="pfbtn" onclick="filterPos4('DEL', this)">DEL</button>
   </div>
   <div class="squad-grid" id="squadGrid4"></div>
+</div>
+
+<!-- T5 CONTENT (plantel actual; la foto grupal con expedientes es la de la T4) -->
+<div id="t5-content" style="display:none">
+  <div class="pos-filter" id="pos-filter-t5">
+    <button class="pfbtn active" onclick="filterPos5('all', this)">Todos</button>
+    <button class="pfbtn" onclick="filterPos5('POR', this)">POR</button>
+    <button class="pfbtn" onclick="filterPos5('DEF', this)">DEF</button>
+    <button class="pfbtn" onclick="filterPos5('LAT', this)">LAT</button>
+    <button class="pfbtn" onclick="filterPos5('MED', this)">MED</button>
+    <button class="pfbtn" onclick="filterPos5('DEL', this)">DEL</button>
+  </div>
+  <div class="squad-grid" id="squadGrid5"></div>
 </div>
 
 <!-- BACKDROP -->
@@ -730,13 +744,13 @@ body.season-4 .page-header{display:none;}
 
 <!-- FOOTER -->
 <footer>
-  <span>Top Secret FC</span> · Temporada 4 · 2026
+  <span>Top Secret FC</span> · Temporada 5 · 2026
 </footer>
 
 <script type="module">
 import { SEED_MATCHES } from './seed_matches.js';
 import './plantel-datos.js?v=2';
-import { ROSTER_T3, ROSTER_T4 } from './roster.js';
+import { ROSTER_T3, ROSTER_T4, ROSTER_T5 } from './roster.js';
 import { STAGE_T4, STAGE_IMG } from './plantel-t4-stage.js?v=bkfysi';
 
 /* ─── ROSTER ─── */
@@ -842,7 +856,8 @@ function pose3Path(p)    { return mediaUrl(`Renders/${renderFolder(p)}/Pose3.png
 // Render de la temporada `season` y, si falta, los de temporadas anteriores.
 function renderChain(p, kind, season) {
   const out = [];
-  for (let s = season; s >= 1; s--) out.push(mediaUrl(`Renders/${renderFolder(p)}/${kind}${s === 1 ? '' : s}.png`));
+  // La T5 usa los renders del kit T4 (no hay Brazos5/Frente5).
+  for (let s = Math.min(season, 4); s >= 1; s--) out.push(mediaUrl(`Renders/${renderFolder(p)}/${kind}${s === 1 ? '' : s}.png`));
   return out;
 }
 function svgPath(p)      { return mediaUrl(`Renders/${p.key}.svg`); }
@@ -900,12 +915,15 @@ const T2_CUTOFF    = '2026-04-30';
 const T2_END       = '2026-06-17'; // fin de T2 (no confundir con el arranque de T3 — entre medio quedo la pretemporada VPUG, no cuenta para ninguna)
 const T3_CUTOFF    = '2026-08-02'; // arranque real de la T3 (VPN/11x11)
 const T2_MATCHES   = SEED_MATCHES.filter(m => m.date && m.date > T2_CUTOFF && m.date <= T2_END);
-const T4_CUTOFF    = '2026-09-28'; // T4 aún sin fecha de arranque: todo partido posterior cuenta como T4
+const T4_CUTOFF    = '2026-09-28'; // arranque de la T4 (con su pretemporada)
+const T5_CUTOFF    = '2026-12-08'; // PROVISORIO: último partido de la T4 el 7/12; cambiar por el día anterior al arranque real
 const T3_MATCHES   = SEED_MATCHES.filter(m => m.date && m.date > T3_CUTOFF && m.date <= T4_CUTOFF);
-const T4_MATCHES   = SEED_MATCHES.filter(m => m.date && m.date > T4_CUTOFF);
+const T4_MATCHES   = SEED_MATCHES.filter(m => m.date && m.date > T4_CUTOFF && m.date <= T5_CUTOFF);
+const T5_MATCHES   = SEED_MATCHES.filter(m => m.date && m.date > T5_CUTOFF);
 const ROSTER_T2_KEYS = ROSTER_T2.map(r => r.key);
 const ROSTER_T3_KEYS = ROSTER_T3.map(r => r.key);
 const ROSTER_T4_KEYS = ROSTER_T4.map(r => r.key);
+const ROSTER_T5_KEYS = ROSTER_T5.map(r => r.key);
 
 const allStats     = computePlayerStats(SEED_MATCHES);
 const allRankings  = computeRankings(allStats, ROSTER_KEYS);
@@ -915,8 +933,10 @@ const t3Stats      = computePlayerStats(T3_MATCHES);
 const t3Rankings   = computeRankings(t3Stats, ROSTER_T3_KEYS);
 const t4Stats      = computePlayerStats(T4_MATCHES);
 const t4Rankings   = computeRankings(t4Stats, ROSTER_T4_KEYS);
-const STATS_BY_SEASON    = {1: allStats, 2: t2Stats, 3: t3Stats, 4: t4Stats};
-const RANKINGS_BY_SEASON = {1: allRankings, 2: t2Rankings, 3: t3Rankings, 4: t4Rankings};
+const t5Stats      = computePlayerStats(T5_MATCHES);
+const t5Rankings   = computeRankings(t5Stats, ROSTER_T5_KEYS);
+const STATS_BY_SEASON    = {1: allStats, 2: t2Stats, 3: t3Stats, 4: t4Stats, 5: t5Stats};
+const RANKINGS_BY_SEASON = {1: allRankings, 2: t2Rankings, 3: t3Rankings, 4: t4Rankings, 5: t5Rankings};
 
 /* ─── STATE ─── */
 let currentFilter = 'all';
@@ -1029,7 +1049,8 @@ function switchSeason(n, btn) {
   const t2 = document.getElementById('t2-content');
   const t3 = document.getElementById('t3-content');
   const t4 = document.getElementById('t4-content');
-  t1.style.display = 'none'; t2.style.display = 'none'; t3.style.display = 'none'; t4.style.display = 'none';
+  const t5 = document.getElementById('t5-content');
+  t1.style.display = 'none'; t2.style.display = 'none'; t3.style.display = 'none'; t4.style.display = 'none'; t5.style.display = 'none';
   closePanel(false);
   _currentSeason = n;
   const eyebrow = document.getElementById('ph-eyebrow');
@@ -1043,7 +1064,8 @@ function rerenderSeason() {
   if (n === 1) { document.getElementById('t1-content').style.display = ''; renderGrid(currentFilter); }
   else if (n === 2) { document.getElementById('t2-content').style.display = 'block'; renderGrid2(currentFilter2); }
   else if (n === 3) { document.getElementById('t3-content').style.display = 'block'; renderGrid3(currentFilter3); }
-  else { document.getElementById('t4-content').style.display = 'block'; renderGrid4(currentFilter4); }
+  else if (n === 4) { document.getElementById('t4-content').style.display = 'block'; renderGrid4(currentFilter4); }
+  else { document.getElementById('t5-content').style.display = 'block'; renderGrid5(currentFilter5); }
 }
 window.switchSeason = switchSeason;
 
@@ -1116,6 +1138,23 @@ function filterPos4(pos, btn) {
 }
 window.filterPos4 = filterPos4;
 
+/* ─── T5 GRID (plantel actual) ─── */
+let currentFilter5 = 'all';
+function renderGrid5(filter) {
+  currentFilter5 = filter;
+  const grid = document.getElementById('squadGrid5');
+  grid.innerHTML = '';
+  ROSTER_T5.filter(p => filter === 'all' || p.pos === filter).forEach(p => grid.appendChild(buildCard(p, 5)));
+  gsap.from(grid.querySelectorAll('.player-card'), { opacity: 0, y: 28, duration: 0.45, stagger: 0.045, ease: 'power2.out' });
+}
+function filterPos5(pos, btn) {
+  document.querySelectorAll('#pos-filter-t5 .pfbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (document.getElementById('player-panel').style.display === 'flex') closePanel(false);
+  renderGrid5(pos);
+}
+window.filterPos5 = filterPos5;
+
 /* ─── ESCENARIO T4 ─── */
 function buildStage() {
   const stage = document.getElementById('stage4');
@@ -1168,7 +1207,7 @@ function buildStage() {
 function buildPhotoPicker(p, season, img) {
   const old = document.getElementById('pp-picker');
   if (old) old.remove();
-  if (season !== 4) return;
+  if (season < 4) return;
   const f = renderFolder(p);
   const opts = [
     ['Brazos', `Renders/${f}/Brazos4.png`],
@@ -1209,13 +1248,13 @@ function openPanel(p, card) {
   photoWrap.querySelectorAll('.pp-photo,.pp-photo-placeholder').forEach(el => el.remove());
 
   const season = +card.dataset.season;
-  document.getElementById('player-panel').classList.toggle('s4', season === 4);
+  document.getElementById('player-panel').classList.toggle('s4', season >= 4);
 
   const img = document.createElement('img');
   img.className = 'pp-photo';
   img.alt = p.key;
   buildPhotoPicker(p, season, img);
-  const ppFallbacks = season === 4
+  const ppFallbacks = season >= 4
     ? renderChain(p, 'Brazos', 4)
     : season === 3
     ? [pose3Path(p), brazos3Path(p), brazos2Path(p), brazosPath(p)]
@@ -1238,8 +1277,8 @@ function openPanel(p, card) {
   /* identity */
   /* descarga directa de la imagen de frente cerca, generada con scripts/frente-cerca.mjs (el Worker fuerza la descarga con ?dl=) */
   const dlLink = document.getElementById('pp-dl');
-  dlLink.hidden = season !== 4;
-  if (season === 4) {
+  dlLink.hidden = season < 4;
+  if (season >= 4) {
     dlLink.href = mediaUrl(`Renders/${renderFolder(p)}/Frente4-cerca.png`).replace(/\?v=.*/, '?v=2026-10-30') + `&dl=${encodeURIComponent(p.key + '-frente.png')}`;
     dlLink.setAttribute('download', p.key + '-frente.png');
   }
@@ -1364,10 +1403,12 @@ gsap.to('.season-bar', {opacity:1, y:0, duration:0.4, ease:'power2.out', delay:0
 gsap.to('.pos-filter', {opacity:1, y:0, duration:0.4, ease:'power2.out', delay:0.34});
 
 /* ─── INIT ─── */
-let _currentSeason = 4;
+let _currentSeason = 5;
 buildStage();
-document.body.classList.add('season-4');
-renderGrid4('all');
+document.getElementById('ph-eyebrow').textContent = 'Temporada 5 · 2026';
+document.getElementById('t4-content').style.display = 'none';
+document.getElementById('t5-content').style.display = 'block';
+renderGrid5('all');
 
 /* ─── NUMBER OVERRIDES FROM FIRESTORE ─── */
 (function() {

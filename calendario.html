@@ -905,6 +905,7 @@ body{padding-top:64px;}
     <div class="vista-btns" role="group" aria-label="Vista"><button class="vista-btn active" data-vista="comp" onclick="setVistaCal('comp')">Por competencia</button><button class="vista-btn" data-vista="mes" onclick="setVistaCal('mes')">Por mes</button></div>
     <div class="season-btns">
       <button class="sbtn" id="sbtn-pre" onclick="setGridSeason('pre',this)" style="border-color:rgba(62,207,142,.35);color:var(--vpug);">PRE</button>
+      <button class="sbtn" id="sbtn-t5" onclick="setGridSeason('t5',this)">T5</button>
       <button class="sbtn active" id="sbtn-t4" onclick="setGridSeason('t4',this)">T4</button>
       <button class="sbtn" id="sbtn-t3" onclick="setGridSeason('t3',this)">T3</button>
       <button class="sbtn" id="sbtn-t2" onclick="setGridSeason('t2',this)">T2</button>
@@ -1127,7 +1128,8 @@ let addHomeVal = true;
 // T1/T2/T3/T4 season boundaries
 const T1_CUTOFF  = '2026-04-30';
 const T3_CUTOFF  = '2026-06-30';
-const T4_CUTOFF  = '2026-09-28'; // T4 aún sin fecha de arranque; en la grilla, T4 = de octubre en adelante
+const T4_CUTOFF  = '2026-09-28'; // arranque de la T4 (con su pretemporada)
+const T5_CUTOFF  = '2026-12-08'; // PROVISORIO: último partido de la T4 el 7/12. En la grilla por meses, la T5 = de enero en adelante
 // Admin PIN (change here to customize)
 const ADMIN_PIN  = '8189';
 
@@ -1362,7 +1364,8 @@ function matchSeason(dateStr){
   if (dateStr <= T1_CUTOFF) return 't1';
   if (dateStr <= T3_CUTOFF) return 't2';
   if (dateStr <= T4_CUTOFF) return 't3';
-  return 't4';
+  if (dateStr <= T5_CUTOFF) return 't4';
+  return 't5';
 }
 function shouldHide(dateStr, league){
   const seasonHide = currentSeason !== 'all' && matchSeason(dateStr) !== currentSeason;
@@ -1801,6 +1804,7 @@ function renderTodayCard() {
 
 /* ── SEASON DEFINITIONS ──────────────────────────────────────────────────── */
 const SEASON_RANGES = [
+  { id:'t5', label:'T5 · Temporada 5', color:'#5fbf8a', bg:'rgba(95,191,138,.09)', months:['2027-01','2027-02','2027-03'] },
   { id:'t4', label:'T4 · Temporada 4', color:'#e8c35a', bg:'rgba(232,195,90,.09)', months:['2026-10','2026-11','2026-12'] },
   { id:'t3', label:'T3 · Temporada 3', color:'#4a9eff', bg:'rgba(74,158,255,.09)', months:['2026-07','2026-08','2026-09'] },
   { id:'t2', label:'T2 · Temporada 2', color:'#C9A84C', bg:'rgba(201,168,76,.09)', months:['2026-05','2026-06'] },
@@ -1887,9 +1891,9 @@ function renderNextHero() {
     hero.innerHTML = `<div class="nh-waiting">
       <span class="nh-w-icon">⏳</span>
       <div>
-        <div class="nh-eyebrow" style="color:var(--gold)">Temporada 4 · 2026</div>
+        <div class="nh-eyebrow" style="color:var(--gold)">Temporada 5 · 2026</div>
         <div class="nh-w-title">Sin partidos próximos</div>
-        <div class="nh-w-sub">El fixture de T4 estará disponible cuando se publique el calendario</div>
+        <div class="nh-w-sub">El fixture de la Temporada 5 estará disponible cuando se publique el calendario</div>
       </div>
     </div>`;
     return;
@@ -1978,21 +1982,24 @@ function renderYearGrid() {
   }
 
   // Dynamically extend sections to include any month present in mbd but not hardcoded.
+  const t5Base = new Set();
   const t4Base = new Set(['2026-10']);
   const t3Base = new Set(['2026-07','2026-08','2026-09']);
   const t2Base = new Set(['2026-05','2026-06']);
   const t1Base = new Set(['2026-03','2026-04']);
   Object.keys(mbd).forEach(d => {
     const mk = d.slice(0,7);
-    if (!t4Base.has(mk) && !t3Base.has(mk) && !t2Base.has(mk) && !t1Base.has(mk)) {
-      if (mk > T4_CUTOFF.slice(0,7)) t4Base.add(mk);
+    if (!t5Base.has(mk) && !t4Base.has(mk) && !t3Base.has(mk) && !t2Base.has(mk) && !t1Base.has(mk)) {
+      if (mk > T5_CUTOFF.slice(0,7)) t5Base.add(mk);
+      else if (mk > T4_CUTOFF.slice(0,7)) t4Base.add(mk);
       else if (mk > T3_CUTOFF.slice(0,7)) t3Base.add(mk);
       else if (mk >= '2026-05') t2Base.add(mk);
       else t1Base.add(mk);
     }
   });
   const sections = [
-    { id:'t4', label:'Temporada 4', sub:'En curso', months:[...t4Base].sort(), forceShow:true },
+    { id:'t5', label:'Temporada 5', sub:'En curso', months:[...t5Base].sort(), forceShow:false },
+    { id:'t4', label:'Temporada 4', sub:t5Base.size ? 'Finalizada' : 'Cerrando', months:[...t4Base].sort(), forceShow:true },
     { id:'t3', label:'Temporada 3', sub:'Finalizada',   months:[...t3Base].sort(), forceShow:false },
     { id:'t2', label:'Temporada 2', sub:'Finalizada',   months:[...t2Base].sort(), forceShow:false },
     { id:'t1', label:'Temporada 1', sub:'Finalizada',   months:[...t1Base].sort(), forceShow:false },
@@ -2906,7 +2913,7 @@ fetchVpnBadges(); // async — re-renders hero once VPN team logos are loaded
 </script>
 
 <footer>
-  <span>Top Secret FC</span> · Temporada 4 · 2026
+  <span>Top Secret FC</span> · Temporada 5 · 2026
 </footer>
 <script src="calendario-competencias.js?v=6"></script>
 <script src="calendario-share.js?v=5"></script>

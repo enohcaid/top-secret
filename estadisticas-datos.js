@@ -2,7 +2,7 @@
 // Funciones puras sobre SEED_MATCHES + roster.js (sin DOM), para poder verificarlas desde Node.
 import { SEED_MATCHES } from './seed_matches.js';
 import './plantel-datos.js?v=2';
-import { ROSTER_T3, ROSTER_T4 } from './roster.js';
+import { ROSTER_T3, ROSTER_T4, ROSTER_T5 } from './roster.js';
 import { ESCUDOS } from './estadisticas-escudos.js?v=7';
 
 export const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';
@@ -26,24 +26,31 @@ const T2_CUTOFF = '2026-04-30';
 const T2_END    = '2026-06-17';   // entre T2_END y T3_CUTOFF hubo una pretemporada VPUG que no cuenta
 const T3_CUTOFF = '2026-08-02';
 export const T4_CUTOFF = '2026-09-28';   // T4 arranca con su pretemporada (cuenta como T4)
+// T5: PROVISORIO — último partido de la T4 el 2026-12-07; todo lo posterior al cutoff es T5.
+// Cambiarlo por el día anterior al arranque real cuando se sepa (también en torneos-datos, index-home, plantilla, calendario).
+export const T5_CUTOFF = '2026-12-08';
+const T5_EMPEZO = SEED_MATCHES.some(m => m.date > T5_CUTOFF);
+// Mientras la T5 no tenga partidos, la página sigue mostrando la T4 (no una temporada vacía).
 export const SEASONS = [
   { n: 1, label: 'T1', estado: 'Finalizada' },
   { n: 2, label: 'T2', estado: 'Finalizada' },
   { n: 3, label: 'T3', estado: 'Finalizada' },
-  { n: 4, label: 'T4', estado: 'En curso' },
+  { n: 4, label: 'T4', estado: 'Finalizada' },
+  ...(T5_EMPEZO ? [{ n: 5, label: 'T5', estado: 'En curso' }] : []),
 ];
-export const CURRENT_SEASON = 4;
+export const CURRENT_SEASON = T5_EMPEZO ? 5 : 4;
 
 export function matchesOfSeason(n) {
   const all = SEED_MATCHES.filter(m => m.date);
   const ms = n === 1 ? all.filter(m => m.date <= T2_CUTOFF)
     : n === 2 ? all.filter(m => m.date > T2_CUTOFF && m.date <= T2_END)
     : n === 3 ? all.filter(m => m.date > T3_CUTOFF && m.date <= T4_CUTOFF)
-    : all.filter(m => m.date > T4_CUTOFF);
+    : n === 4 ? all.filter(m => m.date > T4_CUTOFF && m.date <= T5_CUTOFF)
+    : all.filter(m => m.date > T5_CUTOFF);
   return [...ms].sort((a, b) => a.date.localeCompare(b.date));
 }
 export function rosterOf(n) {
-  return (n >= 4 ? ROSTER_T4 : ROSTER_T3).map(p => ({ name: p.key, pos: p.pos, num: p.num, folder: p.folderOverride || p.key }));
+  return (n >= 5 ? ROSTER_T5 : n === 4 ? ROSTER_T4 : ROSTER_T3).map(p => ({ name: p.key, pos: p.pos, num: p.num, folder: p.folderOverride || p.key }));
 }
 export const T4_KEYS = new Set(ROSTER_T4.map(p => p.key));
 

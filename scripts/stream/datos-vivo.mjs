@@ -8,8 +8,12 @@ import { bajarTheShorts } from '../lib/musica.mjs';
 // mismo corte que T4_CUTOFF del sitio) y la PRETEMPORADA es parte de la T4. Los números son siempre de toda la
 // temporada; la etapa solo cambia el nombre: pretemporada hasta el 19/10 y competencia oficial desde el martes 20/10,
 // que arranca con Espacio Gamer.
-const TEMPORADA = { nombre: 'Temporada 4', desde: '2026-09-29' };
+// T5 (2026-12-09): arranque PROVISORIO, el día después del último partido de la T4 (mismo corte que T5_CUTOFF del sitio).
+const T5_DESDE = '2026-12-09';
+const hoyT = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
+const TEMPORADA = hoyT >= T5_DESDE ? { nombre: 'Temporada 5', desde: T5_DESDE } : { nombre: 'Temporada 4', desde: '2026-09-29' };
 const ETAPAS = [
+  { nombre: 'Temporada 5', desde: T5_DESDE },
   { nombre: 'Temporada 4', desde: '2026-10-20' },
   { nombre: 'Temporada 4 · Pretemporada', desde: '2026-09-29', frase: 'la pretemporada' },
 ];

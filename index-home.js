@@ -29,7 +29,7 @@ const ROSTER_POSN = {
   'Woolfyboyzx2':'Portero','Zurdo-_CABJ12':'Defensa','Agubostero7':'Defensa','Buraa07':'Mediocampista',
   'zPibu__':'Lateral','BlackPanther-CG':'Delantero','cansitrGd22_':'Delantero','Lucasmati_akd':'Delantero',
   'pauloco10':'Portero','fedeavv9':'Delantero','Eli_No-SKILL':'Mediocampista',
-  ...Object.fromEntries(ROSTER_T4.map(p => [p.key, p.posn])),
+  ...Object.fromEntries([...ROSTER_T4, ...ROSTER_T5].map(p => [p.key, p.posn])),
 };
 
 function renderChain(key, kind) {
@@ -57,17 +57,18 @@ function fillRender(imgEl, key, kind) {
 document.querySelectorAll('img[data-render]').forEach(img => fillRender(img, img.dataset.render, 'Brazos'));
 
 /* ── TEMPORADA MOSTRADA ── */
-// Hasta el primer partido de T4 el dashboard sigue mostrando T3 (última temporada con datos).
-const T3_CUTOFF = '2026-08-02';
-const T4_CUTOFF = '2026-09-28'; // T4 aún sin fecha de arranque: todo partido posterior cuenta como T4
-const T4_MATCHES = SEED_MATCHES.filter(m => m.date > T4_CUTOFF);
-const SHOW_T4    = T4_MATCHES.length > 0;
-const SEASON_TAG = SHOW_T4 ? 'T4' : 'T3';
+// Hasta el primer partido de la T5 el dashboard sigue mostrando la T4 (última temporada con datos).
+const T4_CUTOFF = '2026-09-28';
+const T5_CUTOFF = '2026-12-08'; // PROVISORIO: último partido de la T4 el 7/12; cambiar por el día anterior al arranque real
+const T5_MATCHES = SEED_MATCHES.filter(m => m.date > T5_CUTOFF);
+const SHOW_T5    = T5_MATCHES.length > 0;
+const SEASON_N   = SHOW_T5 ? 5 : 4;
+const SEASON_TAG = 'T' + SEASON_N;
 const SEASON_LBL = SEASON_TAG + ' 2026';
-const SEASON_MATCHES = SHOW_T4 ? T4_MATCHES : SEED_MATCHES.filter(m => m.date > T3_CUTOFF && m.date <= T4_CUTOFF);
+const SEASON_MATCHES = SHOW_T5 ? T5_MATCHES : SEED_MATCHES.filter(m => m.date > T4_CUTOFF && m.date <= T5_CUTOFF);
 const $ = id => document.getElementById(id);
-$('season-title').textContent = `Temporada ${SHOW_T4 ? 4 : 3} · 2026`;
-$('season-badge').textContent = SHOW_T4 ? 'En curso' : 'Finalizada';
+$('season-title').textContent = `Temporada ${SEASON_N} · 2026`;
+$('season-badge').textContent = SHOW_T5 ? 'En curso' : 'Finalizada';
 $('sq-pj-sub').textContent    = SEASON_TAG;
 $('tops-badge').textContent   = SEASON_LBL;
 

@@ -48,6 +48,7 @@ Non-negotiables:
 - **`convocatoria.html` without `?vista` is the live editor**: never open it from automated tests.
 - A brand-new Firestore collection needs its own rules block. `/media/` is cached a year: new version = new URL or `RENDER_V`.
 - **T4 starts 2026-09-28** (`T4_CUTOFF`; the preseason 29/9–19/10 counts as T4, public name "pretemporada"); official competition since 2026-10-20.
+- **T5 (provisional cutoff 2026-12-08, `T5_CUTOFF`)**: `ROSTER_T5` is the current squad (convocatoria, home); `ROSTER_T4` stays as T4 history. Update every `T5_CUTOFF`/`T5_DESDE` when the real start date is known — see `docs/conocimiento/project_t5.md`.
 - **Never delete `Renders/<gamertag>/`** of ex-players nor overwrite source masters in `logos/`. Never line players up in rows "like soldiers". Group photos come from ChatGPT, not collage; keep all of them.
 - No sidebars, social bubbles or bottom tab bar. Estadísticas: data first, no videos or pinned scroll.
 - `.ps1` files with non-ASCII text must be UTF-8 **with BOM**.
