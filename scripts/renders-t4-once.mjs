@@ -32,6 +32,10 @@ const t4 = (k, withBody) => [`${k} - carta.png`, ...(withBody ? [`${k} - cuerpo.
 const PLAYERS = [
   { key: 'adri_cai',         num: 99, gk: true, idRefs: t4('adri_cai', true) },
   { key: 'Juan_Martinez4',   num: 6  },
+  // Vuelve en la T5 (2026-12-09). Con su Frente3 entero ChatGPT copiaba el kit viejo (AIA): se adjunta SOLO la cara
+  // recortada de ese render y, como referencia del kit, el Frente4 aprobado de un compañero.
+  { key: 'fedeavv9',         num: 9, idRefs: [path.join(SRC_DIR, 'fedeavv9 - cara.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
+    lookNote: 'La imagen es SOLO su cara (recorte de su render anterior): pelo corto rubio platinado, barba candado corta, piel trigueña, cuello tatuado. Además tiene los DOS brazos cubiertos de tatuajes y una muñequera blanca en la muñeca derecha. El segundo render adjunto es de un COMPAÑERO (otra persona): de él copiá SOLO el uniforme completo, nunca la cara.' },
   { key: 'Ivan_Cabj_La12',   num: 12, gk: true, idRefs: [path.join(SRC_DIR, 'Ivan_Cabj_La12-v2 - carta.png')],
     lookNote: 'Look NUEVO (reemplaza por completo al anterior): piel oscura, trenzas/rastas largas AZUL oscuro recogidas hacia atrás, barba corta canosa (blanca/gris), SIN anteojos, SIN tatuajes visibles en los brazos.' },
   { key: 'rivarola90',       num: 2  },
@@ -160,7 +164,7 @@ async function main() {
           const kitRefs = !player.gk ? [KIT_SHEET, CREST_GOLD]
             : player.key === 'adri_cai' ? [CREST_WHITE]
             : [GK_KIT_REF[0], CREST_WHITE];
-          attachments = [...kitRefs, ...idRefs].filter(f => fs.existsSync(f));
+          attachments = [...kitRefs, ...(player.kitExtra || []), ...idRefs].filter(f => fs.existsSync(f));
           prompt = buildFrentePrompt(player);
         } else {
           if (!fs.existsSync(ownFrente)) {

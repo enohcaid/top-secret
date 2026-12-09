@@ -469,10 +469,10 @@
 
   // Dupla que ilustra cada página interior (logos/duos/*.webp en R2).
   const PAGE_ART = {
-    'estadisticas.html':  { img: 'duo-guiidow-lil-k1', pos: '50% 0%' },
-    'posiciones.html':    { img: 'duo-ataque-k1',     pos: '50% 0%' },
+    'estadisticas.html':  { img: 'duo-t5-medio-ataque', pos: '50% 0%' },
+    'posiciones.html':    { img: 'duo-t5-defensa',     pos: '50% 0%' },
     'calendario.html':    { img: 'duo-rivarola-huber-k2-v3',  pos: '50% 0%' },
-    'noticias.html':      { img: 'duo-defensa-k1',    pos: '50% 0%' },
+    'noticias.html':      { img: 'duo-t5-arco-lateral', pos: '50% 0%' },
     'reclutamiento.html': { img: 'solo-juanchyroman-k2-v3',    pos: '50% 0%' },
   };
 
@@ -487,7 +487,7 @@
     while (h.firstChild) copy.appendChild(h.firstChild);
     const visual = document.createElement('div');
     visual.className = 'ts-hero-visual';
-    visual.innerHTML = `<img src="${MEDIA_BASE}/logos/duos/${art.img}.webp?v=2026-09-29b" alt="" style="object-position:${art.pos}" onerror="this.onerror=null;this.src='${MEDIA_BASE}/logos/hero-t4.webp'">`;
+    visual.innerHTML = `<img src="${MEDIA_BASE}/logos/duos/${art.img}.webp?v=2026-09-29b" alt="" style="object-position:${art.pos}" onerror="this.onerror=null;this.src='${MEDIA_BASE}/logos/hero-t5.webp'">`;
     h.append(copy, visual);
   }
 

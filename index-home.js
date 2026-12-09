@@ -280,14 +280,11 @@ if (!reduced && typeof gsap !== 'undefined') {
 /* ── HERO ROTATIVO (duplas del plantel, kit principal y secundario) ── */
 (function () {
   const SLIDES = [
-    ['logos/hero-t4.webp',              'Juan_Martinez4 · Lautavester7'],
-    ['logos/duos/duo-mediocampo-k1.webp','Ciprimancini32 · RS32-DaniStone'],
-    ['logos/duos/duo-defensa-k2-v3.webp',  'Elianja20 · endiabladorojo66 · Kit 2'],
-    ['logos/duos/duo-defensa-k1.webp',  'Alexisraies23 · Cabers14'],
-    ['logos/duos/duo-laterales-k2-v3.webp','nikileo527 · pepolemmo2710 · Kit 2'],
-    ['logos/duos/duo-arqueros-v2.webp',    'Ivan_Cabj_La12 · adri_cai · Arqueros'],
-    ['logos/duos/duo-capitanes-k2-v3.webp','Juan_Martinez4 · Lautavester7 · Kit 2'],
-    ['logos/duos/duo-guiidow-lil-k1.webp','Guiidow · Lil_Dekuroko'],
+    // Temporada 5 (2026-12-09): solo el plantel actual (scripts/duos-t5-once.mjs).
+    ['logos/hero-t5.webp',                     'Juan_Martinez4 · Guiidow'],
+    ['logos/duos/duo-t5-medio-ataque.webp',    'RS32-DaniStone · fedeavv9'],
+    ['logos/duos/duo-t5-defensa.webp',         'Cabers14 · rivarola90'],
+    ['logos/duos/duo-t5-arco-lateral.webp',    'Ivan_Cabj_La12 · Huber236'],
     ['logos/duos/duo-rivarola-huber-k2-v3.webp','rivarola90 · Huber236 · Kit 2'],
   ].map(([p, cap]) => ({ src: mediaUrl(p), cap }));
   const imgs = [$('hero-a'), $('hero-b')], cap = $('hero-cap');
