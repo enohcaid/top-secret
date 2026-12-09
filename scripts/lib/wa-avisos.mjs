@@ -1,6 +1,6 @@
 // Avisos de la comunidad de WhatsApp "TOP SECRET" (pedido de Juan, 2026-12-09): cada vez que algo sale en las redes del
-// club, un mensaje en el grupo de avisos con el link. UN mensaje por publicación (no uno por red): reúne los links de
-// todas las redes donde salió. Se manda con scripts/wa-enviar.mjs (puente del consultorio, la única vinculación).
+// club, un mensaje en el grupo de avisos con el link. UN mensaje por publicación (no uno por red), con UN solo link: el de Instagram (si no salió ahí, el de
+// otra red). Se manda con scripts/wa-enviar.mjs (puente del consultorio, la única vinculación).
 //
 // - No se repite: lo mandado queda en scripts/.avisos-wa.json (clave = id del lote/pedido).
 // - Si el puente no responde, queda pendiente y se reintenta en la próxima corrida (hasta 24 h).
@@ -33,12 +33,13 @@ export function nombreRed(m = '') {
 
 // Arma el texto: título en negrita, una línea de gancho opcional y un link por red.
 export function textoAviso({ titulo, gancho, links }) {
-  const vistos = new Set();
-  const filas = links.filter(l => l.red && l.url && /^https:\/\//.test(l.url) && !vistos.has(l.red) && vistos.add(l.red))
-    .sort((a, b) => ORDEN.indexOf(a.red) - ORDEN.indexOf(b.red));
-  if (!filas.length) return null;
+  // Juan (2026-12-09): UN solo link, el de Instagram, para no saturar avisos. Si la pieza no salió en Instagram,
+  // va el de la red que siga en ORDEN (sitio, YouTube, …).
+  const validos = links.filter(l => l.red && l.url && /^https:\/\//.test(l.url));
+  const uno = validos.find(l => l.red === 'Instagram') || validos.sort((a, b) => ORDEN.indexOf(a.red) - ORDEN.indexOf(b.red))[0];
+  if (!uno) return null;
   const t = (titulo || '').trim(), g = (gancho || '').trim();
-  return [t && `*${t}*`, g && g !== t ? g : '', '', ...filas.map(l => `${l.red}: ${l.url}`)].filter((x, i, a) => x || (i && a[i - 1])).join('\n').trim();
+  return [t && `*${t}*`, g && g !== t ? g : '', uno.url].filter(Boolean).join('\n');
 }
 
 function enviar(texto) {
