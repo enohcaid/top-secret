@@ -1,5 +1,5 @@
 // Edit de Guiidow (2026-12-08, pedido de Juan): 30 s vertical al ritmo de "Iron Sharpens Iron" con sus jugadas
-// recreadas y festejos, todo fotorrealista (ChatGPT + Canva), sin ningún plano del juego. El video se arma en fuentes/redes/edit-guiidow/
+// reales rehechas como transmisión de TV (cuadros clave ChatGPT + Canva) y festejos, sin ningún cuadro repetido. El video se arma en fuentes/redes/edit-guiidow/
 // (generar.mjs + montar.mjs, local); acá solo portada + lote para aprobar.html.
 //   node scripts/social/piezas/2026-12-08-edit-guiidow.mjs [--sin-lote]
 import fs from 'fs';
@@ -26,7 +26,7 @@ const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media', v = Da
 await putFile(mp4, 'social/viral/edit-guiidow.mp4');
 const uVid = `${MEDIA}/social/viral/edit-guiidow.mp4?v=${v}`;
 const uPortada = await subirPortada(jpg, 'social/viral/edit-guiidow-portada.jpg');
-const desc = `30 s · formato edit, sin voz (va al ritmo del tema) · arranca en el corte silencioso de "${TEMA}" y los cortes explotan con el tema (beat a beat, 136 BPM) · todo fotorrealista, ningún plano del juego (pedido de Juan): sus jugadas reales recreadas (la gambeta del 1-1 y el remate del 2-2 ante San Miguel eSports, 12/11, VPUG; el gol en la boca del arco ante Division Palermo, 11/11, VPN) y 6 festejos distintos (ChatGPT + Canva, no rotulados como IA) · cierre con el logo dorado, GUIIDOW y "20 · TOP SECRET FC" · música: ${TEMA}.`;
+const desc = `30 s · formato edit, sin voz (va al ritmo del tema) · arranca en el corte silencioso de "${TEMA}" y los cortes explotan con el tema (beat a beat, 136 BPM) · sus jugadas REALES de los vivos rehechas como transmisión de TV, sin que se note el juego (cuadros clave con ChatGPT animados con Canva): la gambeta del 1-1 y el remate del 2-2 ante San Miguel eSports, 12/11, VPUG; el gol en la boca del arco ante Division Palermo, 11/11, VPN; y 6 festejos (ChatGPT + Canva, no rotulados como IA) · ningún cuadro repetido ni cámara lenta (pedido de Juan) · cierre con el logo dorado, GUIIDOW y "20 · TOP SECRET FC" · música: ${TEMA}.`;
 const pieza = o => ({ decision: 'pendiente', protagonistas: ['Guiidow'], descripcion: desc, musica: TEMA, media: [{ tipo: 'video', url: uVid, vertical: true }], local: { video: mp4 }, portada: { url: uPortada, local: jpg }, ...o });
 const lote = {
   id: 'video-edit-guiidow-2026-12-08', tipo: 'viral', creado: new Date().toISOString(),
