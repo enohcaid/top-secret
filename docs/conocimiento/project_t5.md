@@ -22,6 +22,8 @@ metadata:
 - **Fotos actualizadas (2026-12-09):** túnel `logos/nosotros/manada-t5-v2.webp` (los 9) en inicio ("El club"), nosotros y encabezado de estadísticas; `duo-t5-k2` (Juan_Martinez4 · Guiidow, kit 2) en nosotros.
 - **Escudos VPN:** VPN movió los logos a `https://media.virtualpronetwork.com/teamlogos/<hash>_thumb.png`. `posiciones.html` ya apunta ahí; si un logo no existe muestra las iniciales (`.td-logo-abbr`).
 
+- **Caché:** las importaciones de `roster.js` llevan `?v=` (desde 2026-12-09). Al cambiar `plantel-datos.js`, subir su `?v=` en `roster.js` y también el `?v=` de `roster.js` en todos los que lo importan (y en cadena: estadisticas-datos → estadisticas-* → estadisticas.html, index-home → index.html). Sin eso, el navegador seguía mostrando el plantel viejo.
+
 **Pendiente:**
 - `PLAYER_TRAITS` en `scripts/generate-image-chatgpt.mjs` (noticia diaria) sigue con los que se fueron: ese archivo tenía cambios sin commitear de otra sesión.
 - Giian2018 (FINISHER) y CrisMisterguay (HUNTER): Juan mandó sus cartas el 9/12; no se cargaron sin confirmar que son del plantel.
