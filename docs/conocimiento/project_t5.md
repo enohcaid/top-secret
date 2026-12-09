@@ -24,6 +24,8 @@ metadata:
 
 - **Caché:** las importaciones de `roster.js` llevan `?v=` (desde 2026-12-09). Al cambiar `plantel-datos.js`, subir su `?v=` en `roster.js` y también el `?v=` de `roster.js` en todos los que lo importan (y en cadena: estadisticas-datos → estadisticas-* → estadisticas.html, index-home → index.html). Sin eso, el navegador seguía mostrando el plantel viejo.
 
+- **Looks T5 (2026-12-09):** Cabers14, rivarola90, Ivan_Cabj_La12 y RS32-DaniStone cambiaron de look (capturas que Juan se mandó por WhatsApp; recortes en `Fotos/T4/<gamertag>-t5 - carta|cuerpo|cara.png`). Renders nuevos; los anteriores en `Renders/<gamertag>/T4/` (también en R2). Portada: `duo-t5-*-v2`, `duo-t5-k2-defensa` (reemplaza a `duo-rivarola-huber-k2-v3`) y `manada-t5-v3`. `RENDER_V = 2026-12-09`.
+
 **Pendiente:**
 - `PLAYER_TRAITS` en `scripts/generate-image-chatgpt.mjs` (noticia diaria) sigue con los que se fueron: ese archivo tenía cambios sin commitear de otra sesión.
 - Giian2018 (FINISHER) y CrisMisterguay (HUNTER): Juan mandó sus cartas el 9/12; no se cargaron sin confirmar que son del plantel.
