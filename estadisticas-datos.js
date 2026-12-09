@@ -2,7 +2,7 @@
 // Funciones puras sobre SEED_MATCHES + roster.js (sin DOM), para poder verificarlas desde Node.
 import { SEED_MATCHES } from './seed_matches.js';
 import './plantel-datos.js?v=3';
-import { ROSTER_T3, ROSTER_T4, ROSTER_T5 } from './roster.js';
+import { ROSTER_T3, ROSTER_T4, ROSTER_T5 } from './roster.js?v=3';
 import { ESCUDOS } from './estadisticas-escudos.js?v=7';
 
 export const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';

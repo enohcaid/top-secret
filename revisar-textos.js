@@ -3,7 +3,7 @@
 // scripts/social (al cargar un lote y antes de publicar). No bloquea: avisa. 'error' = la red lo va a rechazar
 // o queda mal seguro; 'aviso' = revisalo.
 //   revisarPieza(pieza, lote) → [{ nivel: 'error'|'aviso', msg }]
-import { ROSTER_T3, ROSTER_T4, ROSTER_T5 } from './roster.js';
+import { ROSTER_T3, ROSTER_T4, ROSTER_T5 } from './roster.js?v=3';
 
 const GAMERTAGS = [...new Set([...ROSTER_T3, ...ROSTER_T4, ...ROSTER_T5].map(j => j.key)), 'nikileo527', 'adri_cai'];
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
