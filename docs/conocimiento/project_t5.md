@@ -15,9 +15,11 @@ metadata:
 - `ROSTER_T5` en `plantel-datos.js` es el plantel actual (convocatoria, home, nosotros, pizarra, scripts). `ROSTER_T4` queda como historial de la T4 (estadísticas y pestaña T4 de plantilla). Firestore `plantel/activo` quedó con `jugadores` y `numeros` vacíos.
 - **Cortes PROVISORIOS:** `T5_CUTOFF = '2026-12-08'` (último partido de la T4: 7/12) en `estadisticas-datos.js`, `index-home.js`, `plantilla.html`, `calendario.html`; `T5_DESDE = '2026-12-09'` en `scripts/stream/datos-vivo.mjs`. Cuando se sepa el arranque real, cambiarlos todos (día anterior al primer partido).
 - Mientras la T5 no tenga partidos, la home y estadísticas siguen mostrando la T4. Plantilla abre en la pestaña T5 (grilla del plantel actual); la foto grupal con expedientes queda en la pestaña T4. En el calendario (grilla por meses) la T5 arranca en enero: un partido T5 de diciembre se ve en el mes de la T4.
-- Kit: se sigue con el de la T4 (negro y dorado) hasta que haya uno nuevo; los T5 usan sus renders `*4.png`.
+- Kit: se sigue con el de la T4 (negro y dorado) hasta que haya uno nuevo; los T5 usan sus renders `*4.png`. fedeavv9 tiene Frente4/Brazos4/Pose4 nuevos (con su Frente3 entero ChatGPT copiaba el kit AIA: se adjuntó solo la cara recortada + el Frente4 de Guiidow como referencia del kit).
+- **Portada T5** (`scripts/duos-t5-once.mjs`): `logos/hero-t5.webp` (Juan_Martinez4 · Guiidow), `duo-t5-medio-ataque` (RS32-DaniStone · fedeavv9), `duo-t5-defensa` (Cabers14 · rivarola90), `duo-t5-arco-lateral` (Ivan_Cabj_La12 · Huber236) + `duo-rivarola-huber-k2-v3` que sigue vigente. También son los encabezados de estadísticas, posiciones y noticias (`PAGE_ART`).
+- **Verde T5:** token `--verde` en `layout.js` (ver `docs/claude/assets.md`).
 
 **Pendiente:**
 - Gamertag de Menardi → alta en `ROSTER_T5` con su `conv`, renders y foto en la portada.
 - `PLAYER_TRAITS` en `scripts/generate-image-chatgpt.mjs` (noticia diaria) sigue con los que se fueron: ese archivo tenía cambios sin commitear de otra sesión.
-- Fotos editoriales con jugadores que se fueron: encabezados de páginas internas (`PAGE_ART` en `layout.js`, `logos/duos/`), `nosotros.html`, la foto grupal de estadísticas y el escenario de plantilla (T4).
+- Fotos editoriales con jugadores que se fueron: `nosotros.html` (manada-k1, duo-capitanes), la foto grupal del encabezado de estadísticas y el escenario de plantilla (queda en la pestaña T4). Falta una foto grupal T5 cuando esté Menardi.
