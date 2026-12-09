@@ -19,10 +19,9 @@ metadata:
 - **Portada T5** (`scripts/duos-t5-once.mjs`): `logos/hero-t5.webp` (Juan_Martinez4 · Guiidow), `duo-t5-medio-ataque` (RS32-DaniStone · fedeavv9), `duo-t5-defensa` (Cabers14 · rivarola90), `duo-t5-arco-lateral` (Ivan_Cabj_La12 · Huber236) + `duo-rivarola-huber-k2-v3` que sigue vigente. También son los encabezados de estadísticas, posiciones y noticias (`PAGE_ART`).
 - **Verde T5:** token `--verde` en `layout.js` (ver `docs/claude/assets.md`).
 
-- **Fotos actualizadas (2026-12-09):** túnel `logos/nosotros/manada-t5.webp` (8 jugadores, sin Menardi) en inicio ("El club"), nosotros y encabezado de estadísticas; `duo-t5-k2` (Juan_Martinez4 · Guiidow, kit 2) en nosotros.
+- **Fotos actualizadas (2026-12-09):** túnel `logos/nosotros/manada-t5-v2.webp` (los 9) en inicio ("El club"), nosotros y encabezado de estadísticas; `duo-t5-k2` (Juan_Martinez4 · Guiidow, kit 2) en nosotros.
 - **Escudos VPN:** VPN movió los logos a `https://media.virtualpronetwork.com/teamlogos/<hash>_thumb.png`. `posiciones.html` ya apunta ahí; si un logo no existe muestra las iniciales (`.td-logo-abbr`).
 
 **Pendiente:**
-- Renders de menardi__14 y foto del túnel con los 9 (nombre nuevo, p. ej. `manada-t5-v2`, por el cache de /media/).
 - `PLAYER_TRAITS` en `scripts/generate-image-chatgpt.mjs` (noticia diaria) sigue con los que se fueron: ese archivo tenía cambios sin commitear de otra sesión.
 - Giian2018 (FINISHER) y CrisMisterguay (HUNTER): Juan mandó sus cartas el 9/12; no se cargaron sin confirmar que son del plantel.
