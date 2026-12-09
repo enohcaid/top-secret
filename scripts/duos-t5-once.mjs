@@ -45,6 +45,12 @@ const DUOS = [
     kit: `los siete jugadores de campo llevan ${KIT1} Ivan_Cabj_La12 lleva el kit de ARQUERO de su render (naranja con ondas amarillas, short y medias rojas, escudo BLANCO, guantes).`,
     horizontal: true,
     scene: 'Los ocho caminan saliendo de un túnel de estadio oscuro hacia la cancha, con luces cálidas al fondo y un poco de humo en el piso. Formación SUELTA y natural, a distintas profundidades, NADA de fila ni de soldados: Juan_Martinez4 y Guiidow adelante, el resto escalonado detrás. Mirada al frente, paso firme. Cuerpo entero.' },
+  // v2 (2026-12-09): con menardi__14. Nombre nuevo por el cache de /media/.
+  { slug: 'manada-t5-v2', players: ['Juan_Martinez4', 'Guiidow', 'RS32-DaniStone', 'fedeavv9', 'Cabers14', 'rivarola90', 'Huber236', 'menardi__14', 'Ivan_Cabj_La12'],
+    who: 'en el orden de los renders adjuntos: 1) Juan_Martinez4 #6 (pelo castaño claro, barba), 2) Guiidow #20 (cresta corta oscura, costados rapados, perilla), 3) RS32-DaniStone #13 (pelo violeta con rulos), 4) fedeavv9 #9 (pelo rubio platinado corto, brazos y cuello tatuados), 5) Cabers14 #5 (rasgos del este asiático, pelo negro corto lacio), 6) rivarola90 #2 (piel oscura, pelo largo gris plateado con vincha negra), 7) Huber236 #8 (pelo oscuro peinado hacia arriba, barba prolija), 8) menardi__14 #4 (pelo negro corto con costados rapados, barba negra tupida, piel trigueña), 9) Ivan_Cabj_La12 #12 ARQUERO (piel oscura, trenzas largas azul oscuro, barba canosa)',
+    kit: `los ocho jugadores de campo llevan ${KIT1} Ivan_Cabj_La12 lleva el kit de ARQUERO de su render (naranja con ondas amarillas, short y medias rojas, escudo BLANCO, guantes).`,
+    horizontal: true,
+    scene: 'Los nueve caminan saliendo de un túnel de estadio oscuro hacia la cancha, con luces cálidas al fondo y un poco de humo en el piso. Formación SUELTA y natural, a distintas profundidades, NADA de fila ni de soldados: Juan_Martinez4 y Guiidow adelante, el resto escalonado detrás. Mirada al frente, paso firme. Cuerpo entero.' },
 ];
 
 function prompt(d) {
