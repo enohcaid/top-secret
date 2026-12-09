@@ -201,7 +201,7 @@
     if (!adminPin) return;
     n = noticia; pin = adminPin; piezas = {};
     ensure();
-    try { gamertags = (await import('./roster.js?v=3')).ROSTER_T5.map(p => p.key); } catch (e) { gamertags = []; }
+    try { gamertags = (await import('./roster.js?v=4')).ROSTER_T5.map(p => p.key); } catch (e) { gamertags = []; }
     document.getElementById('rd-titulo').value = TSRedes.tituloCorto(n);
     document.getElementById('rd-msg').textContent = 'Revisá cada pieza y su texto antes de publicar.';
     document.getElementById('rd-sel').disabled = document.getElementById('rd-todas').disabled = false;

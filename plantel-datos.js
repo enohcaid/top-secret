@@ -4,7 +4,7 @@
 //   render de jugador de campo). Sin conv, el jugador llega a la convocatoria desde Firestore plantel/activo.
 (() => {
 // RENDER_V: subir cuando se regeneren renders de jugadores o fotos editoriales — R2 los cachea un año en el navegador.
-const RENDER_V = '2026-11-04';
+const RENDER_V = '2026-12-09';
 
 const ROSTER_T3 = [
   {key:'Ivan_Cabj_La12', pos:'POR', posn:'Portero',         num:'12', nvl:'—', arq:'—', build:'—', stats:[], total:0, plataforma:'ps'},

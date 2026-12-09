@@ -39,18 +39,24 @@ const PLAYERS = [
   // Alta T5 (2026-12-09): lateral derecho, #4. Carta y cuerpo recortados de la captura que mandó Juan.
   { key: 'menardi__14',      num: 4, idRefs: [...t4('menardi__14', true), path.join(SRC_DIR, 'menardi__14 - cara.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
     lookNote: 'Pelo negro corto con los costados rapados, barba negra tupida y prolija, piel trigueña, contextura atlética. En la carta lleva otro uniforme (negro de otro club): IGNORALO. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
-  { key: 'Ivan_Cabj_La12',   num: 12, gk: true, idRefs: [path.join(SRC_DIR, 'Ivan_Cabj_La12-v2 - carta.png')],
-    lookNote: 'Look NUEVO (reemplaza por completo al anterior): piel oscura, trenzas/rastas largas AZUL oscuro recogidas hacia atrás, barba corta canosa (blanca/gris), SIN anteojos, SIN tatuajes visibles en los brazos.' },
-  { key: 'rivarola90',       num: 2  },
+  // Look T5 (2026-12-09): reemplaza al v2. Su render anterior queda en Renders/Ivan_Cabj_La12/T4/.
+  { key: 'Ivan_Cabj_La12',   num: 12, gk: true, idRefs: [...['carta','cuerpo','cara'].map(x => path.join(SRC_DIR, 'Ivan_Cabj_La12-t5 - ' + x + '.png'))], kitExtra: [path.resolve('Renders/Ivan_Cabj_La12/T4/Frente4.png')],
+    lookNote: 'Look NUEVO (reemplaza por completo al anterior): piel oscura, pelo AZUL corto peinado hacia arriba en cresta (SIN trenzas ni rastas largas), barba corta canosa (blanca/gris), SIN anteojos. Las imágenes son su carta y su avatar del juego: en la carta lleva otro uniforme y en el cuerpo ropa de calle: IGNORALOS. El render de arquero adjunto es de él con el look VIEJO: copiá de ahí SOLO el kit de arquero, nunca la cara ni el pelo.' },
+  // Look T5 (2026-12-09). Render anterior en Renders/rivarola90/T4/.
+  { key: 'rivarola90',       num: 2, idRefs: [...['carta','cuerpo','cara'].map(x => path.join(SRC_DIR, 'rivarola90-t5 - ' + x + '.png'))], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
+    lookNote: 'Look NUEVO (reemplaza por completo al anterior): piel morena/trigueña, rastas largas castaño oscuro atadas hacia atrás que caen por la espalda, barba ANCHA y tupida BLANCA/canosa, bigote blanco, SIN vincha, contextura atlética. Las imágenes son su carta y su avatar del juego con el LOOK NUEVO de la T5: en la carta lleva otro uniforme (negro de otro club) y en el cuerpo ropa de calle: IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
   { key: 'Alexisraies23',    num: 3  },
-  { key: 'Cabers14',         num: 5, idRefs: [path.join(SRC_DIR, 'Cabers14-v2 - carta.png')],
-    lookNote: 'Look NUEVO (reemplaza por completo al anterior): rasgos del este asiático, piel clara, pelo negro corto y lacio, SIN barba, SIN máscara de calavera, SIN rastas, rostro sereno.' },
+  // Look T5 (2026-12-09): reemplaza al v2. Render anterior en Renders/Cabers14/T4/.
+  { key: 'Cabers14',         num: 5, idRefs: [...['carta','cuerpo','cara'].map(x => path.join(SRC_DIR, 'Cabers14-t5 - ' + x + '.png'))], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
+    lookNote: 'Look NUEVO (reemplaza por completo al anterior, ya NO tiene rasgos asiáticos): piel negra/oscura, pelo GRIS plateado con rulos abultados a media altura, SIN barba, rostro serio, contextura delgada. Las imágenes son su carta y su avatar del juego con el LOOK NUEVO de la T5: en la carta lleva otro uniforme (negro de otro club) y en el cuerpo ropa de calle: IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
   { key: 'Huber236',         num: 8  },
   { key: 'Guiidow',          num: 20 },
   { key: 'Lil_Dekuroko',     num: 22 },
   { key: 'Juanchyroman08',   num: 18 },
   { key: 'kee_viin03',       num: 21 },
-  { key: 'RS32-DaniStone',   num: 13, idRefs: t4('RS32-DaniStone') },
+  // Look T5 (2026-12-09). Render anterior en Renders/RS32-DaniStone/T4/.
+  { key: 'RS32-DaniStone',   num: 13, idRefs: [...['carta','cuerpo','cara'].map(x => path.join(SRC_DIR, 'RS32-DaniStone-t5 - ' + x + '.png'))], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
+    lookNote: 'Look NUEVO (reemplaza al anterior): piel clara, pelo FUCSIA/magenta con rulos, corto a media altura (ya NO violeta), sin barba, rostro joven, SIN anteojos (los anteojos del avatar no los usa en la cancha), tatuajes en la pierna izquierda. Las imágenes son su carta y su avatar del juego con el LOOK NUEVO de la T5: en la carta lleva otro uniforme (negro de otro club) y en el cuerpo ropa de calle: IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
   { key: 'Lautavester7',     num: 7,  idRefs: t4('Lautavester7'), renewed: true,
     lookNote: 'Misma persona que en su Frente3 (piel oscura, barba tupida, pelo corto oscuro). Lo nuevo según la carta: anteojos deportivos envolventes ROJOS (ya no verdes).' },
   { key: 'CipriMancini',     num: 14, idRefs: t4('CipriMancini'), renewed: true,

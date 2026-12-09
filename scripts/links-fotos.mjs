@@ -10,12 +10,12 @@ import { pathToFileURL } from 'node:url';
 
 const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';
 const FOTOS = [
-  { link: 'FotoVPUG', archivo: 'Frente4-cerca.png', v: '2026-10-30' }, // se subió sin fondo el 2026-10-30
-  { link: 'FotoVPN', archivo: 'Frente4.png', v: '2026-11-04' },        // mismo valor que RENDER_V
+  { link: 'FotoVPUG', archivo: 'Frente4-cerca.png', v: '2026-12-09' }, // se subió sin fondo el 2026-10-30
+  { link: 'FotoVPN', archivo: 'Frente4.png', v: '2026-12-09' },        // mismo valor que RENDER_V
 ];
 const { ROSTER_T5 } = await import(pathToFileURL(path.resolve('roster.js')).href);
 
-fs.rmSync('plantilla', { recursive: true, force: true });
+// No se borra la carpeta: las páginas de ex jugadores quedan (pueden tener los links guardados); solo se reescriben las del plantel.
 for (const p of ROSTER_T5) {
   const folder = p.folderOverride || p.key;
   for (const { link, archivo, v } of FOTOS) {

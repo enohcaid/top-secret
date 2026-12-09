@@ -469,10 +469,10 @@
 
   // Dupla que ilustra cada página interior (logos/duos/*.webp en R2).
   const PAGE_ART = {
-    'estadisticas.html':  { img: 'duo-t5-medio-ataque', pos: '50% 0%' },
-    'posiciones.html':    { img: 'duo-t5-defensa',     pos: '50% 0%' },
-    'calendario.html':    { img: 'duo-rivarola-huber-k2-v3',  pos: '50% 0%' },
-    'noticias.html':      { img: 'duo-t5-arco-lateral', pos: '50% 0%' },
+    'estadisticas.html':  { img: 'duo-t5-medio-ataque-v2', pos: '50% 0%' },
+    'posiciones.html':    { img: 'duo-t5-defensa-v2',     pos: '50% 0%' },
+    'calendario.html':    { img: 'duo-t5-k2-defensa',  pos: '50% 0%' },
+    'noticias.html':      { img: 'duo-t5-arco-lateral-v2', pos: '50% 0%' },
     'reclutamiento.html': { img: 'solo-juanchyroman-k2-v3',    pos: '50% 0%' },
   };
 

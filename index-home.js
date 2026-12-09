@@ -1,8 +1,8 @@
 // Portada: noticias, plantel, competencias y redes. Módulo cargado por index.html.
 import { SEED_MATCHES } from './seed_matches.js';
 import { generateMatchNews } from './auto-noticias.js';
-import './plantel-datos.js?v=3';
-import { ROSTER_T4, ROSTER_T5 } from './roster.js?v=3';
+import './plantel-datos.js?v=4';
+import { ROSTER_T4, ROSTER_T5 } from './roster.js?v=4';
 
 const WORKER     = 'https://top-secret-proxy.juan-c-m-1985.workers.dev';
 const MEDIA_BASE = WORKER + '/media';
@@ -282,10 +282,10 @@ if (!reduced && typeof gsap !== 'undefined') {
   const SLIDES = [
     // Temporada 5 (2026-12-09): solo el plantel actual (scripts/duos-t5-once.mjs).
     ['logos/hero-t5.webp',                     'Juan_Martinez4 · Guiidow'],
-    ['logos/duos/duo-t5-medio-ataque.webp',    'RS32-DaniStone · fedeavv9'],
-    ['logos/duos/duo-t5-defensa.webp',         'Cabers14 · rivarola90'],
-    ['logos/duos/duo-t5-arco-lateral.webp',    'Ivan_Cabj_La12 · Huber236'],
-    ['logos/duos/duo-rivarola-huber-k2-v3.webp','rivarola90 · Huber236 · Kit 2'],
+    ['logos/duos/duo-t5-medio-ataque-v2.webp',    'RS32-DaniStone · fedeavv9'],
+    ['logos/duos/duo-t5-defensa-v2.webp',         'Cabers14 · rivarola90'],
+    ['logos/duos/duo-t5-arco-lateral-v2.webp',    'Ivan_Cabj_La12 · Huber236'],
+    ['logos/duos/duo-t5-k2-defensa.webp','rivarola90 · Huber236 · Kit 2'],
   ].map(([p, cap]) => ({ src: mediaUrl(p), cap }));
   const imgs = [$('hero-a'), $('hero-b')], cap = $('hero-cap');
   let cur = 0, front = 0, timer = null, busy = false;

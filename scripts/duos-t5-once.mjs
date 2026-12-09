@@ -51,6 +51,30 @@ const DUOS = [
     kit: `los ocho jugadores de campo llevan ${KIT1} Ivan_Cabj_La12 lleva el kit de ARQUERO de su render (naranja con ondas amarillas, short y medias rojas, escudo BLANCO, guantes).`,
     horizontal: true,
     scene: 'Los nueve caminan saliendo de un túnel de estadio oscuro hacia la cancha, con luces cálidas al fondo y un poco de humo en el piso. Formación SUELTA y natural, a distintas profundidades, NADA de fila ni de soldados: Juan_Martinez4 y Guiidow adelante, el resto escalonado detrás. Mirada al frente, paso firme. Cuerpo entero.' },
+  // Looks T5 (2026-12-09): Cabers14, rivarola90, Ivan_Cabj_La12 y RS32-DaniStone cambiaron de look.
+  { slug: 'duo-t5-medio-ataque-v2', players: ['RS32-DaniStone', 'fedeavv9'],
+    who: 'RS32-DaniStone (#13, piel clara, pelo FUCSIA/magenta con rulos, sin barba, manga de tatuajes de colores en un brazo) y fedeavv9 (#9, pelo corto rubio platinado, barba candado, cuello y los dos brazos tatuados, muñequera blanca en la muñeca derecha)',
+    kit: `${KIT1}`,
+    scene: 'Hombro con hombro, girados tres cuartos hacia cámara, uno con la pelota bajo el brazo y el otro con los brazos cruzados, mirada fija y seria a cámara.' },
+  { slug: 'duo-t5-defensa-v2', players: ['Cabers14', 'rivarola90'],
+    who: 'Cabers14 (#5, piel negra, pelo GRIS plateado con rulos abultados, sin barba, contextura delgada) y rivarola90 (#2, piel trigueña, rastas largas castaño oscuro atadas hacia atrás, barba ANCHA y tupida BLANCA)',
+    kit: `${KIT1}`,
+    scene: 'Espalda con espalda, brazos cruzados, uno mirando al frente y el otro al costado, actitud de muralla defensiva.' },
+  { slug: 'duo-t5-arco-lateral-v2', players: ['Ivan_Cabj_La12', 'Huber236'],
+    who: 'Ivan_Cabj_La12 (#12, ARQUERO: piel oscura, pelo AZUL corto peinado hacia arriba en cresta, barba corta canosa, sin anteojos) y Huber236 (#8, pelo oscuro peinado hacia arriba, barba prolija, cejas marcadas)',
+    kit: `Ivan_Cabj_La12 lleva el kit de ARQUERO de su render — camiseta naranja con ondas amarillas, short y medias rojas, swoosh de Nike blanco y escudo BLANCO del club en el pecho, guantes de arquero puestos. Huber236 lleva ${KIT1}`,
+    scene: 'Ivan de pie sosteniendo una pelota con ambas manos a la altura del pecho; Huber a su lado, un paso adelante y girado tres cuartos, con los brazos cruzados. Los dos mirando a cámara.' },
+  // Kit 2 con los modelos de frente azules (Renders/<gk>/Frente4-k2.png): reemplaza a la de los laterales que se fueron.
+  { slug: 'manada-t5-v3', players: ['Juan_Martinez4', 'Guiidow', 'RS32-DaniStone', 'fedeavv9', 'Cabers14', 'rivarola90', 'Huber236', 'menardi__14', 'Ivan_Cabj_La12'],
+    who: 'en el orden de los renders adjuntos: 1) Juan_Martinez4 #6 (pelo castaño claro, barba), 2) Guiidow #20 (cresta corta oscura, costados rapados, perilla), 3) RS32-DaniStone #13 (piel clara, pelo fucsia/magenta con rulos, manga de tatuajes de colores), 4) fedeavv9 #9 (pelo rubio platinado corto, brazos y cuello tatuados), 5) Cabers14 #5 (piel negra, pelo gris plateado con rulos abultados), 6) rivarola90 #2 (piel trigueña, rastas largas castañas, barba ancha blanca), 7) Huber236 #8 (pelo oscuro peinado hacia arriba, barba prolija), 8) menardi__14 #4 (pelo negro corto con costados rapados, barba negra tupida, piel trigueña), 9) Ivan_Cabj_La12 #12 ARQUERO (piel oscura, pelo azul corto en cresta, barba corta canosa)',
+    kit: `los ocho jugadores de campo llevan ${KIT1} Ivan_Cabj_La12 lleva el kit de ARQUERO de su render (naranja con ondas amarillas, short y medias rojas, escudo BLANCO, guantes).`,
+    horizontal: true,
+    scene: 'Los nueve caminan saliendo de un túnel de estadio oscuro hacia la cancha, con luces cálidas al fondo y un poco de humo en el piso. Formación SUELTA y natural, a distintas profundidades, NADA de fila ni de soldados: Juan_Martinez4 y Guiidow adelante, el resto escalonado detrás. Mirada al frente, paso firme. Cuerpo entero.' },
+  // Kit 2 de la defensa: los dos con su render de kit 1 (look T5) + el Frente4-k2 de Guiidow SOLO como referencia del kit azul.
+  { slug: 'duo-t5-k2-defensa', players: ['rivarola90', 'Huber236'], kit2: true, refs: [R('rivarola90'), R('Huber236'), R('Guiidow', true)],
+    who: 'rivarola90 (#2, piel trigueña, rastas largas castaño oscuro atadas hacia atrás, barba ANCHA y tupida BLANCA) y Huber236 (#8, pelo oscuro peinado hacia arriba, barba prolija, cejas marcadas). Los dos primeros renders adjuntos son ellos (con el kit negro: copiá solo caras y cuerpos); el TERCERO es de un compañero que NO aparece en la foto: de él copiá SOLO el kit azul',
+    kit: KIT2,
+    scene: 'Hombro con hombro, uno girado tres cuartos con la pelota bajo el brazo y el otro de frente con los brazos cruzados, los dos mirando a cámara.' },
 ];
 
 function prompt(d) {
@@ -78,8 +102,8 @@ const results = [];
 for (const d of DUOS.filter(x => !only || only.includes(x.slug))) {
   const dest = path.join(OUT, `${d.slug}.png`);
   if (fs.existsSync(dest) && process.env.FORCE !== '1') { results.push(`= ${d.slug} (ya estaba)`); continue; }
-  const attachments = d.players.map(k => R(k, d.kit2)).filter(f => fs.existsSync(f));
-  if (attachments.length !== d.players.length) { results.push(`FALTA ${d.slug}: sin render de ${d.players.filter(k => !fs.existsSync(R(k, d.kit2))).join(', ')}`); continue; }
+  const attachments = (d.refs || d.players.map(k => R(k, d.kit2))).filter(f => fs.existsSync(f));
+  if (attachments.length !== (d.refs || d.players).length) { results.push(`FALTA ${d.slug}: sin render de ${d.players.filter(k => !fs.existsSync(R(k, d.kit2))).join(', ')}`); continue; }
   let ok = false;
   for (let attempt = 1; attempt <= 2 && !ok; attempt++) {
     console.log(`\n==== ${d.slug} (intento ${attempt}) ====`);
