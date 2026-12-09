@@ -19,6 +19,7 @@ import { chromium } from 'playwright';
 import { need, ROOT } from './lib/env.mjs';
 import { asegurarVentana, enfocar } from './lib/ventana.mjs';
 import { CAJA_X, botonListoX, tocarPostX } from './lib/x-editor.mjs';
+import { avisarPublicacion, reintentarAvisos } from './lib/wa-avisos.mjs';
 
 const KV = `https://api.cloudflare.com/client/v4/accounts/${need('CF_ACCOUNT_ID')}/storage/kv/namespaces/${need('KV_NAMESPACE_ID')}/values/redes_job`;
 const AUTH = { 'X-Auth-Email': need('CF_EMAIL'), 'X-Auth-Key': need('CF_API_KEY') };
@@ -121,4 +122,15 @@ for (const d of cola) {
   }
   d.hecho = new Date().toISOString();
   await guardar(job);
+}
+
+// Aviso en la comunidad de WhatsApp (2026-12-09): un mensaje con la nota y el link de cada red donde salió.
+if (!PRUEBA && job.destinos.every(d => d.estado === 'publicado' || d.estado === 'error')) {
+  reintentarAvisos();
+  const pub = job.destinos.filter(d => d.estado === 'publicado' && d.url && !/historia/.test(d.red));
+  const linea = s => (s || '').split('\n').map(x => x.trim()).find(x => x && !/^https?:/.test(x)) || '';
+  if (pub.length) avisarPublicacion(`noticia|${job.id}`, {
+    titulo: linea((pub.find(d => d.red === 'x') || pub.find(d => d.texto))?.texto),
+    links: [{ red: 'Sitio', url: job.link }, ...pub.map(d => ({ red: d.red === 'x' ? 'X' : d.red.startsWith('ig') ? 'Instagram' : 'Facebook', url: d.url }))],
+  });
 }

@@ -15,6 +15,7 @@ import { CAJA_X, ARCHIVO_X, botonListoX, tocarPostX } from '../lib/x-editor.mjs'
 import { leer, actualizarPieza, leerKV, guardarKV } from './lib/aprobaciones.mjs';
 import { asegurarChrome } from './lib/chrome.mjs';
 import { revisarPieza } from '../../revisar-textos.js';
+import { avisarPublicacion, reintentarAvisos, yaAvisado, nombreRed } from '../lib/wa-avisos.mjs';
 
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const log = m => console.log(`${new Date().toLocaleString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' })} [publicar] ${m}`);
@@ -256,6 +257,30 @@ for (const { l, p } of cola) {
     const hora = desde.toLocaleTimeString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit' });
     await actualizarPieza(l.id, p.id, { estado: 'error', error: `${msg} (intento ${intentos}, reintenta ${hora})`, intentos, reintentarDesde: desde.toISOString() });
     log(`${l.id} · ${p.id}: ERROR ${msg} — intento ${intentos}, reintenta ${hora}`);
+  }
+}
+
+// Aviso en la comunidad de WhatsApp (Juan, 2026-12-09): un mensaje por lote con el link de cada red. Sale cuando todas
+// sus piezas aprobadas terminaron (publicadas o con error), o a las 6 h de la primera aunque alguna siga reintentando.
+// Solo lotes publicados desde que existe la comunidad (AVISOS_DESDE), para no anunciar lo viejo.
+if (conCandado) {
+  const AVISOS_DESDE = Date.parse('2026-12-09T23:00:00Z');
+  reintentarAvisos(log);
+  for (const l of (await leer()).lotes) {
+    const aprob = l.piezas.filter(p => p.decision === 'aprobada');
+    const pub = aprob.filter(p => p.estado === 'publicado' && p.url);
+    if (!pub.length || yaAvisado(`lote|${l.id}`)) continue;
+    const primera = Math.min(...pub.map(p => Date.parse(p.publicadoEn || 0)));
+    if (primera < AVISOS_DESDE || Date.now() - primera > 2 * 86400000) continue;
+    const terminado = aprob.every(p => p.estado === 'publicado' || p.estado === 'error');
+    if (!terminado && Date.now() - primera < 6 * 3600000) continue;
+    const sitio = pub.find(p => p.metodo === 'sitio-noticia'), yt = pub.find(p => p.metodo === 'youtube');
+    const primeraLinea = s => (s || '').split('\n').map(x => x.trim()).find(Boolean) || '';
+    avisarPublicacion(`lote|${l.id}`, {
+      titulo: sitio?.noticia?.titulo || yt?.titulo || l.tema || primeraLinea(pub[0].texto),
+      gancho: primeraLinea((pub.find(p => /^ig/.test(p.metodo)) || pub.find(p => p.texto))?.texto),
+      links: pub.map(p => ({ red: nombreRed(p.metodo), url: p.url })),
+    }, log);
   }
 }
 

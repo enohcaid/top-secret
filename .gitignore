@@ -44,6 +44,7 @@ scripts/.wa-personal/
 capturas-tv/
 scripts/.publicar.lock
 scripts/.publicadas.json
+scripts/.avisos-wa.json
 avatares-3d/
 __pycache__/
 scripts/.imagenes-lanzadas
