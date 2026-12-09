@@ -202,6 +202,10 @@
       --gold:     #C8A84B;
       --gold2:    #E0C979;
       --gold-dim: rgba(200,168,75,.12);
+      /* Verde T5 (Juan, 2026-12-09): acento SUTIL, nunca protagonista; el dorado sigue siendo el color del club.
+         No es --win/--green (esos significan resultado/VPUG). */
+      --verde:     #4FA37A;
+      --verde-dim: rgba(79,163,122,.14);
       --black:    #0B0A07;
       --gray:     #16130B;
       --card:     #16130B;
@@ -229,7 +233,22 @@
       background: rgba(200,168,75,.04); display: inline-block;
       font-weight: 700; text-transform: uppercase;
     }
-    html.cls-mode .section-line { background: linear-gradient(90deg, rgba(200,168,75,.35), transparent) !important; height: 1px !important; }
+    html.cls-mode .section-line { background: linear-gradient(90deg, rgba(200,168,75,.35), color-mix(in srgb, var(--verde) 28%, transparent) 55%, transparent) !important; height: 1px !important; }
+
+    /* Detalles verdes (T5): punto en los sellos, marca bajo la sección activa y la selección de texto */
+    html.cls-mode .section-badge::before,
+    html.cls-mode .ph-eyebrow::before,
+    html.cls-mode .page-eyebrow::before {
+      content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+      background: var(--verde); margin-right: 8px; vertical-align: middle; transform: translateY(-1px);
+      box-shadow: 0 0 6px var(--verde-dim);
+    }
+    html.cls-mode .tb-item.active>.tb-link { position: relative; }
+    html.cls-mode .tb-item.active>.tb-link::after {
+      content: ''; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px;
+      border-radius: 50%; background: var(--verde);
+    }
+    html.cls-mode ::selection { background: var(--verde-dim); color: var(--text); }
 
     /* Calendario */
     html.cls-mode .week-strip-wrap { background: rgba(11,10,7,.97) !important; }
@@ -287,6 +306,8 @@
       --green:  #2a9d5c;
       --yellow: #d4a017;
       --red:    #c0392b;
+      --verde:     #2a8a5f;
+      --verde-dim: rgba(42,138,95,.12);
     }
     html.light-mode body { background: #FFFFFF; color: #111111; }
     html.light-mode .week-strip-wrap { background: rgba(255,255,255,.97) !important; }

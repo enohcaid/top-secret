@@ -17,6 +17,6 @@
 
 CSS variables defined inline per page; `layout.js` overrides them per theme. Base tokens (t3 theme is the live default — blue accent `#4a9eff` on `#0d1117`):
 
-`--bg`, `--card`, `--gold` (accent — silver/blue/gold depending on theme), `--vpn` `#f5c518`, `--vpug` `#3ecf8e`, `--e11` `#4a9eff`, `--win`/`--draw`/`--loss`.
+`--bg`, `--card`, `--gold` (accent — silver/blue/gold depending on theme), `--vpn` `#f5c518`, `--vpug` `#3ecf8e`, `--e11` `#4a9eff`, `--win`/`--draw`/`--loss`. **`--verde`/`--verde-dim`** (T5, 2026-12-09): subtle green accent only (dots on eyebrow badges, active-nav dot, section-line fade, text selection); gold stays the club color; never use it for results (`--win`) or VPUG.
 
 Fonts: Barlow + Barlow Condensed (body/headings), Bebas Neue (brand). Loaded from Google Fonts.
