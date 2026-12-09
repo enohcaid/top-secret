@@ -9,7 +9,7 @@ metadata:
 - Se fueron: nikileo527, Lil_Dekuroko, endiabladorojo66, pepolemmo2710, Elianja20, NicoBJ_96, davidelapaternal, Lautavester7 y adri_cai ("dejo mi lugar"). Juan sacó del grupo a Alexisraies23 y Ciprimancini32.
 - Ivan_Cabj_La12 se fue y Juan lo volvió a agregar: sigue (único arquero).
 - Quedan: Ivan_Cabj_La12, rivarola90, Cabers14, Huber236, Guiidow, Juan_Martinez4, RS32-DaniStone.
-- Entraron: "Fede Avellaneda" = **fedeavv9** (vuelve; jugó T3 de DC, #9) y **"Menardi"** (gamertag sin confirmar: no se cargó).
+- Entraron: "Fede Avellaneda" = **fedeavv9** (vuelve; jugó T3 de DC, #9) y **menardi__14** (#4, lateral derecho, PC, arquetipo BOSS; Juan mandó su carta por WhatsApp a su propio chat, leída con `node scripts/wa-yo-puente.mjs`).
 
 **Sitio:**
 - `ROSTER_T5` en `plantel-datos.js` es el plantel actual (convocatoria, home, nosotros, pizarra, scripts). `ROSTER_T4` queda como historial de la T4 (estadísticas y pestaña T4 de plantilla). Firestore `plantel/activo` quedó con `jugadores` y `numeros` vacíos.
@@ -19,7 +19,10 @@ metadata:
 - **Portada T5** (`scripts/duos-t5-once.mjs`): `logos/hero-t5.webp` (Juan_Martinez4 · Guiidow), `duo-t5-medio-ataque` (RS32-DaniStone · fedeavv9), `duo-t5-defensa` (Cabers14 · rivarola90), `duo-t5-arco-lateral` (Ivan_Cabj_La12 · Huber236) + `duo-rivarola-huber-k2-v3` que sigue vigente. También son los encabezados de estadísticas, posiciones y noticias (`PAGE_ART`).
 - **Verde T5:** token `--verde` en `layout.js` (ver `docs/claude/assets.md`).
 
+- **Fotos actualizadas (2026-12-09):** túnel `logos/nosotros/manada-t5.webp` (8 jugadores, sin Menardi) en inicio ("El club"), nosotros y encabezado de estadísticas; `duo-t5-k2` (Juan_Martinez4 · Guiidow, kit 2) en nosotros.
+- **Escudos VPN:** VPN movió los logos a `https://media.virtualpronetwork.com/teamlogos/<hash>_thumb.png`. `posiciones.html` ya apunta ahí; si un logo no existe muestra las iniciales (`.td-logo-abbr`).
+
 **Pendiente:**
-- Gamertag de Menardi → alta en `ROSTER_T5` con su `conv`, renders y foto en la portada.
+- Renders de menardi__14 y foto del túnel con los 9 (nombre nuevo, p. ej. `manada-t5-v2`, por el cache de /media/).
 - `PLAYER_TRAITS` en `scripts/generate-image-chatgpt.mjs` (noticia diaria) sigue con los que se fueron: ese archivo tenía cambios sin commitear de otra sesión.
-- Fotos editoriales con jugadores que se fueron: `nosotros.html` (manada-k1, duo-capitanes), la foto grupal del encabezado de estadísticas y el escenario de plantilla (queda en la pestaña T4). Falta una foto grupal T5 cuando esté Menardi.
+- Giian2018 (FINISHER) y CrisMisterguay (HUNTER): Juan mandó sus cartas el 9/12; no se cargaron sin confirmar que son del plantel.
