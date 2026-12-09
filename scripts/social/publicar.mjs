@@ -265,6 +265,7 @@ for (const { l, p } of cola) {
 // Solo lotes publicados desde que existe la comunidad (AVISOS_DESDE), para no anunciar lo viejo.
 if (conCandado) {
   const AVISOS_DESDE = Date.parse('2026-12-09T23:00:00Z');
+  try {
   reintentarAvisos(log);
   for (const l of (await leer()).lotes) {
     const aprob = l.piezas.filter(p => p.decision === 'aprobada');
@@ -282,6 +283,7 @@ if (conCandado) {
       links: pub.map(p => ({ red: nombreRed(p.metodo), url: p.url })),
     }, log);
   }
+  } catch (e) { log(`aviso WhatsApp: ERROR ${e.message}`); }
 }
 
 // La nota del sitio con su video de TikTok embebido (Juan, 2026-10-23: "las noticias en el sitio no tienen videos").
