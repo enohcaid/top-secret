@@ -46,7 +46,6 @@ const ESTRUCTURA = [
     { name: '📢fixture', busca: 'fixture', ver: 'todos', ro: true, topic: 'Próximos partidos y aviso el día del partido.' },
     { name: '💬general', existe: '1461810967808839815', ver: 'todos' },
     { name: '💬clips', existe: '1461810967808839816', ver: 'todos' },
-    { name: '💬dojo', existe: '1491087164635611166', ver: 'todos' },
     { name: '🔴en-vivo', busca: 'en-vivo', ver: 'todos', ro: true, topic: 'Aviso cuando arranca la transmisión.' },
     { name: '🔒convocatoria', busca: 'convocatoria', ver: PLANTEL, topic: 'Convocatoria de cada partido: marcá si vas. Se sincroniza con topsecret.ar/convocatoria.' },
     { name: '🔒vestuario', busca: 'vestuario', ver: PLANTEL, topic: 'El chat del plantel.' },
@@ -119,9 +118,9 @@ for (const c of ESTRUCTURA) {
 }
 if (APLICAR && ordenCats.length) await api('PATCH', `/guilds/${G}/channels`, ordenCats);
 
-// Voces de juegos que no son del club (Juan, 2026-12-10): sueltas, fuera de la categoría TOP SECRET FC.
+// Canales que no son del club (Juan, 2026-12-10: voces de juegos y #dojo): sueltas, fuera de la categoría TOP SECRET FC.
 // Age of Empire IV ya estaba suelto. No se borran ni se les cambian los permisos.
-const SUELTOS = ['1462509565168980121', '1462511324796813494', '1491065612192055376', '1491105738104508508', '1461810967808839820', '1461810967808839819'];
+const SUELTOS = ['1491087164635611166', '1462509565168980121', '1462511324796813494', '1491065612192055376', '1491105738104508508', '1461810967808839820', '1461810967808839819'];
 for (const id of SUELTOS) {
   const ch = canales.find(x => x.id === id);
   if (!ch || id === WOLO) continue;
