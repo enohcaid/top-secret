@@ -435,6 +435,8 @@ async function bajarCadena() {
 
 async function sesion() {
   publicarHistoria();
+  // Aviso en #en-vivo del Discord (una vez por noche: el script mira sus propios mensajes). No frena el vivo si falla.
+  if (!PRUEBA) node('scripts/discord/en-vivo.mjs', '--fecha', NOCHE).then(o => log('Discord:', o.trim().split('\n').pop()), e => log('Discord en-vivo falló:', e.message));
   // Vivo nuevo: sin lado de barra ni eventos de una sesión anterior (los vuelve a escribir vigia-vivo.mjs)
   try { partidos ||= partidosDe(NOCHE); } catch {}
   try { contarInicios(); contarFinales(); fs.rmSync(ESTADO, { force: true }); } catch {}   // antes, los avisos de partido nuevo pendientes
