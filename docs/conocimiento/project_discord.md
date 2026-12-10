@@ -62,6 +62,7 @@ Ideas tomadas de mirar otros servidores (Hacha eSports y servidores de esports g
   - **La pregunta "🧌 Bienvenido" (rol PLEBE) es del servidor compartido: no se toca.**
   - "Soy del plantel" no da rol: el rol Plantel sigue saliendo solo de /soy o del link.
 - **Eventos de Discord** (`eventos.mjs`, los llama `sync.mjs`): uno por partido con hora de los próximos 21 días ("Me interesa" + recordatorio). Si el partido se cae del fixture, se borra su evento. La clave va en la última línea de la descripción.
+- **Ver juntos (Watch Together):** `en-vivo.mjs` crea una invitación de 6 h al canal Watch Party que abre la actividad Watch Together (YouTube sincronizado, app `880218394199220334`) y la pone como botón "Ver juntos en Discord" en el aviso, con el link del video del vivo (sacado de la página /live del canal; si YouTube no lo publicó a los ~3 min, el texto dice que lo busquen). Probar sin molestar: `--canal gestion-del-plantel --fecha 2099-01-01` y borrar el mensaje.
 - **Menciones:** el aviso "Hoy juega" de #fixture y el de `en-vivo.mjs` mencionan al rol "Avisos de partido". Los dos mandan al canal de voz **📺 Watch Party** (público, en `armar-servidor.mjs`).
 - **#resultados:** ahora también lleva asistencias y las notas de todos los jugadores.
 - **Tarjeta de bienvenida** (Worker, `discordBienvenidas`, cron cada 5 min):
