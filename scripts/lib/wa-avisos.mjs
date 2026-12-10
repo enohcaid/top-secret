@@ -4,10 +4,13 @@
 //
 // - No se repite: lo mandado queda en scripts/.avisos-wa.json (clave = id del lote/pedido).
 // - Si el puente no responde, queda pendiente y se reintenta en la próxima corrida (hasta 24 h).
+// - Discord (2026-12-09): la misma publicación sale también en #anuncios del Discord TOP SECRET FC, con todos los
+//   links (ahí no satura). Registro propio en la misma entrada (campo discord), así un fallo de uno no frena al otro.
 import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
-import { ROOT } from './env.mjs';
+import { ROOT, loadEnv } from './env.mjs';
+loadEnv();   // DISCORD_BOT_TOKEN para el aviso en Discord
 
 export const AVISOS_WA = '120363431029431790@g.us';   // grupo de avisos (subgrupo por defecto) de la comunidad TOP SECRET
 const REG = path.join(ROOT, 'scripts', '.avisos-wa.json');
@@ -42,6 +45,21 @@ export function textoAviso({ titulo, gancho, links }) {
   return [t && `*${t}*`, g && g !== t ? g : '', uno.url].filter(Boolean).join('\n');
 }
 
+// Discord: título, gancho y un link por red. Si la pieza es una nota del sitio, va también a #noticias.
+function discord({ titulo, gancho, links }) {
+  const validos = links.filter(l => l.red && l.url && /^https:\/\//.test(l.url)).sort((a, b) => ORDEN.indexOf(a.red) - ORDEN.indexOf(b.red));
+  if (!validos.length || !process.env.DISCORD_BOT_TOKEN) return { ok: false, salida: 'sin links o sin token' };
+  const t = (titulo || '').trim(), g = (gancho || '').trim();
+  const texto = [t && `**${t}**`, g && g !== t ? g : '', validos.map(l => `${l.red}: ${l.url}`).join('\n')].filter(Boolean).join('\n');
+  const canales = ['anuncios', ...(validos.some(l => l.red === 'Sitio' && /\/noticia/.test(l.url)) ? ['noticias'] : [])];
+  let ok = true, salida = '';
+  for (const canal of canales) {
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'discord', 'enviar.mjs'), '--canal', canal, '--texto', texto], { cwd: ROOT, encoding: 'utf8', timeout: 60000 });
+    ok = ok && r.status === 0; salida = `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').pop();
+  }
+  return { ok, salida };
+}
+
 function enviar(texto) {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'wa-enviar.mjs'), '--a', AVISOS_WA, '--texto', texto],
     { cwd: ROOT, encoding: 'utf8', timeout: 4 * 60000, env: { ...process.env, WA_TIMEOUT: '200000' } });
@@ -51,11 +69,16 @@ function enviar(texto) {
 // Manda el aviso de una publicación (clave única) si todavía no salió. Devuelve 'enviado' | 'ya' | 'pendiente' | 'sin-links'.
 export function avisarPublicacion(clave, datos, log = console.log) {
   const reg = leerReg();
+  if (reg[clave] && reg[clave].discord !== 'enviado') {   // Discord va aparte: si falló o es nuevo, se intenta igual
+    const d = discord(datos); reg[clave].discord = d.ok ? 'enviado' : 'pendiente'; guardarReg(reg); log(`aviso Discord ${clave}: ${reg[clave].discord}`);
+  }
   if (reg[clave]?.estado === 'enviado') return 'ya';
   const texto = textoAviso(datos);
   if (!texto) return 'sin-links';
   const r = enviar(texto);
-  reg[clave] = { estado: r.ok ? 'enviado' : 'pendiente', en: reg[clave]?.en || new Date().toISOString(), texto, ...(r.ok ? {} : { error: r.salida }) };
+  const d = reg[clave]?.discord === 'enviado' ? { ok: true } : discord(datos);
+  reg[clave] = { estado: r.ok ? 'enviado' : 'pendiente', en: reg[clave]?.en || new Date().toISOString(), texto, discord: d.ok ? 'enviado' : 'pendiente', ...(r.ok ? {} : { error: r.salida }) };
+  log(`aviso Discord ${clave}: ${d.ok ? 'enviado' : 'pendiente (' + d.salida + ')'}`);
   guardarReg(reg);
   log(`aviso WhatsApp ${clave}: ${r.ok ? 'enviado' : 'pendiente (' + r.salida + ')'}`);
   return r.ok ? 'enviado' : 'pendiente';

@@ -123,3 +123,4 @@ Formato: cada nota tiene *frontmatter* (`name`, `description`, `type`) y los lin
 - [project_vpug_primera_t4](project_vpug_primera_t4.md) — VPUG T4 = Primera División en la web propia de la liga (vpug-liga, dejó CopáFácil): API pública/con token, ids (temp 7, club 107, div 1), Worker /vpug-table-primera
 - [reference_intentos_fallidos_vivo](reference_intentos_fallidos_vivo.md) — remates errados en los vivos: qué señales no sirven, cómo buscarlos a mano, jugadas verificadas y el tiempo real de la tijera de Lautavester7 (remate 2124,65, entra 2125,05)
 - [project_comunidad_wa](project_comunidad_wa.md) — comunidad de WhatsApp TOP SECRET: ids de avisos y pruebas, avisos automáticos de cada publicación (lib/wa-avisos.mjs, wa-aviso.mjs), imágenes de grupo
+- [Discord TOP SECRET FC](project_discord.md) — bot TSFC, estructura, Wolo Clan intocable, no tocar miembros
