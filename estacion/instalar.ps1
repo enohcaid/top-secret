@@ -10,7 +10,8 @@ param(
   [string]$Destino = (Join-Path $env:LOCALAPPDATA 'TSFC-Estacion'),
   [string]$Codigo = '',
   [switch]$SinTarea,
-  [switch]$SinPausa          # pruebas automáticas: no espera Enter al final
+  [switch]$SinPausa,         # pruebas automáticas: no espera Enter al final
+  [string]$NombreTarea = 'TSFC Estacion'
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -165,6 +166,31 @@ Push-Location "$Destino\app"
 Pop-Location
 Ok 'OBS de la estación configurado (aparte del tuyo, si tenés).'
 
+# OBS portátil necesita el runtime de Visual C++ 2015-2022 (el instalador oficial de OBS lo trae; el zip no)
+$vc = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\X64' -ErrorAction SilentlyContinue
+if (-not $vc -or $vc.Installed -ne 1) {
+  Paso 'Instalando el runtime de Visual C++ (Windows va a pedir permiso una vez)'
+  $vcExe = Join-Path "$Destino\descargas" 'vc_redist.x64.exe'
+  Invoke-WebRequest 'https://aka.ms/vs/17/release/vc_redist.x64.exe' -OutFile $vcExe -UseBasicParsing
+  Start-Process $vcExe -ArgumentList '/install', '/passive', '/norestart' -Verb RunAs -Wait
+  $vc = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\X64' -ErrorAction SilentlyContinue
+  if (-not $vc -or $vc.Installed -ne 1) { Falla 'no se instaló el runtime de Visual C++ (hace falta para OBS).' }
+  Ok 'Runtime de Visual C++ instalado.'
+}
+
+# Prueba de arranque: que el OBS de la estación abra y responda (si falla, se sabe ahora y no la noche del partido)
+Paso 'Probando que el OBS de la estación arranque'
+$obsExe = "$Destino\bin\obs\bin\64bit\obs64.exe"
+$proc = Start-Process $obsExe -ArgumentList '--profile', 'TopSecret', '--collection', 'TopSecret', '--multi', '--minimize-to-tray', '--disable-shutdown-check', '--disable-updater' -WorkingDirectory (Split-Path $obsExe) -PassThru
+$responde = $false
+for ($i = 0; $i -lt 60 -and -not $responde; $i++) {
+  Start-Sleep -Seconds 1
+  try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1', 4466); $responde = $c.Connected; $c.Close() } catch {}
+}
+& taskkill.exe /T /F /PID $proc.Id 2>&1 | Out-Null
+if (-not $responde) { Falla 'el OBS de la estación no arrancó (no respondió en 60 s).' }
+Ok 'OBS arranca bien.'
+
 # ── 7. Tarea programada ──
 if (-not $SinTarea) {
   Paso 'Programando el arranque automático'
@@ -173,14 +199,14 @@ if (-not $SinTarea) {
   $ajustes = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 14) -MultipleInstances IgnoreNew
   $quien = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
   try {
-    Register-ScheduledTask -TaskName 'TSFC Estacion' -Action $accion -Trigger $disparos -Settings $ajustes -Principal $quien -Force | Out-Null
-    Ok 'Tarea "TSFC Estacion": al iniciar sesión y todos los días a las 18:00.'
+    Register-ScheduledTask -TaskName $NombreTarea -Action $accion -Trigger $disparos -Settings $ajustes -Principal $quien -Force | Out-Null
+    Ok "Tarea '$NombreTarea': al iniciar sesión y todos los días a las 18:00."
   } catch {
     # Sin permiso para tareas con inicio de sesión: acceso directo en Inicio + tarea diaria
     $ws = New-Object -ComObject WScript.Shell
-    $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) 'TSFC Estacion.lnk'))
+    $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) "$NombreTarea.lnk"))
     $lnk.TargetPath = 'wscript.exe'; $lnk.Arguments = "`"$Destino\estacion.vbs`""; $lnk.Save()
-    try { Register-ScheduledTask -TaskName 'TSFC Estacion' -Action $accion -Trigger (New-ScheduledTaskTrigger -Daily -At 18:00) -Settings $ajustes -Force | Out-Null } catch {}
+    try { Register-ScheduledTask -TaskName $NombreTarea -Action $accion -Trigger (New-ScheduledTaskTrigger -Daily -At 18:00) -Settings $ajustes -Force | Out-Null } catch {}
     Ok 'Arranque automático: acceso directo en Inicio + tarea diaria a las 18:00.'
   }
 }
@@ -190,5 +216,5 @@ Write-Host '  LISTO. La estación transmite sola en los horarios de partido.' -F
 Write-Host '  Solo hace falta que la PC esté prendida y con la sesión iniciada esas noches.'
 Write-Host "  Para probar sin salir al aire: $Destino\probar.cmd"
 Write-Host "  Registro: $Destino\logs\estacion.log"
-if (-not $SinTarea) { try { Start-ScheduledTask -TaskName 'TSFC Estacion' } catch {} }
+if (-not $SinTarea) { try { Start-ScheduledTask -TaskName $NombreTarea } catch {} }
 if (-not $SinPausa) { Read-Host '  Enter para cerrar' | Out-Null }
