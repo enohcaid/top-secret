@@ -140,44 +140,47 @@
     <marker id="hd" viewBox="0 0 6 6" refX="4.5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#E0C979"/></marker>
     <marker id="hdR" viewBox="0 0 6 6" refX="4.5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#f0918a"/></marker></defs>`;
 
-  // Nuestro 3-5-2 con MCO en su posición base
-  const US = { POR: [50, 132], DFCD: [72, 114], LIB: [50, 117], DFCI: [28, 114], CARD: [90, 84], CARI: [10, 84], MCD: [62, 96], MCI: [38, 96], MCO: [50, 74], DCD: [62, 50], DCI: [38, 50] };
-  const LBL = { POR: 'POR', DFCD: 'DFC', LIB: 'LÍB', DFCI: 'DFC', CARD: 'CAR', CARI: 'CAR', MCD: 'MC', MCI: 'MC', MCO: 'MCO', DCD: 'DC', DCI: 'DC' };
+  // Nuestro 4-3-3: un 5 tapón (MCD), dos interiores (MC), extremos que se cierran
+  const US = { POR: [50, 132], DFCD: [62, 115], DFCI: [38, 115], LD: [86, 104], LI: [14, 104], MCD: [50, 98], INTD: [66, 80], INTI: [34, 80], EXD: [78, 52], EXI: [22, 52], DC: [50, 42] };
+  const LBL = { POR: 'POR', DFCD: 'DFC', DFCI: 'DFC', LD: 'LAT', LI: 'LAT', MCD: '5', INTD: 'MC', INTI: 'MC', EXD: 'EXT', EXI: 'EXT', DC: 'DC' };
   const usTokens = (pos, hi) => Object.entries(pos).map(([k, p]) => tok(p[0], p[1], LBL[k], 'us' + (hi && hi.includes(k) ? ' hi' : ''))).join('');
   const themTokens = arr => arr.map(([x, y, l]) => tok(x, y, l, 'them')).join('');
 
   const DIAGRAMS = {
     base: () => usTokens(US),
     salida: () => {
-      const p = { ...US, POR: [50, 133], DFCD: [84, 111], LIB: [50, 120], DFCI: [16, 111], CARD: [92, 60], CARI: [8, 60], MCD: [61, 100], MCI: [39, 100], MCO: [50, 78], DCD: [60, 42], DCI: [40, 42] };
-      return zone(34, 70, 32, 18, 'PASILLO DEL MCO') + themTokens([[38, 108, 'DC'], [62, 108, 'DC']]) +
-        arrow(p.POR, p.LIB) + arrow(p.LIB, p.DFCD) + arrow(p.DFCD, p.MCO) + arrow(p.DFCD, p.CARD, 'run') + usTokens(p, ['MCO']);
+      const p = { POR: [50, 133], DFCD: [76, 111], DFCI: [24, 111], MCD: [50, 114], LD: [91, 66], LI: [9, 66], INTD: [64, 90], INTI: [36, 90], EXD: [68, 50], EXI: [32, 50], DC: [50, 36] };
+      return zone(4, 56, 14, 22, '') + zone(82, 56, 14, 22, '') + themTokens([[38, 104, 'DC'], [62, 104, 'DC']]) +
+        arrow(p.POR, p.MCD) + arrow(p.MCD, p.DFCD) + arrow(p.DFCD, p.LD) + arrow(p.DFCD, p.INTD) + arrow(p.LD, [91, 40], 'run') + arrow(p.LI, [9, 40], 'run') +
+        usTokens(p, ['MCD', 'LD', 'LI']);
     },
     presion: () => {
       const r = [[50, 8, 'POR'], [36, 22, 'DFC'], [64, 22, 'DFC'], [12, 28, 'LAT'], [88, 28, 'LAT'], [50, 36, '5'], [34, 48, 'MC'], [66, 48, 'MC'], [14, 62, 'EXT'], [86, 62, 'EXT'], [50, 66, 'DC']];
-      const p = { POR: [50, 132], DFCD: [70, 92], LIB: [50, 96], DFCI: [30, 92], CARD: [86, 50], CARI: [14, 50], MCD: [64, 62], MCI: [36, 62], MCO: [50, 46], DCD: [58, 32], DCI: [42, 32] };
+      const p = { POR: [50, 132], DFCD: [60, 84], DFCI: [40, 84], LD: [82, 76], LI: [18, 76], MCD: [50, 56], INTD: [62, 56], INTI: [38, 56], EXD: [80, 38], EXI: [20, 38], DC: [48, 30] };
       return zone(4, 4, 92, 30, 'ZONA DE PRESIÓN', true) + themTokens(r) +
-        arrow(p.DCI, [36, 22]) + arrow(p.DCD, [64, 22]) + arrow(p.MCO, [50, 36]) + arrow(p.CARD, [88, 28]) + arrow(p.MCD, [66, 48]) + usTokens(p, ['DCD', 'DCI', 'MCO']);
+        arrow(p.DC, [36, 22]) + arrow(p.EXI, [12, 28]) + arrow(p.EXD, [88, 28]) + arrow(p.INTI, [34, 48]) + arrow(p.INTD, [66, 48]) + arrow(p.MCD, [50, 36]) +
+        usTokens(p, ['DC', 'EXI', 'EXD']);
     },
     ataque: () => {
-      const p = { POR: [50, 132], DFCD: [72, 92], LIB: [50, 98], DFCI: [28, 92], CARD: [90, 26], CARI: [10, 36], MCD: [60, 50], MCI: [40, 62], MCO: [50, 38], DCD: [62, 20], DCI: [38, 30] };
+      const p = { POR: [50, 132], DFCD: [62, 88], DFCI: [38, 88], MCD: [50, 70], LD: [90, 32], LI: [10, 38], EXD: [66, 26], EXI: [34, 28], DC: [50, 20], INTD: [60, 46], INTI: [40, 50] };
       return zone(22, 3, 56, 22, 'ÁREA RIVAL', true) +
-        arrow([38, 22], p.DCI, 'run') + arrow(p.DCI, p.MCO) + arrow(p.MCO, [60, 10]) + arrow(p.DCD, [58, 10], 'run') + arrow(p.CARI, [36, 9], 'run') + arrow(p.MCD, [56, 30], 'run') + arrow(p.CARD, [44, 8]) +
-        usTokens(p, ['MCO', 'DCD', 'DCI']);
+        arrow(p.LD, [88, 12], 'run') + arrow([88, 12], [52, 11]) + arrow(p.INTI, [42, 13], 'run') + arrow(p.INTD, [60, 17], 'run') + arrow(p.EXI, [38, 9], 'run') + arrow(p.LI, [12, 20], 'run') +
+        usTokens(p, ['LD', 'LI', 'INTD', 'INTI']);
     },
     bloque: () => {
-      const p = { POR: [50, 132], DFCD: [70, 112], LIB: [50, 114], DFCI: [30, 112], CARD: [90, 112], CARI: [10, 112], MCD: [68, 92], MCI: [32, 92], MCO: [50, 90], DCD: [60, 64], DCI: [40, 64] };
-      return zone(5, 84, 90, 36, 'BLOQUE 5-3') + arrow([90, 72], p.CARD, 'run') + arrow([10, 72], p.CARI, 'run') + arrow([50, 72], p.MCO, 'run') + usTokens(p, ['CARD', 'CARI']);
+      const p = { POR: [50, 132], DFCD: [60, 114], DFCI: [40, 114], LD: [84, 112], LI: [16, 112], EXD: [86, 95], INTD: [68, 96], MCD: [50, 99], INTI: [32, 96], EXI: [14, 95], DC: [50, 68] };
+      return zone(5, 82, 90, 38, 'BLOQUE 4-5-1') + arrow([84, 56], p.EXD, 'run') + arrow([16, 56], p.EXI, 'run') + arrow([90, 64], p.LD, 'run') + arrow([10, 64], p.LI, 'run') +
+        usTokens(p, ['EXD', 'EXI', 'LD', 'LI']);
     },
     cornerDef: () => {
-      const p = { POR: [50, 135.5], DFCD: [63, 131], LIB: [50, 130], DFCI: [37, 131], MCD: [58, 120], MCI: [44, 120], CARI: [30, 121], MCO: [56, 106], CARD: [80, 108], DCD: [60, 80], DCI: [40, 80] };
+      const p = { POR: [50, 135.5], DFCD: [61, 131], MCD: [50, 130], DFCI: [39, 131], INTD: [56, 119], INTI: [43, 119], LI: [31, 120], LD: [80, 108], EXD: [58, 106], EXI: [40, 80], DC: [60, 80] };
       return zone(29, 126, 42, 11, 'Z1') + zone(24, 115, 42, 10, 'Z2') + zone(48, 100, 42, 12, 'Z3') + zone(30, 73, 40, 13, 'Z4') +
-        themTokens([[43.5, 125.2, ''], [56.5, 125.2, ''], [70, 117, ''], [38, 112, ''], [96, 136, '⚑']]) + usTokens(p);
+        themTokens([[45, 125, ''], [66, 125, ''], [70, 116, ''], [34, 111, ''], [96, 136, '⚑']]) + usTokens(p);
     },
     cornerOf: () => {
-      const p = { POR: [50, 132], DFCD: [60, 8], DFCI: [40, 10], LIB: [50, 62], MCD: [62, 52], MCI: [38, 52], MCO: [60, 30], CARI: [34, 22], CARD: [82, 46], DCD: [56, 20], DCI: [46, 22] };
+      const p = { POR: [50, 132], DFCD: [60, 8], DFCI: [40, 10], DC: [56, 20], INTI: [46, 22], INTD: [36, 22], EXI: [60, 30], EXD: [84, 14], MCD: [50, 52], LI: [26, 56], LD: [74, 56] };
       return zone(22, 3, 56, 22, '') + tok(97, 3, '⚽', 'them') +
-        arrow(p.DCD, [54, 9], 'run') + arrow(p.DCI, [46, 8], 'run') + arrow(p.CARI, [38, 7], 'run') + arrow([97, 3], [52, 12]) + usTokens(p, ['DFCD', 'DFCI']);
+        arrow(p.DC, [54, 9], 'run') + arrow(p.INTI, [46, 8], 'run') + arrow(p.INTD, [38, 7], 'run') + arrow([97, 3], [52, 12]) + usTokens(p, ['DFCD', 'DFCI']);
     },
   };
 
@@ -185,49 +188,49 @@
   const RIVALS = [
     { id: '433', name: '4-3-3 con tapón',
       them: [[50, 8, 'POR'], [36, 24, 'DFC'], [64, 24, 'DFC'], [12, 30, 'LAT'], [88, 30, 'LAT'], [50, 42, '5'], [34, 52, 'MC'], [66, 52, 'MC'], [14, 76, 'EI'], [86, 76, 'ED'], [50, 84, 'DC']],
-      us: { POR: [50, 132], DCI: [40, 30], DCD: [60, 30], MCO: [50, 49], MCI: [36, 59], MCD: [64, 59], CARI: [14, 38], CARD: [86, 38], DFCI: [22, 84], DFCD: [78, 84], LIB: [50, 92] },
-      marks: [['DCI', 1], ['DCD', 2], ['MCO', 5], ['MCI', 6], ['MCD', 7], ['CARI', 3], ['CARD', 4], ['DFCI', 8], ['DFCD', 9], ['LIB', 10]],
-      text: [['DC → DFC', 'Cada delantero sobre un central rival. Tapan el pase interior y fuerzan la salida por la banda.'],
-             ['MCO → 5 rival', 'El MCO se pega al pivote: sin pase por el centro, el rival no tiene salida limpia.'],
-             ['MC → MC', 'Los dos medios toman a sus pares. Uno por lado, sin cruzarse.'],
-             ['CAR → LAT', 'Los carrileros saltan al lateral rival cuando recibe. Es la trampa de la presión.'],
-             ['DFC → extremos · LÍB → DC', 'Los centrales abiertos toman a los extremos; el líbero al 9 y cubre la espalda de los dos.']] },
+      us: { POR: [50, 132], DC: [46, 32], EXI: [16, 40], EXD: [84, 40], MCD: [50, 54], INTI: [36, 62], INTD: [64, 62], LI: [16, 86], LD: [84, 86], DFCI: [44, 94], DFCD: [58, 98] },
+      marks: [['DC', 1], ['EXI', 3], ['EXD', 4], ['MCD', 5], ['INTI', 6], ['INTD', 7], ['LI', 8], ['LD', 9], ['DFCI', 10]],
+      text: [['DC → DFC', 'El 9 sale al central que recibe y tapa el pase al otro central. Ahí arranca la presión.'],
+             ['EXT → LAT', 'Contra línea de cuatro, cada extremo toma a su lateral. Si el lateral recibe, el extremo ya está encima.'],
+             ['5 → 5 · MC → MC', 'El tapón se adelanta sobre el 5 rival y los interiores toman a sus pares. Sin pase por el medio.'],
+             ['LAT → extremos', 'Nuestros laterales toman a los extremos rivales. La línea de cuatro sube para achicar.'],
+             ['DFC → DC', 'Un central toma al 9 y el otro cubre su espalda.']] },
     { id: '433e', name: '4-3-3 con enganche',
       them: [[50, 8, 'POR'], [36, 24, 'DFC'], [64, 24, 'DFC'], [12, 30, 'LAT'], [88, 30, 'LAT'], [34, 44, 'MC'], [66, 44, 'MC'], [50, 60, '10'], [14, 76, 'EI'], [86, 76, 'ED'], [50, 84, 'DC']],
-      us: { POR: [50, 132], DCI: [40, 30], DCD: [60, 30], MCO: [40, 51], MCI: [50, 67], MCD: [66, 51], CARI: [14, 38], CARD: [86, 38], DFCI: [22, 84], DFCD: [78, 84], LIB: [50, 92] },
-      marks: [['DCI', 1], ['DCD', 2], ['MCO', 5], ['MCD', 6], ['MCI', 7], ['CARI', 3], ['CARD', 4], ['DFCI', 8], ['DFCD', 9], ['LIB', 10]],
-      text: [['DC → DFC', 'Igual que contra el tapón: los delanteros presionan a los centrales.'],
-             ['MCO y MC → los dos MC', 'Sin pivote rival, el MCO baja un escalón y toma a un medio; el MC del otro lado toma al otro.'],
-             ['MC → enganche (10)', 'El otro medio se pega al 10 y no lo deja girar. Es la marca más importante del partido.'],
-             ['CAR → LAT', 'Carrileros sobre los laterales rivales.'],
-             ['DFC → extremos · LÍB → DC', 'Misma línea de tres atrás: cada uno con el suyo y el líbero cubriendo.']] },
+      us: { POR: [50, 132], DC: [46, 32], EXI: [16, 40], EXD: [84, 40], INTI: [36, 54], INTD: [64, 54], MCD: [50, 70], LI: [16, 86], LD: [84, 86], DFCI: [44, 94], DFCD: [58, 98] },
+      marks: [['DC', 1], ['EXI', 3], ['EXD', 4], ['INTI', 5], ['INTD', 6], ['MCD', 7], ['LI', 8], ['LD', 9], ['DFCI', 10]],
+      text: [['DC → DFC', 'Igual que siempre: el 9 presiona al central que recibe.'],
+             ['EXT → LAT', 'Línea de cuatro rival: los extremos sobre los laterales.'],
+             ['MC → los dos MC', 'Los interiores salen a los dos medios rivales.'],
+             ['5 → enganche (10)', 'El tapón se pega al 10 y no lo deja girar. Es la marca más importante del partido.'],
+             ['LAT → extremos · DFC → DC', 'Atrás, cada uno con el suyo y un central cubriendo.']] },
     { id: '352', name: '3-5-2',
       them: [[50, 8, 'POR'], [30, 22, 'DFC'], [50, 18, 'LÍB'], [70, 22, 'DFC'], [10, 44, 'CAR'], [90, 44, 'CAR'], [50, 36, '5'], [36, 50, 'MC'], [64, 50, 'MC'], [40, 80, 'DC'], [60, 80, 'DC']],
-      us: { POR: [50, 132], DCI: [32, 28], DCD: [68, 28], MCO: [50, 43], MCI: [38, 57], MCD: [62, 57], CARI: [12, 52], CARD: [88, 52], DFCI: [34, 88], DFCD: [66, 88], LIB: [50, 96] },
-      marks: [['DCI', 1], ['DCD', 3], ['MCO', 6], ['MCI', 7], ['MCD', 8], ['CARI', 4], ['CARD', 5], ['DFCI', 9], ['DFCD', 10]],
-      text: [['Espejo', 'Mismo dibujo: todos tienen su par. Gana el que gane más duelos individuales.'],
-             ['DC → DFC abiertos', 'Los delanteros presionan a los centrales de los costados; el líbero rival queda libre pero sin pase.'],
-             ['MCO → 5 · MC → MC', 'El MCO sobre el pivote rival, los medios sobre sus pares.'],
-             ['CAR → CAR', 'Duelo de carrileros por banda: el que gana esa carrera gana el partido.'],
-             ['DFC → DC · LÍB libre', 'Dos centrales contra dos delanteros; nuestro líbero sobra y cubre.']] },
+      us: { POR: [50, 132], DC: [50, 26], EXI: [28, 32], EXD: [72, 32], MCD: [50, 46], INTI: [38, 60], INTD: [62, 60], LI: [14, 56], LD: [86, 56], DFCI: [40, 90], DFCD: [60, 90] },
+      marks: [['DC', 2], ['EXI', 1], ['EXD', 3], ['MCD', 6], ['INTI', 7], ['INTD', 8], ['LI', 4], ['LD', 5], ['DFCI', 9], ['DFCD', 10]],
+      text: [['DC → líbero', 'Contra línea de tres, el 9 presiona al central del medio.'],
+             ['EXT → centrales abiertos', 'Como los extremos ya juegan cerrados, salen directo a los centrales de los costados.'],
+             ['5 → 5 · MC → MC', 'El tapón sobre el pivote rival y los interiores sobre sus pares.'],
+             ['LAT → carrileros', 'Los laterales saltan a los carrileros rivales. Es el duelo que decide el partido.'],
+             ['DFC → DC', 'Dos contra dos atrás: cada central con su delantero, sin dejarlos girar.']] },
     { id: '442', name: '4-4-2',
       them: [[50, 8, 'POR'], [38, 22, 'DFC'], [62, 22, 'DFC'], [12, 28, 'LAT'], [88, 28, 'LAT'], [38, 46, 'MC'], [62, 46, 'MC'], [12, 54, 'MI'], [88, 54, 'MD'], [40, 80, 'DC'], [60, 80, 'DC']],
-      us: { POR: [50, 132], DCI: [40, 29], DCD: [60, 29], MCO: [50, 40], MCI: [38, 53], MCD: [62, 53], CARI: [12, 62], CARD: [88, 62], DFCI: [36, 88], DFCD: [64, 88], LIB: [50, 96] },
-      marks: [['DCI', 1], ['DCD', 2], ['MCI', 5], ['MCD', 6], ['CARI', 7], ['CARD', 8], ['DFCI', 9], ['DFCD', 10]],
-      text: [['DC → DFC', 'Presión a los centrales. Si la pelota va al lateral rival, el DC de ese lado sale en diagonal.'],
-             ['MC → MC', 'Nuestros medios sobre sus dos medios centrales.'],
-             ['MCO libre', 'Contra dos medios, el MCO sobra: flota, ayuda en la presión y arranca la contra.'],
-             ['CAR → volantes externos', 'Los carrileros toman a los volantes por fuera; el lateral rival queda para el DC.'],
-             ['DFC → DC · LÍB libre', 'Dos contra dos arriba y el líbero de cobertura.']] },
+      us: { POR: [50, 132], DC: [46, 30], EXI: [16, 36], EXD: [84, 36], INTI: [38, 56], INTD: [62, 56], MCD: [50, 72], LI: [14, 64], LD: [86, 64], DFCI: [40, 90], DFCD: [60, 90] },
+      marks: [['DC', 1], ['EXI', 3], ['EXD', 4], ['INTI', 5], ['INTD', 6], ['LI', 7], ['LD', 8], ['DFCI', 9], ['DFCD', 10]],
+      text: [['DC → DFC', 'El 9 presiona al central con pelota y con su cuerpo tapa el pase al otro.'],
+             ['EXT → LAT', 'Línea de cuatro: los extremos sobre los laterales rivales.'],
+             ['MC → MC', 'Los interiores toman a los dos medios centrales.'],
+             ['LAT → volantes externos', 'Nuestros laterales salen a los volantes por fuera.'],
+             ['DFC → DC · 5 libre', 'Dos centrales contra dos delanteros. El tapón sobra: cubre delante de ellos y corta.']] },
     { id: '41212', name: '4-1-2-1-2',
       them: [[50, 8, 'POR'], [38, 22, 'DFC'], [62, 22, 'DFC'], [12, 30, 'LAT'], [88, 30, 'LAT'], [50, 36, '5'], [34, 50, 'MC'], [66, 50, 'MC'], [50, 64, '10'], [40, 82, 'DC'], [60, 82, 'DC']],
-      us: { POR: [50, 132], DCI: [40, 29], DCD: [60, 29], MCO: [50, 43], MCI: [36, 57], MCD: [64, 57], CARI: [12, 38], CARD: [88, 38], DFCI: [36, 90], DFCD: [64, 90], LIB: [50, 71] },
-      marks: [['DCI', 1], ['DCD', 2], ['MCO', 5], ['MCI', 6], ['MCD', 7], ['CARI', 3], ['CARD', 4], ['LIB', 8], ['DFCI', 9], ['DFCD', 10]],
-      text: [['DC → DFC · MCO → 5', 'Los delanteros a los centrales y el MCO al pivote: cortamos la salida por el medio.'],
-             ['MC → MC', 'Cada medio con su par del rombo.'],
-             ['LÍB → enganche (10)', 'El líbero salta a tomar al 10 cuando recibe de espaldas. Es el único día que el líbero sale.'],
-             ['CAR → LAT', 'El rombo no tiene ancho: los carrileros pueden subir a los laterales rivales sin miedo.'],
-             ['DFC → DC', 'Los dos centrales cierran por dentro sobre los dos delanteros.']] },
+      us: { POR: [50, 132], DC: [46, 28], EXI: [16, 38], EXD: [84, 38], INTI: [36, 58], INTD: [64, 58], MCD: [50, 74], LI: [22, 92], LD: [78, 92], DFCI: [40, 94], DFCD: [60, 94] },
+      marks: [['DC', 1], ['EXI', 3], ['EXD', 4], ['INTI', 6], ['INTD', 7], ['MCD', 8], ['DFCI', 9], ['DFCD', 10]],
+      text: [['DC → DFC', 'El 9 presiona al central y tapa con su sombra el pase al 5 rival.'],
+             ['EXT → LAT', 'El rombo no tiene ancho: la única salida son los laterales, y ahí están nuestros extremos.'],
+             ['MC → MC', 'Cada interior con su par del rombo.'],
+             ['5 → enganche (10)', 'El tapón se pega al 10. No lo deja recibir de cara.'],
+             ['DFC → DC · LAT cierran', 'Dos centrales sobre los dos delanteros; sin extremos rivales, los laterales se cierran a ayudar.']] },
   ];
 
   function rivalSVG(rv) {
