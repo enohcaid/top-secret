@@ -8,7 +8,7 @@ import { loadEnv } from '../lib/env.mjs';
 loadEnv();
 const sha = s => crypto.createHash('sha256').update(s).digest('base64');
 
-export function conectarObs({ puerto = 4455, timeout = 8000 } = {}) {
+export function conectarObs({ puerto = +(process.env.OBS_WS_PORT || 4455), timeout = 8000 } = {}) {
   return new Promise((ok, mal) => {
     const ws = new WebSocket(`ws://127.0.0.1:${puerto}`);
     const pend = new Map(); let n = 0;

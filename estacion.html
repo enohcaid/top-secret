@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estación de transmisión · Top Secret FC</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Instalá la estación de transmisión de Top Secret FC: tu PC hace los vivos del club sola, en los horarios de partido.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Top Secret FC">
+<meta property="og:title" content="Estación de transmisión · Top Secret FC">
+<meta property="og:description" content="Un instalador y listo: tu PC transmite los partidos del club sola.">
+<meta property="og:url" content="https://topsecret.ar/estacion.html">
+<link rel="icon" type="image/png" href="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/rebrand/favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;900&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<!-- Estación de transmisión (2026-12-10): instalador para que la PC de otro jugador haga las retransmisiones del club
+     en lugar de drygan (que queda de respaldo). Ver docs/conocimiento/project_estacion_transmision.md.
+     estacion/instalar.cmd baja y corre estacion/instalar.ps1; el código de operador sale de scripts/estacion/codigo.mjs. -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Barlow,sans-serif;background:var(--bg,#0b0a08);color:var(--text,#F2EEE0);min-height:100vh}
+.wrap{max-width:680px;margin:0 auto;padding:120px 20px 70px}
+.kicker{font:700 .78rem 'Barlow Condensed';letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+h1{font-weight:900;font-size:clamp(2rem,7vw,2.9rem);line-height:1;margin:10px 0 14px;letter-spacing:-.02em}
+p.lead{color:var(--text2);line-height:1.55;margin-bottom:28px}
+.caja{padding:24px;border:1px solid var(--border);border-radius:18px;background:var(--card);line-height:1.55;margin-bottom:16px}
+.caja h2{font-size:1.15rem;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;background:var(--gold);color:var(--bg);font-weight:700;text-decoration:none;font-size:1.05rem}
+.nota{font-size:.85rem;color:var(--text2);margin-top:12px}
+ol{padding-left:20px}
+ol li{margin:8px 0}
+ul.req{list-style:none;display:grid;gap:8px}
+ul.req li{display:flex;gap:10px}
+ul.req b{min-width:118px;color:var(--gold);font:700 .9rem 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;padding-top:2px}
+.estado{display:flex;align-items:center;gap:10px;font-weight:600}
+.punto{width:10px;height:10px;border-radius:50%;background:var(--text2)}
+.punto.on{background:var(--red)}
+.punto.lista{background:var(--green)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--card2);padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Top Secret FC · Transmisiones</div>
+  <h1>Estación de transmisión</h1>
+  <p class="lead">Con esto tu PC hace los vivos del club sola: en el horario de cada partido toma la señal, le pone el overlay de Top Secret y la transmite a Twitch, YouTube y Kick. No tenés que abrir nada ni estar en la PC.</p>
+
+  <div class="caja">
+    <h2>1. Descargá e instalá</h2>
+    <a class="btn" href="estacion/instalar.cmd" download="Instalar estacion TSFC.cmd">Descargar instalador</a>
+    <p class="nota">Abrí el archivo descargado. Si Windows avisa "Windows protegió su PC", tocá <b>Más información → Ejecutar de todas formas</b> (el instalador no está firmado). No pide permisos de administrador.</p>
+  </div>
+
+  <div class="caja">
+    <h2>2. Poné el código</h2>
+    <p>El instalador te pide un código: te lo pasa Juan. Con él la estación recibe cada noche las claves de las redes (no quedan guardadas en tu PC).</p>
+  </div>
+
+  <div class="caja">
+    <h2>3. Listo</h2>
+    <ol>
+      <li>Las noches de partido la PC tiene que estar <b>prendida y con tu sesión iniciada</b>. Podés usarla normalmente.</li>
+      <li>La estación arranca sola 20 minutos antes del primer partido y corta después del último.</li>
+      <li>Todo queda en una carpeta propia (<code>%LOCALAPPDATA%\TSFC-Estacion</code>) con su propio OBS: no toca el tuyo.</li>
+      <li>Para probar sin salir al aire: <code>probar.cmd</code> en esa carpeta.</li>
+    </ol>
+  </div>
+
+  <div class="caja">
+    <h2>Qué hace falta</h2>
+    <ul class="req">
+      <li><b>Sistema</b><span>Windows 10 u 11 de 64 bits y 4 GB libres en el disco.</span></li>
+      <li><b>Internet</b><span>Subida de 10 Mbps o más, mejor por cable. El instalador la mide y ajusta la calidad.</span></li>
+      <li><b>Placa de video</b><span>NVIDIA, AMD o Intel reciente. Sin placa también anda, pero carga más el procesador.</span></li>
+    </ul>
+  </div>
+
+  <div class="caja">
+    <h2>Ahora</h2>
+    <div class="estado"><span class="punto" id="punto"></span><span id="estado">Consultando…</span></div>
+  </div>
+</div>
+<script src="layout.js?v=30"></script>
+<script>
+(async () => {
+  const txt = document.getElementById('estado'), punto = document.getElementById('punto');
+  try {
+    const e = await (await fetch('https://top-secret-proxy.juan-c-m-1985.workers.dev/estacion/estado', { cache: 'no-store' })).json();
+    const vivo = x => x && x.edad < 240;
+    if (vivo(e.estacion) && e.estacion.estado === 'al-aire') { txt.textContent = 'La estación está transmitiendo.'; punto.className = 'punto on'; }
+    else if (vivo(e.drygan) && e.drygan.estado === 'al-aire') { txt.textContent = 'Está transmitiendo la PC del club (respaldo).'; punto.className = 'punto on'; }
+    else if (vivo(e.estacion)) { txt.textContent = 'La estación está prendida, esperando el partido.'; punto.className = 'punto lista'; }
+    else txt.textContent = 'Nadie transmitiendo en este momento.';
+  } catch { txt.textContent = 'No se pudo consultar.'; }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+{
+ "prefijo": "estacion/clips/2026-12-10",
+ "clips": {
+  "Ivan_Cabj_La12": {
+   "num": "12",
+   "emociones": [
+    "agitado",
+    "aliento",
+    "aplaude",
+    "calma",
+    "escucha",
+    "festejo",
+    "frustrado",
+    "gol",
+    "habla",
+    "indicaciones",
+    "pide",
+    "reclama",
+    "sudor",
+    "triste"
+   ]
+  },
+  "rivarola90": {
+   "num": "2",
+   "emociones": [
+    "agitado",
+    "aliento",
+    "aplaude",
+    "calma",
+    "escucha",
+    "festejo",
+    "frustrado",
+    "gol",
+    "habla",
+    "indicaciones",
+    "pide",
+    "reclama",
+    "sudor",
+    "triste"
+   ]
+  },
+  "Cabers14": {
+   "num": "5",
+   "emociones": [
+    "agitado",
+    "aliento",
+    "aplaude",
+    "calma",
+    "escucha",
+    "festejo",
+    "frustrado",
+    "gol",
+    "habla",
+    "indicaciones",
+    "pide",
+    "reclama",
+    "sudor",
+    "triste"
+   ]
+  },
+  "Huber236": {
+   "num": "8",
+   "emociones": [
+    "agitado",
+    "aliento",
+    "aplaude",
+    "calma",
+    "escucha",
+    "festejo",
+    "frustrado",
+    "gol",
+    "habla",
+    "indicaciones",
+    "pide",
+    "reclama",
+    "sudor",
+    "triste"
+   ]
+  },
+  "Guiidow": {
+   "num": "20",
+   "emociones": [
+    "agitado",
+    "aliento",
+    "aplaude",
+    "calma",
+    "escucha",
+    "festejo",
+    "frustrado",
+    "gol",
+    "habla",
+    "indicaciones",
+    "pide",
+    "reclama",
+    "sudor",
+    "triste"
+   ]
+  },
+  "menardi__14": {
+   "num": "4",
+   "emociones": [
+    "agitado",
+    "aliento",
+    "aplaude",
+    "calma",
+    "escucha",
+    "festejo",
+    "frustrado",
+    "gol",
+    "habla",
+    "indicaciones",
+    "pide",
+    "reclama",
+    "sudor",
+    "triste"
+   ]
+  },
+  "Juan_Martinez4": {
+   "num": "6",
+   "emociones": [
+    "agitado",
+    "aliento",
+    "aplaude",
+    "calma",
+    "escucha",
+    "festejo",
+    "frustrado",
+    "gol",
+    "habla",
+    "indicaciones",
+    "pide",
+    "reclama",
+    "sudor",
+    "triste"
+   ]
+  },
+  "RS32-DaniStone": {
+   "num": "13",
+   "emociones": [
+    "agitado",
+    "aliento",
+    "aplaude",
+    "calma",
+    "escucha",
+    "festejo",
+    "frustrado",
+    "gol",
+    "habla",
+    "indicaciones",
+    "pide",
+    "reclama",
+    "sudor",
+    "triste"
+   ]
+  },
+  "fedeavv9": {
+   "num": "9",
+   "emociones": [
+    "agitado",
+    "aliento",
+    "aplaude",
+    "calma",
+    "escucha",
+    "festejo",
+    "frustrado",
+    "gol",
+    "habla",
+    "indicaciones",
+    "pide",
+    "reclama",
+    "sudor",
+    "triste"
+   ]
+  }
+ }
+}

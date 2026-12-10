@@ -26,7 +26,7 @@ import { crearVivoIg } from './stream/ig-vivo.mjs';
 import { tituloDeNoche, partidosDe, ponerTitulos } from './stream/titulos-vivo.mjs';
 import { temporada, convocados, espacioGamer, listaMusica as prepararMusica } from './stream/datos-vivo.mjs';
 import { clasificarInicios, clasificarFinales } from './stream/conteo-noche.mjs';
-import { fuenteDe, anotarFuente, enVivo as fuenteEnVivo } from './lib/fuente-vivo.mjs';
+import { fuenteDe, anotarFuente, enVivo as fuenteEnVivo, streamlink } from './lib/fuente-vivo.mjs';
 import { vigilarSalud } from './stream/salud-vivo.mjs';
 const listaMusica = () => prepararMusica(log);
 
@@ -57,8 +57,14 @@ async function fuenteEnElAire(excepto = null) {
   return lista.find((f, k) => vivos[k]) || null;
 }
 const LOCAL = 'rtmp://127.0.0.1:1935/live/mix';
-const OBS_DIR = 'C:\\Program Files\\obs-studio\\bin\\64bit';
-const MTX = path.resolve('fuentes/stream/bin/mediamtx/mediamtx.exe');
+// Estación de transmisión (PC de otro jugador, scripts/estacion/): TSFC_ESTACION=1 en su .env. Ahí OBS es portátil
+// (TSFC_OBS_DIR), solo se toca ese OBS (nunca el del jugador), no hay vertical/Instagram, historia, Discord, títulos ni
+// carga de EA (eso lo sigue haciendo drygan) y el vigía no graba. Las claves llegan del Worker en memoria (estacion.mjs).
+const ESTACION = E.TSFC_ESTACION === '1';
+const OBS_DIR = E.TSFC_OBS_DIR || 'C:\\Program Files\\obs-studio\\bin\\64bit';
+const OBS_RAIZ = path.resolve(OBS_DIR, '..', '..');
+const OBS_CONFIG = E.TSFC_OBS_CONFIG || path.join(E.APPDATA || '', 'obs-studio');
+const MTX = E.TSFC_MEDIAMTX || path.resolve('fuentes/stream/bin/mediamtx/mediamtx.exe');
 const ESTADO = path.resolve('fuentes/stream/estado.json');
 const LOG = path.resolve('fuentes/redes/retransmitir.log');
 fs.mkdirSync(path.dirname(LOG), { recursive: true });
@@ -91,7 +97,7 @@ const node = (...a) => new Promise((ok, mal) => execFile(process.execPath, a, { 
 const NOCHE = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });   // fecha de la noche (al arrancar)
 const MARCA = path.resolve(`fuentes/redes/envivo-publicada-${NOCHE}.txt`);
 async function publicarHistoria() {
-  if (PRUEBA || process.argv.includes('--sin-historia') || fs.existsSync(MARCA)) return;
+  if (PRUEBA || ESTACION || process.argv.includes('--sin-historia') || fs.existsSync(MARCA)) return;
   fs.writeFileSync(MARCA, ahora());
   try {
     const jpg = `fuentes/placas/envivo-${NOCHE}.jpg`, clave = `logos/placas/envivo-${NOCHE}.jpg`;
@@ -284,11 +290,12 @@ async function enVivo() { const v = await fuenteEnVivo(FTE); return v === null ?
 // del vigía evita que corran dos).
 function lanzarVigia() {
   if (PRUEBA || process.argv.includes('--sin-vigia')) return;
+  const extra = ESTACION ? ['--sin-grabar'] : [];                 // en la estación solo hace falta para el overlay
   const lock = path.resolve('fuentes/vivo/.vigia.lock');
   try { process.kill(+fs.readFileSync(lock, 'utf8'), 0); return; } catch {}       // ya hay uno vivo
   const salida = fs.openSync(path.resolve('scripts/vigia-vivo.log'), 'a');
   const hasta = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-  spawn(process.execPath, ['scripts/vigia-vivo.mjs', '--fuente', FTE.tipo === 'youtube' ? FTE.nombre : FTE.login, '--hasta', hasta],
+  spawn(process.execPath, ['scripts/vigia-vivo.mjs', '--fuente', FTE.tipo === 'youtube' ? FTE.nombre : FTE.login, '--hasta', hasta, ...extra],
     { detached: true, stdio: ['ignore', salida, salida], windowsHide: true }).unref();
   log(`Vigía lanzado sobre ${FUENTE}.`);
 }
@@ -382,18 +389,27 @@ async function levantarCadena() {
 }
 function abrirObs() {
   // Sin las marcas de .sentinel OBS no cree que el cierre anterior fue un error (si no, se queda esperando en un diálogo)
-  const sentinel = path.join(E.APPDATA, 'obs-studio', '.sentinel');
+  const sentinel = path.join(OBS_CONFIG, '.sentinel');
   if (fs.existsSync(sentinel)) for (const f of fs.readdirSync(sentinel)) fs.rmSync(path.join(sentinel, f), { force: true });
   // --multi: tras matar un OBS colgado, el aviso "OBS ya se está ejecutando" dejaba al nuevo trabado (2026-11-05).
   // Antes de llegar acá ya se comprobó que no hay otro abierto (GetVersion o reiniciarObs).
   spawn(path.join(OBS_DIR, 'obs64.exe'), ['--profile', 'TopSecret', '--collection', 'TopSecret', '--startstreaming', '--multi',
     '--minimize-to-tray', '--disable-shutdown-check', '--disable-updater'], { cwd: OBS_DIR, detached: true, stdio: 'ignore' }).unref();
 }
-const obsAbierto = () => /obs64\.exe|obs-browser-page\.exe/i.test(execFileSync('tasklist', { encoding: 'utf8' }));
+// En la estación solo cuenta (y solo se cierra) el OBS portátil de la estación, por su ruta: el jugador puede tener el suyo.
+function pidsObsEstacion() {
+  const ps = `Get-Process obs64,obs-browser-page -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '${OBS_RAIZ.replace(/'/g, "''")}*' } | ForEach-Object { $_.Id }`;
+  try { return execFileSync('powershell', ['-NoProfile', '-Command', ps], { encoding: 'utf8', windowsHide: true }).split(/\s+/).filter(Boolean); } catch { return []; }
+}
+function matarObs(forzar, imagenes = ['obs64.exe']) {
+  if (ESTACION) { for (const pid of pidsObsEstacion()) { try { execFileSync('taskkill', [...(forzar ? ['/F'] : []), '/T', '/PID', pid], { stdio: 'ignore' }); } catch {} } return; }
+  for (const imagen of imagenes) { try { execFileSync('taskkill', [...(forzar ? ['/F', '/T'] : []), '/IM', imagen], { stdio: 'ignore' }); } catch {} }
+}
+const obsAbierto = () => ESTACION ? pidsObsEstacion().length > 0 : /obs64\.exe|obs-browser-page\.exe/i.test(execFileSync('tasklist', { encoding: 'utf8' }));
 // OBS colgado (proceso abierto, sin mandar nada): se cierra a la fuerza y se abre otro. MediaMTX, streamlink, el
 // codificador y los relevos no se tocan: se reenganchan solos cuando vuelve la señal.
 async function reiniciarObs() {
-  for (const imagen of ['obs64.exe', 'obs-browser-page.exe']) { try { execFileSync('taskkill', ['/F', '/T', '/IM', imagen], { stdio: 'ignore' }); } catch {} }
+  matarObs(true, ['obs64.exe', 'obs-browser-page.exe']);
   for (let i = 0; i < 15 && obsAbierto(); i++) await espera(1000);
   await espera(2000);
   abrirObs();
@@ -406,8 +422,8 @@ async function rearmarCadena() {
 // streamlink sirve la PS5 por http://127.0.0.1:8787 a la fuente 'Partido' de OBS
 let slOverlay = null;
 function lanzarStreamlink() {
-  const sl = spawn('python', ['-m', 'streamlink', '--player-external-http', '--player-external-http-interface', '127.0.0.1', '--player-external-http-port', '8787',
-    '--player-external-http-continuous', 'yes', '--twitch-disable-ads', '--retry-open', '3', FUENTE, 'best'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const sl = spawn(...streamlink('--player-external-http', '--player-external-http-interface', '127.0.0.1', '--player-external-http-port', '8787',
+    '--player-external-http-continuous', 'yes', '--twitch-disable-ads', '--retry-open', '3', FUENTE, 'best'), { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
   sl.stderr.on('data', d => { const t = String(d).trim(); if (/error|fail/i.test(t)) log('streamlink (overlay):', t.slice(0, 200)); });
   procs.push(sl); slOverlay = sl;
 }
@@ -427,16 +443,23 @@ async function reconectarFuente() {
 }
 async function bajarCadena() {
   await obs('StopStream');
-  try { execFileSync('taskkill', ['/IM', 'obs64.exe'], { stdio: 'ignore' }); } catch {}   // cierre normal (sin /F)
+  matarObs(false);                                              // cierre normal (sin /F)
   await espera(15000);
-  try { execFileSync('taskkill', ['/IM', 'obs64.exe', '/F'], { stdio: 'ignore' }); } catch {}   // si no cerró, a la fuerza
+  matarObs(true);                                               // si no cerró, a la fuerza
   while (procs.length) procs.pop().kill();
 }
 
-async function sesion() {
+// Lo que hace drygan cada noche aunque la cadena la haga la estación: historia EN VIVO y aviso de Discord (los dos una
+// vez por noche).
+let discordAvisado = false;                                     // en-vivo.mjs ya no repite en la noche; esto evita lanzarlo cada 30 s
+function extrasDeLaNoche() {
   publicarHistoria();
   // Aviso en #en-vivo del Discord (una vez por noche: el script mira sus propios mensajes). No frena el vivo si falla.
-  if (!PRUEBA) node('scripts/discord/en-vivo.mjs', '--fecha', NOCHE).then(o => log('Discord:', o.trim().split('\n').pop()), e => log('Discord en-vivo falló:', e.message));
+  if (!PRUEBA && !ESTACION && !discordAvisado) discordAvisado = true, node('scripts/discord/en-vivo.mjs', '--fecha', NOCHE).then(o => log('Discord:', o.trim().split('\n').pop()), e => { discordAvisado = false; log('Discord en-vivo falló:', e.message); });
+}
+
+async function sesion() {
+  extrasDeLaNoche();
   // Vivo nuevo: sin lado de barra ni eventos de una sesión anterior (los vuelve a escribir vigia-vivo.mjs)
   try { partidos ||= partidosDe(NOCHE); } catch {}
   try { contarInicios(); contarFinales(); fs.rmSync(ESTADO, { force: true }); } catch {}   // antes, los avisos de partido nuevo pendientes
@@ -456,7 +479,7 @@ async function sesion() {
     let ig = null;
     const igTitulo = tituloDeNoche(partidos || []);   // el mismo título que Twitch/Kick/YouTube
     const igPractica = PRUEBA || process.argv.includes('--ig-practica');
-    if (!process.argv.includes('--sin-instagram')) {
+    if (!ESTACION && !process.argv.includes('--sin-instagram')) {
       try {
         ig = await crearVivoIg({ titulo: igTitulo, practica: igPractica, log });
       } catch (e) { log('Instagram no disponible:', e.message.slice(0, 200)); }
@@ -505,27 +528,64 @@ log(`Retransmisor listo → ${destinos.map(d => d.nombre).join(' + ')} con overl
 process.on('SIGINT', async () => { await bajarCadena(); process.exit(0); });
 // Títulos de la noche en Twitch/Kick/YouTube antes de que arranque el vivo (titulos-vivo.mjs; Instagram lo pone al crear
 // su vivo). En segundo plano: si una red falla queda en el log y el vivo sigue igual.
-if (!PRUEBA && !process.argv.includes('--sin-titulos')) {
+if (!PRUEBA && !ESTACION && !process.argv.includes('--sin-titulos')) {
   const redes = destinos.map(d => ({ Twitch: 'twitch', Kick: 'kick', YouTube: 'youtube' })[d.nombre]).filter(Boolean);
   (async () => {
     try { const t = tituloDeNoche(partidosDe(NOCHE)); log(`Títulos de la noche: ${t}`); await ponerTitulos(t, { redes, log }); }
     catch (e) { log('Títulos: no pude ponerlos:', e.message.slice(0, 200)); }
   })();
 }
+// ── Quién transmite: drygan o la estación (nunca las dos a las mismas claves) ──
+// Cada una manda un latido al Worker (/estacion/latido, KV estacion_latido_<quien>) con su estado: la estación
+// 'esperando' toda la ventana y 'al-aire' en sesión; drygan solo 'al-aire' en sesión y 'libre' al terminarla.
+// Antes de arrancar una sesión: la que ya está al aire la conserva (latido 'al-aire' de la otra, o topsecretfc ya en
+// vivo en Twitch); si la estación está prendida, drygan le cede la cadena y solo hace los extras (historia, Discord,
+// vigía para los reportes). Si la estación deja de latir LATIDO_VENCE, drygan vuelve a tomarla.
+const QUIEN = ESTACION ? 'estacion' : 'drygan';
+const LATIDO_CADA = 90000, LATIDO_VENCE = 240;                  // ms / s
+let estadoLatido = ESTACION ? 'esperando' : null;
+async function latido(estado) {
+  if (PRUEBA || !E.ESTACION_CODIGO || !estado) return;
+  try { await fetch(`${WORKER}/estacion/latido`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
+    body: JSON.stringify({ codigo: E.ESTACION_CODIGO, quien: QUIEN, estado, pc: E.COMPUTERNAME || '' }) }); } catch {}
+}
+async function puedoTransmitir() {
+  if (PRUEBA) return 'si';
+  let est = null; try { est = await (await fetch(`${WORKER}/estacion/estado`, { signal: AbortSignal.timeout(10000) })).json(); } catch {}
+  const fresco = x => x && x.edad < LATIDO_VENCE;
+  if (ESTACION) { if (fresco(est?.drygan) && est.drygan.estado === 'al-aire') return 'drygan está transmitiendo'; }
+  else if (fresco(est?.estacion) && est.estacion.estado !== 'libre') return 'extras';
+  if (await fuenteEnVivo(fuenteDe('topsecretfc'))) return 'topsecretfc ya está en vivo (otra PC)';
+  return 'si';
+}
+const WORKER = 'https://top-secret-proxy.juan-c-m-1985.workers.dev';
+latido(estadoLatido);
+setInterval(() => latido(estadoLatido), LATIDO_CADA).unref();
+let ultimoMotivo = '';
 while (Date.now() < limite) {
   const f = await fuenteEnElAire();
   if (f) {
-    usarFuente(f);
-    log(`${FUENTE} en vivo: empiezo a retransmitir.`);
-    await sesion();
-    log('Sesión terminada. Vuelvo a esperar.');
-    await espera(10000);
-  } else await espera(30000);
+    const ok = await puedoTransmitir();
+    if (ok === 'si') {
+      ultimoMotivo = '';
+      usarFuente(f);
+      log(`${FUENTE} en vivo: empiezo a retransmitir.`);
+      estadoLatido = 'al-aire'; await latido('al-aire');
+      await sesion();
+      estadoLatido = ESTACION ? 'esperando' : null; await latido(ESTACION ? 'esperando' : 'libre');
+      log('Sesión terminada. Vuelvo a esperar.');
+      await espera(10000);
+      continue;
+    }
+    if (ok !== ultimoMotivo) { log(ok === 'extras' ? 'La estación de transmisión está prendida: ella arma la cadena; acá solo historia, Discord y vigía.' : `No transmito: ${ok}.`); ultimoMotivo = ok; }
+    if (ok === 'extras') { usarFuente(f); extrasDeLaNoche(); lanzarVigia(); }
+  }
+  await espera(30000);
 }
 log('Fin del horario. Retransmisor apagado.');
 // Partidos de la noche a seed_matches.js desde EA (los guarda el Worker): así los números del sitio y del modo pausa
 // se actualizan solos. Los que no cierran (cortados) quedan avisados en el log para revisar a mano.
-if (!PRUEBA) {
+if (!PRUEBA && !ESTACION) {
   try { log('EA:', (await node('scripts/ea-traer.mjs', '--solo-traer')).trim().slice(-200)); } catch (e) { log('No pude traer de EA:', e.message.slice(0, 200)); }
   try { log('Carga desde EA:', (await node('scripts/cargar-partidos-ea.mjs', '--aplicar', '--commit')).trim().replace(/\s*\n\s*/g, ' · ').slice(0, 600)); }
   catch (e) { log('No pude cargar los partidos desde EA:', e.message.slice(0, 200)); }

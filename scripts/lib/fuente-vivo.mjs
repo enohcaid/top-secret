@@ -8,7 +8,9 @@ import { execFile, execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const YTDLP = path.join(ROOT, 'node_modules/yt-dlp-exec/bin/yt-dlp.exe');
+const YTDLP = process.env.TSFC_YTDLP || path.join(ROOT, 'node_modules/yt-dlp-exec/bin/yt-dlp.exe');
+// streamlink: en drygan es el paquete de Python; en la estación (scripts/estacion/) el ejecutable portátil (TSFC_STREAMLINK).
+export const streamlink = (...args) => process.env.TSFC_STREAMLINK ? [process.env.TSFC_STREAMLINK, args] : ['python', ['-m', 'streamlink', ...args]];
 export const ARCHIVO_FUENTE = path.join(ROOT, 'fuentes/stream/fuente.json');
 const GQL_ID = 'kimne78kx3ncx6brgo4mv6wki5h1ko';   // Client-ID público de Twitch
 
@@ -36,7 +38,7 @@ export function anotarFuente(f) {
 
 // ¿Está en vivo? → { id } | false | null (sin respuesta: no se sabe). Sin bloquear el proceso.
 export async function enVivo(f) {
-  if (f.tipo === 'youtube') return new Promise(ok => execFile('python', ['-m', 'streamlink', '--json', f.url], { timeout: 40000 }, (e, out) => {
+  if (f.tipo === 'youtube') return new Promise(ok => execFile(...streamlink('--json', f.url), { timeout: 40000 }, (e, out) => {
     try { const j = JSON.parse(out); ok(Object.keys(j.streams || {}).length ? { id: j.metadata?.id || 'yt' } : false); } catch { ok(null); }   // streamlink no contestó (timeout, sin memoria): no se sabe, no es "se cayó"
   }));
   try {
@@ -49,6 +51,6 @@ export async function enVivo(f) {
 
 // URL HLS para leer la señal con ffmpeg (720p alcanza para el vigía)
 export function urlLectura(f) {
-  if (f.tipo === 'youtube') return execFileSync('python', ['-m', 'streamlink', '--stream-url', f.url, '720p60,720p,best'], { encoding: 'utf8', timeout: 60000 }).trim();
+  if (f.tipo === 'youtube') return execFileSync(...streamlink('--stream-url', f.url, '720p60,720p,best'), { encoding: 'utf8', timeout: 60000 }).trim();
   return execFileSync(YTDLP, ['--no-update', '-g', '-f', 'best[height<=720]/best', `https://www.twitch.tv/${f.login}`], { encoding: 'utf8' }).trim().split('\n')[0];
 }

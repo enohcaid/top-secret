@@ -18,7 +18,7 @@ const MEMORIA_MINIMA_MB = 1500;
 const PERDIDA_MAXIMA = 0.03;                                      // de los frames de un minuto
 const ESPERA_ENTRE_ALERTAS = 5 * 60000;
 const LOG_SALUD = path.resolve('fuentes/redes/salud-vivo.log');
-const LOGS_OBS = path.join(process.env.APPDATA || '', 'obs-studio', 'logs');
+const LOGS_OBS = path.join(process.env.TSFC_OBS_CONFIG || path.join(process.env.APPDATA || '', 'obs-studio'), 'logs');
 const OLLAMA_APP = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Ollama', 'ollama app.exe');
 const ERRORES_OBS = /Reconnecting|Max audio buffering|Connection failed|encoder overload|Video stopped|Disconnected/i;
 
@@ -71,7 +71,7 @@ export function vigilarSalud({ obs, reiniciarObs, rearmar, ocupado = () => false
   const anotar = l => { try { fs.mkdirSync(path.dirname(LOG_SALUD), { recursive: true }); fs.appendFileSync(LOG_SALUD, `[${new Date().toLocaleString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' })}] ${l}\n`); } catch {} };
 
   async function cerrarOllama() {
-    if (ollamaCerrado || !fs.existsSync(OLLAMA_APP)) return;
+    if (ollamaCerrado || process.env.TSFC_ESTACION === '1' || !fs.existsSync(OLLAMA_APP)) return;   // en la PC de otro jugador no se cierra nada suyo
     let modelos = null;
     try { modelos = (await (await fetch('http://127.0.0.1:11434/api/ps', { signal: AbortSignal.timeout(3000) })).json()).models; } catch { return; }   // no está abierto
     if (modelos?.length) return;                                  // está trabajando: no se toca

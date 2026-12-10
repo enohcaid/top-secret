@@ -25,7 +25,7 @@ import { fuenteDe, fuenteActual, enVivo as fuenteEnVivo, urlLectura } from './li
 sharp.cache(false);
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..');
-const YTDLP = path.join(ROOT, 'node_modules/yt-dlp-exec/bin/yt-dlp.exe');
+const YTDLP = process.env.TSFC_YTDLP || path.join(ROOT, 'node_modules/yt-dlp-exec/bin/yt-dlp.exe');
 const W = 1280, H = 720, FRAME = W * H * 3;
 const LOCK = path.join(ROOT, 'fuentes/vivo/.vigia.lock');
 

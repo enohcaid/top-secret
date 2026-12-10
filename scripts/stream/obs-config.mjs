@@ -22,8 +22,13 @@ if (!clave) {
   fs.appendFileSync(path.join(ROOT, '.env'), `\n# obs-websocket local (scripts/stream/obs-config.mjs)\nOBS_WS_PASSWORD=${clave}\n`);
 }
 
-export const LIENZO = [3000, 1920];
-const OBS = path.join(process.env.APPDATA, 'obs-studio');
+// Estación de transmisión (scripts/estacion/): OBS portátil (TSFC_OBS_CONFIG = su carpeta config/obs-studio), sin la
+// versión vertical (TSFC_SIN_VERTICAL=1: lienzo 1920×1080, Instagram queda en drygan), el codificador de su placa
+// (TSFC_OBS_ENC) y obs-websocket en otro puerto (OBS_WS_PORT) para no chocar con un OBS propio del jugador.
+const SIN_VERTICAL = process.env.TSFC_SIN_VERTICAL === '1';
+export const LIENZO = SIN_VERTICAL ? [1920, 1080] : [3000, 1920];
+const OBS = process.env.TSFC_OBS_CONFIG || path.join(process.env.APPDATA, 'obs-studio');
+const ENC = process.env.TSFC_OBS_ENC || 'obs_nvenc_h264_tex';
 const PERFIL = path.join(OBS, 'basic', 'profiles', 'TopSecret');
 const ESCENAS = path.join(OBS, 'basic', 'scenes');
 for (const d of [PERFIL, ESCENAS, path.join(OBS, 'plugin_config', 'obs-websocket')]) fs.mkdirSync(d, { recursive: true });
@@ -33,11 +38,14 @@ function uuid(n) { const h = crypto.createHash('md5').update('ts-' + n).digest('
 fs.writeFileSync(path.join(PERFIL, 'basic.ini'), ini({
   General: { Name: 'TopSecret' },
   Output: { Mode: 'Advanced' },
-  AdvOut: { Encoder: 'obs_nvenc_h264_tex', AudioEncoder: 'ffmpeg_aac', TrackIndex: 1, Track1Bitrate: 192, RecEncoder: 'none' },
+  AdvOut: { Encoder: ENC, AudioEncoder: 'ffmpeg_aac', TrackIndex: 1, Track1Bitrate: 192, RecEncoder: 'none' },
   Video: { BaseCX: LIENZO[0], BaseCY: LIENZO[1], OutputCX: LIENZO[0], OutputCY: LIENZO[1], FPSType: 0, FPSCommon: 30, ScaleType: 'lanczos', ColorFormat: 'NV12' },
   Audio: { SampleRate: 48000, ChannelSetup: 'Stereo' },
 }));
-fs.writeFileSync(path.join(PERFIL, 'streamEncoder.json'), JSON.stringify({ rate_control: 'CBR', bitrate: 20000, keyint_sec: 2, preset: 'p5', tune: 'hq', profile: 'high', bf: 2 }));
+fs.writeFileSync(path.join(PERFIL, 'streamEncoder.json'), JSON.stringify(
+  ENC === 'obs_nvenc_h264_tex' ? { rate_control: 'CBR', bitrate: 20000, keyint_sec: 2, preset: 'p5', tune: 'hq', profile: 'high', bf: 2 }
+  : ENC === 'obs_x264' ? { rate_control: 'CBR', bitrate: 12000, keyint_sec: 2, preset: 'veryfast', profile: 'high', tune: 'zerolatency' }
+  : { rate_control: 'CBR', bitrate: 15000, keyint_sec: 2, profile: 'high' }));
 fs.writeFileSync(path.join(PERFIL, 'service.json'), JSON.stringify({ type: 'rtmp_custom', settings: { server: 'rtmp://127.0.0.1:1935/live', key: 'mix', use_auth: false } }));
 
 // reroute_audio: el audio de la página (música del modo pausa, solo la horizontal) entra a la mezcla de OBS
@@ -51,7 +59,7 @@ const item = (name, pos, caja) => ({ name, source_uuid: uuid(name), id: ++nItem,
 // Instagram en pantalla completa recorta ~95 px de cada lado (2026-10-19); el fondo del overlay deja transparente ese hueco.
 const items = [
   item('Partido', [0, 0], [1920, 1080]), item('Overlay', [0, 0], [1920, 1080]),
-  item('Partido', [2030, 392], [860, 484]), item('Overlay vertical', [1920, 0], [1080, 1920]),
+  ...(SIN_VERTICAL ? [] : [item('Partido', [2030, 392], [860, 484]), item('Overlay vertical', [1920, 0], [1080, 1920])]),
 ];
 fs.writeFileSync(path.join(ESCENAS, 'TopSecret.json'), JSON.stringify({
   name: 'TopSecret', current_scene: 'Vivo', current_program_scene: 'Vivo', scene_order: [{ name: 'Vivo' }],
@@ -60,7 +68,7 @@ fs.writeFileSync(path.join(ESCENAS, 'TopSecret.json'), JSON.stringify({
       is_local_file: false, input: 'http://127.0.0.1:8787/', input_format: '', reconnect_delay_sec: 2, restart_on_activate: true,
       buffering_mb: 4, hw_decode: true, close_when_inactive: false, clear_on_media_end: false } },
     navegador('Overlay', 'overlay.html', 1920, 1080, true),
-    navegador('Overlay vertical', 'overlay-vertical.html', 1080, 1920),
+    ...(SIN_VERTICAL ? [] : [navegador('Overlay vertical', 'overlay-vertical.html', 1080, 1920)]),
     { id: 'scene', versioned_id: 'scene', name: 'Vivo', uuid: uuid('Vivo'), settings: { id_counter: nItem + 1, custom_size: false, items } },
   ],
 }, null, 1));
@@ -70,7 +78,7 @@ fs.rmSync(path.join(ESCENAS, 'TopSecretV.json'), { force: true });
 fs.rmSync(path.join(ESCENAS, 'TopSecretV.json.bak'), { force: true });
 
 fs.writeFileSync(path.join(OBS, 'plugin_config', 'obs-websocket', 'config.json'), JSON.stringify({
-  alerts_enabled: false, auth_required: true, first_load: false, server_enabled: true, server_password: clave, server_port: 4455 }));
+  alerts_enabled: false, auth_required: true, first_load: false, server_enabled: true, server_password: clave, server_port: +(process.env.OBS_WS_PORT || 4455) }));
 
 // global.ini / user.ini (OBS 31+ guarda ahí lo del usuario): abre con este perfil/colección, sin el asistente de
 // primer uso y sin confirmaciones que traben el arranque/cierre automático.

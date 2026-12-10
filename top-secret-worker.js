@@ -290,6 +290,36 @@ export default {
         const r = await discordAltaDirecta(env, datos, u.id, b.gt, b.codigo, `link del plantel (${u.global_name || u.username})`, b.token);
         return jsonResp({ ...r, usuario: u.global_name || u.username });
       }
+      // ── ESTACIÓN DE TRANSMISIÓN (PC de otro jugador, scripts/estacion/) ──
+      // Código de operador en KV estacion_codigo (scripts/estacion/codigo.mjs). Las claves de las redes viven solo como
+      // secretos del Worker y se entregan en cada noche a quien tiene el código (la estación no las guarda en disco).
+      if (url.pathname.startsWith('/estacion/')) {
+        const codigoOk = async c => { const k = await env.TS_KV.get('estacion_codigo'); return !!k && typeof c === 'string' && c.trim().toUpperCase() === k; };
+        if (url.pathname === '/estacion/estado' && request.method === 'GET') {
+          const leer = async q => { const v = await env.TS_KV.get('estacion_latido_' + q, 'json'); return v ? { ...v, edad: Math.round((Date.now() - Date.parse(v.at)) / 1000) } : null; };
+          const r = jsonResp({ estacion: await leer('estacion'), drygan: await leer('drygan') });
+          r.headers.set('Cache-Control', 'no-store');
+          return r;
+        }
+        let b; try { b = await request.json(); } catch (e) { return jsonResp({ ok: false, error: 'pedido inválido' }, 400); }
+        if (!(await codigoOk(b.codigo))) return jsonResp({ ok: false, error: 'código inválido' }, 403);
+        if (url.pathname === '/estacion/validar') return jsonResp({ ok: true });
+        if (url.pathname === '/estacion/claves') {
+          const u = (base, clave) => base && clave ? base.replace(/\/?$/, '/') + clave : null;
+          return jsonResp({ ok: true, destinos: {
+            TWITCH_STREAM_KEY: env.TWITCH_STREAM_KEY || null, TWITCH_RTMP_URL: env.TWITCH_RTMP_URL || null,
+            KICK_RTMP_URL: env.KICK_RTMP_URL || null, KICK_STREAM_KEY: env.KICK_STREAM_KEY || null,
+            YT_RTMP_URL: env.YT_RTMP_URL || null, YT_STREAM_KEY: env.YT_STREAM_KEY || null,
+          }, hay: { twitch: !!env.TWITCH_STREAM_KEY, kick: !!u(env.KICK_RTMP_URL, env.KICK_STREAM_KEY), youtube: !!u(env.YT_RTMP_URL, env.YT_STREAM_KEY) } });
+        }
+        if (url.pathname === '/estacion/latido') {
+          const quien = b.quien === 'drygan' ? 'drygan' : 'estacion';
+          const estado = ['esperando', 'al-aire', 'libre'].includes(b.estado) ? b.estado : 'esperando';
+          await env.TS_KV.put('estacion_latido_' + quien, JSON.stringify({ at: new Date().toISOString(), estado, pc: String(b.pc || '').slice(0, 40) }), { expirationTtl: 3600 });
+          return jsonResp({ ok: true });
+        }
+        return jsonResp({ error: 'ruta desconocida' }, 404);
+      }
       if (url.pathname === '/discord-datos' && request.method === 'POST') {
         if (!env.DISCORD_BOT_TOKEN || request.headers.get('Authorization') !== 'Bot ' + env.DISCORD_BOT_TOKEN) return jsonResp({ error: 'no autorizado' }, 401);
         await env.TS_KV.put('discord_datos', JSON.stringify(await request.json()));
@@ -346,7 +376,7 @@ export default {
         if (request.method === 'GET') {
           const key = url.searchParams.get('key');
           if (!key) return jsonResp({ error: 'Missing key' }, 400);
-          if (key.startsWith('discord_')) return jsonResp({ error: 'clave reservada' }, 403);
+          if (/^(discord|estacion)_/.test(key)) return jsonResp({ error: 'clave reservada' }, 403);
           let value = null;
           try { const raw = await env.TS_KV.get(key, 'text'); if (raw) value = JSON.parse(raw); } catch(e) {}
           return jsonResp(value ?? []);
@@ -356,7 +386,7 @@ export default {
           const { key, value } = await request.json();
           if (!key) return jsonResp({ error: 'Missing key' }, 400);
           // Las claves del bot de Discord (vínculos jugador ↔ cuenta, datos) solo las escribe el Worker.
-          if (String(key).startsWith('discord_')) return jsonResp({ error: 'clave reservada' }, 403);
+          if (/^(discord|estacion)_/.test(String(key))) return jsonResp({ error: 'clave reservada' }, 403);
           await env.TS_KV.put(key, JSON.stringify(value));
           return jsonResp({ ok: true });
         }

@@ -14,9 +14,19 @@ export const LOCAL_H = 'rtmp://127.0.0.1:1935/live/h', LOCAL_V = 'rtmp://127.0.0
 // loudnorm mira 3 s hacia adelante: suma ~3 s de demora pero respeta las marcas de tiempo (no desincroniza).
 // Probado sobre la grabación del 20/10: -34 → -15,7 LUFS. 160 kbps (antes 96): +64 kbps por red.
 export const AUDIO_FILTRO = 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000';
+// Codificador de video según la placa (TSFC_FFMPEG_ENC; la estación lo detecta al instalarse): drygan = NVIDIA.
+export function argsVideo(kbps, enc = process.env.TSFC_FFMPEG_ENC || 'h264_nvenc') {
+  const cbr = ['-b:v', `${kbps}k`, '-maxrate', `${kbps}k`, '-bufsize', `${kbps * 2}k`];
+  const propio = {
+    h264_nvenc: ['-preset', 'p5', '-rc', 'cbr', ...cbr, '-bf', '2'],
+    h264_amf: ['-quality', 'balanced', '-rc', 'cbr', ...cbr],
+    h264_qsv: ['-preset', 'faster', ...cbr],
+    libx264: ['-preset', 'veryfast', '-tune', 'zerolatency', ...cbr, '-x264-params', 'nal-hrd=cbr'],
+  }[enc] || ['-preset', 'veryfast', ...cbr];
+  return ['-c:v', enc, ...propio, '-g', '60', '-pix_fmt', 'yuv420p'];
+}
 export function argsCodificador({ entrada, vertical = true, kbps = 1000, audioKbps = 160, entradaArgs = [] }) {
-  const video = ['-c:v', 'h264_nvenc', '-preset', 'p5', '-rc', 'cbr', '-b:v', `${kbps}k`, '-maxrate', `${kbps}k`, '-bufsize', `${kbps * 2}k`,
-    '-g', '60', '-bf', '2', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', `${audioKbps}k`, '-ar', '48000'];
+  const video = [...argsVideo(kbps), '-c:a', 'aac', '-b:a', `${audioKbps}k`, '-ar', '48000'];
   const filtro = vertical
     ? `[0:v]split=2[a][b];[a]crop=1920:1080:0:0,scale=1280:720[h];[b]crop=1080:1920:1920:0,scale=720:1280[v];[0:a]${AUDIO_FILTRO},asplit=2[ah][av]`
     : `[0:v]crop=1920:1080:0:0,scale=1280:720[h];[0:a]${AUDIO_FILTRO}[ah]`;
