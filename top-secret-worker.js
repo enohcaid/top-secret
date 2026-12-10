@@ -336,6 +336,7 @@ export default {
         if (request.method === 'GET') {
           const key = url.searchParams.get('key');
           if (!key) return jsonResp({ error: 'Missing key' }, 400);
+          if (key.startsWith('discord_')) return jsonResp({ error: 'clave reservada' }, 403);
           let value = null;
           try { const raw = await env.TS_KV.get(key, 'text'); if (raw) value = JSON.parse(raw); } catch(e) {}
           return jsonResp(value ?? []);
@@ -2071,6 +2072,16 @@ async function discordInteraccion(request, env, ctx) {
       v[usuario.id] = gt;
       await env.TS_KV.put('discord_vinculos', JSON.stringify(v));
       return dcMsg(`Listo: tu cuenta quedó vinculada a **${gt}**. Ya podés marcar tu estado con los botones de #convocatoria.`);
+    }
+    if (cmd === 'desvincular') {
+      if (!(datos.rolesMando || []).some(r => roles.includes(r))) return dcMsg('Solo el cuerpo técnico y la directiva pueden desvincular.');
+      const gt = opc('gamertag');
+      const v = JSON.parse(await env.TS_KV.get('discord_vinculos', 'text') || '{}');
+      const ids = Object.keys(v).filter(id => v[id] === gt);
+      if (!ids.length) return dcMsg(`${gt} no estaba vinculado a ninguna cuenta.`);
+      for (const id of ids) delete v[id];
+      await env.TS_KV.put('discord_vinculos', JSON.stringify(v));
+      return dcMsg(`Listo: ${gt} quedó libre. El jugador puede volver a vincularse con /vincular.`);
     }
     return dcMsg('Comando desconocido.');
   }

@@ -31,7 +31,8 @@ Bot propio **TSFC** (app `1580413332949573634`), creado por Juan en el portal de
   - `GET /discord-info` da miembros y en línea, pedidos como bot y con caché de 10 min en KV `discord_info`. Los pedidos anónimos a la API de Discord desde Cloudflare dan 429.
   - `/notify-reclu` también postea cada postulación en #scouting.
   - El secreto del Worker es `DISCORD_BOT_TOKEN`.
-  - `/kv` rechaza las claves `discord_*`.
+  - `/kv` rechaza leer y escribir las claves `discord_*`.
+- `/desvincular <gamertag>` (Presidencia, Directiva, Cuerpo técnico o ADMIN) libera un vínculo hecho por error.
 - **Comandos:** `/proximo`, `/tabla`, `/jugador` y `/vincular`, registrados con `node scripts/discord/comandos.mjs`. Hay que correrlo de nuevo si cambia el plantel, porque las opciones de gamertag salen de `ROSTER_T5`.
 - **Convocatoria:**
   - Los botones están en el mensaje fijado de #convocatoria (`contenido.mjs`): Presente, Llego tarde (pide hora y motivo) y No puedo (pide motivo).

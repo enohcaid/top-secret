@@ -21,6 +21,8 @@ const COMANDOS = [
     { type: 3, name: 'gamertag', description: 'Jugador', required: true, choices: gamertags }] },
   { name: 'vincular', description: 'Vinculá tu cuenta con tu gamertag (solo plantel) para marcar la convocatoria', options: [
     { type: 3, name: 'gamertag', description: 'Tu gamertag', required: true, choices: gamertags }] },
+  { name: 'desvincular', description: 'Libera un gamertag vinculado por error (cuerpo técnico y directiva)', options: [
+    { type: 3, name: 'gamertag', description: 'Jugador', required: true, choices: gamertags }] },
 ];
 
 const api = async (m, ruta, body) => {

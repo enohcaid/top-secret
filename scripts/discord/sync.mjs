@@ -107,6 +107,7 @@ const snapshot = {
       stats: j ? { pj: j.pj, goles: j.goles, asist: j.asist, prom } : null };
   }),
   rolesPlantel: [ADMIN, ...roles.filter(r => NOMBRES_PLANTEL.includes(r.name)).map(r => r.id)],
+  rolesMando: [ADMIN, ...roles.filter(r => ['Presidencia', 'Directiva', 'Cuerpo técnico'].includes(r.name)).map(r => r.id)],
 };
 if (PRUEBA) console.log('[prueba] datos del bot:', JSON.stringify(snapshot).slice(0, 600));
 else {
