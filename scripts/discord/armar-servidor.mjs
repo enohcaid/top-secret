@@ -39,13 +39,10 @@ const VIEJAS = ['01 ━ ACCESO CLASIFICADO', '02 ━ LA TRIBUNA', '03 ━ SALA D
 const ESTRUCTURA = [
   { cat: 'TOP SECRET FC', ver: 'todos', canales: [
     { name: '📢bienvenida', busca: 'bienvenida', ver: 'todos', ro: true, topic: 'Bienvenido a Top Secret FC. Información clasificada.' },
-    { name: '📢reglas', existe: '1491059986132893817', ver: 'todos', ro: true },
     { name: '📢anuncios', busca: 'anuncios', ver: 'todos', ro: true, topic: 'Comunicados oficiales y cada publicación del club en redes.' },
     { name: '📢noticias', busca: 'noticias', ver: 'todos', ro: true, topic: 'Las notas de topsecret.ar, apenas salen.' },
     { name: '📢resultados', busca: 'resultados', ver: 'todos', ro: true, topic: 'Cada partido de VPN, VPUG y Espacio Gamer.' },
     { name: '📢fixture', busca: 'fixture', ver: 'todos', ro: true, topic: 'Próximos partidos y aviso el día del partido.' },
-    { name: '💬general', existe: '1461810967808839815', ver: 'todos' },
-    { name: '💬clips', existe: '1461810967808839816', ver: 'todos' },
     { name: '🔴en-vivo', busca: 'en-vivo', ver: 'todos', ro: true, topic: 'Aviso cuando arranca la transmisión.' },
     { name: '🔒convocatoria', busca: 'convocatoria', ver: PLANTEL, topic: 'Convocatoria de cada partido: marcá si vas. Se sincroniza con topsecret.ar/convocatoria.' },
     { name: '🔒vestuario', busca: 'vestuario', ver: PLANTEL, topic: 'El chat del plantel.' },
@@ -118,9 +115,9 @@ for (const c of ESTRUCTURA) {
 }
 if (APLICAR && ordenCats.length) await api('PATCH', `/guilds/${G}/channels`, ordenCats);
 
-// Canales que no son del club (Juan, 2026-12-10: voces de juegos y #dojo): sueltas, fuera de la categoría TOP SECRET FC.
+// Canales que no son del club (Juan, 2026-12-10: voces de juegos, #dojo, #reglas, #general y #clips: ya estaban en el servidor): sueltas, fuera de la categoría TOP SECRET FC.
 // Age of Empire IV ya estaba suelto. No se borran ni se les cambian los permisos.
-const SUELTOS = ['1491087164635611166', '1462509565168980121', '1462511324796813494', '1491065612192055376', '1491105738104508508', '1461810967808839820', '1461810967808839819'];
+const SUELTOS = ['1491059986132893817', '1461810967808839815', '1461810967808839816', '1491087164635611166', '1462509565168980121', '1462511324796813494', '1491065612192055376', '1491105738104508508', '1461810967808839820', '1461810967808839819'];
 for (const id of SUELTOS) {
   const ch = canales.find(x => x.id === id);
   if (!ch || id === WOLO) continue;
