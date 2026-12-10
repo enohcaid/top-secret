@@ -7,7 +7,8 @@
 // --prueba: muestra lo que publicaría, sin publicar.
 import { loadEnv } from '../lib/env.mjs';
 import { buscarCanal } from './nombres.mjs';
-import { cargar, hoyART, diaSemana, fechaCorta, LIGA_VISIBLE } from '../social/lib/datos.mjs';
+import { cargar, resumen, hoyART, diaSemana, fechaCorta, LIGA_VISIBLE } from '../social/lib/datos.mjs';
+import { WORKER_BASE } from '../lib/env.mjs';
 loadEnv();
 const T = process.env.DISCORD_BOT_TOKEN, G = process.env.DISCORD_GUILD_ID;
 const PRUEBA = process.argv.includes('--prueba');
@@ -28,7 +29,7 @@ const mios = async id => (await api('GET', `/channels/${id}/messages?limit=100`)
 const claveDe = m => m.embeds?.[0]?.footer?.text?.match(/· ([^·]+)$/)?.[1]?.trim();
 const publicar = async (id, body, que) => { console.log(PRUEBA ? '[prueba]' : '→', que); if (!PRUEBA) await api('POST', `/channels/${id}/messages`, { ...body, allowed_mentions: { parse: [] } }); };
 
-const { partidos, fixture } = await cargar();
+const { partidos, fixture, roster } = await cargar();
 const hoy = hoyART();
 const desde = new Date(Date.parse(hoy + 'T12:00:00-03:00') - DIAS_RESULTADOS * 86400000).toISOString().slice(0, 10);
 
@@ -74,5 +75,42 @@ for (const f of fixture.filter(x => x.date === hoy)) {
   if (yaHoy.has(k)) continue;
   await publicar(chFix, { embeds: [{ color: COLOR.oro, title: `Hoy juega Top Secret`, description: `${LIGA_VISIBLE(f.league)} vs **${f.rival}**${f.time ? ` · ${f.time} hs` : ''}${f.isHome === true ? ' · Local' : f.isHome === false ? ' · Visitante' : ''}\nSeguilo en vivo: https://www.twitch.tv/topsecretfc`,
     ...(f.escudo ? { thumbnail: { url: f.escudo } } : {}), footer: { text: `TOP SECRET FC · ${k}` } }] }, `aviso ${k}`);
+}
+// ── Datos para los comandos del bot (/proximo, /tabla, /jugador, /vincular): el Worker responde desde acá ──
+const traer = async (ruta) => { try { const r = await fetch(WORKER_BASE + ruta); return r.ok ? await r.json() : null; } catch { return null; } };
+const esTS = n => /top\s*secret/i.test(n || '');
+const tablas = {};
+const vpn = await traer('/vpn-table');
+if (Array.isArray(vpn)) tablas.VPN = { filas: vpn.map(x => ({ n: x.team?.name, pts: x.pts, pj: x.gp, dg: x.gd, ts: esTS(x.team?.name) })) };
+const vpug = await traer('/vpug-table-primera');
+if (vpug?.teams) tablas.VPUG = { titulo: vpug.division || '', filas: vpug.teams.map(x => ({ n: x.name, pts: x.pts, pj: x.gp, dg: x.gd, ts: esTS(x.name) })) };
+const eg = await traer('/eg-table');
+if (Array.isArray(eg)) tablas['Espacio Gamer'] = { filas: eg.map(x => ({ n: x.name, pts: x.pts, pj: x.gp, dg: x.gd, ts: esTS(x.name) })) };
+// Estadísticas del plantel: la T5 si ya tiene partidos; si no, la temporada anterior
+const T5 = '2026-12-09';
+const deT5 = partidos.filter(m => m.date >= T5);
+const tramo = deT5.length ? deT5 : partidos.filter(m => m.date < T5);
+const res = resumen(tramo);
+const PLAT = { ps: 'PlayStation', xbox: 'Xbox', pc: 'PC' };
+const roles = await api('GET', `/guilds/${G}/roles`);
+const NOMBRES_PLANTEL = ['Presidencia', 'Directiva', 'Cuerpo técnico', 'Capitán', 'Plantel', 'A prueba'];
+const ADMIN = '1491066848513626112';
+const snapshot = {
+  actualizado: new Date().toISOString(),
+  proximos: proximos.map(f => ({ cuando: `${diaSemana(f.date)} ${fechaCorta(f.date)}${f.time ? ' · ' + f.time : ''}`, liga: LIGA_VISIBLE(f.league), rival: f.rival, lv: f.isHome === true ? 'L' : f.isHome === false ? 'V' : '' })),
+  tablas,
+  tramoStats: deT5.length ? 'Temporada 5' : 'Temporada 4',
+  plantel: (roster || []).map(p => {
+    const j = res.jugadores[p.key];
+    const prom = j?.ratings?.length ? j.ratings.reduce((a, b) => a + b, 0) / j.ratings.length : 0;
+    return { gt: p.key, num: p.num, posn: p.posn, plataforma: PLAT[p.plataforma] || p.plataforma || '', foto: `${WORKER_BASE}/media/Renders/${encodeURIComponent(p.key)}/Frente4.png`,
+      stats: j ? { pj: j.pj, goles: j.goles, asist: j.asist, prom } : null };
+  }),
+  rolesPlantel: [ADMIN, ...roles.filter(r => NOMBRES_PLANTEL.includes(r.name)).map(r => r.id)],
+};
+if (PRUEBA) console.log('[prueba] datos del bot:', JSON.stringify(snapshot).slice(0, 600));
+else {
+  const r = await fetch(WORKER_BASE + '/discord-datos', { method: 'POST', headers: { Authorization: 'Bot ' + T, 'Content-Type': 'application/json' }, body: JSON.stringify(snapshot) });
+  console.log('→ datos del bot', r.status);
 }
 console.log('sync listo');

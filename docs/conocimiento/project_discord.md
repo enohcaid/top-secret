@@ -22,3 +22,20 @@ Bot propio **TSFC** (app `1580413332949573634`), creado por Juan en el portal de
 - El primer intento dejó una categoría "04 ━ VESTUARIO" **invisible para todos salvo el dueño**: la tiene que borrar Cabers (la vacía).
 - El servidor usa onboarding ("Channels & Roles"): un canal nuevo público hay que sumarlo a `default_channel_ids` (PUT /guilds/{id}/onboarding conservando los prompts) o los miembros no lo ven.
 - El rol TSFC quedó último: para que el bot ordene roles, Juan tiene que arrastrarlo arriba de los roles del club.
+
+## Ecosistema sitio ↔ Discord (2026-12-10)
+
+- **Worker** (`top-secret-worker.js`, sección DISCORD):
+  - `POST /discord` atiende las interacciones, con firma Ed25519 y la clave pública de la app en el código.
+  - `POST /discord-datos` recibe los datos del bot que manda `sync.mjs` (auth `Bot <token>`) y los guarda en KV `discord_datos`.
+  - `GET /discord-info` da miembros y en línea, pedidos como bot y con caché de 10 min en KV `discord_info`. Los pedidos anónimos a la API de Discord desde Cloudflare dan 429.
+  - `/notify-reclu` también postea cada postulación en #scouting.
+  - El secreto del Worker es `DISCORD_BOT_TOKEN`.
+  - `/kv` rechaza las claves `discord_*`.
+- **Comandos:** `/proximo`, `/tabla`, `/jugador` y `/vincular`, registrados con `node scripts/discord/comandos.mjs`. Hay que correrlo de nuevo si cambia el plantel, porque las opciones de gamertag salen de `ROSTER_T5`.
+- **Convocatoria:**
+  - Los botones están en el mensaje fijado de #convocatoria (`contenido.mjs`): Presente, Llego tarde (pide hora y motivo) y No puedo (pide motivo).
+  - Cada jugador se vincula una vez con `/vincular`. Hace falta un rol del plantel (Presidencia, Directiva, Cuerpo técnico, Capitán, Plantel, A prueba o ADMIN) y cada uno marca solo su gamertag. Los vínculos se guardan en KV `discord_vinculos`.
+  - La escritura es igual a la de convocatoria.html: si el jugador es fijo, en `dailyOverrides`; si no, en `availability`. También se actualiza `statusEdits`. El `updateMask` lleva solo las claves de ese jugador.
+- **Sitio:** recuadro "El club, en Discord" en el inicio (entre noticias y miembros) y contador en vivo en /enlaces.
+- El widget del servidor está apagado. El bot no lo puede activar, y no hace falta.

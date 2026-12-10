@@ -43,7 +43,14 @@ const C = {
   convocatoria: { embeds: [{ color: ORO, title: 'Convocatoria',
     description: 'Antes de cada partido, cada jugador marca si va en ' + SITIO + 'convocatoria.html\n\n'
       + '- **Presente**: vas.\n- **Tarde**: llegás más tarde (poné la hora y el motivo).\n- **Ausente**: no podés hoy (con motivo).\n- **Baja**: no estás por unos días o por tiempo indefinido.\n\n'
-      + 'Los estados del día se reinician solos cada mañana. Marcalo con tiempo: con eso el cuerpo técnico arma el equipo.' }] },
+      + 'Los estados del día se reinician solos cada mañana. Marcalo con tiempo: con eso el cuerpo técnico arma el equipo.\n\n'
+      + '**Desde acá:** la primera vez escribí `/vincular` y elegí tu gamertag. Después marcás con los botones de abajo y se ve al instante en la página.' }],
+    components: [{ type: 1, components: [
+      { type: 2, style: 3, label: 'Presente', custom_id: 'conv:presente' },
+      { type: 2, style: 1, label: 'Llego tarde', custom_id: 'conv:tarde' },
+      { type: 2, style: 4, label: 'No puedo', custom_id: 'conv:ausente' },
+      { type: 2, style: 5, label: 'Ver convocatoria', url: SITIO + 'convocatoria.html?vista' },
+    ] }] },
   vestuario: { embeds: [{ color: ORO, title: 'Vestuario · Temporada 5',
     description: 'El chat del plantel. Lo que se habla acá queda acá.\n\n**Plantel actual**\n' + plantel
       + '\n\nPlan de juego en <#plan-de-juego> · Convocatoria en <#convocatoria>.' }] },

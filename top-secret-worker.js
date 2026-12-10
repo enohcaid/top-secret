@@ -258,6 +258,34 @@ export default {
     const url = new URL(request.url);
 
     try {
+      // ── DISCORD: comandos y botones del bot TSFC (/discord) + datos que le manda sync.mjs (/discord-datos) ──
+      if (url.pathname === '/discord' && request.method === 'POST') return discordInteraccion(request, env, ctx);
+      // Miembros y en línea del servidor (de la invitación pública; no necesita el widget). Caché 5 min.
+      if (url.pathname === '/discord-info' && request.method === 'GET') {
+        // Discord limita (429) los pedidos desde Cloudflare: se guarda el último dato bueno en KV y se sirve ese.
+        let dato = JSON.parse(await env.TS_KV.get('discord_info', 'text') || 'null');
+        if (!dato || Date.now() - dato.t > 10 * 60000) {
+          try {
+            // Como bot (con token): los pedidos anónimos desde Cloudflare reciben 429.
+            const r = await fetch('https://discord.com/api/v10/guilds/1461810959369764977?with_counts=true', { headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN } });
+            if (r.ok) {
+              const j = await r.json();
+              dato = { t: Date.now(), miembros: j.approximate_member_count || 0, enLinea: j.approximate_presence_count || 0 };
+              await env.TS_KV.put('discord_info', JSON.stringify(dato));
+            }
+          } catch (e) {}
+        }
+        if (!dato) return jsonResp({ error: 'sin datos' }, 502);
+        const res = jsonResp({ miembros: dato.miembros, enLinea: dato.enLinea, invitacion: 'https://discord.gg/bkAmdQTyeC' });
+        res.headers.set('Cache-Control', 'public, max-age=300');
+        return res;
+      }
+      if (url.pathname === '/discord-datos' && request.method === 'POST') {
+        if (!env.DISCORD_BOT_TOKEN || request.headers.get('Authorization') !== 'Bot ' + env.DISCORD_BOT_TOKEN) return jsonResp({ error: 'no autorizado' }, 401);
+        await env.TS_KV.put('discord_datos', JSON.stringify(await request.json()));
+        return jsonResp({ ok: true });
+      }
+
       // ── R2 MEDIA (/media/<key>) — serves Renders/ and logos/ from the R2 bucket ──
       if (url.pathname.startsWith('/media/') && request.method === 'GET') {
         const key = decodeURIComponent(url.pathname.slice('/media/'.length));
@@ -316,6 +344,8 @@ export default {
         if (request.method === 'POST') {
           const { key, value } = await request.json();
           if (!key) return jsonResp({ error: 'Missing key' }, 400);
+          // Las claves del bot de Discord (vínculos jugador ↔ cuenta, datos) solo las escribe el Worker.
+          if (String(key).startsWith('discord_')) return jsonResp({ error: 'clave reservada' }, 403);
           await env.TS_KV.put(key, JSON.stringify(value));
           return jsonResp({ ok: true });
         }
@@ -974,11 +1004,13 @@ export default {
 
       // ── RECLU EMAIL NOTIFICATION (/notify-reclu) ──
       if (url.pathname === '/notify-reclu' && request.method === 'POST') {
-        const apiKey = env.RESEND_API_KEY;
-        if (!apiKey) return jsonResp({ ok: false, error: 'RESEND_API_KEY not set' });
-
         let data;
         try { data = await request.json(); } catch(e) { return jsonResp({ ok: false }, 400); }
+        // También a #scouting del Discord (2026-12-10), aunque falle el mail.
+        if (ctx) ctx.waitUntil(discordPostulacion(env, data).catch(() => {}));
+
+        const apiKey = env.RESEND_API_KEY;
+        if (!apiKey) return jsonResp({ ok: false, error: 'RESEND_API_KEY not set' });
 
         const { nombre='—', gamertag='—', edad='—', posiciones=[], arquetipos=[], ultimoEquipo='—', experiencias=[] } = data;
         const posText = posiciones.join(', ') || '—';
@@ -1968,6 +2000,154 @@ async function dailyConvocatoriaReset(env) {
       }
     );
   } catch (e) { /* se reintenta en el próximo disparo del cron */ }
+}
+
+// ═══ DISCORD · bot TSFC (2026-12-10) ════════════════════════════════════════════════════════════════════════════
+// Interacciones (comandos /proximo /tabla /jugador /vincular y botones de #convocatoria). Discord firma cada pedido con
+// Ed25519: la clave pública de la app va acá (es pública). Las respuestas usan el token de la interacción; el token
+// del bot (secreto DISCORD_BOT_TOKEN) solo para postear en #scouting y validar /discord-datos.
+// Datos: KV discord_datos (lo sube scripts/discord/sync.mjs: próximos, últimos, tablas, plantel, roles del plantel).
+// Vínculos cuenta de Discord → gamertag: KV discord_vinculos. Solo con rol del plantel; cada uno se marca a sí mismo.
+const DISCORD_PUBLIC_KEY = '837f0bd20e7b59de48559ada5ade34c35661430390a451e530a80ec3c3137cb1';
+const DISCORD_CANAL_SCOUTING = '1580416223349448794';
+const DC_EFIMERO = 64;
+const FS_CONV = 'https://firestore.googleapis.com/v1/projects/top-secret-fc/databases/(default)/documents/convocatoria/state';
+
+const hex2buf = h => new Uint8Array(h.match(/../g).map(b => parseInt(b, 16)));
+async function discordFirmaValida(request, cuerpo) {
+  const firma = request.headers.get('X-Signature-Ed25519'), ts = request.headers.get('X-Signature-Timestamp');
+  if (!firma || !ts) return false;
+  try {
+    const clave = await crypto.subtle.importKey('raw', hex2buf(DISCORD_PUBLIC_KEY), { name: 'Ed25519' }, false, ['verify']);
+    return await crypto.subtle.verify('Ed25519', clave, hex2buf(firma), new TextEncoder().encode(ts + cuerpo));
+  } catch (e) { return false; }
+}
+const dcResp = d => new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } });
+const dcMsg = (contenido, efimero = true) => dcResp({ type: 4, data: { ...(typeof contenido === 'string' ? { content: contenido } : contenido), flags: efimero ? DC_EFIMERO : 0, allowed_mentions: { parse: [] } } });
+const hoyArt = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
+
+async function discordInteraccion(request, env, ctx) {
+  const cuerpo = await request.text();
+  if (!(await discordFirmaValida(request, cuerpo))) return new Response('firma inválida', { status: 401 });
+  const i = JSON.parse(cuerpo);
+  if (i.type === 1) return dcResp({ type: 1 });   // PING de Discord al guardar la URL
+  const datos = JSON.parse(await env.TS_KV.get('discord_datos', 'text') || '{}');
+  const usuario = i.member?.user || i.user || {};
+  const roles = i.member?.roles || [];
+  const delPlantel = (datos.rolesPlantel || []).some(r => roles.includes(r));
+  const opc = n => (i.data?.options || []).find(o => o.name === n)?.value;
+
+  // ── Comandos ──
+  if (i.type === 2) {
+    const cmd = i.data.name;
+    if (cmd === 'proximo') {
+      const p = datos.proximos || [];
+      if (!p.length) return dcMsg('No hay partidos cargados todavía. Apenas se confirme el fixture, aparece en https://topsecret.ar/calendario.html', false);
+      return dcMsg({ embeds: [{ color: 0xC9A84C, title: 'Próximos partidos', url: 'https://topsecret.ar/calendario.html',
+        description: p.slice(0, 6).map(f => `**${f.cuando}** · ${f.liga} vs ${f.rival}${f.lv ? ` (${f.lv})` : ''}`).join('\n'), footer: { text: 'Hora argentina' } }] }, false);
+    }
+    if (cmd === 'tabla') {
+      const liga = opc('liga') || 'VPN';
+      const t = (datos.tablas || {})[liga];
+      if (!t || !t.filas?.length) return dcMsg(`No tengo la tabla de ${liga} ahora. Está en https://topsecret.ar/posiciones.html`, false);
+      const filas = t.filas.map((f, k) => `\`${String(k + 1).padStart(2)}\` ${f.ts ? '**' + f.n + '**' : f.n} · ${f.pts} pts · ${f.pj} PJ · ${f.dg > 0 ? '+' : ''}${f.dg}`);
+      return dcMsg({ embeds: [{ color: 0xC9A84C, title: `Tabla ${liga}${t.titulo ? ' · ' + t.titulo : ''}`, url: 'https://topsecret.ar/posiciones.html', description: filas.join('\n').slice(0, 4000) }] }, false);
+    }
+    if (cmd === 'jugador') {
+      const gt = opc('gamertag');
+      const j = (datos.plantel || []).find(p => p.gt === gt);
+      if (!j) return dcMsg('No encuentro ese jugador en el plantel actual.');
+      const st = j.stats ? `${j.stats.pj} PJ · ${j.stats.goles} goles · ${j.stats.asist} asistencias${j.stats.prom ? ' · nota ' + j.stats.prom.toFixed(1) : ''}` : 'Sin partidos todavía.';
+      return dcMsg({ embeds: [{ color: 0xC9A84C, title: `#${j.num} ${j.gt}`, url: 'https://topsecret.ar/plantilla.html',
+        description: `${j.posn} · ${j.plataforma}\n\n**${datos.tramoStats || 'Temporada'}:** ${st}`, ...(j.foto ? { thumbnail: { url: j.foto } } : {}) }] }, false);
+    }
+    if (cmd === 'vincular') {
+      if (!delPlantel) return dcMsg('Solo los jugadores del plantel pueden vincular su gamertag. Si sos del plantel, pedile el rol al cuerpo técnico.');
+      const gt = opc('gamertag');
+      if (!(datos.plantel || []).some(p => p.gt === gt)) return dcMsg('Ese gamertag no está en el plantel actual.');
+      const v = JSON.parse(await env.TS_KV.get('discord_vinculos', 'text') || '{}');
+      const otro = Object.entries(v).find(([id, g]) => g === gt && id !== usuario.id);
+      if (otro) return dcMsg(`${gt} ya está vinculado a otra cuenta. Si es un error, avisale al cuerpo técnico.`);
+      v[usuario.id] = gt;
+      await env.TS_KV.put('discord_vinculos', JSON.stringify(v));
+      return dcMsg(`Listo: tu cuenta quedó vinculada a **${gt}**. Ya podés marcar tu estado con los botones de #convocatoria.`);
+    }
+    return dcMsg('Comando desconocido.');
+  }
+
+  // ── Botones y formularios de la convocatoria ──
+  const id = i.data?.custom_id || '';
+  if ((i.type === 3 || i.type === 5) && id.startsWith('conv')) {
+    if (!delPlantel) return dcMsg('La convocatoria es para los jugadores del plantel.');
+    const v = JSON.parse(await env.TS_KV.get('discord_vinculos', 'text') || '{}');
+    const gt = v[usuario.id];
+    if (!gt) return dcMsg('Primero vinculá tu gamertag: escribí `/vincular` y elegí el tuyo.');
+    if (i.type === 3 && id === 'conv:tarde') return dcResp({ type: 9, data: { custom_id: 'convf:tarde', title: 'Llego tarde', components: [
+      { type: 1, components: [{ type: 4, custom_id: 'hora', label: 'Hora aproximada (ej. 22:30)', style: 1, min_length: 4, max_length: 5, required: true }] },
+      { type: 1, components: [{ type: 4, custom_id: 'motivo', label: 'Motivo', style: 1, max_length: 100, required: true }] } ] } });
+    if (i.type === 3 && id === 'conv:ausente') return dcResp({ type: 9, data: { custom_id: 'convf:ausente', title: 'No puedo hoy', components: [
+      { type: 1, components: [{ type: 4, custom_id: 'motivo', label: 'Motivo', style: 1, max_length: 100, required: true }] } ] } });
+    const campo = n => i.data.components?.flatMap(f => f.components || []).find(c => c.custom_id === n)?.value?.trim() || '';
+    let status, note = '';
+    if (id === 'conv:presente') status = 'green';
+    else if (id === 'convf:tarde') { const h = campo('hora'); if (!/^\d{1,2}[:.]\d{2}$/.test(h)) return dcMsg('La hora tiene que ser como 22:30.'); status = 'yellow'; note = `Llega ~${h.replace('.', ':')} · ${campo('motivo')}`; }
+    else if (id === 'convf:ausente') { status = 'red'; note = campo('motivo'); }
+    else return dcMsg('Botón desconocido.');
+    try { await convMarcar(env, gt, status, note); }
+    catch (e) { return dcMsg('No pude guardar tu estado. Probá de nuevo o marcalo en https://topsecret.ar/convocatoria.html'); }
+    const txt = { green: 'Presente', yellow: 'Tarde', red: 'Ausente' }[status];
+    return dcMsg(`Listo, **${gt}**: quedaste **${txt}** para hoy${note ? ` (${note})` : ''}. Ya se ve en https://topsecret.ar/convocatoria.html`);
+  }
+  return dcMsg('No entendí esa acción.');
+}
+
+// Firestore REST: valor JS → formato de Firestore
+function aFs(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === 'string') return { stringValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(aFs) } };
+  return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, aFs(x)])) } };
+}
+// Ruta de campo de Firestore: los gamertags con guiones u otros signos van entre comillas invertidas.
+const rutaFs = (mapa, clave) => mapa + '.' + (/^[A-Za-z_][A-Za-z_0-9]*$/.test(clave) ? clave : '`' + clave.replace(/[`\\]/g, '\\$&') + '`');
+
+// Marca el estado del día de UN jugador, igual que convocatoria.html: si es "fijo" (alwaysPresent) va en dailyOverrides
+// del día; si no, en availability. Nunca toca alwaysPresent ni a los demás jugadores (updateMask solo con sus claves).
+async function convMarcar(env, gt, status, note) {
+  const doc = await (await fetch(FS_CONV)).json();
+  const fijos = (doc.fields?.alwaysPresent?.arrayValue?.values || []).map(x => x.stringValue);
+  const hoy = hoyArt();
+  const mascara = [], campos = { availability: { mapValue: { fields: {} } }, dailyOverrides: { mapValue: { fields: {} } }, statusEdits: { mapValue: { fields: {} } } };
+  if (fijos.includes(gt)) {
+    mascara.push(rutaFs('dailyOverrides', gt));
+    if (status !== 'green') campos.dailyOverrides.mapValue.fields[gt] = aFs({ status, note, day: hoy });   // green: se borra la excepción del día
+  } else {
+    mascara.push(rutaFs('availability', gt));
+    campos.availability.mapValue.fields[gt] = aFs(note ? { status, note } : { status });
+  }
+  mascara.push(rutaFs('statusEdits', gt));
+  campos.statusEdits.mapValue.fields[gt] = aFs({ at: new Date().toISOString(), status: fijos.includes(gt) && status === 'green' ? 'always' : status, note });
+  const token = await getConvocatoriaAuthToken(env);
+  const r = await fetch(FS_CONV + '?' + mascara.map(m => 'updateMask.fieldPaths=' + encodeURIComponent(m)).join('&'), {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ fields: campos }),
+  });
+  if (!r.ok) throw new Error('Firestore ' + r.status + ' ' + (await r.text()).slice(0, 200));
+}
+
+// Postulación del formulario de reclutamiento → #scouting
+async function discordPostulacion(env, d) {
+  if (!env.DISCORD_BOT_TOKEN) return;
+  const lista = x => (Array.isArray(x) && x.length ? x.join(', ') : '—');
+  const arq = Array.isArray(d.arquetipos) && d.arquetipos.length ? d.arquetipos.map(a => `${a.nombre} (niv. ${a.nivel})`).join(', ') : '—';
+  const body = { allowed_mentions: { parse: [] }, embeds: [{ color: 0x5865F2, title: `Nueva postulación · ${d.gamertag || '—'}`, url: 'https://topsecret.ar/reclutamiento.html',
+    fields: [
+      { name: 'Nombre', value: String(d.nombre || '—').slice(0, 100), inline: true }, { name: 'Edad', value: String(d.edad || '—'), inline: true },
+      { name: 'Posiciones', value: lista(d.posiciones).slice(0, 200) }, { name: 'Arquetipos', value: arq.slice(0, 300) },
+      { name: 'Último equipo', value: String(d.ultimoEquipo || '—').slice(0, 100), inline: true }, { name: 'Experiencia', value: lista(d.experiencias).slice(0, 300), inline: true },
+    ], footer: { text: 'Formulario de reclutamiento · topsecret.ar' }, timestamp: new Date().toISOString() }] };
+  await fetch(`https://discord.com/api/v10/channels/${DISCORD_CANAL_SCOUTING}/messages`, { method: 'POST', headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 }
 
 function jsonResp(data, status = 200) {
