@@ -9,6 +9,7 @@ import { loadEnv } from '../lib/env.mjs';
 import { buscarCanal } from './nombres.mjs';
 import { cargar, resumen, hoyART, diaSemana, fechaCorta, LIGA_VISIBLE } from '../social/lib/datos.mjs';
 import { WORKER_BASE } from '../lib/env.mjs';
+import { sincronizarEventos } from './eventos.mjs';
 loadEnv();
 const T = process.env.DISCORD_BOT_TOKEN, G = process.env.DISCORD_GUILD_ID;
 const PRUEBA = process.argv.includes('--prueba');
@@ -27,7 +28,7 @@ const canal = n => buscarCanal(canales, n).id;
 const yo = (await api('GET', '/users/@me')).id;
 const mios = async id => (await api('GET', `/channels/${id}/messages?limit=100`)).filter(m => m.author.id === yo);
 const claveDe = m => m.embeds?.[0]?.footer?.text?.match(/· ([^·]+)$/)?.[1]?.trim();
-const publicar = async (id, body, que) => { console.log(PRUEBA ? '[prueba]' : '→', que); if (!PRUEBA) await api('POST', `/channels/${id}/messages`, { ...body, allowed_mentions: { parse: [] } }); };
+const publicar = async (id, body, que, roles = []) => { console.log(PRUEBA ? '[prueba]' : '→', que); if (!PRUEBA) await api('POST', `/channels/${id}/messages`, { ...body, allowed_mentions: { parse: [], roles } }); };
 
 const { partidos, fixture, roster } = await cargar();
 const hoy = hoyART();
@@ -42,13 +43,17 @@ for (const m of partidos.filter(p => p.date >= desde && p.date <= hoy).sort((a, 
   const que = m.res === 'V' ? 'Victoria' : m.res === 'E' ? 'Empate' : 'Derrota';
   const goles = (m.players || []).filter(p => p.goals > 0).map(p => `${p.matched || p.name}${p.goals > 1 ? ' x' + p.goals : ''}`);
   const mvp = (m.players || []).find(p => p.mom);
+  const asis = (m.players || []).filter(p => p.assists > 0).map(p => `${p.matched || p.name}${p.assists > 1 ? ' x' + p.assists : ''}`);
+  const notas = (m.players || []).filter(p => p.rating).sort((a, b) => b.rating - a.rating).map(p => `${p.matched || p.name} ${Number(p.rating).toFixed(1)}`);
   await publicar(chRes, { embeds: [{
     color: COLOR[m.res],
     title: `${que} ${m.gf}-${m.gc} vs ${m.rival}`,
     description: `${LIGA_VISIBLE(m.league)} · ${diaSemana(m.date)} ${fechaCorta(m.date)}${m.isHome === true ? ' · Local' : m.isHome === false ? ' · Visitante' : ''}`,
     fields: [
       ...(goles.length ? [{ name: 'Goles', value: goles.join(', ') }] : []),
+      ...(asis.length ? [{ name: 'Asistencias', value: asis.join(', ') }] : []),
       ...(mvp ? [{ name: 'Figura', value: mvp.matched || mvp.name }] : []),
+      ...(notas.length ? [{ name: 'Notas', value: notas.join(' · ').slice(0, 1024) }] : []),
     ],
     ...(m.escudo ? { thumbnail: { url: m.escudo } } : {}),
     url: 'https://topsecret.ar/calendario.html',
@@ -68,13 +73,17 @@ const fijo = misFix.find(m => claveDe(m) === 'fixture-fijo');
 if (fijo) { if (JSON.stringify(fijo.embeds[0].description) !== JSON.stringify(embedFix.description)) { console.log(PRUEBA ? '[prueba]' : '→', 'fixture actualizado'); if (!PRUEBA) await api('PATCH', `/channels/${chFix}/messages/${fijo.id}`, { embeds: [embedFix] }); } }
 else await publicar(chFix, { embeds: [embedFix] }, 'fixture fijo (nuevo)');
 
-// ── Aviso el día del partido ──
+// ── Eventos de Discord para cada partido (eventos.mjs) ──
+for (const h of await sincronizarEventos({ api, G, fixture, prueba: PRUEBA })) console.log(PRUEBA ? '[prueba]' : '→', h);
+
+// ── Aviso el día del partido (menciona al rol "Avisos de partido", que se elige en la entrada: comunidad.mjs) ──
+const rolAvisos = (await api('GET', `/guilds/${G}/roles`)).find(r => r.name === 'Avisos de partido')?.id;
 const yaHoy = new Set(misFix.map(claveDe).filter(Boolean));
 for (const f of fixture.filter(x => x.date === hoy)) {
   const k = `hoy-${f.date}-${f.league}-${f.rival}`;
   if (yaHoy.has(k)) continue;
-  await publicar(chFix, { embeds: [{ color: COLOR.oro, title: `Hoy juega Top Secret`, description: `${LIGA_VISIBLE(f.league)} vs **${f.rival}**${f.time ? ` · ${f.time} hs` : ''}${f.isHome === true ? ' · Local' : f.isHome === false ? ' · Visitante' : ''}\nSeguilo en vivo: https://www.twitch.tv/topsecretfc`,
-    ...(f.escudo ? { thumbnail: { url: f.escudo } } : {}), footer: { text: `TOP SECRET FC · ${k}` } }] }, `aviso ${k}`);
+  await publicar(chFix, { ...(rolAvisos ? { content: `<@&${rolAvisos}>` } : {}), embeds: [{ color: COLOR.oro, title: `Hoy juega Top Secret`, description: `${LIGA_VISIBLE(f.league)} vs **${f.rival}**${f.time ? ` · ${f.time} hs` : ''}${f.isHome === true ? ' · Local' : f.isHome === false ? ' · Visitante' : ''}\nSeguilo en vivo: https://www.twitch.tv/topsecretfc · para verlo juntos, canal de voz Watch Party`,
+    ...(f.escudo ? { thumbnail: { url: f.escudo } } : {}), footer: { text: `TOP SECRET FC · ${k}` } }] }, `aviso ${k}`, rolAvisos ? [rolAvisos] : []);
 }
 // ── Datos para los comandos del bot (/proximo, /tabla, /jugador, /vincular): el Worker responde desde acá ──
 const traer = async (ruta) => { try { const r = await fetch(WORKER_BASE + ruta); return r.ok ? await r.json() : null; } catch { return null; } };

@@ -52,3 +52,18 @@ Bot propio **TSFC** (app `1580413332949573634`), creado por Juan en el portal de
   - `/discord-alta` lo suma al servidor con el rol Plantel, lo vincula y avisa en #gestion-del-plantel.
   - Alternativa: `/soy gamertag:<…> codigo:<…>` en Discord.
   - `/soy` y `/vincular` usan autocompletar: solo ofrecen los gamertags del plantel que todavía no tienen cuenta vinculada.
+
+## Comunidad: entrada, eventos, bienvenida y Watch Party (2026-12-10)
+
+Ideas tomadas de mirar otros servidores (Hacha eSports y servidores de esports grandes).
+- **`comunidad.mjs [--aplicar]`**:
+  - Crea los roles Hincha, Aspirante y "Avisos de partido". El último se puede mencionar.
+  - Suma dos preguntas al onboarding: "¿Qué te trae a Top Secret FC?" (Soy del plantel → /soy; Quiero probarme → Aspirante; Soy hincha → Hincha) y "Avisos" (→ Avisos de partido).
+  - **La pregunta "🧌 Bienvenido" (rol PLEBE) es del servidor compartido: no se toca.**
+  - "Soy del plantel" no da rol: el rol Plantel sigue saliendo solo de /soy o del link.
+- **Eventos de Discord** (`eventos.mjs`, los llama `sync.mjs`): uno por partido con hora de los próximos 21 días ("Me interesa" + recordatorio). Si el partido se cae del fixture, se borra su evento. La clave va en la última línea de la descripción.
+- **Menciones:** el aviso "Hoy juega" de #fixture y el de `en-vivo.mjs` mencionan al rol "Avisos de partido". Los dos mandan al canal de voz **📺 Watch Party** (público, en `armar-servidor.mjs`).
+- **#resultados:** ahora también lleva asistencias y las notas de todos los jugadores.
+- **Tarjeta de bienvenida** (Worker, `discordBienvenidas`, cron cada 5 min):
+  - Publica en #general "Agente #N incorporado" con el avatar, /soy, el reclutamiento y los canales públicos. Imagen: R2 `logos/discord/bienvenida-tarjeta.jpg`.
+  - Marca en KV `discord_ultimo_ingreso`: la primera corrida solo la guarda. Usa la lista de miembros (intent Server Members prendido).

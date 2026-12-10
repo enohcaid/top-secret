@@ -51,6 +51,7 @@ const ESTRUCTURA = [
     { name: '🔒gestion-del-plantel', busca: 'gestion-del-plantel', ver: MANDO, topic: 'Altas, bajas y renovaciones.' },
     { name: '🔒directiva', busca: 'directiva', ver: MANDO },
     { name: 'Tribuna', busca: 'tribuna', ver: 'todos', voz: true },
+    { name: '📺 Watch Party', busca: 'watchparty', ver: 'todos', voz: true },
     { name: '🔒 Juegos Random', busca: 'juegosrandom', ver: PLANTEL, voz: true },
     { name: '🔒 Partido oficial', busca: 'partidooficial', ver: PLANTEL, voz: true },
     { name: '🔒 Entrenamiento', busca: 'entrenamiento', ver: PLANTEL, voz: true },

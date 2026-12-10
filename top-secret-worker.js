@@ -1564,6 +1564,7 @@ export default {
     // EA cada 10 min (el cron corre cada minuto); los miembros a la hora en punto
     const min = new Date(event.scheduledTime).getUTCMinutes();
     if (min % 10 === 0) ctx.waitUntil(syncEaPartidos(env, min === 0));
+    if (min % 5 === 2) ctx.waitUntil(discordBienvenidas(env));
     ctx.waitUntil(despacharNoticia(env, event.scheduledTime));
   }
 };
@@ -2255,6 +2256,44 @@ async function discordPostulacion(env, d) {
     ], footer: { text: 'Formulario de reclutamiento · topsecret.ar' }, timestamp: new Date().toISOString() }] };
   await fetch(`https://discord.com/api/v10/channels/${DISCORD_CANAL_SCOUTING}/messages`, { method: 'POST', headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 }
+
+// Tarjeta de bienvenida en #general por cada miembro nuevo (cron, cada 5 min). Sin gateway: compara joined_at con KV
+// discord_ultimo_ingreso. La primera vez solo guarda la marca (no saluda a los que ya estaban). Número de agente = orden de
+// llegada entre las personas (sin bots). Necesita el intent "Server Members" de la app (está prendido).
+const DISCORD_CANAL_GENERAL = '1461810967808839815';
+const DC_CANALES_PUBLICOS = { resultados: '1580415915319631982', fixture: '1580415916662067212', envivo: '1580415926292058253' };
+async function discordBienvenidas(env) {
+  if (!env.DISCORD_BOT_TOKEN) return;
+  try {
+    const h = { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'Content-Type': 'application/json' };
+    const visto = await env.TS_KV.get('discord_ultimo_ingreso');
+    const r = await fetch(`https://discord.com/api/v10/guilds/${DISCORD_GUILD}/members?limit=1000`, { headers: h });
+    if (!r.ok) { console.log('bienvenidas: Discord ' + r.status); return; }
+    const personas = (await r.json()).filter(m => !m.user?.bot).sort((a, b) => a.joined_at.localeCompare(b.joined_at));
+    const ultimo = personas.at(-1)?.joined_at;
+    if (!visto) { if (ultimo) await env.TS_KV.put('discord_ultimo_ingreso', ultimo); return; }
+    const nuevos = personas.filter(m => m.joined_at > visto);
+    if (!nuevos.length) return;
+    for (const m of nuevos.slice(-5)) {
+      const u = m.user, n = personas.indexOf(m) + 1;
+      const avatar = u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=256` : `https://cdn.discordapp.com/embed/avatars/${(BigInt(u.id) >> 22n) % 6n}.png`;
+      const c = DC_CANALES_PUBLICOS;
+      await fetch(`https://discord.com/api/v10/channels/${DISCORD_CANAL_GENERAL}/messages`, { method: 'POST', headers: h, body: JSON.stringify({
+        content: `<@${u.id}>`, allowed_mentions: { users: [u.id] },
+        embeds: [{ color: 0xE4C779, title: `Agente #${n} incorporado`,
+          description: `Bienvenido/a a **TOP SECRET FC**, ${m.nick || u.global_name || u.username}.\n\n`
+            + `**¿Sos del plantel?** Escribí \`/soy\` y elegí tu gamertag.\n`
+            + `**¿Querés probarte?** Postulate en [topsecret.ar/reclutamiento](https://topsecret.ar/reclutamiento.html).\n`
+            + `**Para seguir al club:** <#${c.resultados}> · <#${c.fixture}> · <#${c.envivo}>`,
+          thumbnail: { url: avatar },
+          image: { url: `${SITE_MEDIA}logos/discord/bienvenida-tarjeta.jpg` },
+          footer: { text: 'TOP SECRET FC · Expediente abierto' }, timestamp: m.joined_at }],
+      }) });
+    }
+    await env.TS_KV.put('discord_ultimo_ingreso', ultimo);
+  } catch (e) { console.log('bienvenidas: ' + e.message); }
+}
+const SITE_MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
 
 function jsonResp(data, status = 200) {
   return new Response(JSON.stringify(data), {

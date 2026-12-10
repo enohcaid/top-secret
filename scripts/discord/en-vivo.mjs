@@ -28,7 +28,7 @@ const body = {
       + '**Twitch** · https://www.twitch.tv/topsecretfc\n'
       + '**YouTube** · https://www.youtube.com/@TOPSecretFC/live\n'
       + '**Kick** · https://kick.com/topsecretfc\n\n'
-      + 'Comentá el partido en #general.',
+      + 'Comentá el partido en #general o miralo juntos en el canal de voz Watch Party.',
     footer: { text: CLAVE },
     timestamp: new Date().toISOString(),
   }],
@@ -47,6 +47,10 @@ const ch = buscarCanal(canales, 'en-vivo');
 const gen = buscarCanal(canales, 'general');
 if (gen) body.embeds[0].description = body.embeds[0].description.replace('#general', `<#${gen.id}>`);
 if (!ch) throw new Error('No existe el canal #en-vivo');
+const rolAvisos = (await api(`/guilds/${G}/roles`)).find(r => r.name === 'Avisos de partido');   // se elige en la entrada (comunidad.mjs)
+if (rolAvisos) { body.content = `<@&${rolAvisos.id}>`; body.allowed_mentions = { parse: [], roles: [rolAvisos.id] }; }
+const wp = canales.find(c => c.type === 2 && /watchparty/.test(String(c.name).toLowerCase().replace(/[^a-z]/g, '')));
+if (wp) body.embeds[0].description = body.embeds[0].description.replace('Watch Party', `<#${wp.id}>`);
 const yo = await api('/users/@me');
 const previos = await api(`/channels/${ch.id}/messages?limit=20`);
 if (previos.some(m => m.author?.id === yo.id && m.embeds?.some(e => e.footer?.text === CLAVE))) {
