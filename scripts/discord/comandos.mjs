@@ -20,9 +20,10 @@ const COMANDOS = [
   { name: 'jugador', description: 'Ficha y números de un jugador del plantel', options: [
     { type: 3, name: 'gamertag', description: 'Jugador', required: true, choices: gamertags }] },
   { name: 'vincular', description: 'Vinculá tu cuenta con tu gamertag (solo plantel) para marcar la convocatoria', options: [
-    { type: 3, name: 'gamertag', description: 'Tu gamertag', required: true, choices: gamertags }] },
-  { name: 'soy', description: '¿Sos del plantel? Decí tu gamertag y el cuerpo técnico te da acceso', options: [
-    { type: 3, name: 'gamertag', description: 'Tu gamertag', required: true, choices: gamertags }] },
+    { type: 3, name: 'gamertag', description: 'Elegí tu gamertag de la lista', required: true, autocomplete: true }] },
+  { name: 'soy', description: '¿Sos del plantel? Elegí tu gamertag y entrás a los canales del plantel', options: [
+    { type: 3, name: 'gamertag', description: 'Elegí tu gamertag de la lista', required: true, autocomplete: true },
+    { type: 3, name: 'codigo', description: 'Código del plantel (si lo tenés, entrás directo)', required: false }] },
   { name: 'desvincular', description: 'Libera un gamertag vinculado por error (cuerpo técnico y directiva)', options: [
     { type: 3, name: 'gamertag', description: 'Jugador', required: true, choices: gamertags }] },
 ];

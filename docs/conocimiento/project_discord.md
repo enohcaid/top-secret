@@ -46,3 +46,9 @@ Bot propio **TSFC** (app `1580413332949573634`), creado por Juan en el portal de
   - Al aprobar, el bot le da el rol Plantel (`rolPlantel` en `discord_datos`) y lo vincula para la convocatoria.
   - El rol TSFC está arriba de los roles del club y tiene Gestionar roles.
   - Los roles Cuerpo técnico, Capitán, Presidencia y A prueba se siguen asignando a mano.
+- **Link privado y código del plantel (2026-12-10):**
+  - `node scripts/discord/codigo.mjs` muestra el código y el link `topsecret.ar/plantel-discord.html?c=<código>`. Con `--nuevo` lo cambia, y el anterior deja de servir.
+  - En la página el jugador elige su gamertag y entra con Discord (OAuth implícito: identify + guilds.join; la dirección de retorno está registrada en el portal, app TSFC → OAuth2 → Redirects).
+  - `/discord-alta` lo suma al servidor con el rol Plantel, lo vincula y avisa en #gestion-del-plantel.
+  - Alternativa: `/soy gamertag:<…> codigo:<…>` en Discord.
+  - `/soy` y `/vincular` usan autocompletar: solo ofrecen los gamertags del plantel que todavía no tienen cuenta vinculada.

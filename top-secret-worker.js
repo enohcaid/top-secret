@@ -280,6 +280,16 @@ export default {
         res.headers.set('Cache-Control', 'public, max-age=300');
         return res;
       }
+      // Link privado del plantel (plantel-discord.html): token de Discord del jugador (implícito) + código + gamertag
+      if (url.pathname === '/discord-alta' && request.method === 'POST') {
+        let b; try { b = await request.json(); } catch (e) { return jsonResp({ ok: false, error: 'pedido inválido' }, 400); }
+        const yo = await fetch('https://discord.com/api/v10/users/@me', { headers: { Authorization: 'Bearer ' + b.token } });
+        if (!yo.ok) return jsonResp({ ok: false, error: 'Discord no confirmó tu cuenta. Probá de nuevo.' });
+        const u = await yo.json();
+        const datos = JSON.parse(await env.TS_KV.get('discord_datos', 'text') || '{}');
+        const r = await discordAltaDirecta(env, datos, u.id, b.gt, b.codigo, `link del plantel (${u.global_name || u.username})`, b.token);
+        return jsonResp({ ...r, usuario: u.global_name || u.username });
+      }
       if (url.pathname === '/discord-datos' && request.method === 'POST') {
         if (!env.DISCORD_BOT_TOKEN || request.headers.get('Authorization') !== 'Bot ' + env.DISCORD_BOT_TOKEN) return jsonResp({ error: 'no autorizado' }, 401);
         await env.TS_KV.put('discord_datos', JSON.stringify(await request.json()));
@@ -2040,6 +2050,16 @@ async function discordInteraccion(request, env, ctx) {
   const delPlantel = (datos.rolesPlantel || []).some(r => roles.includes(r));
   const opc = n => (i.data?.options || []).find(o => o.name === n)?.value;
 
+  // ── Autocompletar gamertag en /soy y /vincular: solo los del plantel que todavía no tienen cuenta vinculada ──
+  if (i.type === 4) {
+    const v = JSON.parse(await env.TS_KV.get('discord_vinculos', 'text') || '{}');
+    const tomados = new Set(Object.entries(v).filter(([id]) => id !== usuario.id).map(([, g]) => g));
+    const foco = (i.data.options || []).find(o => o.focused);
+    const q = String(foco?.value || '').toLowerCase();
+    const libres = (datos.plantel || []).map(p => p.gt).filter(g => !tomados.has(g) && g.toLowerCase().includes(q));
+    return dcResp({ type: 8, data: { choices: libres.slice(0, 25).map(g => ({ name: g, value: g })) } });
+  }
+
   // ── Comandos ──
   if (i.type === 2) {
     const cmd = i.data.name;
@@ -2082,6 +2102,12 @@ async function discordInteraccion(request, env, ctx) {
       const v = JSON.parse(await env.TS_KV.get('discord_vinculos', 'text') || '{}');
       if (v[usuario.id] === gt && delPlantel) return dcMsg(`Ya estás dado de alta como **${gt}**.`);
       if (Object.entries(v).some(([id, g]) => g === gt && id !== usuario.id)) return dcMsg(`${gt} ya está vinculado a otra cuenta. Si es un error, avisale al cuerpo técnico.`);
+      // Con el código del plantel (KV discord_codigo, lo genera scripts/discord/codigo.mjs) entra directo, sin aprobación.
+      const codigo = opc('codigo');
+      if (codigo) {
+        const ok = await discordAltaDirecta(env, datos, usuario.id, gt, codigo, `/soy con código (${usuario.global_name || usuario.username})`);
+        return dcMsg(ok.ok ? `Listo, **${gt}**: ya tenés el rol Plantel y quedaste vinculado para la convocatoria.` : ok.error);
+      }
       const r = await fetch(`https://discord.com/api/v10/channels/${DISCORD_CANAL_GESTION}/messages`, { method: 'POST',
         headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'Content-Type': 'application/json' },
         body: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [{ color: 0xC9A84C, title: 'Pedido de alta en el Discord',
@@ -2153,6 +2179,32 @@ async function discordInteraccion(request, env, ctx) {
     return dcMsg(`Listo, **${gt}**: quedaste **${txt}** para hoy${note ? ` (${note})` : ''}. Ya se ve en https://topsecret.ar/convocatoria.html`);
   }
   return dcMsg('No entendí esa acción.');
+}
+
+// Alta directa al plantel (link privado o /soy con código): valida el código, da el rol Plantel (si no está en el
+// servidor y hay token de usuario con guilds.join, lo suma con el rol), lo vincula y deja constancia en #gestion-del-plantel.
+async function discordAltaDirecta(env, datos, uid, gt, codigo, via, tokenUsuario = null) {
+  const real = await env.TS_KV.get('discord_codigo', 'text');
+  if (!real || String(codigo).trim().toUpperCase() !== real.toUpperCase()) return { ok: false, error: 'El código no es correcto. Pedíselo al cuerpo técnico.' };
+  if (!(datos.plantel || []).some(p => p.gt === gt)) return { ok: false, error: 'Ese gamertag no está en el plantel actual.' };
+  const v = JSON.parse(await env.TS_KV.get('discord_vinculos', 'text') || '{}');
+  if (Object.entries(v).some(([id, g]) => g === gt && id !== uid)) return { ok: false, error: `${gt} ya está vinculado a otra cuenta. Avisale al cuerpo técnico.` };
+  const H = { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'Content-Type': 'application/json', 'X-Audit-Log-Reason': `Alta ${gt} · ${via}`.slice(0, 500) };
+  const base = `https://discord.com/api/v10/guilds/${DISCORD_GUILD}/members/${uid}`;
+  let r;
+  if (tokenUsuario) {
+    // 201 = lo sumó al servidor con el rol; 204 = ya estaba (el rol se da aparte)
+    r = await fetch(base, { method: 'PUT', headers: H, body: JSON.stringify({ access_token: tokenUsuario, roles: [datos.rolPlantel] }) });
+    if (r.status !== 201 && r.status !== 204) r = null;
+  }
+  const rr = await fetch(`${base}/roles/${datos.rolPlantel}`, { method: 'PUT', headers: H });
+  if (!rr.ok) return { ok: false, error: rr.status === 404 ? 'Primero entrá al Discord del club con la invitación y después volvé a este paso.' : `No pude dar el rol (Discord ${rr.status}).` };
+  v[uid] = gt;
+  await env.TS_KV.put('discord_vinculos', JSON.stringify(v));
+  await fetch(`https://discord.com/api/v10/channels/${DISCORD_CANAL_GESTION}/messages`, { method: 'POST', headers: H,
+    body: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [{ color: 0x2E9E5B, title: `Alta directa · ${gt}`,
+      description: `<@${uid}> entró al plantel como **${gt}** (${via}). Si no corresponde: /desvincular y sacale el rol.`, timestamp: new Date().toISOString() }] }) }).catch(() => {});
+  return { ok: true };
 }
 
 // Firestore REST: valor JS → formato de Firestore
