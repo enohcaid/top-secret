@@ -1,0 +1,77 @@
+// Sincroniza el Discord TOP SECRET FC con los datos del sitio (seed_matches.js + fixture de torneos-datos.js/Firestore).
+//   node scripts/discord/sync.mjs [--prueba]
+// · #resultados: un mensaje por partido nuevo (últimos DIAS_RESULTADOS días). Clave en el pie del mensaje → no repite.
+// · #fixture: UN mensaje fijo con los próximos partidos (se edita cada corrida) + aviso "hoy juega" el día del partido.
+// Sin estado local: lo ya publicado se lee de los mensajes del bot en cada canal, así corre igual desde cualquier PC
+// o desde GitHub Actions (.github/workflows/discord-sync.yml).
+// --prueba: muestra lo que publicaría, sin publicar.
+import { loadEnv } from '../lib/env.mjs';
+import { cargar, hoyART, diaSemana, fechaCorta, LIGA_VISIBLE } from '../social/lib/datos.mjs';
+loadEnv();
+const T = process.env.DISCORD_BOT_TOKEN, G = process.env.DISCORD_GUILD_ID;
+const PRUEBA = process.argv.includes('--prueba');
+const DIAS_RESULTADOS = 3;
+const COLOR = { V: 0x2E9E5B, E: 0xC9A227, D: 0xC0392B, oro: 0xE4C779 };
+const api = async (m, u, b) => {
+  for (;;) {
+    const r = await fetch('https://discord.com/api/v10' + u, { method: m, headers: { Authorization: 'Bot ' + T, 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined });
+    if (r.status === 429) { const espera = ((await r.json()).retry_after || 1) * 1000 + 200; await new Promise(s => setTimeout(s, espera)); continue; }
+    if (!r.ok) throw new Error(`${m} ${u} → ${r.status} ${await r.text()}`);
+    return r.status === 204 ? null : r.json();
+  }
+};
+const canales = await api('GET', `/guilds/${G}/channels`);
+const canal = n => canales.find(c => c.name === n).id;
+const yo = (await api('GET', '/users/@me')).id;
+const mios = async id => (await api('GET', `/channels/${id}/messages?limit=100`)).filter(m => m.author.id === yo);
+const claveDe = m => m.embeds?.[0]?.footer?.text?.match(/· ([^·]+)$/)?.[1]?.trim();
+const publicar = async (id, body, que) => { console.log(PRUEBA ? '[prueba]' : '→', que); if (!PRUEBA) await api('POST', `/channels/${id}/messages`, { ...body, allowed_mentions: { parse: [] } }); };
+
+const { partidos, fixture } = await cargar();
+const hoy = hoyART();
+const desde = new Date(Date.parse(hoy + 'T12:00:00-03:00') - DIAS_RESULTADOS * 86400000).toISOString().slice(0, 10);
+
+// ── Resultados ──
+const chRes = canal('resultados');
+const yaRes = new Set((await mios(chRes)).map(claveDe).filter(Boolean));
+for (const m of partidos.filter(p => p.date >= desde && p.date <= hoy).sort((a, b) => a.date.localeCompare(b.date))) {
+  const k = `res-${m.date}-${m.league}-${m.rival}`;
+  if (yaRes.has(k)) continue;
+  const que = m.res === 'V' ? 'Victoria' : m.res === 'E' ? 'Empate' : 'Derrota';
+  const goles = (m.players || []).filter(p => p.goals > 0).map(p => `${p.matched || p.name}${p.goals > 1 ? ' x' + p.goals : ''}`);
+  const mvp = (m.players || []).find(p => p.mom);
+  await publicar(chRes, { embeds: [{
+    color: COLOR[m.res],
+    title: `${que} ${m.gf}-${m.gc} vs ${m.rival}`,
+    description: `${LIGA_VISIBLE(m.league)} · ${diaSemana(m.date)} ${fechaCorta(m.date)}${m.isHome === true ? ' · Local' : m.isHome === false ? ' · Visitante' : ''}`,
+    fields: [
+      ...(goles.length ? [{ name: 'Goles', value: goles.join(', ') }] : []),
+      ...(mvp ? [{ name: 'Figura', value: mvp.matched || mvp.name }] : []),
+    ],
+    ...(m.escudo ? { thumbnail: { url: m.escudo } } : {}),
+    url: 'https://topsecret.ar/calendario.html',
+    footer: { text: `TOP SECRET FC · ${k}` },
+  }] }, `resultado ${k}`);
+}
+
+// ── Fixture: mensaje fijo con lo que viene ──
+const chFix = canal('fixture');
+const proximos = fixture.filter(f => f.date >= hoy).slice(0, 10);
+const linea = f => `**${diaSemana(f.date)} ${fechaCorta(f.date)}${f.time ? ' · ' + f.time : ''}** — ${LIGA_VISIBLE(f.league)} vs ${f.rival}${f.isHome === true ? ' (L)' : f.isHome === false ? ' (V)' : ''}`;
+const embedFix = { color: COLOR.oro, title: 'Próximos partidos',
+  description: proximos.length ? proximos.map(linea).join('\n') : 'No hay partidos cargados todavía. Apenas se confirme el fixture, aparece acá.',
+  url: 'https://topsecret.ar/calendario.html', footer: { text: 'Hora argentina · se actualiza solo · fixture-fijo' } };
+const misFix = await mios(chFix);
+const fijo = misFix.find(m => claveDe(m) === 'fixture-fijo');
+if (fijo) { if (JSON.stringify(fijo.embeds[0].description) !== JSON.stringify(embedFix.description)) { console.log(PRUEBA ? '[prueba]' : '→', 'fixture actualizado'); if (!PRUEBA) await api('PATCH', `/channels/${chFix}/messages/${fijo.id}`, { embeds: [embedFix] }); } }
+else await publicar(chFix, { embeds: [embedFix] }, 'fixture fijo (nuevo)');
+
+// ── Aviso el día del partido ──
+const yaHoy = new Set(misFix.map(claveDe).filter(Boolean));
+for (const f of fixture.filter(x => x.date === hoy)) {
+  const k = `hoy-${f.date}-${f.league}-${f.rival}`;
+  if (yaHoy.has(k)) continue;
+  await publicar(chFix, { embeds: [{ color: COLOR.oro, title: `Hoy juega Top Secret`, description: `${LIGA_VISIBLE(f.league)} vs **${f.rival}**${f.time ? ` · ${f.time} hs` : ''}${f.isHome === true ? ' · Local' : f.isHome === false ? ' · Visitante' : ''}\nSeguilo en vivo: https://www.twitch.tv/topsecretfc`,
+    ...(f.escudo ? { thumbnail: { url: f.escudo } } : {}), footer: { text: `TOP SECRET FC · ${k}` } }] }, `aviso ${k}`);
+}
+console.log('sync listo');

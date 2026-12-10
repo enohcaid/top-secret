@@ -1,0 +1,36 @@
+# Discord TOP SECRET FC: resultados nuevos en #resultados, fixture fijo y aviso "hoy juega" en #fixture.
+# Corre al subir un partido/fixture y dos veces por día (12:00 y 18:00 ART). scripts/discord/sync.mjs no guarda
+# estado: lee lo que ya publicó el bot, así que correrlo de más no repite nada.
+# Secretos: DISCORD_BOT_TOKEN, DISCORD_GUILD_ID (sin ellos el paso termina sin hacer nada). El repo es público:
+# el log no imprime nada privado.
+name: Discord sync
+
+on:
+  push:
+    branches: [main]
+    paths: [seed_matches.js, torneos-datos.js]
+  schedule:
+    - cron: '0 15 * * *'
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: discord-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sincronizar
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+        run: |
+          if [ -z "$DISCORD_BOT_TOKEN" ]; then echo "Sin secretos de Discord: no se sincroniza."; exit 0; fi
+          node scripts/discord/sync.mjs
