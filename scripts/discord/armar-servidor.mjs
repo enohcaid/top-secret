@@ -55,8 +55,6 @@ const ESTRUCTURA = [
     { name: '🔒gestion-del-plantel', busca: 'gestion-del-plantel', ver: MANDO, topic: 'Altas, bajas y renovaciones.' },
     { name: '🔒directiva', busca: 'directiva', ver: MANDO },
     { name: 'Tribuna', busca: 'tribuna', ver: 'todos', voz: true },
-    { existe: '1462509565168980121', ver: 'todos', voz: true }, { existe: '1462511324796813494', ver: 'todos', voz: true }, { existe: '1491065612192055376', ver: 'todos', voz: true },
-    { existe: '1491105738104508508', ver: 'todos', voz: true }, { existe: '1461810967808839820', ver: 'todos', voz: true },
     { name: '🔒 Juegos Random', busca: 'juegosrandom', ver: PLANTEL, voz: true },
     { name: '🔒 Partido oficial', busca: 'partidooficial', ver: PLANTEL, voz: true },
     { name: '🔒 Entrenamiento', busca: 'entrenamiento', ver: PLANTEL, voz: true },
@@ -120,6 +118,15 @@ for (const c of ESTRUCTURA) {
   }
 }
 if (APLICAR && ordenCats.length) await api('PATCH', `/guilds/${G}/channels`, ordenCats);
+
+// Voces de juegos que no son del club (Juan, 2026-12-10): sueltas, fuera de la categoría TOP SECRET FC.
+// Age of Empire IV ya estaba suelto. No se borran ni se les cambian los permisos.
+const SUELTOS = ['1462509565168980121', '1462511324796813494', '1491065612192055376', '1491105738104508508', '1461810967808839820', '1461810967808839819'];
+for (const id of SUELTOS) {
+  const ch = canales.find(x => x.id === id);
+  if (!ch || id === WOLO) continue;
+  if (ch.parent_id) { log('sacar de la categoría', ch.name); if (APLICAR) await api('PATCH', `/channels/${id}`, { parent_id: null }); }
+}
 
 // Las categorías del primer armado (2026-12-09) se borran solo si quedaron vacías.
 const despues = APLICAR ? await api('GET', `/guilds/${G}/channels`) : canales;
