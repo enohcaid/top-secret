@@ -49,10 +49,16 @@ function Extraer($zip, $carpeta) {
   New-Item -ItemType Directory -Force $tmp | Out-Null
   & tar.exe -xf $zip -C $tmp 2>$null
   if ($LASTEXITCODE -ne 0) { Expand-Archive $zip $tmp -Force }
-  # Si quedó todo dentro de una sola carpeta, esa pasa a ser la carpeta final (un solo renombre)
+  # Si quedó todo dentro de una sola carpeta, esa pasa a ser la carpeta final
   $hijos = @(Get-ChildItem $tmp -Force)
-  if ($hijos.Count -eq 1 -and $hijos[0].PSIsContainer) { Move-Item $hijos[0].FullName $carpeta; Remove-Item $tmp -Recurse -Force }
-  else { Move-Item $tmp $carpeta }
+  $raiz = if ($hijos.Count -eq 1 -and $hijos[0].PSIsContainer) { $hijos[0].FullName } else { $tmp }
+  # El antivirus revisa lo recién descomprimido y a veces traba el renombre: reintenta y, si no, copia
+  for ($i = 0; $i -lt 6 -and -not (Test-Path $carpeta); $i++) { try { Move-Item $raiz $carpeta -ErrorAction Stop } catch { Start-Sleep -Seconds 3 } }
+  if (-not (Test-Path $carpeta)) {
+    & robocopy.exe $raiz $carpeta /E /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { Falla "no pude descomprimir $(Split-Path $zip -Leaf)." }
+  }
+  if (Test-Path $tmp) { try { Remove-Item $tmp -Recurse -Force -ErrorAction Stop } catch {} }
 }
 
 Clear-Host
