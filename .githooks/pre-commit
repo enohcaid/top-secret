@@ -3,3 +3,10 @@
 if git diff --cached --name-only | grep -qE "^(torneos-datos|plantel-datos|layout)\.js$"; then
   node --no-warnings scripts/control-datos.mjs || { echo "control-datos: commit frenado (corregir lo de arriba)"; exit 1; }
 fi
+
+# Tarjeta para compartir: toda página del sitio lleva og:image (regla de Juan, 2026-12-10). Ver scripts/og/tarjeta.mjs.
+sin_tarjeta=$(git diff --cached --name-only --diff-filter=AM | grep -E '\.html$' | grep -vE '^(scripts|docs|pruebas|_fuentes|fuentes|node_modules)/' | while read -r f; do git show ":$f" | grep -q 'og:image"' || echo "$f"; done)
+if [ -n "$sin_tarjeta" ]; then
+  echo "Páginas sin tarjeta para compartir (og:image):"; echo "$sin_tarjeta"
+  echo "Hacela con: node scripts/og/tarjeta.mjs --nombre og-<pagina> ... --subir (docs/conocimiento/feedback_tarjeta_por_pagina.md)"; exit 1
+fi
