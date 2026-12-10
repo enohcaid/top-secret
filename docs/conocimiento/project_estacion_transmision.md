@@ -46,7 +46,10 @@ Juan (2026-12-10): que una PC con mejor hardware y conexión que drygan haga las
 - Si ya está instalada, la ventana muestra Actualizar y Desinstalar (`-Motor -Desinstalar`). Desinstalar cierra los procesos, quita la tarea y el acceso directo, y solo borra la carpeta si de verdad es una estación.
 - `instalar.cmd` baja el `.ps1` y abre la ventana oculta: la consola solo se ve un instante.
 - Pruebas: `-AutoAvanzar -Captura <carpeta>`. Siempre con `-Destino` de prueba, `-SinTarea` y un `-NombreTarea` de prueba.
-- Gotcha: en PowerShell, `[Math]::Min(1, 0.25)` da 0 (elige la versión entera). Hay que forzar `[double]`.
+- Gotchas:
+  - En PowerShell, `[Math]::Min(1, 0.25)` da 0 (elige la versión entera): hay que forzar `[double]`.
+  - Si `powershell -WindowStyle Hidden` abre la ventana, Windows le pasa el "oculto" y la ventana nunca se ve (el proceso queda vivo e invisible). Por eso `instalar.cmd` abre PowerShell normal y el script oculta su propia consola (GetConsoleWindow + ShowWindow 0).
+  - El primer arranque de OBS hace saltar el aviso del firewall, porque el websocket escucha en todas las interfaces. Cancelar no afecta la estación (usa 127.0.0.1); la ventana lo avisa en ese paso. MediaMTX ya escucha solo en 127.0.0.1.
 
 ## Claves y avisos
 - **Claves en el Worker:** cargadas el 2026-12-10 con autorización de Juan (`node scripts/estacion/secretos-worker.mjs`, copia TWITCH/KICK/YT de .env a secretos del Worker). Volver a correrlo si cambia alguna clave. `TWITCH_RTMP_URL` no está en .env: se usa la de Twitch por defecto. Si el código se filtra: `node scripts/estacion/codigo.mjs --nuevo`.

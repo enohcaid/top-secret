@@ -45,6 +45,11 @@ if (-not $Motor) {
     exit
   }
   try { Add-Type -Namespace TSFC -Name Dpi -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetProcessDPIAware();'; [TSFC.Dpi]::SetProcessDPIAware() | Out-Null } catch {}
+  # La consola de PowerShell se oculta desde acá (no con -WindowStyle Hidden: Windows le pasaría el "oculto" a la ventana)
+  try {
+    Add-Type -Namespace TSFC -Name Consola -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern System.IntPtr GetConsoleWindow(); [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int n);'
+    if (-not $AutoAvanzar) { [TSFC.Consola]::ShowWindow([TSFC.Consola]::GetConsoleWindow(), 0) | Out-Null }
+  } catch {}
   [Windows.Forms.Application]::EnableVisualStyles()
 
   $C = @{
@@ -207,6 +212,7 @@ if (-not $Motor) {
     $relleno.Width = [int]($pista.ClientSize.Width * [Math]::Min([double]1, [double]($S.paso - 1) / [Math]::Max(1, $S.total)))
     $lblHechos.Text = ($S.hechos | ForEach-Object { [string][char]0x2713 + '   ' + $_ }) -join "`n"
     if ($S.clave -eq 'vc') { $lblTip.ForeColor = $C.oro; $lblTip.Text = 'Windows te va a pedir permiso para instalar un componente que necesita OBS: tocá Sí.' }
+    elseif ($S.clave -eq 'obs') { $lblTip.ForeColor = $C.oro; $lblTip.Text = 'Si Windows pregunta por el firewall de OBS Studio, tocá Cancelar: la estación no lo necesita.' }
     elseif ($S.clave -eq 'programas') { $lblTip.ForeColor = $C.texto2; $lblTip.Text = 'Son unos 600 MB: puede tardar unos minutos. Podés seguir usando la PC.' }
     else { $lblTip.ForeColor = $C.texto2; $lblTip.Text = 'Podés seguir usando la PC mientras tanto.' }
     if ($S.paso -eq 3) { Capturar 'avance' }
@@ -314,6 +320,7 @@ if (-not $Motor) {
     if ($r -eq 'Yes') { Detener-Motor } else { $e.Cancel = $true }
   })
   $form.Add_Shown({
+    $form.TopMost = $true; $form.Activate(); $form.TopMost = $false   # al frente, aunque la consola que la abrió ya se cerró
     $txt.Text = $Codigo
     $btnInstalar.Enabled = ($txt.Text.Length -eq 14)
     Mostrar $pInicio 'inicio'
