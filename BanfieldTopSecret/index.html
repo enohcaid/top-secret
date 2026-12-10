@@ -75,16 +75,26 @@ ul.clean li::before{content:'';position:absolute;left:0;top:15px;width:8px;heigh
 .top .pdf{border:1px solid rgba(228,199,121,.5);color:var(--oro);padding:7px 12px;border-radius:2px;opacity:1;}
 
 /* 1 · portada */
-#portada{min-height:100vh;display:flex;align-items:center;padding:120px 0 60px;}
-#portada .bg{position:absolute;inset:0;background:radial-gradient(ellipse at 72% 50%,#1b4a2e 0%,#12251A 62%);}
-#portada .ghost{position:absolute;right:-12%;top:-15%;width:70vw;max-width:900px;opacity:.045;}
-#portada .wrap{position:relative;width:100%;}
-.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center;}
-.hero h1{font-size:clamp(72px,12vw,150px);margin-top:18px;}
-.hero .seal-big{width:min(340px,70vw);aspect-ratio:656/874;justify-self:center;}
-.foto-portada{position:relative;margin-top:26px;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#0d1a12;box-shadow:0 30px 80px rgba(0,0,0,.45);}
-.foto-portada img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block;}
-@media (max-width:760px){.foto-portada{aspect-ratio:4/3;}}
+#portada{height:100svh;min-height:620px;padding:0;overflow:hidden;}
+#portada .bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#1d5232 0%,#12251A 60%);}
+#portada .ghost{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(120vh,110vw);opacity:.05;}
+.escena{position:relative;height:100%;max-width:1500px;margin:0 auto;}
+.escena .fig{position:absolute;bottom:0;height:min(94%,980px);width:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 20px 40px rgba(0,0,0,.45));}
+.escena .fig.izq{left:max(0px,calc(50% - 760px));}
+.escena .fig.der{right:max(0px,calc(50% - 760px));}
+.escena .centro{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:84px 20px 40px;max-width:640px;margin:0 auto;}
+.escena .seal{width:clamp(120px,19vh,210px);height:auto;filter:drop-shadow(0 14px 30px rgba(0,0,0,.5));}
+.escena h1{font-size:clamp(60px,min(11vw,15vh),150px);line-height:.86;margin-top:14px;text-shadow:0 6px 30px rgba(0,0,0,.6);}
+.escena .lead{margin-top:18px;max-width:520px;text-shadow:0 2px 14px rgba(0,0,0,.7);}
+.escena .metas{justify-content:center;margin-top:26px;gap:8px 26px;}
+@media (max-width:900px){
+  .escena .fig{height:56%;}
+  .escena .fig.izq{left:-10%;}
+  .escena .fig.der{right:-8%;}
+  .escena .centro{justify-content:flex-start;padding-top:76px;}
+  .escena .lead{display:none;}
+  .escena .metas{display:none;}
+}
 .metas{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:56px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(242,238,224,.55);}
 .conf{display:inline-block;border:1px solid currentColor;padding:3px 9px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(242,238,224,.55);margin-left:14px;vertical-align:middle;}
 
@@ -178,7 +188,6 @@ footer a{text-decoration:none;color:var(--oro);}
   .hero,.modelo,.apps,.galeria{grid-template-columns:1fr;}
   /* las columnas de .grid van en línea (son las de la lámina): en celular, una sola */
   .grid.c2,.grid.c3{grid-template-columns:1fr !important;gap:32px !important;}
-  .hero .seal-big{width:min(240px,60vw);grid-row:1;}
   .galeria .g{aspect-ratio:3/2;min-height:0;}
   #quienes .foto{position:relative;width:auto;height:320px;margin:-72px 0 40px;}
   #quienes .foto::after{background:linear-gradient(0deg,#12251A 0%,rgba(18,37,26,0) 45%);}
@@ -209,18 +218,16 @@ footer a{text-decoration:none;color:var(--oro);}
 <section class="dark" id="portada">
   <div class="bg"></div>
   <img class="ghost" src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/escudo-oficial-blanco-v2.webp" alt="">
-  <div class="wrap">
-    <div class="kicker">Propuesta oficial · Diciembre 2026 <span class="conf">Confidencial</span></div>
-    <div class="foto-portada"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/foto-grupal-v3.webp" alt="Juan_Martinez4, Cabers14, RS32-DaniStone y Guiidow con la camiseta de Banfield Top Secret" width="1600" height="1067" fetchpriority="high"></div>
-    <div class="hero" style="margin-top:28px;">
-      <div>
-        <div class="kicker" style="color:var(--marfil);opacity:.7;letter-spacing:.3em;">Club Atlético Banfield &nbsp;×&nbsp; Top Secret FC</div>
-        <h1>Banfield<br><span style="color:var(--oro);">Top Secret</span></h1>
-        <p class="lead" style="margin-top:26px;max-width:560px;">Una división de deportes electrónicos para el Taladro, con un equipo que ya compite todas las semanas y una marca que suma en vez de reemplazar.</p>
-      </div>
-      <img class="seal-big seal" src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/escudo-oficial-v2.webp" alt="Escudo Banfield Top Secret" fetchpriority="high">
+  <div class="escena">
+    <img class="fig izq" src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/recorte-Juan_Martinez4-v1.webp" alt="Juan_Martinez4 con la camiseta de Banfield Top Secret" fetchpriority="high">
+    <img class="fig der" src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/recorte-Guiidow-v1.webp" alt="Guiidow con la camiseta de Banfield Top Secret" fetchpriority="high">
+    <div class="centro">
+      <img class="seal" src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/escudo-oficial-v2.webp" alt="Escudo Banfield Top Secret" fetchpriority="high">
+      <div class="kicker" style="margin-top:18px;">Propuesta oficial · Diciembre 2026 <span class="conf">Confidencial</span></div>
+      <h1>Banfield<br><span style="color:var(--oro);">Top Secret</span></h1>
+      <p class="lead">Una división de deportes electrónicos para el Taladro, con un equipo que ya compite todas las semanas y una marca que suma en vez de reemplazar.</p>
+      <div class="metas"><span>EA SPORTS FC · Clubs Pro</span><span>VPN · VPUG · Espacio Gamer</span><span>topsecret.ar</span></div>
     </div>
-    <div class="metas"><span>EA SPORTS FC · Clubs Pro</span><span>VPN · VPUG · Espacio Gamer</span><span>topsecret.ar</span></div>
   </div>
 </section>
 
