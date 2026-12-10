@@ -29,6 +29,7 @@ const C = {
       + '- Buena onda con todos: hinchas, jugadores y rivales.\n'
       + '- Nada de insultos, spam ni publicidad de otros servidores.\n'
       + '- Los goles y las jugadas van en <#clips>; los partidos en vivo se comentan acá.\n'
+      + '- ¿Sos del plantel? Escribí `/soy` y elegí tu gamertag: el cuerpo técnico te da acceso a los canales del plantel.\n'
       + '- ¿Querés jugar con nosotros? Mirá <#scouting-publico> o entrá a ' + SITIO + 'reclutamiento.html' }] },
   clips: { embeds: [{ color: ORO, title: 'Clips',
     description: 'Subí acá tus goles, atajadas y jugadas de Top Secret: video o link de Twitch, YouTube o TikTok.\n\n'

@@ -40,3 +40,9 @@ Bot propio **TSFC** (app `1580413332949573634`), creado por Juan en el portal de
   - La escritura es igual a la de convocatoria.html: si el jugador es fijo, en `dailyOverrides`; si no, en `availability`. También se actualiza `statusEdits`. El `updateMask` lleva solo las claves de ese jugador.
 - **Sitio:** recuadro "El club, en Discord" en el inicio (entre noticias y miembros) y contador en vivo en /enlaces.
 - El widget del servidor está apagado. El bot no lo puede activar, y no hace falta.
+- **Altas automáticas (2026-12-10).** Juan autorizó que el bot dé el rol Plantel.
+  - El jugador escribe `/soy <gamertag>` en #general.
+  - Llega el pedido a #gestion-del-plantel con los botones Aprobar y Rechazar (solo Presidencia, Directiva, Cuerpo técnico o ADMIN).
+  - Al aprobar, el bot le da el rol Plantel (`rolPlantel` en `discord_datos`) y lo vincula para la convocatoria.
+  - El rol TSFC está arriba de los roles del club y tiene Gestionar roles.
+  - Los roles Cuerpo técnico, Capitán, Presidencia y A prueba se siguen asignando a mano.

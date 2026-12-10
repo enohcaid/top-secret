@@ -20,6 +20,7 @@ const embeds = [{
   fields: [
     { name: 'Para estar al tanto', value: `${c('anuncios')} comunicados y publicaciones del club\n${c('noticias')} las notas de topsecret.ar\n${c('resultados')} cada partido\n${c('fixture')} próximos partidos` },
     { name: 'Para charlar', value: `${c('general')} la charla de todos\n${c('clips')} goles y jugadas\n${c('en-vivo')} aviso cuando arranca la transmisión` },
+    { name: '¿Sos del plantel?', value: `Escribí \`/soy\` en ${c('general')} y elegí tu gamertag. El cuerpo técnico lo aprueba y se te abren los canales del plantel.` },
     { name: 'Reglas', value: `Leé ${c('reglas')} antes de escribir. Respeto ante todo.` },
     { name: 'El club en la web y en redes', value: '[topsecret.ar](https://topsecret.ar/) · [Instagram](https://instagram.com/fctopsecret) · [YouTube](https://www.youtube.com/@TOPSecretFC) · [Twitch](https://www.twitch.tv/topsecretfc) · [TikTok](https://www.tiktok.com/@topsecretfc) · [X](https://x.com/fctopsecret) · [Facebook](https://facebook.com/topsecretfc)' },
   ],

@@ -2011,6 +2011,8 @@ async function dailyConvocatoriaReset(env) {
 // Vínculos cuenta de Discord → gamertag: KV discord_vinculos. Solo con rol del plantel; cada uno se marca a sí mismo.
 const DISCORD_PUBLIC_KEY = '837f0bd20e7b59de48559ada5ade34c35661430390a451e530a80ec3c3137cb1';
 const DISCORD_CANAL_SCOUTING = '1580416223349448794';
+const DISCORD_CANAL_GESTION = '1580416225262047262';
+const DISCORD_GUILD = '1461810959369764977';
 const DC_EFIMERO = 64;
 const FS_CONV = 'https://firestore.googleapis.com/v1/projects/top-secret-fc/databases/(default)/documents/convocatoria/state';
 
@@ -2073,6 +2075,23 @@ async function discordInteraccion(request, env, ctx) {
       await env.TS_KV.put('discord_vinculos', JSON.stringify(v));
       return dcMsg(`Listo: tu cuenta quedó vinculada a **${gt}**. Ya podés marcar tu estado con los botones de #convocatoria.`);
     }
+    // Alta automática (2026-12-10): el jugador dice quién es y el cuerpo técnico aprueba con un clic en #gestion-del-plantel.
+    if (cmd === 'soy') {
+      const gt = opc('gamertag');
+      if (!(datos.plantel || []).some(p => p.gt === gt)) return dcMsg('Ese gamertag no está en el plantel actual.');
+      const v = JSON.parse(await env.TS_KV.get('discord_vinculos', 'text') || '{}');
+      if (v[usuario.id] === gt && delPlantel) return dcMsg(`Ya estás dado de alta como **${gt}**.`);
+      if (Object.entries(v).some(([id, g]) => g === gt && id !== usuario.id)) return dcMsg(`${gt} ya está vinculado a otra cuenta. Si es un error, avisale al cuerpo técnico.`);
+      const r = await fetch(`https://discord.com/api/v10/channels/${DISCORD_CANAL_GESTION}/messages`, { method: 'POST',
+        headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [{ color: 0xC9A84C, title: 'Pedido de alta en el Discord',
+          description: `<@${usuario.id}> (${usuario.global_name || usuario.username}) dice que es **${gt}**.\nAl aprobar recibe el rol Plantel y queda vinculado para la convocatoria.`, footer: { text: 'alta' }, timestamp: new Date().toISOString() }],
+          components: [{ type: 1, components: [
+            { type: 2, style: 3, label: 'Aprobar', custom_id: `alta:ok:${usuario.id}:${gt}` },
+            { type: 2, style: 4, label: 'Rechazar', custom_id: `alta:no:${usuario.id}:${gt}` } ] }] }) });
+      if (!r.ok) return dcMsg('No pude mandar el pedido. Avisale al cuerpo técnico.');
+      return dcMsg(`Listo: le avisé al cuerpo técnico que sos **${gt}**. Cuando lo apruebe vas a ver los canales del plantel.`);
+    }
     if (cmd === 'desvincular') {
       if (!(datos.rolesMando || []).some(r => roles.includes(r))) return dcMsg('Solo el cuerpo técnico y la directiva pueden desvincular.');
       const gt = opc('gamertag');
@@ -2086,8 +2105,32 @@ async function discordInteraccion(request, env, ctx) {
     return dcMsg('Comando desconocido.');
   }
 
-  // ── Botones y formularios de la convocatoria ──
   const id = i.data?.custom_id || '';
+  // ── Aprobar / rechazar un pedido de alta (#gestion-del-plantel) ──
+  if (i.type === 3 && id.startsWith('alta:')) {
+    if (!(datos.rolesMando || []).some(r => roles.includes(r))) return dcMsg('Solo el cuerpo técnico y la directiva pueden aprobar altas.');
+    const [, accion, uid, ...resto] = id.split(':');
+    const gt = resto.join(':');
+    const quien = usuario.global_name || usuario.username;
+    const embed = { ...(i.message?.embeds?.[0] || {}) };
+    if (accion === 'ok') {
+      const v = JSON.parse(await env.TS_KV.get('discord_vinculos', 'text') || '{}');
+      if (Object.entries(v).some(([k, g]) => g === gt && k !== uid)) return dcMsg(`${gt} ya está vinculado a otra cuenta: primero usá /desvincular.`);
+      const r = await fetch(`https://discord.com/api/v10/guilds/${DISCORD_GUILD}/members/${uid}/roles/${datos.rolPlantel}`, { method: 'PUT',
+        headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'X-Audit-Log-Reason': `Alta ${gt} aprobada por ${quien}` } });
+      if (!r.ok) return dcMsg(`No pude dar el rol (Discord ${r.status}). ¿Sigue en el servidor?`);
+      v[uid] = gt;
+      await env.TS_KV.put('discord_vinculos', JSON.stringify(v));
+      embed.color = 0x2E9E5B; embed.title = `Alta aprobada · ${gt}`;
+      embed.description = `<@${uid}> ya tiene el rol Plantel y está vinculado como **${gt}**. Aprobó ${quien}.`;
+    } else {
+      embed.color = 0xC0392B; embed.title = `Alta rechazada · ${gt}`;
+      embed.description = `<@${uid}> dijo que es **${gt}**. Rechazó ${quien}.`;
+    }
+    return dcResp({ type: 7, data: { embeds: [embed], components: [], allowed_mentions: { parse: [] } } });
+  }
+
+  // ── Botones y formularios de la convocatoria ──
   if ((i.type === 3 || i.type === 5) && id.startsWith('conv')) {
     if (!delPlantel) return dcMsg('La convocatoria es para los jugadores del plantel.');
     const v = JSON.parse(await env.TS_KV.get('discord_vinculos', 'text') || '{}');
