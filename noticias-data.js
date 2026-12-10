@@ -3,6 +3,34 @@
 
 const NOTICIAS = [
   {
+    id: 'discord-top-secret-fc',
+    pinned: true,
+    category: 'Club',
+    title: 'El club, en Discord: resultados, fixture, avisos del vivo y charla con el plantel',
+    date: '2026-12-10',
+    dateLabel: '10 de diciembre de 2026',
+    excerpt: 'Top Secret FC abre su servidor de Discord. Los resultados llegan apenas termina cada partido, el fixture está siempre a mano, hay aviso cuando arranca el vivo y un lugar para hablar con el plantel. Entrar es libre.',
+    image: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/noticias/discord-portada.webp',
+    body: [
+      'Top Secret FC ya tiene su <strong>servidor de Discord</strong>. Es un lugar más para seguir al club: los resultados, el fixture y los avisos del vivo llegan solos, y en los canales de charla se puede hablar con el plantel. Está abierto para todos.',
+      { specs: [['Entrada', 'Libre'], ['Resultados', 'Al terminar cada partido'], ['Fixture', 'Siempre actualizado'], ['Link', 'discord.gg/bkAmdQTyeC']] },
+      { instagram: 'DgwKjyWA5sR', caption: 'El anuncio del Discord del club.' },
+      { h: 'Lo que llega solo' },
+      'El canal <strong>#resultados</strong> publica cada partido apenas lo cargamos en el sitio, con el marcador y la liga. En <strong>#fixture</strong> queda fijada la lista de los próximos partidos de VPN, VPUG y Espacio Gamer, y se actualiza sola cuando cambia el calendario. El día que jugamos, el bot avisa a qué hora y contra quién.',
+      'Cuando arranca la transmisión, <strong>#en-vivo</strong> avisa con los links de Twitch, YouTube y Kick. Las noticias del sitio y las publicaciones de las redes también llegan a <strong>#noticias</strong> y <strong>#anuncios</strong>.',
+      { h: 'Para charlar' },
+      '<strong>#general</strong> es la charla de todos, <strong>#clips</strong> es para los goles y las jugadas, y la <strong>Tribuna</strong> es el canal de voz para mirar los partidos juntos. También hay canales de voz para jugar a otros juegos.',
+      { quote: 'Todo lo del club en un solo lugar, y el plantel a un mensaje de distancia.', by: 'Top Secret FC' },
+      'Para entrar: <a href="https://discord.gg/bkAmdQTyeC" target="_blank" rel="noopener">discord.gg/bkAmdQTyeC</a>. El link también está en el pie de cada página del sitio, junto a las otras redes del club.',
+    ],
+    shareCaption: 'Top Secret FC ahora tiene Discord: resultados al toque, el fixture, avisos del vivo y charla con el plantel. Entrá: discord.gg/bkAmdQTyeC',
+    shareCaptions: {
+      ig: 'El club ahora tiene Discord. Entrá: discord.gg/bkAmdQTyeC\n\nResultados al toque, el fixture, avisos del vivo y el lugar para hablar de Top Secret con el plantel.\n\n#TopSecretFC #ProClubs #Discord',
+      x: 'Top Secret FC ahora tiene Discord. Resultados, fixture, avisos del vivo y charla con el plantel: discord.gg/bkAmdQTyeC #TopSecretFC',
+      fb: 'Top Secret FC abre su servidor de Discord: resultados apenas termina cada partido, el fixture siempre a mano, aviso cuando arranca el vivo y un lugar para hablar con el plantel. Entrá: https://discord.gg/bkAmdQTyeC',
+    },
+  },
+  {
     id: 'fc27-actualizacion-1-3-0',
     category: 'Análisis',
     title: 'FC 27 1.3.0: arqueros firmes en el primer palo, menos flicks y más agilidad para los altos',
@@ -40,7 +68,7 @@ const NOTICIAS = [
   },
   {
     id: 'nuevos-fichajes-t4',
-    pinned: true,
+    pinned: false,
     category: 'Club',
     title: 'Seis caras nuevas: los fichajes de la Temporada 4',
     date: '2026-10-05',

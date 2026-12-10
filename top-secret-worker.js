@@ -8,6 +8,10 @@
 const SITE = 'https://topsecret.ar/';
 const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
 const NOTICIAS_OG = {
+  'discord-top-secret-fc': {
+    t: 'El club, en Discord: resultados, fixture, avisos del vivo y charla con el plantel',
+    i: MEDIA + 'logos/noticias/discord-portada.webp',
+  },
   'fc27-actualizacion-1-3-0': {
     t: 'FC 27 1.3.0: arqueros firmes en el primer palo, menos flicks y más agilidad para los altos',
     i: MEDIA + 'logos/noticias/fc27-actualizacion-1-3-0-portada.webp',
