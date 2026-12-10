@@ -3343,6 +3343,11 @@ const SEED_MATCHES = [
     {name:'davidelapaternal', matched:'davidelapaternal', played_pos:'DC', rating:6.9, goals:0, assists:0, passes:22, pass_accuracy:86, distance_km:null, sprints:null, tackles:0, interceptions:null, shots:0, tackle_attempts:0, saves:0, red_cards:0, minutes:92, mom:false, archetype_id:8, ea_pos:'forward'},
     {name:'Elianja20', matched:'Elianja20', played_pos:'DFC', rating:7.8, goals:0, assists:0, passes:19, pass_accuracy:84, distance_km:null, sprints:null, tackles:2, interceptions:null, shots:0, tackle_attempts:7, saves:0, red_cards:0, minutes:92, mom:false, archetype_id:4, ea_pos:'defender'},
   ]},
+
+  // VPUG — Deportivo Murra — 2026-12-08 (Visitante, 0-1, Derrota) · F17, informado por Juan (sin reporte)
+  {rival:'Deportivo Murra', league:'VPUG', date:'2026-12-08', match_result:'0-1', uploadedAt:'2026-12-10T00:05:00.000Z', notes:'Resultado informado por Juan; sin reporte de jugadores',
+  team_stats:{posesion:null,tiros:null,tiros_arco:null,goles_esperados:null,pases:null,precision_pases:null,entradas:null,entradas_exito:null,intercepciones:null,paradas:null,faltas:null,fuera_juego:null,corneres:null,regates_exito:null,precision_tiro:null},
+  players:[]},
 ];
 
 
