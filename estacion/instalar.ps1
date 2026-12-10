@@ -193,7 +193,9 @@ for ($i = 0; $i -lt 60 -and -not $responde; $i++) {
   Start-Sleep -Seconds 1
   try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1', 4466); $responde = $c.Connected; $c.Close() } catch {}
 }
-& taskkill.exe /T /F /PID $proc.Id 2>&1 | Out-Null
+# Se cierra solo el OBS de la estación (por su ruta), con sus procesos del navegador
+$raizObs = "$Destino\bin\obs\"
+Get-Process obs64, obs-browser-page -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$raizObs*" } | Stop-Process -Force -ErrorAction SilentlyContinue
 if (-not $responde) { Falla 'el OBS de la estación no arrancó (no respondió en 60 s).' }
 Ok 'OBS arranca bien.'
 
