@@ -131,6 +131,14 @@ ul.clean li::before{content:'';position:absolute;left:0;top:15px;width:8px;heigh
 .escudo-box img{width:100%;max-width:320px;}
 
 /* 8 · sistema */
+.chicas{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:28px;}
+.chica{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:22px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+.chica .g{height:150px;display:flex;align-items:center;justify-content:center;}
+.chica .g img{max-height:150px;width:auto;}
+.chica .mini{display:flex;align-items:center;gap:12px;}
+.chica .mini img{width:auto;}
+.chica .mini .os{background:var(--noche);border-radius:4px;padding:5px;display:flex;}
+.chica .lbl{text-align:center;}
 .versiones{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px;}
 .version{border-radius:8px;height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
 .version img{height:140px;width:auto;}
@@ -195,6 +203,7 @@ footer a{text-decoration:none;color:var(--oro);}
   .stats{grid-template-columns:repeat(2,1fr);}
   .fases{grid-template-columns:1fr 1fr;}
   .versiones{grid-template-columns:1fr 1fr;}
+  .chicas{grid-template-columns:1fr 1fr;}
   .paleta{grid-template-columns:repeat(3,1fr);}
   .informe{grid-template-columns:1fr;gap:8px;}
   .top{padding:12px 18px;}
@@ -398,6 +407,40 @@ footer a{text-decoration:none;color:var(--oro);}
       <div class="version" style="background:var(--blanco);border:1px solid var(--linea);"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/escudo-oficial-v2.webp" alt="" loading="lazy" decoding="async"><span class="lbl">Principal</span></div>
       <div class="version" style="background:var(--verde);"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/escudo-oficial-blanco-v2.webp" alt="" loading="lazy" decoding="async"><span class="lbl" style="color:rgba(255,255,255,.7)">Una tinta, calada</span></div>
       <div class="version" style="background:#EDEBE4;"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/escudo-oficial-negro-v2.webp" alt="" loading="lazy" decoding="async"><span class="lbl">Una tinta</span></div>
+    </div>
+    <h3 style="margin-top:56px;">Versiones para tamaños chicos</h3>
+    <p style="margin-top:10px;font-size:15px;max-width:720px;">Para avatares, íconos, favicon, marcas de agua y cualquier lugar donde el escudo completo se ve chico: el agente más grande y menos detalle. Debajo de cada una, cómo se ve a 40 y 24 píxeles, sobre claro y sobre oscuro.</p>
+    <div class="chicas">
+      <div class="chica"><div class="g"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-escudo-grande-v1.webp" alt="Escudo, agente grande" loading="lazy" decoding="async"></div>
+        <div class="mini"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-escudo-grande-v1.webp" alt="" style="height:40px" loading="lazy"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-escudo-grande-v1.webp" alt="" style="height:24px" loading="lazy"><span class="os"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-escudo-grande-v1.webp" alt="" style="height:24px" loading="lazy"></span></div>
+        <span class="lbl">Escudo, agente grande</span></div>
+      <div class="chica"><div class="g"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-escudo-simple-v1.webp" alt="Escudo simplificado" loading="lazy" decoding="async"></div>
+        <div class="mini"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-escudo-simple-v1.webp" alt="" style="height:40px" loading="lazy"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-escudo-simple-v1.webp" alt="" style="height:24px" loading="lazy"><span class="os"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-escudo-simple-v1.webp" alt="" style="height:24px" loading="lazy"></span></div>
+        <span class="lbl">Escudo simplificado</span></div>
+      <div class="chica"><div class="g"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-bastones-v1.webp" alt="Moneda bastones" loading="lazy" decoding="async"></div>
+        <div class="mini"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-bastones-v1.webp" alt="" style="height:40px" loading="lazy"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-bastones-v1.webp" alt="" style="height:24px" loading="lazy"><span class="os"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-bastones-v1.webp" alt="" style="height:24px" loading="lazy"></span></div>
+        <span class="lbl">Moneda bastones</span></div>
+      <div class="chica"><div class="g"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-leyenda-v1.webp" alt="Moneda con leyenda" loading="lazy" decoding="async"></div>
+        <div class="mini"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-leyenda-v1.webp" alt="" style="height:40px" loading="lazy"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-leyenda-v1.webp" alt="" style="height:24px" loading="lazy"><span class="os"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-leyenda-v1.webp" alt="" style="height:24px" loading="lazy"></span></div>
+        <span class="lbl">Moneda con leyenda</span></div>
+      <div class="chica"><div class="g"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-anillo-v1.webp" alt="Moneda anillo de bastones" loading="lazy" decoding="async"></div>
+        <div class="mini"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-anillo-v1.webp" alt="" style="height:40px" loading="lazy"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-anillo-v1.webp" alt="" style="height:24px" loading="lazy"><span class="os"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-anillo-v1.webp" alt="" style="height:24px" loading="lazy"></span></div>
+        <span class="lbl">Moneda anillo de bastones</span></div>
+      <div class="chica"><div class="g"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-verde-v1.webp" alt="Moneda verde" loading="lazy" decoding="async"></div>
+        <div class="mini"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-verde-v1.webp" alt="" style="height:40px" loading="lazy"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-verde-v1.webp" alt="" style="height:24px" loading="lazy"><span class="os"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-verde-v1.webp" alt="" style="height:24px" loading="lazy"></span></div>
+        <span class="lbl">Moneda verde</span></div>
+      <div class="chica"><div class="g"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-dorada-v1.webp" alt="Moneda dorada" loading="lazy" decoding="async"></div>
+        <div class="mini"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-dorada-v1.webp" alt="" style="height:40px" loading="lazy"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-dorada-v1.webp" alt="" style="height:24px" loading="lazy"><span class="os"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-dorada-v1.webp" alt="" style="height:24px" loading="lazy"></span></div>
+        <span class="lbl">Moneda dorada</span></div>
+      <div class="chica"><div class="g"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-noche-v1.webp" alt="Moneda verde noche" loading="lazy" decoding="async"></div>
+        <div class="mini"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-noche-v1.webp" alt="" style="height:40px" loading="lazy"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-noche-v1.webp" alt="" style="height:24px" loading="lazy"><span class="os"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-noche-v1.webp" alt="" style="height:24px" loading="lazy"></span></div>
+        <span class="lbl">Moneda verde noche</span></div>
+      <div class="chica"><div class="g"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-blanca-v1.webp" alt="Moneda blanca" loading="lazy" decoding="async"></div>
+        <div class="mini"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-blanca-v1.webp" alt="" style="height:40px" loading="lazy"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-blanca-v1.webp" alt="" style="height:24px" loading="lazy"><span class="os"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-blanca-v1.webp" alt="" style="height:24px" loading="lazy"></span></div>
+        <span class="lbl">Moneda blanca</span></div>
+      <div class="chica"><div class="g"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-una-tinta-v1.webp" alt="Moneda una tinta" loading="lazy" decoding="async"></div>
+        <div class="mini"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-una-tinta-v1.webp" alt="" style="height:40px" loading="lazy"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-una-tinta-v1.webp" alt="" style="height:24px" loading="lazy"><span class="os"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/banfield/var-moneda-una-tinta-v1.webp" alt="" style="height:24px" loading="lazy"></span></div>
+        <span class="lbl">Moneda una tinta</span></div>
     </div>
     <div class="grid c2" style="grid-template-columns:1.2fr .8fr;gap:48px;margin-top:40px;">
       <div>
