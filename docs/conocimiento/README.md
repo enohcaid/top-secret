@@ -8,6 +8,7 @@ Formato: cada nota tiene *frontmatter* (`name`, `description`, `type`) y los lin
 
 ## Reglas y preferencias (cómo trabajar)
 
+- [feedback_tarjeta_por_pagina](feedback_tarjeta_por_pagina.md) — Juan 2026-12-10: toda página nueva sale con su tarjeta para compartir (og:image 1200x630, `scripts/og/tarjeta.mjs`); nunca el ícono genérico de WhatsApp
 - [project_ea_por_chrome](project_ea_por_chrome.md) — EA bloquea al Worker (403): partidos por el Chrome de la PC 00:45 y 05:45; "EA no guardó" = mirar sync.errores
 - [feedback_tokens_todos_los_permisos](feedback_tokens_todos_los_permisos.md) — Juan 2026-11-18: al generar un token para una cuenta, pedir de entrada todos los permisos (métricas incluidas) y verificarlos con debug_token; al de Meta le faltan los de insights y Juan no va a re-autorizar
 - [feedback_no_repetir](feedback_no_repetir.md) — Juan 2026-10-27: no repetir conceptos, lugares ni composiciones en poco tiempo (dos noticias seguidas con el equipo en el túnel); cada proceso recibe lo reciente y lo controla con código

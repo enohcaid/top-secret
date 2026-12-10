@@ -22,6 +22,10 @@
 3. Remove their row from the table in `scripts/chatgpt-project-instructions.md` (reference only — since 2026-09 the ChatGPT project "TOP Secret FC" has no instructions of its own, so there is nothing to update there).
 4. The article-writing routine (the scheduled cloud agent that drafts `news/draft`) is external to this repo and can still write an ex-player's name into an article's text from stale knowledge — steps 1-3 only stop them from appearing as an image protagonist, not from being mentioned in prose. If that happens, discard/regenerate the draft.
 
+**New page** (rule from Juan, 2026-12-10: every page gets its own share card)
+1. Make the card: `node scripts/og/tarjeta.mjs --nombre og-<page> …`, review `pruebas/og-<page>.jpg`, then the same command with `--subir`.
+2. Add og:title/description/url plus `og:image` (Worker `/media/logos/og/og-<page>.jpg`), `og:image:width` 1200, `og:image:height` 630 and `twitter:card` summary_large_image. See `docs/conocimiento/feedback_tarjeta_por_pagina.md`.
+
 **Edit shared UI (`layout.js`)**
 1. Make the change (`NAV` if navigation changed).
 2. Bump `?v=N` on every page's script tags. Commit.
