@@ -40,8 +40,8 @@ Juan (2026-12-10): que una PC con mejor hardware y conexión que drygan haga las
   - Si la estación deja de latir, drygan vuelve a tomar la cadena sola.
 - Las noches que transmite la estación **no hay vivo de Instagram** (necesita la sesión de @fctopsecret en el Chrome de drygan).
 
-## Pendiente
-- **Claves en el Worker:** `node scripts/estacion/secretos-worker.mjs` copia TWITCH/KICK/YT de .env a secretos del Worker. Se bloqueó por permisos el 2026-12-10: lo tiene que autorizar Juan. Sin eso, la estación instalada no transmite ("el Worker no tiene claves cargadas").
+## Claves y avisos
+- **Claves en el Worker:** cargadas el 2026-12-10 con autorización de Juan (`node scripts/estacion/secretos-worker.mjs`, copia TWITCH/KICK/YT de .env a secretos del Worker). Volver a correrlo si cambia alguna clave. `TWITCH_RTMP_URL` no está en .env: se usa la de Twitch por defecto. Si el código se filtra: `node scripts/estacion/codigo.mjs --nuevo`.
 - **SmartScreen:** el instalador no está firmado; el jugador tiene que tocar "Más información → Ejecutar de todas formas".
 
 ## Probado (2026-12-10, en drygan, carpeta de prueba)
