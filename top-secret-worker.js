@@ -2262,6 +2262,7 @@ async function discordPostulacion(env, d) {
 // llegada entre las personas (sin bots). Necesita el intent "Server Members" de la app (está prendido).
 const DISCORD_CANAL_GENERAL = '1461810967808839815';
 const DC_CANALES_PUBLICOS = { resultados: '1580415915319631982', fixture: '1580415916662067212', envivo: '1580415926292058253' };
+const DC_CANALES_PLANTEL = { convocatoria: '1580416207604023346', vestuario: '1580416209868947557', plan: '1580416211605397665' };
 async function discordBienvenidas(env) {
   if (!env.DISCORD_BOT_TOKEN) return;
   try {
@@ -2274,17 +2275,27 @@ async function discordBienvenidas(env) {
     if (!visto) { if (ultimo) await env.TS_KV.put('discord_ultimo_ingreso', ultimo); return; }
     const nuevos = personas.filter(m => m.joined_at > visto);
     if (!nuevos.length) return;
+    // Los que entran por el link del plantel (/discord-alta) ya llegan con el rol y vinculados: tarjeta de plantel, sin /soy.
+    const vinculos = JSON.parse(await env.TS_KV.get('discord_vinculos', 'text') || '{}');
+    const rolPlantel = JSON.parse(await env.TS_KV.get('discord_datos', 'text') || '{}').rolPlantel;
     for (const m of nuevos.slice(-5)) {
       const u = m.user, n = personas.indexOf(m) + 1;
       const avatar = u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=256` : `https://cdn.discordapp.com/embed/avatars/${(BigInt(u.id) >> 22n) % 6n}.png`;
       const c = DC_CANALES_PUBLICOS;
+      const gt = vinculos[u.id];
+      const plantel = gt || (rolPlantel && m.roles?.includes(rolPlantel));
+      const nombre = gt || m.nick || u.global_name || u.username;
       await fetch(`https://discord.com/api/v10/channels/${DISCORD_CANAL_GENERAL}/messages`, { method: 'POST', headers: h, body: JSON.stringify({
         content: `<@${u.id}>`, allowed_mentions: { users: [u.id] },
-        embeds: [{ color: 0xE4C779, title: `Agente #${n} incorporado`,
-          description: `Bienvenido/a a **TOP SECRET FC**, ${m.nick || u.global_name || u.username}.\n\n`
-            + `**¿Sos del plantel?** Escribí \`/soy\` y elegí tu gamertag.\n`
-            + `**¿Querés probarte?** Postulate en [topsecret.ar/reclutamiento](https://topsecret.ar/reclutamiento.html).\n`
-            + `**Para seguir al club:** <#${c.resultados}> · <#${c.fixture}> · <#${c.envivo}>`,
+        embeds: [{ color: 0xE4C779, title: plantel ? `Agente #${n} · se suma al plantel` : `Agente #${n} incorporado`,
+          description: plantel
+            ? `**${nombre}** ya es parte del plantel de **TOP SECRET FC**.\n\n`
+              + `Tus canales: <#${DC_CANALES_PLANTEL.convocatoria}> para marcar si vas a cada partido (botones Presente, Llego tarde, No puedo) · <#${DC_CANALES_PLANTEL.vestuario}> · <#${DC_CANALES_PLANTEL.plan}>\n`
+              + `**Para seguir al club:** <#${c.resultados}> · <#${c.fixture}> · <#${c.envivo}>`
+            : `Bienvenido/a a **TOP SECRET FC**, ${nombre}.\n\n`
+              + `**¿Sos del plantel?** Escribí \`/soy\` y elegí tu gamertag.\n`
+              + `**¿Querés probarte?** Postulate en [topsecret.ar/reclutamiento](https://topsecret.ar/reclutamiento.html).\n`
+              + `**Para seguir al club:** <#${c.resultados}> · <#${c.fixture}> · <#${c.envivo}>`,
           thumbnail: { url: avatar },
           image: { url: `${SITE_MEDIA}logos/discord/bienvenida-tarjeta.jpg` },
           footer: { text: 'TOP SECRET FC · Expediente abierto' }, timestamp: m.joined_at }],

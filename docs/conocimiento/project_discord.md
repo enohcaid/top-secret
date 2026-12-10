@@ -66,4 +66,5 @@ Ideas tomadas de mirar otros servidores (Hacha eSports y servidores de esports g
 - **#resultados:** ahora también lleva asistencias y las notas de todos los jugadores.
 - **Tarjeta de bienvenida** (Worker, `discordBienvenidas`, cron cada 5 min):
   - Publica en #general "Agente #N incorporado" con el avatar, /soy, el reclutamiento y los canales públicos. Imagen: R2 `logos/discord/bienvenida-tarjeta.jpg`.
+  - Si entró por el link del plantel (vinculado o con rol Plantel), la tarjeta es "Agente #N · se suma al plantel", con su gamertag y los canales del plantel (sin /soy).
   - Marca en KV `discord_ultimo_ingreso`: la primera corrida solo la guarda. Usa la lista de miembros (intent Server Members prendido).
