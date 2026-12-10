@@ -9,7 +9,8 @@
 param(
   [string]$Destino = (Join-Path $env:LOCALAPPDATA 'TSFC-Estacion'),
   [string]$Codigo = '',
-  [switch]$SinTarea
+  [switch]$SinTarea,
+  [switch]$SinPausa          # pruebas automáticas: no espera Enter al final
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -29,7 +30,7 @@ function Ok($t) { Write-Host "    $t" -ForegroundColor Green }
 function Falla($t) {
   Write-Host ''; Write-Host "  ERROR: $t" -ForegroundColor Red
   Write-Host '  Sacale una captura a esta ventana y mandásela a Juan.'
-  Read-Host '  Enter para cerrar' | Out-Null; exit 1
+  if (-not $SinPausa) { Read-Host '  Enter para cerrar' | Out-Null }; exit 1
 }
 function Bajar($url, $archivo) {
   $dest = Join-Path "$Destino\descargas" $archivo
@@ -42,15 +43,15 @@ function Bajar($url, $archivo) {
 # tar.exe (Windows 10 1803+) descomprime zip mucho más rápido que Expand-Archive
 function Extraer($zip, $carpeta) {
   if (Test-Path $carpeta) { Remove-Item $carpeta -Recurse -Force }
-  New-Item -ItemType Directory -Force $carpeta | Out-Null
-  & tar.exe -xf $zip -C $carpeta 2>$null
-  if ($LASTEXITCODE -ne 0) { Expand-Archive $zip $carpeta -Force }
-  # Si quedó todo dentro de una sola carpeta, se sube un nivel
-  $hijos = @(Get-ChildItem $carpeta -Force)
-  if ($hijos.Count -eq 1 -and $hijos[0].PSIsContainer) {
-    Get-ChildItem $hijos[0].FullName -Force | Move-Item -Destination $carpeta -Force
-    Remove-Item $hijos[0].FullName -Recurse -Force
-  }
+  $tmp = "$carpeta.tmp"
+  if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+  New-Item -ItemType Directory -Force $tmp | Out-Null
+  & tar.exe -xf $zip -C $tmp 2>$null
+  if ($LASTEXITCODE -ne 0) { Expand-Archive $zip $tmp -Force }
+  # Si quedó todo dentro de una sola carpeta, esa pasa a ser la carpeta final (un solo renombre)
+  $hijos = @(Get-ChildItem $tmp -Force)
+  if ($hijos.Count -eq 1 -and $hijos[0].PSIsContainer) { Move-Item $hijos[0].FullName $carpeta; Remove-Item $tmp -Recurse -Force }
+  else { Move-Item $tmp $carpeta }
 }
 
 Clear-Host
@@ -105,7 +106,8 @@ Extraer $zipApp $tmp
 New-Item -ItemType Directory -Force "$Destino\app" | Out-Null
 & robocopy.exe $tmp "$Destino\app" /MIR /XD node_modules fuentes /XF .env /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { Falla 'no pude copiar el código de la retransmisión.' }
-Remove-Item $tmp -Recurse -Force
+Set-Content "$Destino\app\.version" (Get-FileHash $zipApp).Hash
+try { Remove-Item $tmp -Recurse -Force } catch {}
 foreach ($f in 'estacion.cmd', 'estacion.vbs', 'actualizar.ps1', 'probar.cmd') { Copy-Item "$Destino\app\estacion\$f" "$Destino\$f" -Force }
 Ok 'Código listo.'
 
@@ -189,4 +191,4 @@ Write-Host '  Solo hace falta que la PC esté prendida y con la sesión iniciada
 Write-Host "  Para probar sin salir al aire: $Destino\probar.cmd"
 Write-Host "  Registro: $Destino\logs\estacion.log"
 if (-not $SinTarea) { try { Start-ScheduledTask -TaskName 'TSFC Estacion' } catch {} }
-Read-Host '  Enter para cerrar' | Out-Null
+if (-not $SinPausa) { Read-Host '  Enter para cerrar' | Out-Null }

@@ -20,8 +20,9 @@ try {
   $raiz = (Get-ChildItem $tmp -Directory | Select-Object -First 1).FullName
   & robocopy.exe $raiz "$Destino\app" /MIR /XD node_modules fuentes /XF .env .version /NFL /NDL /NJH /NJS /NP | Out-Null
   if ($LASTEXITCODE -ge 8) { throw "robocopy $LASTEXITCODE" }
-  Remove-Item $tmp -Recurse -Force
   Set-Content $marca $nuevo
+  # El antivirus a veces retiene un archivo recién descomprimido: si no se puede borrar ahora, queda para la próxima
+  try { Remove-Item $tmp -Recurse -Force } catch {}
   foreach ($f in 'estacion.cmd', 'estacion.vbs', 'probar.cmd') { Copy-Item "$Destino\app\estacion\$f" "$Destino\$f" -Force }
   # El propio actualizar.ps1 se reemplaza al final (PowerShell ya lo tiene cargado)
   Copy-Item "$Destino\app\estacion\actualizar.ps1" "$Destino\actualizar.ps1" -Force
