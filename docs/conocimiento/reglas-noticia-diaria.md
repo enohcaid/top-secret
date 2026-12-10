@@ -41,3 +41,11 @@ La nota del 14/10 presentó a Lautavester7 como "lateral izquierdo": leyó `play
 
 ## Nada de balance después de un resumen (2026-11-02)
 Juan rechazó la nota del 02/11 ("…EL BALANCE DE TOP SECRET TRAS OCHO FECHAS") porque veníamos de publicar dos resúmenes quincenales: un balance justo después es "demasiado similar". Mirá `DATOS.publicado_en_redes_ultimos_7_dias`: si ahí hay un resumen (semanal, quincenal, "15 días", "balance", "números"), la nota de hoy NO puede ser BALANCE ni repasar resultados ya resumidos; buscá otro ángulo (un rival que viene, un jugador, una curiosidad, el plantel, lo que viene).
+
+## Ligas terminadas (2026-12-10)
+
+La nota del 10/12 analizó la tabla de Espacio Gamer (terminada el 1/12, 19 fechas jugadas) como si el torneo siguiera: "con dos triunfos alcanzaría…". Juan: "la noticia del día habla de una liga que terminó".
+
+- Una liga que figura en `DATOS.ligas_terminadas` **terminó**: se la cuenta solo como cierre (posición final, campaña, resultados que marcaron la temporada, lo que deja para la próxima). Nunca "le faltan", "alcanzaría", "pelea por", "mira hacia arriba" ni nada que suponga partidos por jugar.
+- Cada liga terminada tiene **una sola** nota de cierre. Si en `notas_recientes` ya hay un cierre o balance de esa liga, no se vuelve a escribir sobre su tabla: el tema del día es otro.
+- En el cierre solo se nombra a jugadores del plantel actual (`goleadores` y `asistidores` ya vienen filtrados). Los que se fueron no se nombran.

@@ -183,6 +183,29 @@ const tablaVPN = await intentar(async () => (await (await fetch(`${WORKER}/vpn-t
 const tablaVPUG = await intentar(async () => ((await (await fetch(`${WORKER}/vpug-table-primera`, { signal: AbortSignal.timeout(60000) })).json()).teams || [])
   .map(t => ({ pos: t.pos, nombre: t.name, grupo: t.group || null, pj: t.gp, g: t.w, e: t.d, p: t.l, gf: t.gf, gc: t.gc, pts: t.pts })), []);
 const TABLAS = { 'Espacio Gamer': (tablaEG || []).map(t => ({ ...t, nombre: t.equipo })), VPN: tablaVPN, VPUG: tablaVPUG };
+
+// Ligas terminadas (Juan, 2026-12-10: la nota del día analizaba la tabla de Espacio Gamer —terminada el 1/12— como si
+// siguiera: "con dos triunfos alcanzaría…"). Terminada = todos jugaron todas las fechas (ida, todos contra todos) y no le
+// quedan partidos en el fixture. De esas ligas la nota recibe el cierre completo y solo puede contarlas como balance.
+const TEMPORADA_DESDE = '2026-09-28';   // T4_CUTOFF; con la T5 en marcha, sus tablas nuevas no cuentan como terminadas
+const CODIGO_LIGA = { 'Espacio Gamer': '11x11', VPN: 'VPN', VPUG: 'VPUG' };
+const esTS = n => /top\s*secret/i.test(n || '');
+const ligasTerminadas = Object.entries(TABLAS).flatMap(([liga, tabla]) => {
+  if (!tabla?.length || tabla.some(t => t.pj !== tabla[0].pj) || tabla[0].pj < tabla.length - 1) return [];
+  if ([...custom, ...rawVigente].some(c => c.date >= HOY && LIGA(c.league) === liga)) return [];
+  const jugados = SEED_MATCHES.filter(m => m.league === CODIGO_LIGA[liga] && m.date >= TEMPORADA_DESDE);
+  const fila = tabla.find(t => esTS(t.nombre));
+  const sumar = campo => Object.entries(jugados.flatMap(m => m.players || []).reduce((a, p) => {
+    const gt = p.matched || p.name; if (PLANTEL.includes(gt)) a[gt] = (a[gt] || 0) + (p[campo] || 0); return a;
+  }, {})).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([gt, n]) => ({ gt, [campo === 'goals' ? 'goles' : 'asistencias']: n }));
+  return [{ liga, terminada: true, ultimo_partido_de_top_secret: jugados.at(-1)?.date || null,
+    posicion_final: fila ? `${tabla.indexOf(fila) + 1}.º de ${tabla.length}` : null,
+    campaña: fila ? { pj: fila.pj, g: fila.g, e: fila.e, p: fila.p, gf: fila.gf, gc: fila.gc, pts: fila.pts } : null,
+    tabla_final: tabla.map((t, i) => `${i + 1}. ${t.nombre} ${t.pts} pts (${t.g}-${t.e}-${t.p}, ${t.gf}:${t.gc})`),
+    resultados_de_top_secret: jugados.map(m => `${m.date} ${m.isHome ? 'vs' : 'en cancha de'} ${m.rival}: ${m.match_result}`),
+    goleadores: sumar('goals'), asistidores: sumar('assists'),
+    nota: 'Goleadores y asistidores: solo los del plantel actual (a los que se fueron no se los nombra) y solo lo registrado; puede haber partidos sin goleadores cargados.' }];
+});
 function fichaRival(liga, rival) {
   const eq = TABLAS[liga] || [];
   const hit = eq.length ? buscarEquipo(rival, eq.map(t => ({ nombre: t.nombre }))) : null;
@@ -249,7 +272,9 @@ const DATOS = {
   prioridad: { resultado_obligatorio: jugadosRecientes, partidos_hoy: partidosHoy, feriado: feriado(HOY), es_domingo: diaHoy === 0 },
   partidos_de_la_temporada: partidos, proximos_partidos: fixture,
   rivales,   // ficha de cada rival de hoy / de ayer / de lo que viene: USARLA, la nota es sobre ellos
-  tabla_espacio_gamer: tablaEG,
+  // Una liga terminada viene solo en ligas_terminadas (cierre): su tabla ya no es "la tabla" de una competencia en curso
+  tabla_espacio_gamer: ligasTerminadas.some(l => l.liga === 'Espacio Gamer') ? 'terminada: ver ligas_terminadas' : tablaEG,
+  ligas_terminadas: ligasTerminadas,
   plantel: ROSTER_T5.map(r => ({ gt: r.key, dorsal: r.num, puesto: r.posn })),
   bajas: bajas.map(({ realKey, ...b }) => b), reclutas, eventos_ultimos_7_dias: eventos,
   notas_recientes: topicos.slice(0, 5),
