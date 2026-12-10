@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- Anuncio del Discord del club (2026-12-10). Vertical 1080x1920, una escena con línea de tiempo GSAP.
+     datos = { escudo, invite, items: [{ t, titulo, sub }], tCruce, tLista, tCta, fin, voz: [{ en, dur, texto }] }.
+     Lo arma scripts/social/piezas/anuncio-discord.mjs con los tiempos de la voz. mostrar(0, t) → tl.seek(t). -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;800;900&family=Barlow+Condensed:wght@700;800&family=Bebas+Neue&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<script src="../../../node_modules/gsap/dist/gsap.min.js"></script>
+<style>
+:root{--bg:#070605;--gold:#C9A84C;--gold2:#F1DC97;--text:#F4EFE0;--text2:rgba(244,239,224,.7);--dc:#5865F2}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);overflow:hidden}
+#lienzo{position:relative;width:1080px;height:1920px;overflow:hidden;color:var(--text);font-family:Barlow,sans-serif;
+  background:radial-gradient(70% 45% at 50% 40%,#1A1640 0%,#0B0A14 55%,#070605 100%)}
+#grilla{position:absolute;inset:-200px;background-image:linear-gradient(rgba(201,168,76,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.07) 1px,transparent 1px);background-size:90px 90px}
+#halo{position:absolute;left:50%;top:640px;width:1500px;height:1500px;margin:-750px 0 0 -750px;border-radius:50%;background:radial-gradient(circle,rgba(88,101,242,.38) 0%,rgba(88,101,242,0) 60%)}
+#marco{position:absolute;inset:24px;border:2px solid rgba(241,220,151,.35);border-radius:32px;z-index:9}
+/* intro: escudo × Discord */
+#par{position:absolute;left:0;right:0;top:330px;height:420px;display:flex;align-items:center;justify-content:center;gap:56px;z-index:3}
+#escudo{height:380px;filter:drop-shadow(0 20px 50px rgba(0,0,0,.6))}
+#por{font:400 140px/1 'Bebas Neue';color:var(--gold)}
+#dc{width:330px;height:330px;border-radius:84px;background:var(--dc);display:flex;align-items:center;justify-content:center;box-shadow:0 24px 70px rgba(88,101,242,.55)}
+#dc svg{width:210px;height:210px;fill:#fff}
+#tit{position:absolute;left:60px;right:60px;top:820px;text-align:center;z-index:3}
+#tit .k{display:inline-block;padding:10px 22px;border-radius:999px;background:var(--gold);color:#0B0A07;font:700 28px 'JetBrains Mono';letter-spacing:.2em}
+#tit h1{font:900 132px/.94 Barlow;letter-spacing:-.03em;margin-top:26px}
+#tit h1 b{color:var(--gold)}
+/* lista de lo que hay */
+#lista{position:absolute;left:80px;right:80px;top:560px;z-index:4;display:flex;flex-direction:column;gap:26px}
+.it{display:flex;align-items:center;gap:30px;padding:30px 36px;background:rgba(10,9,14,.86);border:2px solid rgba(88,101,242,.5);border-left:10px solid var(--gold);border-radius:22px;opacity:0}
+.it b{font:400 92px/1 'Bebas Neue';color:var(--gold);min-width:92px}
+.it .t{font:900 58px/1.02 Barlow;letter-spacing:-.01em}
+.it .s{font:700 34px/1.2 'Barlow Condensed';color:var(--text2);letter-spacing:.04em;text-transform:uppercase;margin-top:6px}
+/* cierre */
+#cta{position:absolute;left:60px;right:60px;top:760px;text-align:center;z-index:5;opacity:0}
+#cta .k{font:800 40px 'Barlow Condensed';letter-spacing:.3em;text-transform:uppercase;color:var(--text2)}
+#cta .link{display:inline-block;margin-top:30px;padding:34px 46px;border-radius:30px;background:var(--dc);box-shadow:0 24px 70px rgba(88,101,242,.5)}
+#cta .link span{display:block;font:700 44px 'JetBrains Mono';color:rgba(255,255,255,.8)}
+#cta .link strong{display:block;font:900 118px/1.05 Barlow;color:#fff;letter-spacing:-.01em;margin-top:8px}
+#cta .web{font:800 44px Barlow;margin-top:40px}
+#cta .web b{color:var(--gold)}
+/* subtítulos */
+#sub{position:absolute;left:90px;right:90px;top:1500px;text-align:center;z-index:6;font:800 50px/1.2 Barlow;text-shadow:0 4px 20px rgba(0,0,0,.9)}
+#sub .w{opacity:.35}
+#sub .w.on{opacity:1}
+#flash{position:absolute;inset:0;background:#FFF8E2;opacity:0;z-index:20}
+</style>
+</head>
+<body>
+<div id="lienzo">
+  <div id="grilla"></div><div id="halo"></div>
+  <div id="par"><img id="escudo" alt=""><div id="por">×</div>
+    <div id="dc"><svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></div>
+  </div>
+  <div id="tit"><span class="k">TOP SECRET FC</span><h1>El club,<br><b>en Discord.</b></h1></div>
+  <div id="lista"></div>
+  <div id="cta"><div class="k">Entrá</div><div class="link"><span>discord.gg/</span><strong></strong></div><div class="web">Link en la descripción y en <b>topsecret.ar</b></div></div>
+  <div id="sub"></div>
+  <div id="marco"></div>
+  <div id="flash"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+let D, tl;
+async function pintar(datos) {
+  D = datos;
+  await document.fonts.ready;
+  $('#escudo').src = D.escudo; await $('#escudo').decode().catch(() => {});
+  $('#cta .link strong').textContent = D.invite;
+  $('#lista').innerHTML = D.items.map((it, k) => `<div class="it"><b>0${k + 1}</b><div><div class="t">${it.titulo}</div><div class="s">${it.sub}</div></div></div>`).join('');
+  tl = gsap.timeline({ paused: true });
+  tl.to('#grilla', { y: 180, duration: D.fin, ease: 'none' }, 0);
+  tl.fromTo('#halo', { scale: 0.7, opacity: 0.4 }, { scale: 1.15, opacity: 1, duration: D.fin, ease: 'sine.inOut' }, 0);
+  // intro: el escudo, el "×" y el logo de Discord chocan en el centro
+  tl.from('#escudo', { x: -420, opacity: 0, duration: 0.7, ease: 'expo.out' }, 0.05);
+  tl.from('#dc', { x: 420, opacity: 0, rotate: 25, duration: 0.7, ease: 'expo.out' }, 0.05);
+  tl.from('#por', { scale: 3, opacity: 0, duration: 0.45, ease: 'back.out(2)' }, 0.55);
+  tl.fromTo('#flash', { opacity: 0.8 }, { opacity: 0, duration: 0.5, immediateRender: false }, 0.6);
+  tl.from('#tit .k', { y: -30, opacity: 0, duration: 0.4 }, 0.7);
+  tl.from('#tit h1', { y: 80, opacity: 0, duration: 0.6, ease: 'expo.out' }, D.tCruce);
+  // lista: el par sube y se achica, el título se va
+  tl.to('#tit', { opacity: 0, y: -40, duration: 0.35 }, D.tLista - 0.35);
+  tl.to('#par', { top: 150, scale: 0.55, duration: 0.6, ease: 'expo.inOut' }, D.tLista - 0.4);
+  D.items.forEach((it, k) => {
+    tl.fromTo(`.it:nth-child(${k + 1})`, { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'expo.out', immediateRender: false }, it.t);
+    tl.fromTo('#dc', { scale: 1.12 }, { scale: 1, duration: 0.35, immediateRender: false }, it.t);
+  });
+  // cierre: la lista se va, entra el link
+  tl.to('#lista', { opacity: 0, y: 60, duration: 0.35 }, D.tCta - 0.3);
+  tl.fromTo('#flash', { opacity: 0.6 }, { opacity: 0, duration: 0.5, immediateRender: false }, D.tCta);
+  tl.fromTo('#cta', { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.6)', immediateRender: false }, D.tCta);
+  tl.to('#cta .link', { scale: 1.04, duration: 0.5, yoyo: true, repeat: 3, ease: 'sine.inOut' }, D.tCta + 0.8);
+  return 1;
+}
+function subtitulo(t) {
+  const p = D.voz.find(v => t >= v.en - 0.05 && t <= v.en + v.dur + 0.25);
+  if (!p) return '';
+  // ventana de hasta 7 palabras alrededor de la que suena
+  const ws = p.palabras, i = Math.max(0, ws.findLastIndex(w => t >= p.en + w.t));
+  const ini = Math.floor(i / 7) * 7;
+  return ws.slice(ini, ini + 7).map((w, k) => `<span class="w${ini + k <= i ? ' on' : ''}">${w.w}</span>`).join(' ');
+}
+async function mostrar(n, t = 0) {
+  tl.seek(t, true);
+  $('#sub').innerHTML = subtitulo(t);
+}
+</script>
+</body>
+</html>
