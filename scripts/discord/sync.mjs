@@ -6,6 +6,7 @@
 // o desde GitHub Actions (.github/workflows/discord-sync.yml).
 // --prueba: muestra lo que publicaría, sin publicar.
 import { loadEnv } from '../lib/env.mjs';
+import { buscarCanal } from './nombres.mjs';
 import { cargar, hoyART, diaSemana, fechaCorta, LIGA_VISIBLE } from '../social/lib/datos.mjs';
 loadEnv();
 const T = process.env.DISCORD_BOT_TOKEN, G = process.env.DISCORD_GUILD_ID;
@@ -21,7 +22,7 @@ const api = async (m, u, b) => {
   }
 };
 const canales = await api('GET', `/guilds/${G}/channels`);
-const canal = n => canales.find(c => c.name === n).id;
+const canal = n => buscarCanal(canales, n).id;
 const yo = (await api('GET', '/users/@me')).id;
 const mios = async id => (await api('GET', `/channels/${id}/messages?limit=100`)).filter(m => m.author.id === yo);
 const claveDe = m => m.embeds?.[0]?.footer?.text?.match(/· ([^·]+)$/)?.[1]?.trim();

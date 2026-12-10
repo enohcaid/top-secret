@@ -29,42 +29,43 @@ const ROLES = [
   { key: 'plantel', name: 'Plantel', color: 0x047732, hoist: true },
   { key: 'prueba', name: 'A prueba', color: 0x7A8C80, hoist: true },
 ];
-// ── Categorías y canales. existe: id de un canal que ya estaba. ro: solo lectura para el público ──
+// ── Juan (2026-12-10): todo englobado en UNA categoría "TOP SECRET FC" (como Wolo Clan), ordenado por bloques con
+// un ícono adelante. Discord no anida categorías: cada canal lleva sus propios permisos.
+// busca: nombre (normalizado, sin emojis) con el que se lo encuentra si ya existe; existe: id de un canal anterior.
+// ver: 'todos' | lista de roles. ro: solo lectura para el público.
+const PLANTEL = ['admin', 'presi', 'dire', 'ct', 'cap', 'plantel', 'prueba'];
+const MANDO = ['admin', 'presi', 'dire', 'ct'];
+const VIEJAS = ['01 ━ ACCESO CLASIFICADO', '02 ━ LA TRIBUNA', '03 ━ SALA DE JUEGOS', '04 ━ VESTUARIO', '05 ━ INTELIGENCIA', '06 ━ ALTO MANDO'];
 const ESTRUCTURA = [
-  { cat: '01 ━ ACCESO CLASIFICADO', ver: 'todos', ro: true, canales: [
-    { name: 'bienvenida', topic: 'Bienvenido a Top Secret FC. Información clasificada.' },
-    { existe: '1491059986132893817' },
-    { name: 'anuncios', topic: 'Comunicados oficiales y cada publicación del club en redes.' },
-    { name: 'noticias', topic: 'Las notas de topsecret.ar, apenas salen.' },
-    { name: 'resultados', topic: 'Cada partido de VPN, VPUG y Espacio Gamer.' },
-    { name: 'fixture', topic: 'Próximos partidos y aviso el día del partido.' },
-  ] },
-  { cat: '02 ━ LA TRIBUNA', ver: 'todos', canales: [
-    { existe: '1491087164635611166' },
-    { existe: '1461810967808839815' },
-    { existe: '1461810967808839816' },
-    { name: 'en-vivo', ro: true, topic: 'Aviso cuando arranca la transmisión.' },
-    { name: 'Tribuna', voz: true },
-  ] },
-  { cat: '03 ━ SALA DE JUEGOS', ver: 'todos', canales: [
-    { existe: '1462509565168980121', voz: true }, { existe: '1462511324796813494', voz: true }, { existe: '1491065612192055376', voz: true },
-    { existe: '1491105738104508508', voz: true }, { existe: '1461810967808839820', voz: true },
-  ] },
-  { cat: '04 ━ VESTUARIO', ver: ['admin', 'presi', 'dire', 'ct', 'cap', 'plantel', 'prueba'], canales: [
-    { name: 'convocatoria', topic: 'Convocatoria de cada partido: marcá si vas. Se sincroniza con topsecret.ar/convocatoria.' },
-    { name: 'vestuario', topic: 'El chat del plantel.' },
-    { name: 'plan-de-juego', topic: 'Plan de juego, análisis táctico e informes de rivales.' },
-    { name: 'Juegos Random', voz: true }, { name: 'Partido oficial', voz: true }, { name: 'Entrenamiento', voz: true },
-  ] },
-  { cat: '05 ━ INTELIGENCIA', ver: ['admin', 'presi', 'dire', 'ct'], canales: [
-    { name: 'scouting', topic: 'Jugadores para sumar y jugadores a prueba.' },
-    { name: 'gestion-del-plantel', topic: 'Altas, bajas y renovaciones.' },
-  ] },
-  { cat: '06 ━ ALTO MANDO', ver: ['admin', 'presi', 'dire', 'ct'], canales: [
-    { name: 'directiva' },
-    { name: 'Reunión privada', voz: true },
+  { cat: 'TOP SECRET FC', ver: 'todos', canales: [
+    { name: '📢bienvenida', busca: 'bienvenida', ver: 'todos', ro: true, topic: 'Bienvenido a Top Secret FC. Información clasificada.' },
+    { name: '📢reglas', existe: '1491059986132893817', ver: 'todos', ro: true },
+    { name: '📢anuncios', busca: 'anuncios', ver: 'todos', ro: true, topic: 'Comunicados oficiales y cada publicación del club en redes.' },
+    { name: '📢noticias', busca: 'noticias', ver: 'todos', ro: true, topic: 'Las notas de topsecret.ar, apenas salen.' },
+    { name: '📢resultados', busca: 'resultados', ver: 'todos', ro: true, topic: 'Cada partido de VPN, VPUG y Espacio Gamer.' },
+    { name: '📢fixture', busca: 'fixture', ver: 'todos', ro: true, topic: 'Próximos partidos y aviso el día del partido.' },
+    { name: '💬general', existe: '1461810967808839815', ver: 'todos' },
+    { name: '💬clips', existe: '1461810967808839816', ver: 'todos' },
+    { name: '💬dojo', existe: '1491087164635611166', ver: 'todos' },
+    { name: '🔴en-vivo', busca: 'en-vivo', ver: 'todos', ro: true, topic: 'Aviso cuando arranca la transmisión.' },
+    { name: '🔒convocatoria', busca: 'convocatoria', ver: PLANTEL, topic: 'Convocatoria de cada partido: marcá si vas. Se sincroniza con topsecret.ar/convocatoria.' },
+    { name: '🔒vestuario', busca: 'vestuario', ver: PLANTEL, topic: 'El chat del plantel.' },
+    { name: '🔒plan-de-juego', busca: 'plan-de-juego', ver: PLANTEL, topic: 'Plan de juego, análisis táctico e informes de rivales.' },
+    { name: '🔒scouting', busca: 'scouting', ver: MANDO, topic: 'Jugadores para sumar y jugadores a prueba.' },
+    { name: '🔒gestion-del-plantel', busca: 'gestion-del-plantel', ver: MANDO, topic: 'Altas, bajas y renovaciones.' },
+    { name: '🔒directiva', busca: 'directiva', ver: MANDO },
+    { name: 'Tribuna', busca: 'tribuna', ver: 'todos', voz: true },
+    { existe: '1462509565168980121', ver: 'todos', voz: true }, { existe: '1462511324796813494', ver: 'todos', voz: true }, { existe: '1491065612192055376', ver: 'todos', voz: true },
+    { existe: '1491105738104508508', ver: 'todos', voz: true }, { existe: '1461810967808839820', ver: 'todos', voz: true },
+    { name: '🔒 Juegos Random', busca: 'juegosrandom', ver: PLANTEL, voz: true },
+    { name: '🔒 Partido oficial', busca: 'partidooficial', ver: PLANTEL, voz: true },
+    { name: '🔒 Entrenamiento', busca: 'entrenamiento', ver: PLANTEL, voz: true },
+    { name: '🔒 Reunión privada', busca: 'reunionprivada', ver: MANDO, voz: true },
   ] },
 ];
+// Nombre comparable: sin emojis ni símbolos (los nombres en letras "negrita" de Unicode se normalizan con NFKC).
+export const norm = s => String(s || '').normalize('NFKC').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/^-+/, '');
+const normSinGuion = s => norm(s).replace(/-/g, '');
 // Quién recibe qué rol (id de usuario de Discord).
 // Juan (2026-12-09): no tocar a los miembros. Los roles se crean vacíos; asignarlos lo hace él.
 const ASIGNAR = {};
@@ -109,15 +110,27 @@ for (const c of ESTRUCTURA) {
   let i = 0;
   for (const ch of c.canales) {
     const ro = ch.ro ?? c.ro;
-    const ya = ch.existe ? canales.find(x => x.id === ch.existe) : canales.find(x => x.name === ch.name && (x.parent_id === cat?.id));
+    const ya = ch.existe ? canales.find(x => x.id === ch.existe)
+      : canales.find(x => x.type !== 4 && (ch.voz ? x.type === 2 : x.type === 0) && normSinGuion(x.name) === normSinGuion(ch.busca || ch.name));
     if (ch.existe && ya?.id === WOLO) throw new Error('Wolo Clan no se toca');
-    const body = { parent_id: cat?.id, position: i++, permission_overwrites: perms(c.ver, ro) };
+    const body = { parent_id: cat?.id, position: i++, permission_overwrites: perms(ch.ver ?? c.ver, ro) };
     if (ch.topic && !ch.voz) body.topic = ch.topic;
     if (ya) { if (ch.name && ya.name !== ch.name) body.name = ch.name; log('mover', ya.name, body.name ? '→ ' + body.name : '', '→', c.cat); if (APLICAR) await api('PATCH', `/channels/${ya.id}`, body); }
     else { log('canal nuevo', ch.voz ? '🔊' : '#', ch.name, 'en', c.cat); if (APLICAR) await api('POST', `/guilds/${G}/channels`, { ...body, name: ch.name, type: ch.voz ? 2 : 0 }); }
   }
 }
 if (APLICAR && ordenCats.length) await api('PATCH', `/guilds/${G}/channels`, ordenCats);
+
+// Las categorías del primer armado (2026-12-09) se borran solo si quedaron vacías.
+const despues = APLICAR ? await api('GET', `/guilds/${G}/channels`) : canales;
+for (const n of VIEJAS) {
+  const v = despues.find(x => x.type === 4 && x.name === n);
+  if (!v) continue;
+  const hijos = despues.filter(x => x.parent_id === v.id).length;
+  if (APLICAR && hijos) { log('NO se borra (tiene canales)', n); continue; }
+  log('borrar categoría vacía', n);
+  if (APLICAR) await api('DELETE', `/channels/${v.id}`);
+}
 
 for (const [uid, ks] of Object.entries(ASIGNAR)) for (const k of ks) {
   log('rol', ROLES.find(r => r.key === k).name, 'a', uid);
