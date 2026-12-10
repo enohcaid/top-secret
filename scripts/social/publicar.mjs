@@ -273,13 +273,16 @@ if (conCandado) {
     if (!pub.length || yaAvisado(`lote|${l.id}`)) continue;
     const primera = Math.min(...pub.map(p => Date.parse(p.publicadoEn || 0)));
     if (primera < AVISOS_DESDE || Date.now() - primera > 2 * 86400000) continue;
-    const terminado = aprob.every(p => p.estado === 'publicado' || p.estado === 'error');
+    // Las historias no llevan link y no frenan el aviso; y vale el registro local (el KV puede quedar trabado en
+    // "publicando" aunque la pieza ya salió: pasó con la historia del 2026-12-09).
+    const listo = p => /historia/.test(p.metodo) || ['publicado', 'error'].includes(p.estado) || registro[`${l.id}|${p.id}|${p.republicarEn || ''}`]?.estado === 'publicado';
+    const terminado = aprob.every(listo);
     if (!terminado && Date.now() - primera < 6 * 3600000) continue;
-    const sitio = pub.find(p => p.metodo === 'sitio-noticia'), yt = pub.find(p => p.metodo === 'youtube');
+    const sitio = pub.find(p => /^sitio/.test(p.metodo)), yt = pub.find(p => p.metodo === 'youtube');
     const primeraLinea = s => (s || '').split('\n').map(x => x.trim()).find(Boolean) || '';
     avisarPublicacion(`lote|${l.id}`, {
-      titulo: sitio?.noticia?.titulo || yt?.titulo || l.tema || primeraLinea(pub[0].texto),
-      gancho: primeraLinea((pub.find(p => /^ig/.test(p.metodo)) || pub.find(p => p.texto))?.texto),
+      titulo: sitio?.titulo || sitio?.noticia?.title || l.titulo || yt?.titulo || l.tema || primeraLinea(pub[0].texto),
+      gancho: sitio?.noticia?.excerpt || primeraLinea((pub.find(p => /^ig/.test(p.metodo)) || pub.find(p => p.texto))?.texto),
       links: pub.map(p => ({ red: nombreRed(p.metodo), url: p.url })),
     }, log);
   }
