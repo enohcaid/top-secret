@@ -29,3 +29,9 @@ metadata:
 **Pendiente:**
 - `PLAYER_TRAITS` en `scripts/generate-image-chatgpt.mjs` (noticia diaria) sigue con los que se fueron: ese archivo tenía cambios sin commitear de otra sesión.
 - Giian2018 (FINISHER) y CrisMisterguay (HUNTER): Juan mandó sus cartas el 9/12; no se cargaron sin confirmar que son del plantel.
+
+- **Poses únicas T5 (2026-12-10):**
+  - Regeneradas a partir del Frente4 actual con `ONLY=… node scripts/poses-t4-once.mjs`: Ivan_Cabj_La12, rivarola90, Cabers14 y RS32-DaniStone (las de la T4 quedaron en `Renders/<gt>/T4/Unica4.png`).
+  - Nuevas las de menardi__14 y fedeavv9.
+  - `Unica4-sm.webp` (480 px de alto) para páginas livianas como plantel-discord.html.
+  - `RENDER_V = '2026-12-10'`, con toda la cadena de `?v=` de roster.js y plantel-datos.js subida.

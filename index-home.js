@@ -1,8 +1,8 @@
 // Portada: noticias, plantel, competencias y redes. Módulo cargado por index.html.
 import { SEED_MATCHES } from './seed_matches.js';
 import { generateMatchNews } from './auto-noticias.js';
-import './plantel-datos.js?v=4';
-import { ROSTER_T4, ROSTER_T5 } from './roster.js?v=4';
+import './plantel-datos.js?v=5';
+import { ROSTER_T4, ROSTER_T5 } from './roster.js?v=5';
 
 const WORKER     = 'https://top-secret-proxy.juan-c-m-1985.workers.dev';
 const MEDIA_BASE = WORKER + '/media';
