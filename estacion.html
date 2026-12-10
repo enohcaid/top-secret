@@ -47,14 +47,15 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(
   <p class="lead">Con esto tu PC hace los vivos del club sola: en el horario de cada partido toma la señal, le pone el overlay de Top Secret y la transmite a Twitch, YouTube y Kick. No tenés que abrir nada ni estar en la PC.</p>
 
   <div class="caja">
-    <h2>1. Descargá e instalá</h2>
+    <h2>1. Descargá el instalador y abrilo</h2>
     <a class="btn" href="estacion/instalar.cmd" download="Instalar estacion TSFC.cmd">Descargar instalador</a>
-    <p class="nota">Abrí el archivo descargado. Si Windows avisa "Windows protegió su PC", tocá <b>Más información → Ejecutar de todas formas</b> (el instalador no está firmado). No pide permisos de administrador.</p>
+    <p class="nota">Si Windows avisa "Windows protegió su PC", tocá <b>Más información → Ejecutar de todas formas</b> (el instalador no está firmado). No pide permisos de administrador.</p>
   </div>
 
   <div class="caja">
-    <h2>2. Poné el código</h2>
-    <p>El instalador te pide un código: te lo pasa Juan. Con él la estación recibe cada noche las claves de las redes (no quedan guardadas en tu PC).</p>
+    <h2>2. Pegá el código y tocá Instalar</h2>
+    <p>Se abre una ventana de Top Secret que te pide el código: te lo pasa Juan. Si lo copiaste antes de abrir el instalador, ya aparece puesto. Después va solo y te muestra cada paso; tarda unos minutos y podés seguir usando la PC.</p>
+    <p class="nota">Si en algún momento Windows pide permiso para instalar un componente, tocá <b>Sí</b>: lo necesita OBS. Con el código la estación recibe cada noche las claves de las redes (no quedan guardadas en tu PC).</p>
   </div>
 
   <div class="caja">
@@ -62,8 +63,8 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(
     <ol>
       <li>Las noches de partido la PC tiene que estar <b>prendida y con tu sesión iniciada</b>. Podés usarla normalmente.</li>
       <li>La estación arranca sola 20 minutos antes del primer partido y corta después del último.</li>
-      <li>Todo queda en una carpeta propia (<code>%LOCALAPPDATA%\TSFC-Estacion</code>) con su propio OBS: no toca el tuyo.</li>
-      <li>Para probar sin salir al aire: <code>probar.cmd</code> en esa carpeta.</li>
+      <li>Usa su propio OBS: no toca el tuyo ni tus programas.</li>
+      <li>Para actualizarla o desinstalarla, volvé a abrir el instalador.</li>
     </ol>
   </div>
 

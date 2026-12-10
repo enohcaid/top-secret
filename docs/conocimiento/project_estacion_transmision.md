@@ -40,6 +40,14 @@ Juan (2026-12-10): que una PC con mejor hardware y conexión que drygan haga las
   - Si la estación deja de latir, drygan vuelve a tomar la cadena sola.
 - Las noches que transmite la estación **no hay vivo de Instagram** (necesita la sesión de @fctopsecret en el Chrome de drygan).
 
+## Instalador con ventana (2026-12-10, pedido de Juan: "interfaz gráfica, extremadamente user friendly")
+- `estacion/instalar.ps1` tiene dos modos. Sin `-Motor` abre una ventana WinForms con los colores del club, que pasa por 4 pantallas: código → avance → listo / error. Esa ventana corre el mismo archivo oculto con `-Motor -Progreso <archivo>`; el motor escribe `TOTAL|PASO|INFO|AVISO|ERROR|DETALLE|LISTO` en ese archivo y la ventana lo lee cada 300 ms.
+- El código se acepta como venga: minúsculas, con espacios o sin guiones. Se toma del portapapeles o del `.env` si ya está instalada. Los errores salen en palabras simples, con los botones Reintentar y "Copiar detalle" (copia el detalle técnico para mandárselo a Juan).
+- Si ya está instalada, la ventana muestra Actualizar y Desinstalar (`-Motor -Desinstalar`). Desinstalar cierra los procesos, quita la tarea y el acceso directo, y solo borra la carpeta si de verdad es una estación.
+- `instalar.cmd` baja el `.ps1` y abre la ventana oculta: la consola solo se ve un instante.
+- Pruebas: `-AutoAvanzar -Captura <carpeta>`. Siempre con `-Destino` de prueba, `-SinTarea` y un `-NombreTarea` de prueba.
+- Gotcha: en PowerShell, `[Math]::Min(1, 0.25)` da 0 (elige la versión entera). Hay que forzar `[double]`.
+
 ## Claves y avisos
 - **Claves en el Worker:** cargadas el 2026-12-10 con autorización de Juan (`node scripts/estacion/secretos-worker.mjs`, copia TWITCH/KICK/YT de .env a secretos del Worker). Volver a correrlo si cambia alguna clave. `TWITCH_RTMP_URL` no está en .env: se usa la de Twitch por defecto. Si el código se filtra: `node scripts/estacion/codigo.mjs --nuevo`.
 - **SmartScreen:** el instalador no está firmado; el jugador tiene que tocar "Más información → Ejecutar de todas formas".
