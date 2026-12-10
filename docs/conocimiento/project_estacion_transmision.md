@@ -52,3 +52,11 @@ Juan (2026-12-10): que una PC con mejor hardware y conexión que drygan haga las
   - 0 % de frames perdidos;
   - cerró todo sin dejar procesos colgados.
 - `retransmitir.mjs --prueba` de drygan sigue igual después de los cambios.
+- Segunda instalación desde el instalador publicado en una carpeta con espacio en el nombre: anduvo, y la prueba de arranque de OBS también.
+  - El actualizador anduvo: primero "código actualizado", después "sin cambios", y `node_modules` sigue andando.
+  - Prueba forzando el codificador sin placa (x264): 0 % de frames perdidos.
+- **Sin probar:** AMF/QSV (drygan es NVIDIA) y la creación de la tarea programada (bloqueada por permisos en drygan; en drygan no tiene que quedar ninguna tarea "TSFC Estacion").
+- Gotchas:
+  - OBS en zip necesita el runtime VC++ 2015-2022; el instalador lo detecta y lo instala, y eso pide un permiso de Windows.
+  - El antivirus traba renombres de lo recién descomprimido, así que Extraer reintenta y, si sigue trabado, copia.
+  - `taskkill /T` no cerró el OBS: se cierra con `Stop-Process`, buscando por la ruta.
