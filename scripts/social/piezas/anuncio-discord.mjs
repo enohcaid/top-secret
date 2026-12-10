@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Anuncio del Discord del club (2026-12-10; Juan aprobó el texto y publicarlo en todas las redes). Video vertical con
 // motion design (plantillas/anuncio-discord.html), voz del club, un tema de The Shorts y portada propia. Se carga en
-// aprobar.html ya APROBADO (Juan dio el sí en el chat) y con hora = ahora: publicar.mjs lo sube una vez por red.
+// aprobar.html PENDIENTE: Juan aprueba la pieza terminada (video, portada, textos) antes de que salga, aunque ya haya
+// aprobado el texto en el chat (2026-12-10).
 //
 //   node scripts/social/piezas/anuncio-discord.mjs --cuadros 1,5,9   → capturas de esos segundos (revisión)
 //   node scripts/social/piezas/anuncio-discord.mjs --sin-lote        → render completo, sin cargar el lote
@@ -99,9 +100,9 @@ const uVid = `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/${key}?v=
 const uPortada = await subirPortada(jpgPortada, 'social/discord/anuncio-discord-portada.jpg');
 const link = `discord.gg/${INVITE}`;
 const desc = `${Math.round(FIN)} s · voz del club + ${tema} · escudo × Discord, lo que hay adentro (resultados, fixture, vivo, charla) y el link.`;
-const P = o => ({ decision: 'aprobada', protagonistas: [], descripcion: desc, musica: tema, media: [{ tipo: 'video', url: uVid, vertical: true }], local: { video: final }, portada: { url: uPortada, local: jpgPortada }, ...o });
+const P = o => ({ decision: 'pendiente', protagonistas: [], descripcion: desc, musica: tema, media: [{ tipo: 'video', url: uVid, vertical: true }], local: { video: final }, portada: { url: uPortada, local: jpgPortada }, ...o });
 const lote = {
-  id: 'anuncio-discord', tipo: 'viral', creado: new Date().toISOString(), publicarA: new Date().toISOString(),
+  id: 'anuncio-discord', tipo: 'viral', creado: new Date().toISOString(),
   titulo: 'Top Secret FC ahora tiene Discord', piezas: [
     P({ id: 'ig-reel', red: 'instagram', formato: 'Reel', metodo: 'ig-reel',
       texto: `El club ahora tiene Discord. Entrá: ${link}\n\nResultados al toque, el fixture, avisos del vivo y el lugar para hablar de Top Secret con el plantel.\n\nEl link también está en topsecret.ar.\n\n#TopSecretFC #ProClubs #Discord` }),
