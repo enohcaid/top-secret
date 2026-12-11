@@ -1,8 +1,8 @@
 // Cálculos de estadisticas.html: temporadas, competencias, agregados de equipo y jugadores, líderes.
 // Funciones puras sobre SEED_MATCHES + roster.js (sin DOM), para poder verificarlas desde Node.
 import { SEED_MATCHES } from './seed_matches.js';
-import './plantel-datos.js?v=6';
-import { ROSTER_T3, ROSTER_T4, ROSTER_T5 } from './roster.js?v=6';
+import './plantel-datos.js?v=8';
+import { ROSTER_T3, ROSTER_T4, ROSTER_T5 } from './roster.js?v=7';
 import { ESCUDOS } from './estadisticas-escudos.js?v=7';
 
 export const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';

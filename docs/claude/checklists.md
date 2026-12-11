@@ -14,7 +14,7 @@
 
 **New player joins**
 1. Create `Renders/<gamertag>/` with renders (PNG, transparent background — review each image visually before committing).
-2. Add to `ROSTER_T4` in `plantel-datos.js` with the gamertag verbatim (with `conv:{n,pos}` so the convocatoria lists him), bump its `?v=`, run `node scripts/control-datos.mjs`.
+2. Add to the **current** roster (`ROSTER_T5` now) in `plantel-datos.js` with the gamertag verbatim (with `conv:{n,pos}` so the convocatoria lists him); if he played an earlier season his key already exists in an older array, so check inside the current array only. Bump versions in chain with `node scripts/subir-version.mjs plantel-datos.js` (also bumps roster.js and every importer), run `node scripts/control-datos.mjs`.
 
 **Player leaves the club**
 1. Remove them from `ROSTER_T4` in `plantel-datos.js` (bump its `?v=`), from any hardcoded slot in `autoLineup()` of `convocatoria.html`, and from Firestore (`plantel/activo`, see `docs/conocimiento/feedback_baja_jugador_limpiar_firestore.md`).
