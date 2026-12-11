@@ -5,7 +5,7 @@
 // jugador guarda en `l` la alineación para la que se hizo: si la convocatoria cambia, deja de valer.
 // Coordenadas en un marco único de cancha: x 0→1 de nuestro arco al rival, y 0→1 a lo ancho. La PC la
 // ve acostada y el celular parada (nuestro arco abajo): el giro se resuelve solo al dibujar (toPx/fromPx).
-import { ROSTER_T5, RENDER_V } from './roster.js?v=7';
+import { ROSTER_T5, RENDER_V } from './roster.js?v=8';
 
 const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';
 const FB_CONFIG = {

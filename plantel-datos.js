@@ -55,7 +55,7 @@ const ROSTER_T4 = [
 // Sin renders T5 propios por ahora: usan los Frente4/Brazos4/Pose4 del kit T4; fedeavv9 vuelve con los de T3.
 // BlackPanther-CG (T3) vuelve el 2026-12-10: delantero, #11, renders *4 nuevos desde la captura de su perfil.
 const ROSTER_T5 = [
-  {key:'Ivan_Cabj_La12',   pos:'POR', posn:'Portero',         num:'12', nvl:'—', arq:'—', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:1, pos:'POR', campo:true}},
+  {key:'Ivan_Cabj_La12',   pos:'POR', posn:'Portero',         num:'12', nvl:'70', arq:'Paragoles', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:1, pos:'POR', campo:true}},
   {key:'rivarola90',       pos:'DEF', posn:'Defensa central', num:'2',  nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:2, pos:'DFC'}},
   {key:'Cabers14',         pos:'DEF', posn:'Defensa central', num:'5',  nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, photo:true, plataforma:'xbox', conv:{n:3, pos:'DFC'}},
   {key:'Huber236',         pos:'LAT', posn:'Lateral',         num:'8',  nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:4, pos:'LD'}},
