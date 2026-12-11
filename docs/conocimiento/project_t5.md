@@ -10,6 +10,7 @@ metadata:
 - Ivan_Cabj_La12 se fue y Juan lo volvió a agregar: sigue (único arquero).
 - Quedan: Ivan_Cabj_La12, rivarola90, Cabers14, Huber236, Guiidow, Juan_Martinez4, RS32-DaniStone.
 - Entraron: "Fede Avellaneda" = **fedeavv9** (vuelve; jugó T3 de DC, #9) y **menardi__14** (#4, lateral derecho, PC, arquetipo BOSS; Juan mandó su carta por WhatsApp a su propio chat, leída con `node scripts/wa-yo-puente.mjs`).
+- 2026-12-10 vuelve **BlackPanther-CG** ("Pantera" en el grupo; jugó T3 de extremo): delantero, #11, PS, Uruguay, RUNNER nivel 57. Su entrada vieja en ROSTER_T3 hizo que un guard `includes("key:'BlackPanther-CG'")` salteara el alta en ROSTER_T5: al dar de alta, buscar la clave **dentro del array T5**, no en todo el archivo. Renders *4 nuevos desde la captura del perfil (cara/cuerpo recortados en `Fotos/T4/BlackPanther-CG - *.png`), tatuaje en antebrazo izquierdo y guantes azules de jugador de campo.
 
 **Sitio:**
 - `ROSTER_T5` en `plantel-datos.js` es el plantel actual (convocatoria, home, nosotros, pizarra, scripts). `ROSTER_T4` queda como historial de la T4 (estadísticas y pestaña T4 de plantilla). Firestore `plantel/activo` quedó con `jugadores` y `numeros` vacíos.

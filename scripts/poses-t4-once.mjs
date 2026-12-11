@@ -30,6 +30,7 @@ const POSES = {
   'NicoBJ_96':        'con los brazos extendidos y las palmas hacia abajo pidiendo calma, festejo de goleador frío',
   // T5 (2026-12-10)
   'menardi__14':      'avanzando de frente con la pelota dominada al pie, torso erguido y un brazo abierto pidiendo espacio, mirada decidida a cámara; piernas anatómicamente correctas',
+  'BlackPanther-CG':  'en pique a toda velocidad hacia cámara, tres cuartos de perfil, brazos en movimiento de carrera, cuerpo inclinado hacia adelante, mirada fija al frente; piernas anatómicamente correctas',
   'fedeavv9':         'festejo de goleador: corriendo hacia cámara con un dedo índice levantado al cielo y la otra mano sobre el escudo del pecho',
   'davidelapaternal':'pisando la pelota con la suela, cuerpo de tres cuartos, cabeza levantada buscando el pase y una mano abierta marcando hacia dónde tiene que ir la jugada',
 };
