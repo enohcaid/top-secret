@@ -885,6 +885,9 @@ async function waitForGeneratedImage(page, excludeSrcs = [], excludeSizes = []) 
         if (/adjunto|attachment|uploaded/i.test(img.alt || '')) continue;
         if (img.closest('form')) continue;
         if (excludeSizes.some(([w, h]) => img.naturalWidth === w && img.naturalHeight === h)) continue;
+        // 2026-11-19: la imagen generada quedó debajo del composer, sin cargar (lazy) y el detector esperó 25 min
+        // con la imagen hecha: si una candidata no terminó de cargar, se la trae a la vista para que cargue.
+        if (!img.complete && /^blob:|oaiusercontent|estuary\/content/.test(src)) { img.loading = 'eager'; img.scrollIntoView({ block: 'center' }); }
         if (
           img.complete &&
           img.naturalWidth  > 300 &&
@@ -1132,9 +1135,24 @@ async function sendPromptInProject(page, prompt, { freshChat = true, attachments
   await page.waitForTimeout(200);
 
   // Paste via clipboard — preserves \n as Shift+Enter in ChatGPT's contenteditable
-  await page.evaluate(async (text) => { await navigator.clipboard.writeText(text); }, prompt);
+  const composerText = () => page.evaluate(() => (document.querySelector('div[contenteditable="true"], p[data-placeholder]')?.textContent || '').trim().length);
+  await page.evaluate(async (text) => { await navigator.clipboard.writeText(text); }, prompt).catch(() => {});
   await page.keyboard.press('Control+v');
   await page.waitForTimeout(1000);
+  // 2026-12-11: con la PC sin uso (06:00) el Ctrl+V no pegó nada, el composer vacío se tomó como "enviado" y
+  // ChatGPT recibió solo los adjuntos ("¿Qué escena querés generar?") 3×3 veces. Sin portapapeles: se escribe
+  // con insertText (CDP, no depende del foco del SO), línea por línea con Shift+Enter.
+  if (!(await composerText())) {
+    console.log('  El pegado no entró — escribiendo el texto directo.');
+    await input.click();
+    const lineas = prompt.split('\n');
+    for (let i = 0; i < lineas.length; i++) {
+      if (lineas[i]) await page.keyboard.insertText(lineas[i]);
+      if (i < lineas.length - 1) await page.keyboard.press('Shift+Enter');
+    }
+    await page.waitForTimeout(1000);
+  }
+  if (!(await composerText())) throw new Error('No se pudo escribir el pedido en ChatGPT (composer vacío): no se envía solo con adjuntos.');
 
   // Send with the button (never press Enter directly — it submits)
   const clickSend = async () => {
