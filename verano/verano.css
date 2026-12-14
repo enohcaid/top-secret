@@ -53,11 +53,11 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 #busto.entra{animation:busto .35s cubic-bezier(.2,.9,.3,1)}
 @keyframes busto{from{opacity:0;transform:translateX(-40px)}}
 #dialogo{cursor:default}
-.jueguito{position:absolute;inset:0;z-index:7;background:linear-gradient(#0d1a3066,#0d1a3000 30%),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3593b09f14/playa-dia.webp) center/cover}
+.jueguito{position:absolute;inset:0;z-index:7;background:linear-gradient(#0d1a3066,#0d1a3000 30%),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/playa-dia.webp) center/cover}
 .jueguito canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 .jueguito-tit{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--card);border-radius:10px;padding:8px 14px;z-index:1;white-space:nowrap;font-size:15px}
 .jueguito-tit span{color:var(--oro);font-weight:900}
-.album{position:absolute;inset:0;z-index:8;background:#07101ff2;display:grid;place-content:center;justify-items:center;gap:16px;padding:20px;overflow:auto}
+.album{position:absolute;inset:0;z-index:8;background:#07101ff2;display:grid;place-content:safe center;justify-items:center;gap:16px;padding:20px;overflow:auto}
 .album h2{margin:0;font:italic 900 clamp(24px,5vh,44px) 'Arial Black',Arial,sans-serif;color:var(--oro);text-transform:uppercase;letter-spacing:-.03em}
 .album-grilla{display:grid;grid-template-columns:repeat(5,auto);gap:10px}
 .album .ficha.falta{opacity:.55}.album .hueco{height:12vh;display:grid;place-content:center;font:900 5vh system-ui;color:#ffffff40;border:2px dashed #ffffff30;border-radius:6px;margin-bottom:4px}
@@ -76,3 +76,49 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 #hud-ayuda{width:30px;padding:6px 0!important;font-weight:900;color:var(--oro)}
 .album .ficha.leyenda{border-color:#c58bff66}.album .ficha.leyenda.ok{border-color:#c58bff}
 .album .ficha.leyenda img{object-position:50% 4%}
+#dialogo-cara[src*="esc-"]{object-fit:contain;background:none}
+.album h3{margin:4px 0 0;font:italic 900 clamp(18px,3.4vh,28px) 'Arial Black',Arial,sans-serif;color:#7fe0c0;text-transform:uppercase;letter-spacing:-.02em}
+.album .ficha.rival.ok{border-color:#7fe0c0}.album .ficha small{display:block;font-weight:600;opacity:.75;font-size:11px}
+.album .ficha.rival .hueco img{width:60%;height:auto;opacity:.35;filter:grayscale(1);margin:auto}
+.album .ficha.con-carta{cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:inherit}
+.album .ficha.con-carta em{display:block;color:#c58bff;font-style:normal;font-size:11px}
+.album .ficha.con-carta:hover{transform:translateY(-4px)}
+/* Carta secreta de las leyendas */
+.carta-capa{position:absolute;inset:0;z-index:9;background:#07101fe8;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center}
+.carta-capa>small{color:#c58bff;letter-spacing:.25em;text-transform:uppercase;font-weight:800}
+.carta-capa p{margin:0;font-size:13px;opacity:.7}
+.carta-secreta{width:min(300px,74vw,46vh);aspect-ratio:2/3;border-radius:18px;background:radial-gradient(ellipse at 50% 30%,#5a3a8a,#140c28 70%);border:3px solid #c58bff;box-shadow:0 0 60px #c58bff55,inset 0 0 0 6px #ffcf5333;position:relative;overflow:hidden;display:grid;grid-template-rows:1fr auto;animation:carta .8s cubic-bezier(.2,1.2,.3,1)}
+.carta-secreta>img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 4%}
+.cs-top{position:absolute;top:10px;left:10px;background:#140c28cc;border:1px solid #c58bff88;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#e9dcff}
+.cs-pie{background:linear-gradient(#140c28dd,#0b0718);padding:8px 10px 10px;display:grid;gap:6px}
+.cs-nombre{font:italic 900 19px 'Arial Black',Arial,sans-serif;color:#fff;letter-spacing:-.02em}
+.cs-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px;text-transform:uppercase;color:#d9c8ff}
+.cs-stats b{display:block;font:900 20px system-ui;color:var(--oro)}
+.cs-logro{font-size:11.5px;color:#e9dcff;line-height:1.3}
+@keyframes carta{from{transform:perspective(800px) rotateY(100deg) scale(.6);opacity:0}}
+/* Truco */
+.truco{display:grid;grid-template-rows:auto 1fr auto auto auto;justify-items:center;align-items:center;gap:8px;padding:56px 12px 16px;background:linear-gradient(#07101f99,#07101fee),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/playa-dia.webp) center/cover}
+.t-rival{display:flex;align-items:flex-end;gap:12px;position:relative}
+.t-rival img{height:min(30vh,250px);width:auto;filter:drop-shadow(0 8px 16px #0008)}
+.t-rival img[src=""]{display:none}
+.t-globo{position:absolute;left:30%;top:0;transform:translateY(-100%);background:#fff;color:#101828;border-radius:12px;padding:6px 12px;font-weight:800;white-space:nowrap;z-index:2}
+.t-mano-el,.t-mano-yo,.t-fila{display:flex;gap:8px;justify-content:center}
+.t-mano-el .naipe{width:clamp(34px,6vh,48px)}
+.t-mesa{display:grid;gap:10px;align-content:center;background:#1f6b3a66;border:2px solid #ffffff20;border-radius:18px;padding:12px 18px;min-width:min(480px,92vw);min-height:min(28vh,240px)}
+.t-fila{min-height:clamp(78px,13vh,118px)}
+.naipe{width:clamp(52px,9vh,78px);aspect-ratio:2/3;background:#fbf6e9;border-radius:8px;border:2px solid #d8cfb6;color:#101828;position:relative;display:grid;place-items:center;box-shadow:0 4px 10px #0006}
+.naipe b{position:absolute;top:2px;left:6px;font-weight:900;font-size:clamp(13px,2.2vh,18px)}
+.naipe b.abajo{top:auto;left:auto;bottom:2px;right:6px;transform:rotate(180deg)}
+.naipe svg{width:62%}
+.naipe.tapado{background:repeating-linear-gradient(45deg,#28396e 0 6px,#1c2a55 6px 12px);border-color:var(--oro)}
+.t-carta{padding:0;border:none;background:none;border-radius:8px}
+.t-carta:hover .naipe,.t-carta:focus-visible .naipe{transform:translateY(-8px);box-shadow:0 0 0 3px var(--oro),0 8px 16px #0008}
+.t-estado{min-height:1.4em;font-weight:700;text-align:center}
+.t-botones{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:46px}
+/* Memoria musical */
+.simon{display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(#07101fd0,#07101ff0),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/playa-dia.webp) center/cover}
+.s-pads{display:grid;grid-template-columns:repeat(2,min(34vw,22vh));gap:14px}
+.s-pad{aspect-ratio:1;border-radius:24px;background:var(--c);opacity:.4;border:3px solid #0b1430;padding:0}
+.s-pad.on{opacity:1;box-shadow:0 0 40px var(--c);transform:scale(1.05)}
+.s-txt{margin:0;font-weight:800;font-size:18px}
+@media (min-width:900px){.album{gap:10px}.album-grilla{grid-template-columns:repeat(7,auto);gap:8px}.album .ficha{width:10.5vh;padding:4px;font-size:11px}.album .ficha img,.album .hueco{height:9.5vh}}

@@ -93,4 +93,20 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
   - Las leyendas cuentan el ascenso a Primera de VPN (campeones, mayo de 2025) y el Equipo de la Temporada (datos de `noticias-data.js`).
   - Avión: el jugador va sentado SIN asiento (`sentado-sin-asiento-<gt>`), encima de los asientos del fondo (`ASIENTOS` en `datos.js`).
   - Iván: se veía la silueta de reemplazo porque el código fijaba el cuadro 3 y él tiene uno solo.
-  - Pendiente: jugadores destacados de clubes de Primera VPN escondidos en la playa. Hay que preguntarle a Juan de dónde salen las fotos.
+- **Cartas secretas y rivales (2026-12-14)** — todo en `sitio/rivales.js`:
+  - Cada leyenda, después de contar su historia, propone un desafío; si lo ganás te da su **carta secreta** (imagen `ex-<gt>` + partidos, goles, asistencias y promedio con reporte desde 2026). Desde el álbum se vuelve a abrir. La posición NO se muestra (no está cargada para ellos; no inventarla).
+    - zPibu__: truco a 10 (`truco.js`: envido, real envido, truco/retruco/vale cuatro, mazo).
+    - Lautavester7: 4 penales de 5 contra Iván, más difícil.
+    - cansitrGd22_: memoria musical de 7 notas (`simon.js`).
+    - Zurdo-_CABJ12: guardavidas, rescatar 12 sin perder 3 (`guardavidas.js`).
+  - **13 rivales de Primera de VPN**, escondidos hasta que pasa algo en la playa (campo `evento` en `RIVALES`):
+    - Salen del cruce entre los récords de cada club en la página de VPN y el plantel activo (`vpn-figuras.mjs` → `vpn/elegidos.json`).
+    - Se muestra solo el nombre corto (Santi, Leo…), con la camiseta del club y el escudo, sin sponsors y descalzos.
+    - Las caras son inventadas: no se copian de fotos reales.
+    - Cada uno cita su récord real y propone un desafío: penales, jueguito, futvóley, memoria, guardavidas, truco a 6 o preguntas que se contestan jugando.
+    - Ganarle da su figurita en la sección "Rivales de Primera de VPN" del álbum.
+  - **Guille** (Guillermo Lencina, de Comunicaciones, amigo de Juan_Martinez4): a pedido de Juan, la figura se hizo a partir de su foto de perfil de WhatsApp.
+    - La foto se sacó con `propuestas/verano/wa-foto.mjs`, que solo lee, a través del puente de PracticeMCS.
+    - Aparece cuando Juan habla de él (desde el paso 1 de la misión).
+    - Su desafío son preguntas sobre Juan.
+  - Los eventos se disparan desde `playa.js` con `RV.evento(...)`: `fig-<gt>` al ganar una figurita, `sec-<id>` al encontrar un secreto, `hablo-<npc>`, `cavar-3`, `carrito-2`.
