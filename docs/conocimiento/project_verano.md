@@ -110,3 +110,25 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
     - Aparece cuando Juan habla de él (desde el paso 1 de la misión).
     - Su desafío son preguntas sobre Juan.
   - Los eventos se disparan desde `playa.js` con `RV.evento(...)`: `fig-<gt>` al ganar una figurita, `sec-<id>` al encontrar un secreto, `hablo-<npc>`, `cavar-3`, `carrito-2`.
+- **Predio 360 y tarjetas brillantes (2026-12-14)**:
+  - **El predio.**
+    - Es la noche: `sitio/predio.js` con el mismo motor, en modo `suelo: 'pasto'`. Ese modo dibuja césped con franjas de corte, la cal de la cancha (x ±13, z ±20) y la luz de las torres; una torre se puede apagar (`luces`).
+    - Panorama `panorama-noche.webp`, que se arma con `armar-panorama.mjs noche`, en 4 paneles: edificio a z-, tribuna a x-, arco con el Cristo a z+, portón a x+.
+    - Utilería `u-*` del lote E y el plantel en ropa de entrenamiento (`entrenar-<gt>`).
+    - Misión: la pizarra (tiros libres 3 de 5) y después hablar con el jugador para ir a descansar.
+    - Prueba directa: `?predio&prueba`, con `window.__predio`.
+  - **Cameos.**
+    - Tacet Sin: sin cara, capucha, auriculares dorados. Habla solo en inglés y nunca menciona IA.
+    - Mantenimiento: gorra verde y taladro; arregla la torre apagada en 3 toques.
+    - Huber236 en homenaje pop de los 80 (`cameo-huber-mj`): aparece cuando Tacet Sin pone música. En el pedido NO se nombra a Michael Jackson, porque ChatGPT lo rechaza.
+  - **Tarjetas brillantes** (`sitio/brillos.js`): cada uno de los 10 tiene un desbloqueo escondido, y conseguirlo también da su figurita.
+    - Juan: adivinarle a Guille que fue su maestro.
+    - Iván: 5 de 5 penales.
+    - rivarola90: ganar el futvóley jugando con él.
+    - Guiidow: ganarlo con él por 10 a 4 o más.
+    - fedeavv9: 25 toques.
+    - Dani: la foto del ascenso, tocando 3 veces la cartelera.
+    - BlackPanther: la yerba del vestuario.
+    - Cabers: el botín que aparece en la torre de luz.
+    - Huber: el moonwalk.
+    - menardi: abrirle el portón.

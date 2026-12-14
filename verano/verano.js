@@ -2,7 +2,9 @@
 import { JUGADORES, OBJETOS } from './datos.js';
 import { tiro } from './tiro.js';
 import { dia as diaPlaya } from './playa.js';
+import { predio } from './predio.js';
 import { LEYENDAS, RIVALES, cartaSecreta } from './rivales.js';
+import { mostrarBrillo } from './brillos.js';
 
 const $ = s => document.querySelector(s);
 const fondo = $('#fondo'), capa = $('#capa');
@@ -87,32 +89,38 @@ $('#hud-sonido').onclick = e => { estado.sonido = !estado.sonido; e.currentTarge
 $('#hud-mochila').onclick = async () => {
   const f = estado.mision?.figuritas || [];
   const ms = estado.mision || {};
-  const txt = (estado.mochila.length ? estado.mochila.map(o => '· ' + o.nombre + ' — ' + o.texto).join('\n') : 'Ningún objeto todavía. En la arena hay lomitas que esconden cosas: fijate cuáles brillan.') + '\n\nFiguritas: ' + f.length + ' de 10' + (f.length ? ' — ' + f.join(', ') : ' (ayudá a cada jugador del plantel)') + '\nLeyendas: ' + (ms.figusLeyenda?.length || 0) + ' de 4 · Cartas secretas: ' + (ms.cartas?.length || 0) + ' de 4\nRivales de Primera: ' + (ms.rivales?.length || 0) + ' de ' + RIVALES.length + ' · Secretos: ' + (ms.secretos?.length || 0) + ' de 10';
+  const txt = (estado.mochila.length ? estado.mochila.map(o => '· ' + o.nombre + ' — ' + o.texto).join('\n') : 'Ningún objeto todavía. En la arena hay lomitas que esconden cosas: fijate cuáles brillan.') + '\n\nFiguritas: ' + f.length + ' de 10' + (f.length ? ' — ' + f.join(', ') : ' (ayudá a cada jugador del plantel)') + ' · Brillantes: ' + (ms.brillos?.length || 0) + ' de 10' + '\nLeyendas: ' + (ms.figusLeyenda?.length || 0) + ' de 4 · Cartas secretas: ' + (ms.cartas?.length || 0) + ' de 4\nRivales de Primera: ' + (ms.rivales?.length || 0) + ' de ' + RIVALES.length + ' · Secretos: ' + (ms.secretos?.length || 0) + ' de 10';
   const r = await dialogo('Mochila', txt, [['Cerrar'], ['Ver figuritas', 'album']]);
   if (r === 'album') album();
 };
-$('#hud-ayuda').onclick = () => dialogo('Cómo se juega', 'Arrastrá la pantalla (o usá las flechas) para mirar alrededor: la playa es de 360°.\nTocá la arena para caminar hasta ahí (o W y S).\nTocá a la gente y a las cosas: todo hace algo. Algunas, si insistís, esconden secretos.\nEl radar de arriba muestra a los jugadores; el punto dorado y la flecha marcan tu próximo objetivo.\nEn la arena hay lomitas que esconden cosas: las que brillan de vez en cuando valen la pena.\nEn la mochila: tus objetos, las figuritas del plantel, las leyendas que encontraste y los secretos.', [['¡A jugar!']]);
+$('#hud-ayuda').onclick = () => dialogo('Cómo se juega', 'Arrastrá la pantalla (o usá las flechas) para mirar alrededor: la playa y el predio son de 360°.\nTocá la arena para caminar hasta ahí (o W y S).\nTocá a la gente y a las cosas: todo hace algo. Algunas, si insistís, esconden secretos.\nEl radar de arriba muestra a los jugadores; el punto dorado y la flecha marcan tu próximo objetivo.\nEn la arena hay lomitas que esconden cosas: las que brillan de vez en cuando valen la pena.\nEn la mochila: tus objetos, las figuritas del plantel, las leyendas que encontraste y los secretos.', [['¡A jugar!']]);
 function album() {
   const caja = crear('div', 'album'); caja.innerHTML = '<h2>Figuritas del verano</h2>';
   const g = crear('div', 'album-grilla');
-  for (const j of JUGADORES) { const t = (estado.mision?.figuritas || []).includes(j.gt); g.appendChild(crear('div', 'ficha' + (t ? ' ok' : ' falta'), t ? `<img src="${j.ficha}" alt="">${j.num} · ${j.gt}` : `<div class="hueco">${j.num}</div>?`)); }
+  // Las del plantel con su desbloqueo escondido brillan (y se abren en grande).
+  for (const j of JUGADORES) {
+    const t = (estado.mision?.figuritas || []).includes(j.gt), b = (estado.mision?.brillos || []).includes(j.gt);
+    const f = crear(b ? 'button' : 'div', 'ficha' + (t ? ' ok' : ' falta') + (b ? ' brilla' : ''), t ? `<img src="${j.ficha}" alt="">${b ? '<i class="holo"></i>' : ''}${j.num} · ${j.gt}` : `<div class="hueco">${j.num}</div>?`);
+    if (b) { f.type = 'button'; f.onclick = () => mostrarBrillo(j.gt); }
+    g.appendChild(f);
+  }
   // Leyendas: ex jugadores escondidos en la playa.
   // Si ganaste su desafío, la ficha abre la carta secreta.
   for (const gt of Object.keys(LEYENDAS)) {
     const t = (estado.mision?.figusLeyenda || []).includes(gt), carta = (estado.mision?.cartas || []).includes(gt);
-    const f = crear(carta ? 'button' : 'div', 'ficha leyenda' + (t ? ' ok' : ' falta') + (carta ? ' con-carta' : ''), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/ex-${gt}-1.webp" alt="">${gt}${carta ? '<em>Ver carta</em>' : ''}` : '<div class="hueco">★</div>Leyenda');
+    const f = crear(carta ? 'button' : 'div', 'ficha leyenda' + (t ? ' ok' : ' falta') + (carta ? ' con-carta' : ''), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/ex-${gt}-1.webp" alt="">${gt}${carta ? '<em>Ver carta</em>' : ''}` : '<div class="hueco">★</div>Leyenda');
     if (carta) { f.type = 'button'; f.onclick = () => cartaSecreta(gt); }
     g.appendChild(f);
   }
   const h = crear('h3', '', 'Rivales de Primera de VPN'), g2 = crear('div', 'album-grilla');
-  for (const r of RIVALES) { const t = (estado.mision?.rivales || []).includes(r.id); g2.appendChild(crear('div', 'ficha rival' + (t ? ' ok' : ' falta'), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/vpn-${r.id}-1.webp" alt="">${r.nombre}<small>${r.club}</small>` : `<div class="hueco"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/esc-${r.eq}.webp" alt=""></div>?`)); }
+  for (const r of RIVALES) { const t = (estado.mision?.rivales || []).includes(r.id); g2.appendChild(crear('div', 'ficha rival' + (t ? ' ok' : ' falta'), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/vpn-${r.id}-1.webp" alt="">${r.nombre}<small>${r.club}</small>` : `<div class="hueco"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/esc-${r.eq}.webp" alt=""></div>?`)); }
   const x = crear('button', 'principal', 'Cerrar'); x.type = 'button'; x.onclick = () => caja.remove();
   caja.append(g, h, g2, x); $("#escena").appendChild(caja); x.focus({ preventScroll: true });
 }
 
 // ── 1. Intro y embarque ──
 async function intro() {
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/cabina.webp'); fondo.style.filter = 'blur(6px) brightness(.45)';
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/cabina.webp'); fondo.style.filter = 'blur(6px) brightness(.45)';
   const i = crear('section', 'intro', `<small>Top Secret FC · Verano</small><h1>Verano en <em>Río</em></h1><p>El plantel se va a Brasil. Subí al avión, elegí con quién viajar y ayudalo a llegar a cada entrenamiento.</p>`);
   const b = crear('button', 'principal', 'Subir al avión'); b.type = 'button'; i.appendChild(b); capa.appendChild(i);
   Object.assign(i.style, { inset: 0 });
@@ -124,7 +132,7 @@ async function intro() {
 
 // ── 2. Cabina = selección de jugador: filas de 4 asientos; "Fila siguiente" avanza por el pasillo ──
 async function cabina() {
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/cabina.webp'); $('#hud').hidden = true;
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/cabina.webp'); $('#hud').hidden = true;
   const filas = Math.max(...JUGADORES.map(j => j.fila)) + 1;
   let fila = 0, sprites = [];
   const elegido = await new Promise(res => {
@@ -163,9 +171,9 @@ async function cabina() {
 
 // ── 3. Vuelo y aterrizaje (clic en la persiana) ──
 async function vuelo() {
-  await corte(); limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/cabina.webp'); fondo.style.filter = 'blur(10px) brightness(.35)'; abrir();
+  await corte(); limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/cabina.webp'); fondo.style.filter = 'blur(10px) brightness(.35)'; abrir();
   const v = poner(crear('div', 'ventana clic'), 50, 50, { width: '30%', height: '62%', transform: 'translate(-50%,-50%)', background: '#c9cfdb' });
-  const cielo = crear('div'); Object.assign(cielo.style, { position: 'absolute', inset: 0, background: 'url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/panorama-costa.webp) 0 50%/auto 100%', transform: 'translateY(-100%)', transition: 'transform 1.2s cubic-bezier(.3,.1,.2,1)' });
+  const cielo = crear('div'); Object.assign(cielo.style, { position: 'absolute', inset: 0, background: 'url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/panorama-costa.webp) 0 50%/auto 100%', transform: 'translateY(-100%)', transition: 'transform 1.2s cubic-bezier(.3,.1,.2,1)' });
   v.appendChild(cielo); cartel('Tocá la ventanilla', 2000);
   await new Promise(r => v.onclick = r); sonar(220, .6, 160);
   cielo.style.transform = 'translateY(0)';
@@ -205,19 +213,16 @@ async function buscar(p) {
 // ── 5. Noche en el predio: tiros libres + desafío para descansar ──
 async function noche() {
   const j = estado.jugador, p = j.problemas[(estado.dia - 1) % j.problemas.length];
-  await corte('Noche · Predio de entrenamiento'); limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/predio-noche.webp'); hud('Noche ' + estado.dia + ' · Predio'); abrir();
-  await dialogo('Cuerpo técnico', 'Tiros libres con barrera. Tres adentro y te vas a descansar.', [['Vamos']]);
-  let gane = false;
-  while (!gane) {
-    gane = await tiro({ modo: 'libre', jugador: j, fondo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/predio-noche.webp', arquero: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/arquero-noche', barrera: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/barrera', meta: 3, dia: estado.dia });
-    if (!gane) await dialogo('Cuerpo técnico', 'Otra serie. Pasala por arriba o buscá el palo libre.', [['Otra serie']]);
-  }
+  // El predio 360 (predio.js): tiros libres, cameos y tarjetas brillantes; termina cuando el jugador se va a descansar.
+  await corte('Noche · Predio de entrenamiento'); limpiar(); fondo.style.backgroundImage = ''; hud('Noche ' + estado.dia + ' · Predio'); abrir();
+  await predio(j);
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/predio-noche.webp');
   await dialogo(j.gt, p.noche, [['Ayudarlo']], j.cara);
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/predio-noche.webp'); fondo.style.filter = 'blur(4px) brightness(.45)';
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/predio-noche.webp'); fondo.style.filter = 'blur(4px) brightness(.45)';
   await fichas();
   await corte(j.gt + ' se va a dormir');
   estado.dia++;
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/playa-dia.webp'); abrir();
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/playa-dia.webp'); abrir();
   const r = await dialogo('Día ' + estado.dia, 'Mañana ' + j.gt + ' va a tener otro problema. (Piloto: los días siguientes se suman cuando se apruebe.)', [['Jugar de nuevo', 'otra'], ['Elegir otro jugador', 'cabina']]);
   if (r === 'otra') { estado.dia = 1; estado.mision = null; estado.mochila = []; guardar(); return dia(); }
   estado.dia = 1; estado.mision = null; estado.mochila = []; guardar(); return cabina();
@@ -243,11 +248,12 @@ async function fichas() {
 // Si hay una partida guardada, se ofrece seguir.
 const g = cargar();
 // ?playa = entrar directo a la playa con Juan_Martinez4 (para probar).
-if (new URLSearchParams(location.search).has('playa')) { estado.jugador = JUGADORES.find(j => j.listo); estado.mision = null; dia(); }
+if (new URLSearchParams(location.search).has('predio')) { estado.jugador = JUGADORES.find(j => j.listo); estado.mision = null; noche(); }
+else if (new URLSearchParams(location.search).has('playa')) { estado.jugador = JUGADORES.find(j => j.listo); estado.mision = null; dia(); }
 else if (g?.gt && g.mision && JUGADORES.find(j => j.gt === g.gt)?.listo) {
   estado.jugador = JUGADORES.find(j => j.gt === g.gt); estado.dia = g.dia || 1; estado.mision = g.mision;
   estado.mochila = (g.mochila || []).map(id => OBJETOS.find(o => o.id === id) || { id, nombre: id === 'cargador' ? 'Cargador portátil' : id, texto: '' });
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/playa-dia.webp'); fondo.style.filter = 'blur(6px) brightness(.5)';
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/playa-dia.webp'); fondo.style.filter = 'blur(6px) brightness(.5)';
   dialogo('Verano en Río', 'Tenés una partida empezada con ' + g.gt + '.', [['Seguir', 'seguir'], ['Empezar de nuevo', 'nueva']]).then(r => {
     fondo.style.filter = '';
     if (r === 'seguir') return dia();

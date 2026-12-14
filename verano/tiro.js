@@ -5,6 +5,7 @@ const memoria = [];
 import { limpiar, poner, crear, sprite, cartel, chispas, sonar } from './verano.js';
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
+export const ultimaSerie = { goles: 0 }; // goles de la última serie (para los desbloqueos)
 export async function tiro({ modo, jugador, fondo, arquero, barrera, meta = 3, dia = 1 }) {
   limpiar(fondo);
   const libre = modo === 'libre';
@@ -19,7 +20,7 @@ export async function tiro({ modo, jugador, fondo, arquero, barrera, meta = 3, d
   const pelota = poner(crear('div', 'pelota'), libre ? 34 : 35, libre ? 92 : 93);
   const mira = poner(crear('div', 'mira'), -20, -20);
   const marcador = poner(crear('div', 'etiqueta'), 50, 12, { fontSize: '16px', transform: 'translate(-50%,0)' });
-  let goles = 0, tiros = 0, ocupado = false; const marcas = [];
+  let goles = 0, tiros = 0, ocupado = false; const marcas = []; ultimaSerie.goles = 0;
   const pintar = () => { marcador.textContent = `${libre ? 'Tiros libres' : 'Penales'} · ${goles} goles · ${marcas.join(' ')}${' ○'.repeat(5 - tiros)}`; };
   pintar(); cartel('Apuntá y después pará la barra', 2000);
   const barra = poner(crear('div', 'barra'), 88, 60); barra.hidden = true; const aguja = crear('i'); barra.appendChild(aguja);
@@ -76,7 +77,7 @@ export async function tiro({ modo, jugador, fondo, arquero, barrera, meta = 3, d
       pelota.getAnimations().forEach(a => a.cancel()); arq.getAnimations().forEach(a => a.cancel()); arq.cuadro(0); yo.cuadro(0); if (bar) bar.cuadro(0);
       arq.animate([{ transform: 'translate(-50%,-100%) translateX(-6%)' }, { transform: 'translate(-50%,-100%) translateX(6%)' }], { duration: 1400, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
       ocupado = false;
-      if (tiros === 5) { barra.remove(); capa.removeEventListener('click', patear); capa.removeEventListener('pointermove', mover); const ok = goles >= meta; cartel(ok ? `${goles} de 5` : `${goles} de 5 · faltaron ${meta - goles}`, 1500, ok ? 'var(--oro)' : ''); await espera(1500); res(ok); }
+      if (tiros === 5) { barra.remove(); capa.removeEventListener('click', patear); capa.removeEventListener('pointermove', mover); const ok = goles >= meta; cartel(ok ? `${goles} de 5` : `${goles} de 5 · faltaron ${meta - goles}`, 1500, ok ? 'var(--oro)' : ''); await espera(1500); ultimaSerie.goles = goles; res(ok); }
     };
     capa.addEventListener('click', patear);
   });

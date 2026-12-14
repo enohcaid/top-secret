@@ -13,8 +13,9 @@ const OJO = () => F * cam.alto;
 
 function medir() { const d = Math.min(2, devicePixelRatio); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); F = Math.max(W, H * 1.3) * .62; HOR = H * .46; }
 
-export function iniciar(canvas, { panorama, linea = .62, vert = .9, giro = 0 } = {}) {
-  cv = canvas; c = cv.getContext('2d'); P = { linea, vert, giro };
+// suelo: 'arena' (playa con mar) o 'pasto' (cancha de noche). luces: torres de iluminación [{x, z, on}] que iluminan el pasto.
+export function iniciar(canvas, { panorama, linea = .62, vert = .9, giro = 0, suelo = 'arena', luces = [] } = {}) {
+  cv = canvas; c = cv.getContext('2d'); P = { linea, vert, giro, suelo, luces };
   if (panorama) { PANO = img(panorama); PANO.onload = () => { colorMar = muestra(PANO, linea); }; }
   medir(); addEventListener('resize', medir);
   if (!corriendo) { corriendo = true; antes = performance.now(); requestAnimationFrame(cuadro); }
@@ -155,6 +156,63 @@ function suelo(t) {
   const tr = c.createLinearGradient(0, HOR - 2, 0, HOR + 18); tr.addColorStop(0, 'rgba(255,240,220,.35)'); tr.addColorStop(1, 'rgba(255,240,220,0)'); c.fillStyle = tr; c.fillRect(0, HOR - 2, W, 20);
 }
 
+// ── Cancha de noche: césped con franjas de corte, cal, y luz de las torres ──
+export const CANCHA = { ancho: 26, largo: 40 }; // x de -13 a 13, z de -20 a 20 (arcos en z = ±20)
+let PASTITO = null;
+function pastito() {
+  const k = document.createElement('canvas'); k.width = k.height = 256; const x = k.getContext('2d');
+  let a = 11; const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 3200; i++) { const px = rnd() * 256, py = rnd() * 256, h = 2 + rnd() * 4; x.strokeStyle = rnd() < .5 ? `rgba(10,40,15,${.15 + rnd() * .2})` : `rgba(150,220,120,${.08 + rnd() * .14})`; x.lineWidth = .8; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (rnd() - .5) * 1.5, py - h); x.stroke(); }
+  return c.createPattern(k, 'repeat');
+}
+function trazo(puntos) { // polilínea en el mundo, cortada donde queda detrás de la cámara
+  let ant = null;
+  for (let i = 0; i < puntos.length - 1; i++) {
+    const [x0, z0] = puntos[i], [x1, z1] = puntos[i + 1], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .6));
+    for (let k = 0; k <= n; k++) {
+      const p = proyectar(x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n);
+      if (p && ant && p.prof < 70) { c.lineWidth = Math.max(.6, (p.k + ant.k) * .03); c.beginPath(); c.moveTo(ant.x, ant.y); c.lineTo(p.x, p.y); c.stroke(); }
+      ant = p;
+    }
+  }
+}
+const arco = (cx, cz, r, a0, a1) => Array.from({ length: 33 }, (_, i) => { const a = a0 + (a1 - a0) * i / 32; return [cx + Math.sin(a) * r, cz + Math.cos(a) * r]; });
+function sueloPasto(t) {
+  const g = c.createLinearGradient(0, HOR, 0, H); g.addColorStop(0, '#173d22'); g.addColorStop(.25, '#24622f'); g.addColorStop(1, '#2f7a38');
+  c.fillStyle = g; c.fillRect(0, HOR, W, H - HOR);
+  // Franjas de corte (bandas de 3 m a lo largo de z), fila por fila.
+  const s = Math.sin(cam.yaw), co = Math.cos(cam.yaw);
+  c.fillStyle = 'rgba(0,25,5,.16)';
+  for (let y = Math.ceil(HOR) + 1; y < H; y += 2) {
+    const prof = OJO() / (y - HOR); if (prof > 90) continue;
+    const x0 = cam.x + (-W / 2) * prof / F * co + prof * s, B = prof / F * co;
+    if (Math.abs(B) < 1e-5) { if (Math.floor(x0 / 3) % 2 === 0) c.fillRect(0, y, W, 2); continue; }
+    const a = Math.min(x0, x0 + B * W), b = Math.max(x0, x0 + B * W);
+    for (let k = Math.floor(a / 3); k <= Math.floor(b / 3); k++) { if (k % 2) continue; const u = (k * 3 - x0) / B, v = ((k + 1) * 3 - x0) / B; const l = Math.max(0, Math.min(u, v)), r = Math.min(W, Math.max(u, v)); if (r > l) c.fillRect(l, y, r - l, 2); }
+  }
+  // Textura de pasto por bandas de profundidad.
+  PASTITO ||= pastito();
+  const fase = cam.x * s + cam.z * co;
+  for (const [ya, yb, k] of [[HOR + 2, HOR + (H - HOR) * .15, .25], [HOR + (H - HOR) * .15, HOR + (H - HOR) * .4, .5], [HOR + (H - HOR) * .4, H, 1]]) {
+    PASTITO.setTransform(new DOMMatrix().translate(-cam.yaw * F % 256, (fase * 60 * k) % 256).scale(k, k * .6)); c.fillStyle = PASTITO; c.fillRect(0, ya, W, yb - ya);
+  }
+  // Luz de las torres: manchas claras en el pasto.
+  c.globalCompositeOperation = 'lighter';
+  for (const l of P.luces) {
+    if (!l.on) continue; const p = proyectar(l.px ?? l.x * .55, l.pz ?? l.z * .55); if (!p) continue;
+    const rx = p.k * 16, ry = rx * Math.min(.35, (p.y - HOR) / (H - HOR) * .7 + .05), gr = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, rx);
+    gr.addColorStop(0, 'rgba(120,140,90,.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.save(); c.translate(p.x, p.y); c.scale(1, ry / rx); c.translate(-p.x, -p.y); c.beginPath(); c.arc(p.x, p.y, rx, 0, 7); c.fill(); c.restore();
+  }
+  c.globalCompositeOperation = 'source-over';
+  // Cal: perímetro, mitad, círculo central, áreas y punto penal.
+  const { ancho: A, largo: L } = CANCHA, a2 = A / 2, l2 = L / 2;
+  c.strokeStyle = "rgba(240,245,235,.62)";
+  trazo([[-a2, -l2], [a2, -l2], [a2, l2], [-a2, l2], [-a2, -l2]]); trazo([[-a2, 0], [a2, 0]]); trazo(arco(0, 0, 4.5, 0, Math.PI * 2));
+  for (const sg of [1, -1]) { const z = sg * l2; trazo([[-8, z], [-8, z - sg * 6.5], [8, z - sg * 6.5], [8, z]]); trazo([[-3.6, z], [-3.6, z - sg * 2.2], [3.6, z - sg * 2.2], [3.6, z]]); const lim = l2 - 6.5; trazo(arco(0, z - sg * 4.4, 3.6, sg > 0 ? 0 : -Math.PI, sg > 0 ? Math.PI * 2 : Math.PI).filter(([, zz]) => Math.abs(zz) < lim)); }
+  // Bruma lejana y oscuridad hacia el horizonte.
+  const br = c.createLinearGradient(0, HOR - 2, 0, HOR + (H - HOR) * .3); br.addColorStop(0, 'rgba(40,30,80,.45)'); br.addColorStop(1, 'rgba(40,30,80,0)'); c.fillStyle = br; c.fillRect(0, HOR - 2, W, (H - HOR) * .3 + 2);
+}
+
 function figuras(t, dt) {
   const vis = [];
   for (const o of cosas) {
@@ -173,13 +231,15 @@ function figuras(t, dt) {
     let hh = h;
     if (o.rebote) { const k = (performance.now() - o.rebote) / 450; if (k >= 1) o.rebote = 0; else { const a = Math.sin(k * Math.PI * 3) * .09 * (1 - k); w *= 1 + a; hh = h * (1 - a); } }
     const sube = (o.sobre || 0) * p.k + (o.salto ? Math.abs(Math.sin((t + o.t0) * o.salto)) * h * .06 : 0);
-    if (!o.sinSombra) { c.fillStyle = 'rgba(80,40,30,.25)'; c.beginPath(); c.ellipse(p.x, p.y, w * .42, Math.max(2, h * .045), 0, 0, 7); c.fill(); }
+    if (!o.sinSombra) { c.fillStyle = P.suelo === 'pasto' ? 'rgba(0,15,5,.4)' : 'rgba(80,40,30,.25)'; c.beginPath(); c.ellipse(p.x, p.y, w * .42, Math.max(2, h * .045), 0, 0, 7); c.fill(); }
     if (o === objetivo) { const a = .5 + .5 * Math.sin(t * 5); c.strokeStyle = `rgba(255,207,83,${.4 + a * .5})`; c.lineWidth = Math.max(2, p.k * .05); c.beginPath(); c.ellipse(p.x, p.y, w * .55 + a * 6, Math.max(4, h * .07) + a * 2, 0, 0, 7); c.stroke(); }
     c.globalAlpha = Math.max(.6, Math.min(1, 1.3 - p.prof / 70));
     const y0 = p.y - hh - sube;
     if (im) { if (o.espejo) { c.save(); c.translate(p.x, 0); c.scale(-1, 1); c.drawImage(im, -w / 2, y0, w, hh); c.restore(); } else c.drawImage(im, p.x - w / 2, y0, w, hh); }
     else if (o.dibujo) o.dibujo(c, p, t, w, hh, y0);
     c.globalAlpha = 1;
+    // Reflectores encendidos (torres de luz): resplandor arriba.
+    if (o.foco) { const r = Math.max(20, w * 1.4), fy = y0 + hh * .06, gr = c.createRadialGradient(p.x, fy, 0, p.x, fy, r); gr.addColorStop(0, 'rgba(255,255,240,.95)'); gr.addColorStop(.25, 'rgba(255,250,220,.5)'); gr.addColorStop(1, 'rgba(255,250,220,0)'); c.globalCompositeOperation = 'lighter'; c.fillStyle = gr; c.beginPath(); c.arc(p.x, fy, r, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over'; }
     // Destello de vez en cuando (algo enterrado, algo que llama).
     if (o.brilla && p.prof < 26) { const f = ((t + o.t0) % 3.4) / .5; if (f < 1) { const r = Math.max(3, p.k * .12) * Math.sin(f * Math.PI); c.fillStyle = '#fffbe0'; c.beginPath(); for (let a = 0; a < 8; a++) { const rr = a % 2 ? r * .3 : r; c.lineTo(p.x + w * .15 + Math.cos(a * Math.PI / 4) * rr, y0 + hh * .2 + Math.sin(a * Math.PI / 4) * rr); } c.fill(); } }
     o.caja = { x0: p.x - w / 2, x1: p.x + w / 2, y0, y1: p.y - sube + 4, prof: p.prof };
@@ -246,7 +306,8 @@ function guia(t) {
   c.save(); c.beginPath(); c.arc(cx, cy, R - 2, 0, 7); c.clip();
   const pt = (x, z) => { const dx = x - cam.x, dz = z - cam.z, s = Math.sin(cam.yaw), co = Math.cos(cam.yaw); return [cx + (dx * co - dz * s) * esc, cy - (dx * s + dz * co) * esc]; };
   // Línea de la orilla.
-  c.strokeStyle = colorMar; c.lineWidth = 3; c.beginPath(); const a = pt(-60, ORILLA), b = pt(60, ORILLA); c.moveTo(...a); c.lineTo(...b); c.stroke();
+  if (P.suelo === 'pasto') { c.strokeStyle = 'rgba(240,245,235,.5)'; c.lineWidth = 1.5; c.beginPath(); for (const [x, z] of [[-13, -20], [13, -20], [13, 20], [-13, 20], [-13, -20]]) c.lineTo(...pt(x, z)); c.stroke(); }
+  else { c.strokeStyle = colorMar; c.lineWidth = 3; c.beginPath(); const a = pt(-60, ORILLA), b = pt(60, ORILLA); c.moveTo(...a); c.lineTo(...b); c.stroke(); }
   for (const o of cosas) {
     if (!o.radar || o.oculto) continue; const [x, y] = pt(o.x, o.z);
     c.fillStyle = o === objetivo ? '#ffcf53' : o.radar; c.beginPath(); c.arc(x, y, o === objetivo ? 4 + Math.sin(t * 6) : 3, 0, 7); c.fill();
@@ -291,14 +352,15 @@ function mover(dt) {
   }
   // Nadie atraviesa a la gente: si la cámara queda encima de algo sólido, se corre.
   for (const o of cosas) { if (!o.solido || o.oculto) continue; const dx = cam.x - o.x, dz = cam.z - o.z, d = Math.hypot(dx, dz); if (d < o.solido && d > 0) { cam.x = o.x + dx / d * o.solido; cam.z = o.z + dz / d * o.solido; } }
-  cam.x = Math.max(-LIM, Math.min(LIM, cam.x)); cam.z = Math.max(-LIM * .7, Math.min(ORILLA + .8, cam.z));
+  cam.x = Math.max(-LIM, Math.min(LIM, cam.x)); cam.z = Math.max(-LIM * .7, Math.min(P.suelo === 'pasto' ? LIM * .7 : ORILLA + .8, cam.z));
 }
 let antes = performance.now();
 export const alCuadro = [];
 function cuadro(ahora) {
   if (!corriendo) return;
   const dt = Math.min(.05, (ahora - antes) / 1000), t = ahora / 1000; antes = ahora;
-  mover(dt); c.clearRect(0, 0, W, H); cielo(t); cieloVivo(t); suelo(t); figuras(t, dt); dibujarGlobos(); guia(t);
+  mover(dt); c.clearRect(0, 0, W, H); cielo(t);
+  if (P.suelo === 'pasto') { sueloPasto(t); } else { cieloVivo(t); suelo(t); } figuras(t, dt); dibujarGlobos(); guia(t);
   for (const f of alCuadro) f(t, dt);
   requestAnimationFrame(cuadro);
 }

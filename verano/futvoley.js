@@ -3,8 +3,8 @@
 import { sonar, cartel } from './verano.js';
 
 const JUG = {
-  rivarola90: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/lugar-rivarola90-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/lugar-rivarola90-3.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/lugar-rivarola90-3.webp' },
-  Guiidow: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/lugar-Guiidow-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/lugar-Guiidow-1.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/lugar-Guiidow-3.webp' },
+  rivarola90: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/lugar-rivarola90-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/lugar-rivarola90-3.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/lugar-rivarola90-3.webp' },
+  Guiidow: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/lugar-Guiidow-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/lugar-Guiidow-1.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/lugar-Guiidow-3.webp' },
 };
 const img = s => { const i = new Image(); i.src = s; return i; };
 const espera = ms => new Promise(r => setTimeout(r, ms));

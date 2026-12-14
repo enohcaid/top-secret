@@ -2,17 +2,18 @@
 import { iniciar, detener, escuchar, poner, vaciar, cam, setObjetivo, objetivo, mirarA, distancia, ORILLA, reaccionar, globo } from './mundo.js';
 import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila } from './verano.js';
 import { JUGADORES, OBJETOS } from './datos.js';
-import { tiro } from './tiro.js';
+import { tiro, ultimaSerie } from './tiro.js';
+import { brillo } from './brillos.js';
 import { jueguito } from './jueguito.js';
 import { futvoley } from './futvoley.js';
 import { armarRivales } from './rivales.js';
 
-const L = (gt, n = 3) => Array.from({ length: n }, (_, i) => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/lugar-${gt}-${i + 1}.webp`);
-const U = n => [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/u-${n}.webp`];
+const L = (gt, n = 3) => Array.from({ length: n }, (_, i) => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/lugar-${gt}-${i + 1}.webp`);
+const U = n => [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/u-${n}.webp`];
 const J = gt => JUGADORES.find(j => j.gt === gt);
 const espera = ms => new Promise(r => setTimeout(r, ms));
 let armado = false;
-const PANO = { panorama: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/panorama-360.webp', linea: 1, vert: .85, giro: 1.6621 }; // ver armar-panorama.mjs
+const PANO = { panorama: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/panorama-360.webp', linea: 1, vert: .85, giro: 1.6621 }; // ver armar-panorama.mjs
 
 // Si todavía no está la ilustración: silueta con el número (para poder probar el mundo antes de tener todo).
 const silueta = (num, color = '#0d1a30') => (c, p, t, w, h, y0) => {
@@ -55,7 +56,7 @@ export async function dia(jugador) {
   // Gente que pasa (NPC): caminan de punta a punta.
   const GENTE = [['vendedor', 2, 1.75, .9], ['surfista', 12.5, 1.8, 1.2], ['senora', -16, 1.6, .6], ['chica', 8, 1.7, 1.6], ['senor', -2, 1.75, .7]];
   GENTE.forEach(([g, z, alto, vel], i) => poner({
-    x: -30 + i * 13, z, alto, frames: [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/g-${g}.webp`], dibujo: silueta(null, '#5a4a6a'), salto: 7, dir: i % 2 ? 1 : -1,
+    x: -30 + i * 13, z, alto, frames: [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/g-${g}.webp`], dibujo: silueta(null, '#5a4a6a'), salto: 7, dir: i % 2 ? 1 : -1,
     mover: (o, t, dt) => { o.x += o.dir * vel * dt; if (Math.abs(o.x) > 32) o.dir *= -1; o.espejo = o.dir < 0; },
     clic: () => { RV.evento('hablo-' + g); return hablar(g === 'vendedor' ? 'Vendedor' : 'Bañista', CHARLA_GENTE[g]); },
   }));
@@ -63,15 +64,15 @@ export async function dia(jugador) {
   // ── El plantel en su lugar ──
   const P = {};
   const jug = (gt, x, z, extra = {}) => P[gt] = poner({ x, z, alto: 1.8, frames: L(gt), dibujo: silueta(J(gt)?.num), nombre: gt, radar: '#9fb3d9', solido: .6, alcance: 4, clic: () => charla(gt), ...extra });
-  jug('Ivan_Cabj_La12', 10, 9.6, { frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/arquero-playa-1.webp'], cuadros: 1 });
+  jug('Ivan_Cabj_La12', 10, 9.6, { frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/arquero-playa-1.webp'], cuadros: 1 });
   jug('RS32-DaniStone', -9, 13.6);
-  jug('Guiidow', -17.8, 4.2); jug('rivarola90', -14.2, 4.2, { t0: .6, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/lugar-rivarola90-2.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/lugar-rivarola90-3.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/lugar-rivarola90-3.webp'] });
+  jug('Guiidow', -17.8, 4.2); jug('rivarola90', -14.2, 4.2, { t0: .6, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/lugar-rivarola90-2.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/lugar-rivarola90-3.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/lugar-rivarola90-3.webp'] });
   jug('fedeavv9', 16, .2);
   jug('BlackPanther-CG', 6, -4.2, { alto: 1.45 });
   jug('Huber236', -6.4, -9.8);
   jug('Cabers14', -18, -7, { salto: 9, ritmo: .35 });
   jug('menardi__14', 12, -18.2);
-  const nene = poner({ x: 19, z: 9, alto: 1.15, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/g-nene.webp'], dibujo: silueta(null, '#7a5a3a'), nombre: 'Nene del castillo', radar: '#9fb3d9', alcance: 4, clic: () => charlaNene() });
+  const nene = poner({ x: 19, z: 9, alto: 1.15, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/g-nene.webp'], dibujo: silueta(null, '#7a5a3a'), nombre: 'Nene del castillo', radar: '#9fb3d9', alcance: 4, clic: () => charlaNene() });
   P[yo.gt] = poner({ x: -2.2, z: 5.6, alto: 1.8, frames: yo.lugar || L(yo.gt), dibujo: silueta(yo.num), nombre: yo.gt, radar: '#ffcf53', solido: .6, alcance: 4, clic: () => charlaYo() });
 
   // Montículos.
@@ -93,7 +94,7 @@ export async function dia(jugador) {
 
   // ── Leyendas: ex jugadores de vacaciones, escondidos hasta que algo los hace aparecer ──
   const LEY = {};
-  const leyenda = (gt, x, z, extra = {}) => LEY[gt] = poner({ x, z, alto: 1.8, frames: [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/ex-${gt}-${n}.webp`), dibujo: silueta(null, '#3a2a5a'), nombre: gt + ' · leyenda', radar: '#c58bff', solido: .6, alcance: 4, oculto: !m.leyendas.includes(gt), clic: () => charlaLeyenda(gt), ...extra });
+  const leyenda = (gt, x, z, extra = {}) => LEY[gt] = poner({ x, z, alto: 1.8, frames: [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/ex-${gt}-${n}.webp`), dibujo: silueta(null, '#3a2a5a'), nombre: gt + ' · leyenda', radar: '#c58bff', solido: .6, alcance: 4, oculto: !m.leyendas.includes(gt), clic: () => charlaLeyenda(gt), ...extra });
   leyenda('Lautavester7', 24.6, 11.8);
   leyenda('cansitrGd22_', 18.6, 1.6, { salto: 6, ritmo: .5 });
   leyenda('zPibu__', -11.8, -8.6);
@@ -168,7 +169,7 @@ export async function dia(jugador) {
   };
   async function charlaLeyenda(gt) {
     const o = LEY[gt]; o.fijo = 2; cam.pausa = true; await mirarA(o, 450);
-    const b = [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/ex-${gt}-3.webp`];
+    const b = [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/ex-${gt}-3.webp`];
     // La historia del ascenso, la primera vez; después, directo al desafío por la carta secreta.
     if (!(m.figusLeyenda ||= []).includes(gt)) {
       for (const [k, t] of HISTORIA[gt].entries()) { cam.pausa = true; await dialogo(gt + ' · leyenda del club', t, [[k < HISTORIA[gt].length - 1 ? 'Seguí' : 'Un abrazo']], '', b); }
@@ -187,7 +188,7 @@ export async function dia(jugador) {
   let fin; const terminado = new Promise(r => fin = r);
   const cara = gt => J(gt)?.ficha || '';
   // Bustos que mueven la boca (lote B); mientras tanto, el cuadro 1 de su lugar, quieto.
-  const busto = gt => J(gt)?.busto || (gt === 'Ivan_Cabj_La12' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/arquero-playa-1.webp'] : [(P[gt]?.frames || L(gt))[2]]);
+  const busto = gt => J(gt)?.busto || (gt === 'Ivan_Cabj_La12' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/arquero-playa-1.webp'] : [(P[gt]?.frames || L(gt))[2]]);
   async function hablar(quien, texto, botones, gt) { cam.pausa = true; const r = await dialogo(quien, texto, botones, gt ? cara(gt) : '', gt ? busto(gt) : null); cam.pausa = false; return r; }
   const meta = (o, txt) => { setObjetivo(o); hudMision(txt); };
   const figurita = gt => { RV.evento('fig-' + gt); if (m.figuritas.includes(gt)) return; m.figuritas.push(gt); sonar(880, .2, 1320); cartel('Figurita: ' + gt, 1600, 'var(--oro)'); hudMochila(); guardar(); };
@@ -262,7 +263,7 @@ export async function dia(jugador) {
           const ok = await penales(); if (ok) { estado.mochila.push(OBJETOS.find(x => x.id === 'cinta')); hudMochila(); m.paso = 7; guardar(); await hablar('Nene del castillo', '¡Uh, qué golazos! Tomá la cinta. Decile al capitán que me firme una foto.', [['Trato hecho']]); figurita('Ivan_Cabj_La12'); return mostrarPaso(); }
           return hablar(gt, 'Te faltó. Cuando quieras, la revancha.', [['Ok']], gt);
         }
-        const r = await hablar(gt, '¿Unos penales de práctica?', [['Patear', 'si'], ['Después', 'no']], gt); if (r === 'si') await penales();
+        const r = await hablar(gt, '¿Unos penales de práctica? Te aviso: nadie me hizo nunca cinco de cinco.', [['Patear', 'si'], ['Después', 'no']], gt); if (r === 'si') await penales();
         return;
       }
       if (gt === 'Cabers14') {
@@ -274,7 +275,7 @@ export async function dia(jugador) {
       }
       if (gt === 'fedeavv9') {
         RV.evento('hablo-fedeavv9');
-        if (m.figuritas.includes(gt)) return hablar(gt, `Récord del día: ${m.recordJueguito || 0} toques. ¿Lo superás?`, [['Revancha', 'si'], ['Después', 'no']], gt).then(r => r === 'si' && jugarJueguito(gt));
+        if (m.figuritas.includes(gt)) return hablar(gt, `Récord del día: ${m.recordJueguito || 0} toques. ¿Lo superás? El que llegue a 25 se lleva algo que brilla.`, [['Revancha', 'si'], ['Después', 'no']], gt).then(r => r === 'si' && jugarJueguito(gt));
         const r = await hablar(gt, '¿Jueguito? Si llegás a 10 toques sin que se caiga, te doy mi figurita.', [['Jugar', 'si'], ['Después', 'no']], gt);
         if (r === 'si') await jugarJueguito(gt);
         return;
@@ -282,12 +283,14 @@ export async function dia(jugador) {
       if (gt === 'Guiidow' || gt === 'rivarola90') {
         const otro = gt === 'Guiidow' ? 'rivarola90' : 'Guiidow';
         const r = await hablar(gt, gt === 'Guiidow'
-          ? `Futvóley a 10 puntos, yo contra ${otro}. Elegí con quién jugás y al otro lo maneja la compu. Si ganás, te doy mi figurita.`
-          : (m.figuritas.includes('rivarola90') ? '¿Otro futvóley contra Guiidow?' : 'Una gaviota se llevó mi vincha negra y la soltó por la arena; si la ves, avisame. Mientras tanto: ¿un futvóley contra Guiidow?'), [['Jugar', 'si'], ['Después', 'no']], gt);
+          ? `Futvóley a 10 puntos, yo contra ${otro}. Elegí con quién jugás y al otro lo maneja la compu. Si ganás, te doy mi figurita. Y si ganás conmigo 10 a 4 o mejor, te guardo algo especial.`
+          : (m.figuritas.includes('rivarola90') ? '¿Otro futvóley contra Guiidow?' : 'Una gaviota se llevó mi vincha negra y la soltó por la arena; si la ves, avisame. Mientras tanto: ¿un futvóley contra Guiidow? Conmigo de compañero nadie le ganó todavía.'), [['Jugar', 'si'], ['Después', 'no']], gt);
         if (r !== 'si') return;
         cam.pausa = true; const p = await futvoley(); cam.pausa = false;
         if (!p) return;
         m.recordFutvoley = Math.max(m.recordFutvoley || 0, p.yo); guardar();
+        if (p.gane && p.con === 'rivarola90') await brillo('rivarola90');
+        if (p.gane && p.con === 'Guiidow' && p.yo - p.rival >= 6) await brillo('Guiidow');
         if (p.gane) { await hablar('Guiidow', `¡${p.yo} a ${p.rival}! Con ${p.con} sos imparable.`, [['Gracias']], 'Guiidow'); return figurita('Guiidow'); }
         return hablar(gt, `${p.yo} a ${p.rival}. La revancha cuando quieras.`, [['Dale']], gt);
       }
@@ -313,14 +316,16 @@ export async function dia(jugador) {
   async function jugarJueguito(gt) {
     cam.pausa = true; const n = await jueguito({ titulo: 'Jueguito', meta: 10 }); cam.pausa = false;
     m.recordJueguito = Math.max(m.recordJueguito || 0, n); guardar();
+    if (n >= 25) await brillo('fedeavv9');
     if (n >= 10) { if (!m.figuritas.includes(gt)) { await hablar(gt, `¡${n} toques! Tomá, te la ganaste.`, [['Gracias']], gt); figurita(gt); } else await hablar(gt, `${n}. Bien ahí.`, [['Dale']], gt); }
     else await hablar(gt, `${n} toques. Te faltan ${10 - n}.`, [['Después la revancha']], gt);
   }
   async function penales({ meta = 3, dia = 0 } = {}) {
     cam.pausa = true; detener();
-    const ok = await tiro({ modo: 'penal', jugador: yo, fondo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/playa-dia.webp', arquero: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-5fbea0ddd3/arquero-playa', meta, dia: estado.dia + dia + (m.ivanGuante ? 1 : 0) });
+    const ok = await tiro({ modo: 'penal', jugador: yo, fondo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/playa-dia.webp', arquero: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/arquero-playa', meta, dia: estado.dia + dia + (m.ivanGuante ? 1 : 0) });
     document.querySelector('#capa').replaceChildren(); document.querySelector('#fondo').style.backgroundImage = '';
     iniciar(cv, PANO); cam.pausa = false;
+    if (ultimaSerie.goles === 5) await brillo('Ivan_Cabj_La12');
     return ok;
   }
 
