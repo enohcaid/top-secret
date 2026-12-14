@@ -44,8 +44,8 @@ const ESTRUCTURA = [
     { name: '📢resultados', busca: 'resultados', ver: 'todos', ro: true, topic: 'Cada partido de VPN, VPUG y Espacio Gamer.' },
     { name: '📢fixture', busca: 'fixture', ver: 'todos', ro: true, topic: 'Próximos partidos y aviso el día del partido.' },
     { name: '🔴en-vivo', busca: 'en-vivo', ver: 'todos', ro: true, topic: 'Aviso cuando arranca la transmisión.' },
-    // Juan (2026-12-14): canal de pruebas abierto a todos (ver y escribir).
-    { name: '🧪pruebas', busca: 'pruebas', ver: 'todos', topic: 'Para probar comandos, bots y lo que sea. Abierto a todos.' },
+    // Juan (2026-12-14): canal de VOZ de pruebas abierto a todos (al principio se creó por error como texto).
+    { name: '🧪 Pruebas', busca: 'pruebas', ver: 'todos', voz: true },
     { name: '🔒convocatoria', busca: 'convocatoria', ver: PLANTEL, topic: 'Convocatoria de cada partido: marcá si vas. Se sincroniza con topsecret.ar/convocatoria.' },
     { name: '🔒vestuario', busca: 'vestuario', ver: PLANTEL, topic: 'El chat del plantel.' },
     { name: '🔒plan-de-juego', busca: 'plan-de-juego', ver: PLANTEL, topic: 'Plan de juego, análisis táctico e informes de rivales.' },
