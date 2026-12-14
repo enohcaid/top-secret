@@ -4,6 +4,7 @@ import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila } from '
 import { JUGADORES, OBJETOS } from './datos.js';
 import { tiro } from './tiro.js';
 import { jueguito } from './jueguito.js';
+import { futvoley } from './futvoley.js';
 
 const L = (gt, n = 3) => Array.from({ length: n }, (_, i) => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/lugar-${gt}-${i + 1}.webp`);
 const U = n => [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/u-${n}.webp`];
@@ -162,7 +163,6 @@ export async function dia(jugador) {
       }
       if (gt === 'rivarola90') {
         if (tengo('vincha')) { dar('vincha'); await hablar(gt, 'Mi vincha. Sin ella no veo una pelota. Gracias, de verdad.', [['De nada']], gt); return figurita(gt); }
-        return hablar(gt, 'Una gaviota se llevó mi vincha negra y la soltó por la arena. Si la ves, avisame.', [['Ok']], gt);
       }
       if (gt === 'fedeavv9') {
         if (m.figuritas.includes(gt)) return hablar(gt, `Récord del día: ${m.recordJueguito || 0} toques. ¿Lo superás?`, [['Revancha', 'si'], ['Después', 'no']], gt).then(r => r === 'si' && jugarJueguito(gt));
@@ -170,10 +170,17 @@ export async function dia(jugador) {
         if (r === 'si') await jugarJueguito(gt);
         return;
       }
-      if (gt === 'Guiidow') {
-        const r = await hablar(gt, 'Futvóley: la pelota viene alta, tocala con la cabeza. Seis seguidas y te ganaste mi figurita.', [['Jugar', 'si'], ['Después', 'no']], gt);
-        if (r === 'si') { cam.pausa = true; const n = await jueguito({ titulo: 'Futvóley · cabezazos', meta: 6, gravedad: 1.25 }); cam.pausa = false; if (n >= 6) { figurita(gt); await hablar(gt, `¡${n}! Jugás en la playa como en la cancha.`, [['Gracias']], gt); } else await hablar(gt, `${n}. Casi. La red no perdona.`, [['Otra vez después']], gt); }
-        return;
+      if (gt === 'Guiidow' || gt === 'rivarola90') {
+        const otro = gt === 'Guiidow' ? 'rivarola90' : 'Guiidow';
+        const r = await hablar(gt, gt === 'Guiidow'
+          ? `Futvóley a 10 puntos, yo contra ${otro}. Elegí con quién jugás y al otro lo maneja la compu. Si ganás, te doy mi figurita.`
+          : (m.figuritas.includes('rivarola90') ? '¿Otro futvóley contra Guiidow?' : 'Una gaviota se llevó mi vincha negra y la soltó por la arena; si la ves, avisame. Mientras tanto: ¿un futvóley contra Guiidow?'), [['Jugar', 'si'], ['Después', 'no']], gt);
+        if (r !== 'si') return;
+        cam.pausa = true; const p = await futvoley(); cam.pausa = false;
+        if (!p) return;
+        m.recordFutvoley = Math.max(m.recordFutvoley || 0, p.yo); guardar();
+        if (p.gane) { await hablar('Guiidow', `¡${p.yo} a ${p.rival}! Con ${p.con} sos imparable.`, [['Gracias']], 'Guiidow'); return figurita('Guiidow'); }
+        return hablar(gt, `${p.yo} a ${p.rival}. La revancha cuando quieras.`, [['Dale']], gt);
       }
       if (gt === 'Huber236') {
         m.colectivo = true; guardar();

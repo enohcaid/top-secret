@@ -78,3 +78,4 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
   - También copia HTML/JS/CSS a `verano/` con las rutas a R2 y agrega la og:image (`logos/og/og-verano.jpg`).
   - Después: commit + push.
   - Rehechos: Juan sin cinta de capitán (lugar y penal), porque la perdió. Dani sobre verde, porque su pelo magenta se borraba con el recorte magenta (`recortar.mjs … --verde`).
+- **Futvóley** (`futvoley.js`, idea de Juan 2026-12-14): vista de costado con un palo en el medio. Elegís jugar como rivarola90 o Guiidow y al otro lo maneja la compu. Te movés de izquierda a derecha (mouse, dedo o A-D) y saltás con clic. Gana el primero a 10 y la figurita de Guiidow sale si ganás. Reemplaza al "jueguito de cabezazos", que era igual al de fedeavv9. Probado: un jugador atento gana 10-6; uno al azar pierde 0-10.
