@@ -79,3 +79,18 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
   - Después: commit + push.
   - Rehechos: Juan sin cinta de capitán (lugar y penal), porque la perdió. Dani sobre verde, porque su pelo magenta se borraba con el recorte magenta (`recortar.mjs … --verde`).
 - **Futvóley** (`futvoley.js`, idea de Juan 2026-12-14): vista de costado con un palo en el medio. Elegís jugar como rivarola90 o Guiidow y al otro lo maneja la compu. Te movés de izquierda a derecha (mouse, dedo o A-D) y saltás con clic. Gana el primero a 10 y la figurita de Guiidow sale si ganás. Reemplaza al "jueguito de cabezazos", que era igual al de fedeavv9. Probado: un jugador atento gana 10-6; uno al azar pierde 0-10.
+- **Ronda de observaciones de Juan (2026-12-14):**
+  - Arena con textura: grano en patrón por franjas de profundidad, manchas grandes y piedritas/caracoles fijos en el mundo.
+  - Montículos camuflados como lomitas del color de la arena; los que esconden algo brillan cada tanto.
+  - Instrucciones: botón "?" en el HUD, que se abre solo la primera vez.
+  - Todo lo de la playa responde al tocarlo (rebote + globo de texto).
+  - 10 secretos: toalla, heladerita, castillo (4 toques), parada (da el 583), cartel, palmera (3 toques) y las 4 leyendas.
+  - **Leyendas** (ex jugadores de vacaciones, sin ropa del club, `ex-<gt>` sobre fondo verde), escondidas hasta que algo las hace aparecer:
+    - Lautavester7: tocar dos veces la tabla de la derecha.
+    - cansitrGd22_: poner música dos veces en el parlante.
+    - zPibu__: tocar dos veces la mesa del truco.
+    - Zurdo-_CABJ12: tocar dos veces la torre; aparece arriba de la torre.
+  - Las leyendas cuentan el ascenso a Primera de VPN (campeones, mayo de 2025) y el Equipo de la Temporada (datos de `noticias-data.js`).
+  - Avión: el jugador va sentado SIN asiento (`sentado-sin-asiento-<gt>`), encima de los asientos del fondo (`ASIENTOS` en `datos.js`).
+  - Iván: se veía la silueta de reemplazo porque el código fijaba el cuadro 3 y él tiene uno solo.
+  - Pendiente: jugadores destacados de clubes de Primera VPN escondidos en la playa. Hay que preguntarle a Juan de dónde salen las fotos.
