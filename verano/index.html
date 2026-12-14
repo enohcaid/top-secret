@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Verano en Río · Top Secret FC</title>
+<meta name="description" content="Subí al avión con el plantel de Top Secret FC y recorré Copacabana en 360°: misiones, penales, jueguito, futvóley y las figuritas de cada jugador.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://topsecret.ar/verano/">
+<meta property="og:title" content="Verano en Río · Top Secret FC">
+<meta property="og:description" content="Subí al avión con el plantel de Top Secret FC y recorré Copacabana en 360°: misiones, penales, jueguito, futvóley y las figuritas de cada jugador.">
+<meta property="og:image" content="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/og/og-verano.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07101f">
+<link rel="icon" href="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/rebrand/favicon-64.png">
+<link rel="stylesheet" href="verano.css">
+</head>
+<body>
+<main id="escena" aria-live="polite">
+  <div id="fondo"></div>
+  <div id="capa"></div>
+  <canvas id="mundo" hidden aria-label="Playa de Copacabana: arrastrá para mirar alrededor, tocá la arena para caminar y tocá a alguien para hablar"></canvas>
+  <img id="busto" alt="" hidden>
+  <div id="hud" hidden>
+    <span id="hud-quien"></span>
+    <span id="hud-momento"></span>
+    <span id="hud-mision" hidden></span>
+    <button id="hud-mochila" type="button">Mochila <b>0</b></button>
+    <button id="hud-sonido" type="button" aria-pressed="false">Sonido</button>
+  </div>
+  <div id="dialogo" hidden>
+    <img id="dialogo-cara" alt="">
+    <div>
+      <small id="dialogo-quien"></small>
+      <p id="dialogo-texto"></p>
+      <div id="dialogo-botones"></div>
+    </div>
+  </div>
+  <div id="cartel" role="status"></div>
+  <div id="cortina"></div>
+</main>
+<script type="module" src="verano.js"></script>
+</body>
+</html>

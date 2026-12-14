@@ -1,0 +1,223 @@
+// El día en la playa: mundo 360 con todo el plantel, misión principal encadenada y misiones de figuritas.
+import { iniciar, detener, escuchar, poner, vaciar, cam, setObjetivo, objetivo, mirarA, distancia, ORILLA } from './mundo.js';
+import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila } from './verano.js';
+import { JUGADORES, OBJETOS } from './datos.js';
+import { tiro } from './tiro.js';
+import { jueguito } from './jueguito.js';
+
+const L = (gt, n = 3) => Array.from({ length: n }, (_, i) => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/lugar-${gt}-${i + 1}.webp`);
+const U = n => [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/u-${n}.webp`];
+const J = gt => JUGADORES.find(j => j.gt === gt);
+const espera = ms => new Promise(r => setTimeout(r, ms));
+let armado = false;
+const PANO = { panorama: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/panorama-360.webp', linea: 1, vert: .85, giro: 1.6621 }; // ver armar-panorama.mjs
+
+// Si todavía no está la ilustración: silueta con el número (para poder probar el mundo antes de tener todo).
+const silueta = (num, color = '#0d1a30') => (c, p, t, w, h, y0) => {
+  const x = p.x; c.fillStyle = color; c.beginPath(); c.ellipse(x, y0 + h * .1, h * .07, h * .09, 0, 0, 7); c.fill();
+  c.beginPath(); c.roundRect(x - h * .11, y0 + h * .2, h * .22, h * .42, h * .05); c.fill();
+  c.fillStyle = '#ffcf53'; c.fillRect(x - h * .1, y0 + h * .6, h * .2, h * .15);
+  c.fillStyle = '#0d1a30'; c.fillRect(x - h * .08, y0 + h * .75, h * .06, h * .25); c.fillRect(x + h * .02, y0 + h * .75, h * .06, h * .25);
+  if (num != null) { c.fillStyle = '#ffcf53'; c.font = `900 ${h * .12}px system-ui`; c.textAlign = 'center'; c.fillText(num, x, y0 + h * .48); }
+};
+const bulto = col => (c, p, t, w, h, y0) => { c.fillStyle = col; c.beginPath(); c.roundRect(p.x - w / 2, y0, w, h, 6); c.fill(); };
+
+// ── Utilería (posiciones en metros; z+ = mar) ──
+const UTILERIA = [
+  ['sombrilla', -1, 7.2, 2.4], ['toalla', -2.6, 6.4, .75], ['heladerita', .4, 6.3, .5],
+  ['arco', 10, 10.5, 2.1], ['red', -16, 4.5, 2.5], ['barraca', -8, -12, 3.4], ['carrito', 4, -9, 1.9],
+  ['torre', -24, 11, 3.8], ['castillo', 20, 10, .9], ['parada', 12, -19.5, 2.7], ['cartel', 15, -3, 1.4],
+  ['sombrilla-verde', 6.4, -5, 2.4], ['tabla', -11, 12, 2.1], ['cocos', -6.2, -10.6, .55], ['parlante', 17, .8, .75],
+  ['mesa', -10.5, -9.5, .95], ['sombrilla', 24, 3, 2.4], ['sombrilla-verde', -26, 0, 2.4], ['toalla', 23, 4, .75], ['reposera', -27, .8, 1],
+  ['sombrilla', 30, -8, 2.4], ['sombrilla-verde', -30, -10, 2.4], ['tabla', 26, 12.5, 2.1],
+];
+const PALMERAS = [-32, -21, -9, 4, 18, 30].map(x => ['palmera', x, -24 + Math.sin(x) * 1.5, 7.5]);
+const COLOR = { sombrilla: '#28396e', 'sombrilla-verde': '#2f8f5a', toalla: '#ff6a4d', heladerita: '#3d6fd9', arco: '#ffffff', red: '#e9e2cf', barraca: '#9a6a3c', carrito: '#d9d4c3', torre: '#e9e2cf', castillo: '#e7b36f', parada: '#6a7a94', cartel: '#9a6a3c', tabla: '#ffcf53', cocos: '#5d9a3c', parlante: '#1c2140', mesa: '#f2f2f2', reposera: '#28396e', palmera: '#3d7a3c' };
+
+const SOLIDO = { barraca: 2.6, torre: 1.8, parada: 1.8, red: 1.2, carrito: 1.1, arco: 1.4, mesa: .9, castillo: .9 };
+// Montículos para cavar: algunos esconden objetos.
+const MONTICULOS = [[4.5, -2.5], [8.5, -6.5], [3, -7], [-4, 2], [12, 4], [-13, -3], [19, -6], [-20, 8], [7, 12], [-6, 10.5], [24, -12], [-15, -14]];
+
+export async function dia(jugador) {
+  const m = estado.mision ||= { paso: 0, figuritas: [], cavados: [], colectivo: false };
+  const cv = document.querySelector('#mundo');
+  iniciar(cv, PANO);
+  if (!armado) { escuchar(); armado = true; }
+  vaciar(); cam.x = 0; cam.z = 0; cam.yaw = 0; cam.pausa = false;
+
+  for (const [n, x, z, alto] of [...UTILERIA, ...PALMERAS]) poner({ x, z, alto, frames: U(n), dibujo: bulto(COLOR[n] || '#888'), ancho: n === 'palmera' ? .5 : 1, sinSombra: n === 'toalla', solido: SOLIDO[n] ?? (alto > 1.5 ? .8 : 0) });
+  const yo = jugador;
+
+  // Gente que pasa (NPC): caminan de punta a punta.
+  const GENTE = [['vendedor', 2, 1.75, .9], ['surfista', 12.5, 1.8, 1.2], ['senora', -16, 1.6, .6], ['chica', 8, 1.7, 1.6], ['senor', -2, 1.75, .7]];
+  GENTE.forEach(([g, z, alto, vel], i) => poner({
+    x: -30 + i * 13, z, alto, frames: [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/g-${g}.webp`], dibujo: silueta(null, '#5a4a6a'), salto: 7, dir: i % 2 ? 1 : -1,
+    mover: (o, t, dt) => { o.x += o.dir * vel * dt; if (Math.abs(o.x) > 32) o.dir *= -1; o.espejo = o.dir < 0; },
+    clic: () => hablar(g === 'vendedor' ? 'Vendedor' : 'Bañista', CHARLA_GENTE[g]),
+  }));
+
+  // ── El plantel en su lugar ──
+  const P = {};
+  const jug = (gt, x, z, extra = {}) => P[gt] = poner({ x, z, alto: 1.8, frames: L(gt), dibujo: silueta(J(gt)?.num), nombre: gt, radar: '#9fb3d9', solido: .6, alcance: 4, clic: () => charla(gt), ...extra });
+  jug('Ivan_Cabj_La12', 10, 9.6, { frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/arquero-playa-1.webp'], cuadros: 1 });
+  jug('RS32-DaniStone', -9, 13.6);
+  jug('Guiidow', -17.8, 4.2); jug('rivarola90', -14.2, 4.2, { t0: .6, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/lugar-rivarola90-2.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/lugar-rivarola90-3.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/lugar-rivarola90-3.webp'] });
+  jug('fedeavv9', 16, .2);
+  jug('BlackPanther-CG', 6, -4.2, { alto: 1.45 });
+  jug('Huber236', -6.4, -9.8);
+  jug('Cabers14', -18, -7, { salto: 9, ritmo: .35 });
+  jug('menardi__14', 12, -18.2);
+  const nene = poner({ x: 19, z: 9, alto: 1.15, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/g-nene.webp'], dibujo: silueta(null, '#7a5a3a'), nombre: 'Nene del castillo', radar: '#9fb3d9', alcance: 4, clic: () => charlaNene() });
+  P[yo.gt] = poner({ x: -2.2, z: 5.6, alto: 1.8, frames: yo.lugar || L(yo.gt), dibujo: silueta(yo.num), nombre: yo.gt, radar: '#ffcf53', solido: .6, alcance: 4, clic: () => charlaYo() });
+
+  // Montículos.
+  const monts = MONTICULOS.map(([x, z], i) => poner({
+    x, z, alto: .32, ancho: 2.2, sinSombra: true, radar: null, alcance: 3,
+    dibujo: (c, p, t, w, h, y0) => { const cav = m.cavados.includes(i); const g = c.createRadialGradient(p.x, y0 + h * .3, 1, p.x, y0 + h * .5, w / 2); g.addColorStop(0, cav ? '#6b3f1d' : '#f3c27a'); g.addColorStop(1, cav ? '#c9853f' : '#b5763a'); c.fillStyle = g; c.beginPath(); c.ellipse(p.x, y0 + h * .7, w / 2, h * .5, 0, Math.PI, 0); c.lineTo(p.x + w / 2, y0 + h); c.lineTo(p.x - w / 2, y0 + h); c.fill(); },
+    clic: o => cavar(i, o),
+  }));
+  const CONTENIDO = { 5: 'ojota', 4: 'vincha', 7: 'guante', 9: 'celular' };
+
+  // ── Diálogos y misión ──
+  let fin; const terminado = new Promise(r => fin = r);
+  const cara = gt => J(gt)?.ficha || '';
+  // Bustos que mueven la boca (lote B); mientras tanto, el cuadro 1 de su lugar, quieto.
+  const busto = gt => J(gt)?.busto || (gt === 'Ivan_Cabj_La12' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/arquero-playa-1.webp'] : [(P[gt]?.frames || L(gt))[2]]);
+  async function hablar(quien, texto, botones, gt) { cam.pausa = true; const r = await dialogo(quien, texto, botones, gt ? cara(gt) : '', gt ? busto(gt) : null); cam.pausa = false; return r; }
+  const meta = (o, txt) => { setObjetivo(o); hudMision(txt); };
+  const figurita = gt => { if (m.figuritas.includes(gt)) return; m.figuritas.push(gt); sonar(880, .2, 1320); cartel('Figurita: ' + gt, 1600, 'var(--oro)'); hudMochila(); guardar(); };
+  const tengo = id => estado.mochila.some(o => o.id === id);
+  const dar = id => { const i = estado.mochila.findIndex(o => o.id === id); if (i >= 0) estado.mochila.splice(i, 1); hudMochila(); };
+
+  async function cavar(i, o) {
+    if (m.cavados.includes(i)) return cartel('Ya cavaste acá', 900);
+    m.cavados.push(i); sonar(180, .15, 90);
+    // El termo sale en el segundo montículo vacío que se cava cerca de las sombrillas de BlackPanther-CG (o en el último que quede).
+    let termo = false;
+    if (m.paso === 2 && !CONTENIDO[i] && Math.hypot(o.x - 6, o.z - 4.6 * -1) < 9) {
+      m.pozosTermo = (m.pozosTermo || 0) + 1;
+      const quedan = monts.filter((q, k) => !m.cavados.includes(k) && !CONTENIDO[k] && Math.hypot(q.x - 6, q.z + 4.6) < 9).length;
+      termo = m.pozosTermo >= 2 || quedan === 0;
+    }
+    const id = termo ? 'termo' : CONTENIDO[i];
+    if (!id) { cartel(['Arena y nada más', 'Un caracol', 'Una tapita'][i % 3], 900); return; }
+    const obj = OBJETOS.find(x => x.id === id); estado.mochila.push(obj); hudMochila(); guardar();
+    sonar(784, .3, 1046); cartel(obj.nombre, 1400, 'var(--oro)');
+    if (termo) { m.paso = 3; meta(P['BlackPanther-CG'], 'Llevale el termo a BlackPanther-CG'); }
+  }
+
+  const PASOS = [
+    () => meta(P[yo.gt], `Hablá con ${yo.gt}`),
+    () => meta(P['RS32-DaniStone'], 'Buscá a RS32-DaniStone en la orilla'),
+    () => meta(P['BlackPanther-CG'], 'Pedile el cargador a BlackPanther-CG'),
+    () => meta(null, 'Encontrá el termo: está enterrado cerca de las sombrillas'),
+    () => meta(P['BlackPanther-CG'], 'Llevale el termo a BlackPanther-CG'),
+    () => meta(P['RS32-DaniStone'], 'Llevale el cargador a RS32-DaniStone'),
+    () => meta(nene, 'Andá al castillo de arena'),
+    () => meta(P['Ivan_Cabj_La12'], 'Meté 3 penales de 5 contra Ivan_Cabj_La12'),
+    () => meta(P[yo.gt], `Devolvele la cinta a ${yo.gt}`),
+  ];
+  // paso 2 = buscando termo usa el índice 3 de PASOS (los pasos de la misión y los textos van desfasados uno).
+  const mostrarPaso = () => (PASOS[{ 0: 0, 1: 1, 1.5: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8 }[m.paso]] || (() => meta(null, 'Recorré la playa')))();
+
+  async function charlaYo() {
+    cam.pausa = true; await mirarA(P[yo.gt], 450);
+    if (m.paso === 0) {
+      await hablar(yo.gt, 'No encuentro la cinta de capitán. Me la saqué para meterme al mar y la dejé en la arena. Sin cinta no voy al predio esta noche.', [['Te ayudo']], yo.gt);
+      await hablar(yo.gt, 'RS32-DaniStone estuvo sacando fotos toda la tarde en la orilla. Capaz que salió en alguna.', [['Voy a ver']], yo.gt);
+      m.paso = 1; guardar(); mostrarPaso();
+    } else if (m.paso === 7) {
+      dar('cinta'); figurita(yo.gt);
+      await hablar(yo.gt, '¡La cinta! Sos un crack. Ahora sí: a la noche, predio. Tiros libres con barrera.', [['Ir al predio']], yo.gt);
+      fin();
+    } else await hablar(yo.gt, ['Sin la cinta no me siento capitán.', 'Fijate lo que dice Dani, es el que más ve.', 'Si la encontrás, te debo un asado.'][Math.floor(Math.random() * 3)], [['Sigo buscando']], yo.gt);
+  }
+  async function charla(gt) {
+    const o = P[gt]; o.fijo = 2; sonar(600, .06, 760); cam.pausa = true; await mirarA(o, 450);
+    try {
+      if (gt === 'RS32-DaniStone') {
+        if (m.paso === 1) { await hablar(gt, 'Tengo una foto donde se ve algo amarillo en la arena… pero la cámara se quedó sin batería. BlackPanther-CG siempre anda con un cargador portátil.', [['Se lo pido']], gt); m.paso = 1.5; guardar(); return mostrarPaso(); }
+        if (m.paso === 4) { await hablar(gt, 'Ahí prende. Mirá: un nene levanta una cinta amarilla y se la lleva al castillo de arena, allá a la derecha.', [['Voy al castillo']], gt); figurita(gt); m.paso = 5; guardar(); return mostrarPaso(); }
+        if (tengo('celular')) { dar('celular'); await hablar(gt, '¡Mi celular! Tenía la alarma de la noche. Lo pongo al sol a secar. Tomá, te debo una.', [['De nada']], gt); return figurita(gt); }
+        return hablar(gt, 'La luz de esta hora es la mejor. Quedate quieto que te saco una.', [['Sonreír']], gt);
+      }
+      if (gt === 'BlackPanther-CG') {
+        if (m.paso === 1.5) { await hablar(gt, 'El cargador te lo presto, pero ayudame vos: enterré el termo para que no se caliente y no me acuerdo en qué montículo. Está cerca de las sombrillas.', [['Lo busco']], gt); m.paso = 2; guardar(); return mostrarPaso(); }
+        if (m.paso === 3 && tengo('termo')) { dar('termo'); estado.mochila.push({ id: 'cargador', nombre: 'Cargador portátil', texto: 'De BlackPanther-CG, para la cámara de Dani.' }); hudMochila(); await hablar(gt, 'Mi termo, hermano. Tomá el cargador. Y un mate, que te lo ganaste.', [['Gracias']], gt); figurita(gt); m.paso = 4; guardar(); return mostrarPaso(); }
+        return hablar(gt, m.paso === 2 ? 'Cerca de las sombrillas, te digo. Cavá en los montículos.' : '¿Un mate? Acá a la sombra se está bárbaro.', [['Dale']], gt);
+      }
+      if (gt === 'Ivan_Cabj_La12') {
+        if (tengo('guante')) { dar('guante'); await hablar(gt, '¡Mi guante! Unos chicos me lo escondieron. Ahora sí tengo el par… preparate.', [['Uh']], gt); figurita(gt); m.ivanGuante = true; }
+        if (m.paso === 6) {
+          await hablar(gt, 'Así que le prometiste penales al nene. Tres de cinco. Ojo que te leo la carrera.', [['Patear']], gt);
+          const ok = await penales(); if (ok) { estado.mochila.push(OBJETOS.find(x => x.id === 'cinta')); hudMochila(); m.paso = 7; guardar(); await hablar('Nene del castillo', '¡Uh, qué golazos! Tomá la cinta. Decile al capitán que me firme una foto.', [['Trato hecho']]); figurita('Ivan_Cabj_La12'); return mostrarPaso(); }
+          return hablar(gt, 'Te faltó. Cuando quieras, la revancha.', [['Ok']], gt);
+        }
+        const r = await hablar(gt, '¿Unos penales de práctica?', [['Patear', 'si'], ['Después', 'no']], gt); if (r === 'si') await penales();
+        return;
+      }
+      if (gt === 'Cabers14') {
+        if (tengo('ojota')) { dar('ojota'); await hablar(gt, '¡Por fin! La ato con un nudo y listo. La arena está para hacer huevos fritos.', [['Jaja']], gt); return figurita(gt); }
+        return hablar(gt, '¡Ay, ay, ay! Se me cortó la ojota y la arena quema. Si ves una ojota enterrada por ahí, es mía.', [['La busco']], gt);
+      }
+      if (gt === 'rivarola90') {
+        if (tengo('vincha')) { dar('vincha'); await hablar(gt, 'Mi vincha. Sin ella no veo una pelota. Gracias, de verdad.', [['De nada']], gt); return figurita(gt); }
+        return hablar(gt, 'Una gaviota se llevó mi vincha negra y la soltó por la arena. Si la ves, avisame.', [['Ok']], gt);
+      }
+      if (gt === 'fedeavv9') {
+        if (m.figuritas.includes(gt)) return hablar(gt, `Récord del día: ${m.recordJueguito || 0} toques. ¿Lo superás?`, [['Revancha', 'si'], ['Después', 'no']], gt).then(r => r === 'si' && jugarJueguito(gt));
+        const r = await hablar(gt, '¿Jueguito? Si llegás a 10 toques sin que se caiga, te doy mi figurita.', [['Jugar', 'si'], ['Después', 'no']], gt);
+        if (r === 'si') await jugarJueguito(gt);
+        return;
+      }
+      if (gt === 'Guiidow') {
+        const r = await hablar(gt, 'Futvóley: la pelota viene alta, tocala con la cabeza. Seis seguidas y te ganaste mi figurita.', [['Jugar', 'si'], ['Después', 'no']], gt);
+        if (r === 'si') { cam.pausa = true; const n = await jueguito({ titulo: 'Futvóley · cabezazos', meta: 6, gravedad: 1.25 }); cam.pausa = false; if (n >= 6) { figurita(gt); await hablar(gt, `¡${n}! Jugás en la playa como en la cancha.`, [['Gracias']], gt); } else await hablar(gt, `${n}. Casi. La red no perdona.`, [['Otra vez después']], gt); }
+        return;
+      }
+      if (gt === 'Huber236') {
+        m.colectivo = true; guardar();
+        return hablar(gt, 'El kiosquero me contó que el colectivo que va al predio es el 583. Y que el agua de coco no se toma con hielo. Lo segundo no se lo creo.', [['Jaja']], gt).then(() => !m.figuritas.includes(gt) && figurita(gt));
+      }
+      if (gt === 'menardi__14') {
+        if (m.figuritas.includes(gt)) return hablar(gt, 'Ya viene el 583. Nos vemos en el predio.', [['Dale']], gt);
+        const r = await hablar(gt, 'Perdí el colectivo al predio y no sé cuál me lleva. ¿Vos sabés?', [['El 474', '474'], ['El 583', '583'], ['El 125', '125'], ['No sé', 'no']], gt);
+        if (r === '583' && m.colectivo) { await hablar(gt, '¡Ese! Gracias. Si no fuera por vos, entreno en el colectivo.', [['De nada']], gt); return figurita(gt); }
+        if (r === '583') return hablar(gt, '¿Seguro? ¿Quién te dijo? Preguntá en la barraca, ahí saben todo.', [['Voy']], gt);
+        return hablar(gt, r === 'no' ? 'Capaz que en la barraca saben.' : 'Mmm, ese no es. Preguntá en la barraca.', [['Ok']], gt);
+      }
+    } finally { o.fijo = null; }
+  }
+  async function charlaNene() {
+    cam.pausa = true; await mirarA(nene, 450);
+    if (m.paso === 5) { await hablar('Nene del castillo', 'La cinta amarilla la encontré yo. Te la doy si le metés tres penales de cinco a ese arquero de allá.', [['Trato hecho']]); m.paso = 6; guardar(); return mostrarPaso(); }
+    return hablar('Nene del castillo', m.paso > 6 ? '¡Qué golazos!' : 'Estoy haciendo el castillo más grande de Copacabana.', [['Está tremendo']]);
+  }
+  async function jugarJueguito(gt) {
+    cam.pausa = true; const n = await jueguito({ titulo: 'Jueguito', meta: 10 }); cam.pausa = false;
+    m.recordJueguito = Math.max(m.recordJueguito || 0, n); guardar();
+    if (n >= 10) { if (!m.figuritas.includes(gt)) { await hablar(gt, `¡${n} toques! Tomá, te la ganaste.`, [['Gracias']], gt); figurita(gt); } else await hablar(gt, `${n}. Bien ahí.`, [['Dale']], gt); }
+    else await hablar(gt, `${n} toques. Te faltan ${10 - n}.`, [['Después la revancha']], gt);
+  }
+  async function penales() {
+    cam.pausa = true; detener();
+    const ok = await tiro({ modo: 'penal', jugador: yo, fondo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/playa-dia.webp', arquero: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3622807c84/arquero-playa', meta: 3, dia: estado.dia + (m.ivanGuante ? 1 : 0) });
+    document.querySelector('#capa').replaceChildren(); document.querySelector('#fondo').style.backgroundImage = '';
+    iniciar(cv, PANO); cam.pausa = false;
+    return ok;
+  }
+
+  if (new URLSearchParams(location.search).has('prueba')) window.__prueba = { m, P, nene, monts, charla, charlaYo, charlaNene, cavar, cam };
+  mostrarPaso();
+  if (m.paso === 0) { cartel('Copacabana', 1800, 'var(--oro)'); await espera(400); await mirarA(P[yo.gt], 1200); }
+  await terminado;
+  setObjetivo(null); detener(); hudMision('');
+}
+
+const CHARLA_GENTE = {
+  vendedor: '¡Mate geladoooo! ¡Biscoito Globo! ¿Uno para el calor?',
+  surfista: 'Hoy hay buenas olas, pero el mejor tubo es el de la mañana.',
+  senora: 'Vengo todos los días a caminar. Ustedes son los de fútbol, ¿no? Los vi patear penales.',
+  chica: '¡Perdón, voy apurada! Corro hasta el fuerte y vuelvo.',
+  senor: 'Si se les va la pelota al agua, yo no la busco, eh.',
+};

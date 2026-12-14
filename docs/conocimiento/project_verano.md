@@ -46,3 +46,35 @@ Pedido de Juan: experiencia interactiva de verano, página aparte (no reemplaza 
   - Los otros 9 jugadores.
   - Más problemas por jugador.
   - Pasar a `/verano` en el repo, con imágenes en R2 y su og:image.
+
+## Versión 2: la playa como mundo 360 (2026-12-14)
+Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco desafiante… necesito una playa 360, llena de vida, objetos, que estén todos los jugadores interactuando… sé ambicioso".
+- **Motor** `sitio/mundo.js` (canvas 2.5D, sin librerías):
+  - El panorama va en un cilindro que gira; la arena, el mar, la espuma y la arena mojada se dibujan por código.
+  - Personajes y objetos son figuras con posición en metros, ordenadas por distancia y con sombra.
+  - Barriletes y gaviotas se dibujan por código.
+  - Hay radar, flecha al objetivo y colisiones.
+  - Controles: arrastrar, tocar la arena, WASD.
+- **Panorama** (`armar-panorama.mjs`):
+  - 4 paneles de ChatGPT pedidos en cadena (cada uno con el anterior adjunto).
+  - Los paneles de mar se cortan en el horizonte, porque el agua de abajo la pone el motor; los de tierra, donde empieza la arena.
+  - Se llevan a la misma altura y se funden en franjas de 160 px.
+  - El panel del morro va espejado, para que sus edificios empalmen con la costanera.
+  - El `giro` del motor pone el centro del mar en yaw 0.
+- **Juego** `sitio/playa.js`:
+  - Misión encadenada: Juan → Dani (fotos) → BlackPanther (cargador a cambio del termo enterrado) → cavar → Dani → nene del castillo → penales con Iván → Juan.
+  - Figuritas de los 10 jugadores por misiones secundarias: ojota, vincha, guante y celular enterrados; jueguito con fedeavv9; futvóley con Guiidow; colectivo de menardi (la respuesta la da Huber).
+  - Progreso guardado en `localStorage`.
+  - `?playa` entra directo a la playa (para probar).
+- **Penales** (`tiro.js`):
+  - Primer toque apunta; el segundo para la barra de fuerza (dorado = perfecto, rojo = por arriba).
+  - El arquero recuerda hacia qué lado pateaste y adivina más con los días.
+- **Imágenes:**
+  - Las hojas de objetos sueltos se recortan con `recortar.mjs <hoja> 500 6 --sueltos=nombres`.
+  - Los pedidos del lote A se lanzan con `node propuestas/verano/generar.mjs loteA --resto`.
+- **Publicado en `topsecret.ar/verano/`** (2026-12-14, con el OK de Juan; todavía sin enlace desde el inicio):
+  - Se trabaja en `propuestas/verano/sitio/` y se publica con `node propuestas/verano/publicar.mjs`.
+  - Ese script sube las imágenes a R2 en `verano/img-<huella>/` (carpeta nueva si cambia alguna, porque /media se cachea un año).
+  - También copia HTML/JS/CSS a `verano/` con las rutas a R2 y agrega la og:image (`logos/og/og-verano.jpg`).
+  - Después: commit + push.
+  - Rehechos: Juan sin cinta de capitán (lugar y penal), porque la perdió. Dani sobre verde, porque su pelo magenta se borraba con el recorte magenta (`recortar.mjs … --verde`).
