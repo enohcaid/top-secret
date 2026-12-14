@@ -59,7 +59,7 @@ for (const p of NUEVAS) {
   log('pregunta nueva', p.title, '→', p.options.map(o => o.title).join(' / '));
   prompts.push({ id: idNuevo(), ...p });
 }
-const PUBLICOS = ['bienvenida', 'anuncios', 'noticias', 'resultados', 'fixture', 'en-vivo', 'tribuna', 'watchparty'];
+const PUBLICOS = ['bienvenida', 'anuncios', 'noticias', 'resultados', 'fixture', 'en-vivo', 'tribuna', 'watchparty', 'pruebas'];
 const defaults = [...ob.default_channel_ids];
 for (const nombre of PUBLICOS) { const id = ch(nombre); if (!defaults.includes(id)) { log('canal por defecto', nombre); defaults.push(id); } }
 
