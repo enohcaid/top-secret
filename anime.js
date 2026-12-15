@@ -8,7 +8,7 @@
   if (window.__tsAnime) return;
   window.__tsAnime = true;
 
-  const ANIME_V = '2';
+  const ANIME_V = '3';
   const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
   // Carpetas de Renders/ con arte anime (los del plantel que viajan a Río).
   const CON_ANIME = new Set(['Juan_Martinez4', 'Ivan_Cabj_La12', 'RS32-DaniStone', 'rivarola90', 'Cabers14', 'Huber236',
@@ -117,11 +117,22 @@
   // Frente4 / Unica4 / Pose4 / Brazos4 (y variantes -sm, -campo, versiones viejas) → cuerpo entero;
   // Frente4-cerca → busto.
   const RE = /\/media\/Renders\/([^/?#]+)\/(Frente|Unica|Pose|Brazos)\d*(-cerca|-campo|-sm)?\.(png|webp)/i;
-  // Fotos del hero (duplas reales) → el plantel dibujado en el avión.
-  const RE_HERO = /\/media\/logos\/(duos\/[^/?#]+|hero-[^/?#]+)\.(png|webp|jpe?g)/i;
+  // Fotos colectivas y del club → su versión animé (logos/anime/<nombre>.webp, scripts/anime-fotos.mjs).
+  // Cada foto tiene la suya: mismos jugadores, misma composición.
+  const FOTOS = {
+    'logos/hero-t5': 'hero-t5', 'logos/duos/duo-t5-k2': 'duo-t5-k2', 'logos/duos/duo-t5-medio-ataque-v2': 'duo-t5-medio-ataque-v2',
+    'logos/duos/duo-t5-defensa-v2': 'duo-t5-defensa-v2', 'logos/duos/duo-t5-arco-lateral-v2': 'duo-t5-arco-lateral-v2',
+    'logos/duos/duo-t5-k2-defensa': 'duo-t5-k2-defensa', 'logos/duos/solo-juanchyroman-k2-v3': 'solo-reclutamiento',
+    'logos/nosotros/manada-t5-v3': 'manada-t5-v3', 'logos/nosotros/manada-k1': 'manada-t5-v3', 'logos/nosotros/vestuario-kits': 'vestuario-kits',
+    'logos/nosotros/detalle-k1': 'detalle-k1', 'logos/nosotros/detalle-k2-v3': 'detalle-k2-v3', 'logos/nosotros/detalle-gk': 'detalle-gk',
+    'logos/rebrand/badge-metal': 'escudo',
+  };
+  const RE_FOTO = /\/media\/(logos\/[^?#]+?)\.(png|webp|jpe?g)/i;
+  const fotoDe = src => { const m = RE_FOTO.exec(src || ''); return m && FOTOS[m[1]]; };
   function animeDe(src) {
     let m;
-    if (RE_HERO.test(src || '')) return MEDIA + 'logos/verano/cartel.webp?v=' + ANIME_V;
+    const foto = fotoDe(src);
+    if (foto) return MEDIA + 'logos/anime/' + foto + '.webp?v=' + ANIME_V;
     try { m = RE.exec(decodeURIComponent(src || '')); } catch (e) { return null; }
     if (!m || !CON_ANIME.has(m[1])) return null;
     const archivo = m[3] && m[3].toLowerCase() === '-cerca' ? 'Anime' : 'AnimeCuerpo';
@@ -133,7 +144,7 @@
     if (!nuevo) return;
     img.dataset.tsOrig = img.getAttribute('src');
     if (img.hasAttribute('srcset')) { img.dataset.tsOrigSet = img.getAttribute('srcset'); img.removeAttribute('srcset'); }
-    if (!RE_HERO.test(img.dataset.tsOrig)) img.classList.add('ts-anime-img');
+    if (!fotoDe(img.dataset.tsOrig)) img.classList.add('ts-anime-img');
     img.setAttribute('src', nuevo);
   }
   function restaurar() {
