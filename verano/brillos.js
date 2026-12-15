@@ -1,4 +1,4 @@
-// Tarjetas brillantes del plantel: cada uno de los 10 tiene un desbloqueo escondido (en la playa o en el predio).
+// Tarjetas brillantes del plantel: cada jugador del plantel tiene un desbloqueo escondido (en la playa o en el predio).
 import { estado, guardar, hudMochila, sonar } from './verano.js';
 import { JUGADORES } from './datos.js';
 
@@ -14,6 +14,7 @@ export const BRILLOS = {
   'Cabers14': 'Le devolviste el botín que estaba en la torre de luz.',
   'Huber236': 'Lo viste hacer el moonwalk con Tacet Sin.',
   'menardi__14': 'Le abriste el portón cuando llegó tarde.',
+  'Daniel Osvaldo9': 'Metiste 5 pases al hueco en el predio.',
 };
 
 // Desbloquea la tarjeta brillante (y la figurita común, si faltaba) y la muestra.
@@ -31,11 +32,27 @@ export function mostrarBrillo(gt, nueva = false) {
   return new Promise(res => {
     const capa = document.createElement('div'); capa.className = 'carta-capa brillo-capa';
     capa.innerHTML = `<small>${nueva ? '¡Tarjeta brillante desbloqueada!' : 'Tarjeta brillante'}</small>
-      <div class="tarjeta-brillo"><img src="${j.ficha}" alt=""><i class="holo"></i><div class="tb-pie"><b>${j.num}</b><span>${gt}</span></div></div>
+      <div class="tarjeta-brillo"><img src="${j.busto[0]}" alt=""><i class="holo"></i><div class="tb-pie"><b>${j.num}</b><span>${gt}</span></div></div>
       <p>${BRILLOS[gt]}</p>`;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'principal'; b.textContent = 'Guardar en el álbum';
     b.onclick = () => { capa.remove(); res(true); }; capa.appendChild(b);
     document.querySelector('#escena').appendChild(capa); b.focus({ preventScroll: true });
     if (nueva) [784, 988, 1175, 1568].forEach((hz, i) => setTimeout(() => sonar(hz, .18, hz), i * 110));
+  });
+}
+
+// Figurita nueva en grande (plantel con su busto anime, leyendas y rivales). Se cierra con el botón.
+// tipo: 'plantel' | 'leyenda' | 'rival'.
+export function mostrarFigurita(gt, { tipo = 'plantel', img, pie, sub } = {}) {
+  const j = JUGADORES.find(x => x.gt === gt);
+  img ||= j ? j.busto[0] : ''; pie ||= j ? `<b>${j.num}</b><span>${gt}</span>` : `<span>${gt}</span>`;
+  const titulo = { plantel: '¡Figurita nueva!', leyenda: '¡Figurita de leyenda!', rival: '¡Figurita rival!' }[tipo];
+  return new Promise(res => {
+    const capa = document.createElement('div'); capa.className = 'carta-capa figu-capa ' + tipo;
+    capa.innerHTML = `<small>${titulo}</small><div class="tarjeta-figu ${tipo}"><img src="${img}" alt=""><div class="tb-pie">${pie}</div></div>${sub ? `<p>${sub}</p>` : ''}`;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'principal'; b.textContent = 'Al álbum';
+    b.onclick = () => { capa.remove(); res(); }; capa.appendChild(b);
+    document.querySelector('#escena').appendChild(capa); b.focus({ preventScroll: true });
+    [880, 1320].forEach((hz, i) => setTimeout(() => sonar(hz, .16, hz), i * 120));
   });
 }

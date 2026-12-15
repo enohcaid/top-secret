@@ -1,10 +1,11 @@
 // Futvóley 1 contra 1 (vista de costado, palo en el medio): elegís a rivarola90 o a Guiidow; el otro lo maneja la compu.
 // Te movés de izquierda a derecha (mouse/dedo o A-D/flechas) y saltás con clic/toque (o W/espacio/flecha arriba). Gana el primero a 10.
 import { sonar, cartel } from './verano.js';
+import { dibujarPelota } from './pelota.js';
 
 const JUG = {
-  rivarola90: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/lugar-rivarola90-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/lugar-rivarola90-3.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/lugar-rivarola90-3.webp' },
-  Guiidow: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/lugar-Guiidow-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/lugar-Guiidow-1.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/lugar-Guiidow-3.webp' },
+  rivarola90: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-rivarola90-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-rivarola90-3.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-rivarola90-3.webp' },
+  Guiidow: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-Guiidow-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-Guiidow-1.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-Guiidow-3.webp' },
 };
 const img = s => { const i = new Image(); i.src = s; return i; };
 const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -146,10 +147,7 @@ export function futvoley() {
       }
       // Pelota (y su sombra).
       c.fillStyle = 'rgba(80,40,30,.25)'; c.beginPath(); c.ellipse(bola.x, PISO + 2, 14, 4, 0, 0, 7); c.fill();
-      c.save(); c.translate(bola.x, bola.y); c.rotate(bola.x * .03);
-      c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill(); c.strokeStyle = '#1d1d2a'; c.lineWidth = 2; c.stroke();
-      c.fillStyle = '#ffcf53'; c.beginPath(); c.arc(0, 0, R, -.6, .9); c.lineTo(0, 0); c.fill(); c.fillStyle = '#3d6fd9'; c.beginPath(); c.arc(0, 0, R, 2.2, 3.4); c.lineTo(0, 0); c.fill();
-      c.restore();
+      dibujarPelota(c, bola.x, bola.y, R * 1.2, bola.x * .03, 'futvoley');
       if (pausa > 0 && !fin) { c.fillStyle = '#ffcf53'; c.font = '900 18px system-ui'; c.textAlign = 'center'; c.fillText(saca === A ? 'Sacás vos' : 'Saca ' + B.gt, saca.x, 150); }
     }
     requestAnimationFrame(cuadro);

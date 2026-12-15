@@ -3,10 +3,11 @@ import { poner, cam, mirarA, reaccionar, globo } from './mundo.js';
 import { dialogo, cartel, sonar, guardar, hudMochila, estado } from './verano.js';
 import { truco } from './truco.js';
 import { simon } from './simon.js';
+import { pase } from './pase.js';
 import { guardavidas } from './guardavidas.js';
 import { jueguito } from './jueguito.js';
 import { futvoley } from './futvoley.js';
-import { brillo } from './brillos.js';
+import { brillo, mostrarFigurita } from './brillos.js';
 
 // Números reales del club (partidos con reporte, desde 2026) y su logro.
 export const LEYENDAS = {
@@ -46,13 +47,13 @@ export const RIVALES = [
   { id: 'emita', nombre: 'Emita', club: 'Deportivo Madryn', eq: 19138, x: -12.4, z: 12.6, evento: 'fig-RS32-DaniStone', dato: '43 goles, 25 asistencias y 24 goles en una temporada', reto: { tipo: 'trivia', preguntas: TS }, pide: 'A ver cuánto sabés de tu propio club. Tres preguntas, tres respuestas buenas.' },
   { id: 'isla', nombre: 'Isla', club: 'Instituto', eq: 26363, x: 16.6, z: -6.6, evento: 'sec-cartel', dato: '48 vallas invictas y 37 veces figura: arquero', reto: { tipo: 'jueguito', meta: 12, gravedad: 1.25 }, pide: 'Los arqueros también tenemos pie. Doce toques con la pelota pesada, como la mía.' },
   { id: 'shanniel', nombre: 'Shanniel', club: 'Estudiantes', eq: 27413, x: 16.8, z: 7.2, evento: 'sec-castillo', dato: '28 goles en una temporada y 33 veces figura', reto: { tipo: 'truco', meta: 6 }, pide: 'Me enteré de que Pibu anda con el mazo. Yo también juego: truco a 6, ¿va?' },
-  { id: 'bruni', nombre: 'Bruni', club: 'Argentinos Juniors', eq: 27562, x: -22, z: -4.2, evento: 'hablo-senora', dato: '28 asistencias y 16 veces figura', reto: { tipo: 'simon', meta: 6 }, pide: 'La señora me hizo repetir una canción de cuna seis veces. Ahora te toca a vos.' },
+  { id: 'bruni', nombre: 'Bruni', club: 'Argentinos Juniors', eq: 27562, x: -22, z: -4.2, evento: 'hablo-senora', dato: '28 asistencias y 16 veces figura', reto: { tipo: 'pase', meta: 4 }, pide: 'La señora me preguntó cómo se da una asistencia. Mostrale vos: cuatro pases al hueco sin que te los corten.' },
   { id: 'rama', nombre: 'Rama', club: 'Riestra', eq: 27742, x: 8.6, z: -16.4, evento: 'fig-menardi__14', dato: '55 asistencias y 27 veces figura', reto: { tipo: 'trivia', preguntas: TS }, pide: 'Si sabés tanto de colectivos, a ver de Top Secret. Tres de tres.' },
   { id: 'copernico', nombre: 'Copérnico', club: 'Comunicaciones', eq: 26218, x: 3.6, z: 3, evento: 'sec-heladerita', dato: '22 asistencias', reto: { tipo: 'guardavidas', meta: 10 }, pide: 'El del alfajor fuiste vos, ¿no? Pagámelo rescatando a 10 bañistas.' },
   { id: 'guille', nombre: 'Guille', club: 'Comunicaciones', eq: 26218, x: -4.8, z: 3.6, evento: 'hablo-juan', dato: 'amigo de Juan_Martinez4 desde hace años', reto: { tipo: 'trivia', preguntas: JUAN }, pide: '¿Vos sos el que ayuda a Juan? A ver si lo conocés: tres preguntas sobre él.' },
 ];
 
-const esc = eq => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/esc-${eq}.webp`;
+const esc = eq => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/esc-${eq}.webp`;
 const mezclar = l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
 const hayAlgoAbierto = () => !document.querySelector('#dialogo')?.hidden || document.querySelector('.jueguito, .album, .carta-capa');
 const libre = async () => { while (hayAlgoAbierto()) await new Promise(r => setTimeout(r, 300)); };
@@ -63,7 +64,7 @@ export function cartaSecreta(gt) {
   return new Promise(res => {
     const capa = document.createElement('div'); capa.className = 'carta-capa';
     capa.innerHTML = `<small>Carta secreta</small>
-      <div class="carta-secreta"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/ex-${gt}-1.webp" alt=""><div class="cs-top">Leyenda</div>
+      <div class="carta-secreta"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/ex-${gt}-1.webp" alt=""><div class="cs-top">Leyenda</div>
       <div class="cs-pie"><div class="cs-nombre">${gt}</div><div class="cs-stats"><span><b>${L.pj}</b>partidos</span><span><b>${L.g}</b>goles</span><span><b>${L.a}</b>asist.</span><span><b>${L.prom}</b>promedio</span></div><div class="cs-logro">${L.logro}</div></div></div>
       <p>Promedio y números con reporte desde 2026.</p>`;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'principal'; b.textContent = 'Guardar en el álbum';
@@ -80,6 +81,7 @@ async function jugar(reto, { penales, nombre, cara }) {
       case 'penales': return await penales({ meta: reto.meta, dia: reto.dia });
       case 'jueguito': return (await jueguito({ titulo: 'Desafío de ' + nombre, meta: reto.meta, gravedad: reto.gravedad || 1 })) >= reto.meta;
       case 'truco': return (await truco({ rival: nombre, cara, meta: reto.meta })).gane;
+      case 'pase': return (await pase({ meta: reto.meta, pasador: '', rival: nombre })) >= reto.meta;
       case 'simon': return (await simon({ meta: reto.meta, rival: nombre })) >= reto.meta;
       case 'guardavidas': return (await guardavidas({ meta: reto.meta })).gane;
       case 'futvoley': return !!(await futvoley())?.gane;
@@ -99,7 +101,7 @@ export function armarRivales({ m, penales }) {
   m.rivales ||= []; m.rivalesVistos ||= []; m.cartas ||= [];
   const R = {};
   for (const r of RIVALES) R[r.id] = poner({
-    x: r.x, z: r.z, alto: r.id === 'isla' ? 1.9 : 1.8, frames: [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/vpn-${r.id}-${n}.webp`), nombre: `${r.nombre} · ${r.club}`, radar: '#7fe0c0', solido: .6, alcance: 4,
+    x: r.x, z: r.z, alto: r.id === 'isla' ? 1.9 : 1.8, frames: [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/vpn-${r.id}-${n}.webp`), nombre: `${r.nombre} · ${r.club}`, radar: '#7fe0c0', solido: .6, alcance: 4,
     dibujo: (c, p, t, w, h, y0) => { c.fillStyle = '#2a4a5a'; c.beginPath(); c.ellipse(p.x, y0 + h * .1, h * .07, h * .09, 0, 0, 7); c.fill(); c.beginPath(); c.roundRect(p.x - h * .11, y0 + h * .2, h * .22, h * .8, h * .05); c.fill(); },
     oculto: !m.rivalesVistos.includes(r.id), clic: () => charlaRival(r),
   });
@@ -116,7 +118,7 @@ export function armarRivales({ m, penales }) {
 
   async function charlaRival(r) {
     const o = R[r.id]; o.fijo = 2; cam.pausa = true; await mirarA(o, 450);
-    const cara = esc(r.eq), busto = [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/vpn-${r.id}-3.webp`], quien = `${r.nombre} · ${r.club}`;
+    const cara = esc(r.eq), busto = [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/vpn-${r.id}-3.webp`], quien = `${r.nombre} · ${r.club}`;
     // Con busto, dialogo esconde la cara chica: acá la usamos para el escudo del club.
     const decir = (t, b) => { const p = dialogo(quien, t, b, cara, busto); document.querySelector('#dialogo-cara').src = cara; return p; };
     try {
@@ -128,11 +130,11 @@ export function armarRivales({ m, penales }) {
       }
       const q = await decir(r.pide, [['Acepto', 'si'], ['Después', 'no']]);
       if (q !== 'si') return;
-      const gane = await jugar(r.reto, { penales, nombre: r.nombre, cara: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/vpn-${r.id}-1.webp` });
+      const gane = await jugar(r.reto, { penales, nombre: r.nombre, cara: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/vpn-${r.id}-1.webp` });
       if (!gane) return await decir('Casi. La revancha cuando quieras: acá estoy.', [['Dale']]);
       m.rivales.push(r.id); guardar(); hudMochila(); sonar(880, .2, 1320);
       await decir(r.id === 'guille' ? 'Lo conocés bien. Tomá mi figurita, y decile a Juan que me debe un asado.' : `Bien jugado. Tomá mi figurita de ${r.club}.`, [['Gracias']]);
-      cartel(`Figurita rival: ${r.nombre}`, 1700, '#7fe0c0');
+      await mostrarFigurita(r.nombre, { tipo: 'rival', img: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/vpn-${r.id}-1.webp`, pie: `<span>${r.nombre}</span>`, sub: r.club });
     } finally { o.fijo = null; cam.pausa = false; }
   }
 
@@ -150,7 +152,7 @@ export function armarRivales({ m, penales }) {
     if (m.cartas.includes(gt)) { const r = await dialogo(gt + ' · leyenda del club', 'Esa carta la tenés que cuidar, eh.', [['Ver la carta', 'ver'], ['Chau']], cara, busto); if (r === 'ver') await cartaSecreta(gt); return; }
     const q = await dialogo(gt + ' · leyenda del club', estado.jugador?.gt === 'Ivan_Cabj_La12' ? L.desafio.replace('Iván ya te conoce los penales. Si le metés', 'Hoy el arquero es Tião, el de la playa. Si le metés') : L.desafio, [['Acepto', 'si'], ['Después', 'no']], cara, busto);
     if (q !== 'si') return;
-    const gane = await jugar(L.reto, { penales, nombre: gt, cara: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/ex-${gt}-1.webp` });
+    const gane = await jugar(L.reto, { penales, nombre: gt, cara: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/ex-${gt}-1.webp` });
     if (!gane) return dialogo(gt + ' · leyenda del club', 'No alcanzó. Acá voy a estar, de vacaciones. Probá de nuevo.', [['Dale']], cara, busto);
     m.cartas.push(gt); guardar(); hudMochila();
     await cartaSecreta(gt);

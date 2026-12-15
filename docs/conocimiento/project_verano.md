@@ -158,3 +158,14 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
   - La cabina vacía (`cabina.webp`) sigue de fondo en la intro y el vuelo.
 - **Bustos que hablan (2026-12-15)**: `busto-<gt>` es una hoja de 3 cuadros donde solo cambia la boca, con la remera de entrenamiento. En `datos.js` va como `busto` de cada jugador. `dialogo()` alterna el cuadro 1 (cerrada) con el 2 o el 3 (abierta o entreabierta) mientras escribe. Lo usan la playa, el predio, la cabina y el vuelo.
 - **Tiros libres con número en el short**: Guiidow, menardi__14 y fedeavv9 se regeneraron (`-v2`) con una cláusula explícita; las hojas anteriores quedaron en `gen/`. El entrenamiento de menardi también se regeneró (`-v2`, misma cara en los 3 cuadros), así que ya usa los 3 cuadros normales.
+- **Daniel Osvaldo9 y looks T5 (2026-12-15)**: el plantel del juego pasa a 11. Lote H de `generar.mjs`: todas las hojas de Daniel, más rivarola e Iván rehechos con el look T5 (las anteriores quedaron como `-look-t4`). La ficha de Daniel se recortó del Frente4.
+  - Cabina: `gen/cabina-plantel-v3.png` es la v2 más tres zonas pegadas de `cabina-plantel-t5` con elipses: Iván, rivarola y Daniel saludando detrás de BlackPanther. Se agregó la zona de Daniel en `EN_CABINA` y se achicó la de Guiidow.
+  - Los contadores salen de `JUGADORES.length`, ya no dicen 10 fijo.
+  - Si una hoja sale con un error puntual (tres manos, número en la pierna equivocada), conviene un pedido de **edición** sobre esa hoja (`penal-Ivan-numero`) antes que regenerarla: regenerar repitió el error.
+- **Pase al hueco (`pase.js`)**: juego de Daniel en el predio (5 pases, tarjeta brillante) y de Bruni (rival, 4). Desde ahora el Simon solo lo usan Cansitro y Agus (Juan: "se repetía muchas veces").
+- **Truco en la mesa (`truco.js`)**: Juan pidió mejorar la estética, no la dificultad. Es una escena en capas: `mesa-truco.webp` (vista en primera persona con la silla vacía) → `truco-pibu-1..3` (Pibu sentado: canchero, pensando, festejando) → la misma imagen recortada desde `BORDE` (60%) como frente de la mesa. Las cartas caen sobre la mesa en tres bazas.
+  - El mazo español está dibujado en SVG, con pintas y figuras. El tanteador va con fósforos.
+  - Se sumaron envido envido, real, falta y "el envido está primero".
+  - Shanniel usa su imagen de pie, tapada por la mesa (`de-pie`).
+- **Figuritas en grande**: toda figurita nueva (del plantel, de leyenda o rival) aparece en pantalla con `mostrarFigurita()` de `brillos.js`. Las del plantel y las tarjetas brillantes usan el **busto anime** en lugar de la ficha.
+- **Pelotas ilustradas** (`pelota.js`, `img/pelota-1` fútbol y `-2` futvóley, recortadas en círculo): las usan el jueguito, el futvóley, el pase y los tiros (girando).

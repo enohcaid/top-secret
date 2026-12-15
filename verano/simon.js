@@ -1,4 +1,4 @@
-// Memoria musical (desafío de cansitrGd22_ y de algún rival): repetí la secuencia de notas; cada ronda suma una.
+// Memoria musical (desafío de cansitrGd22_ y de Agus): repetí la secuencia de notas; cada ronda suma una.
 import { estado } from './verano.js';
 
 const PADS = [['#ff6a4d', 392], ['#ffcf53', 523], ['#3ccf7a', 659], ['#3d6fd9', 784]];

@@ -59,7 +59,7 @@ export async function tiro({ modo, jugador, fondo, arquero, barrera, meta = 3, d
       // Vuelo de la pelota (curva + se achica).
       const x0 = parseFloat(pelota.style.left), y0 = parseFloat(pelota.style.top);
       const curva = libre ? (x < 50 ? -6 : 6) : 0;
-      await pelota.animate([{ left: x0 + '%', top: y0 + '%', transform: 'translate(-50%,-50%) scale(1)' }, { left: (x0 + x) / 2 + curva + '%', top: Math.min(y0, y) - 8 + '%', transform: 'translate(-50%,-50%) scale(.75)', offset: .5 }, { left: x + '%', top: y + '%', transform: 'translate(-50%,-50%) scale(.5)' }], { duration: 620, easing: 'ease-out', fill: 'forwards' }).finished;
+      await pelota.animate([{ left: x0 + '%', top: y0 + '%', transform: 'translate(-50%,-50%) scale(1) rotate(0deg)' }, { left: (x0 + x) / 2 + curva + '%', top: Math.min(y0, y) - 8 + '%', transform: 'translate(-50%,-50%) scale(.75) rotate(400deg)', offset: .5 }, { left: x + '%', top: y + '%', transform: 'translate(-50%,-50%) scale(.5) rotate(760deg)' }], { duration: 620, easing: 'ease-out', fill: 'forwards' }).finished;
       const adentro = x > A.x0 + 1 && x < A.x1 - 1 && y > A.y0 + 1;
       const palo = !adentro && x > A.x0 - 1.5 && x < A.x1 + 1.5 && y > A.y0 - 1.5;
       const enBarrera = libre && x > B.x0 && x < B.x1 && y > A.y1 + 10 - B.alto - 6;

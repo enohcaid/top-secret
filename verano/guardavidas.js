@@ -11,7 +11,7 @@ export function guardavidas({ meta = 12, vidas = 3, titulo = 'Guardavidas' } = {
     let W, H; const medir = () => { W = cv.width = cv.clientWidth * DPR(); H = cv.height = cv.clientHeight * DPR(); }; medir(); addEventListener('resize', medir);
     const nadadores = []; let ok = 0, mal = 0, prox = 600, t0 = performance.now(), ult = t0, vivo = true;
     const horizonte = () => H * .34, orilla = () => H * .84;
-    const torre = new Image(); torre.src = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/u-torre.webp';
+    const torre = new Image(); torre.src = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/u-torre.webp';
     function nuevo() {
       const y = horizonte() + 50 * DPR() + Math.random() * (orilla() - horizonte() - 110 * DPR());
       const esc = .7 + .9 * (y - horizonte()) / (orilla() - horizonte()); // más cerca, más grande

@@ -1,5 +1,6 @@
 // Jueguito / futvóley: la pelota cae; tocala para levantarla. Cuenta toques hasta que se cae.
 import { sonar, cartel } from './verano.js';
+import { dibujarPelota } from './pelota.js';
 
 export function jueguito({ titulo = 'Jueguito', meta = 10, gravedad = 1 } = {}) {
   return new Promise(res => {
@@ -31,11 +32,7 @@ export function jueguito({ titulo = 'Jueguito', meta = 10, gravedad = 1 } = {}) 
       // Sombra en la arena.
       const k = Math.max(.2, 1 - (H * .92 - b.y) / H); c.fillStyle = `rgba(80,40,30,${.3 * k})`; c.beginPath(); c.ellipse(b.x, H * .92, r * 1.2 * k, r * .3 * k, 0, 0, 7); c.fill();
       // Pelota.
-      c.save(); c.translate(b.x, b.y); c.rotate(b.giro);
-      const gr = c.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#c9c9c9');
-      c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.strokeStyle = '#1d1d2a'; c.lineWidth = 2; c.stroke();
-      c.fillStyle = '#1d1d2a'; for (let i = 0; i < 5; i++) { const a = i * 1.2566; c.beginPath(); c.arc(Math.cos(a) * r * .72, Math.sin(a) * r * .72, r * .13, 0, 7); c.fill(); } c.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.5708; c.lineTo(Math.cos(a) * r * .22, Math.sin(a) * r * .22); } c.fill();
-      c.restore();
+      dibujarPelota(c, b.x, b.y, r * 1.12, b.giro);
       if (!empezo) { c.fillStyle = '#ffcf53'; c.font = '800 18px system-ui'; c.textAlign = 'center'; c.fillText('Tocá la pelota', b.x, b.y - r - 14); }
       if (b.y > H * .92 && vivo) { vivo = false; sonar(140, .3, 60); cartel(toques >= meta ? `${toques} toques` : 'Se cayó', 1000, toques >= meta ? 'var(--oro)' : ''); setTimeout(() => { caja.remove(); removeEventListener('resize', medir); res(toques); }, 1000); return; }
       requestAnimationFrame(cuadro);
