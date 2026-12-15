@@ -52,7 +52,7 @@ export async function generarConGeminiWeb(page, adjuntos, texto, { log = console
 // Fondo magenta → transparente, con el borde sin tinte y recortado al contenido.
 // Solo es fondo el magenta CONECTADO al borde de la imagen (flood fill) o el magenta casi puro: así no se borran ni
 // se apagan los colores rosas propios del jugador (p. ej. los guantes de gualichoo).
-export async function quitarMagenta(entrada) {
+export async function quitarMagenta(entrada, { recortar = true } = {}) {
   const { data, info } = await sharp(entrada).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height, N = W * H;
   const mag = new Int16Array(N);
@@ -83,7 +83,8 @@ export async function quitarMagenta(entrada) {
     else if (d === 1 && m > 0) a = 150;
     out[j] = rr; out[j + 1] = g; out[j + 2] = bb; out[j + 3] = a;
   }
-  return sharp(out, { raw: { width: W, height: H, channels: 4 } }).trim({ threshold: 1 }).png().toBuffer();
+  const img = sharp(out, { raw: { width: W, height: H, channels: 4 } });
+  return (recortar ? img.trim({ threshold: 1 }) : img).png().toBuffer();
 }
 
 // Encuadre igual al de los renders de ChatGPT: lienzo 1024x1536 transparente, figura de ~1460 px de alto centrada.
