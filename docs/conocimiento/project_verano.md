@@ -195,3 +195,9 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 
 - `mundo.js`: `escuchar()` se arma desde `iniciar()` (antes solo desde la playa: entrando directo al predio no respondía nada). Arrastre a los costados = girar (en táctil 2,6× más por píxel); arrastre vertical = joystick (arriba avanza, abajo retrocede, zona muerta 14 px) mientras el dedo siga apoyado; toque sin mover = caminar hasta ahí / interactuar. Un solo dedo (se ignoran los demás) y `pointercancel` suelta el arrastre.
 - Prueba: Playwright `devices['Pixel 7']` + CDP `Input.dispatchTouchEvent`, leyendo `cam` con `await import('./mundo.js')` en la página.
+
+## Skin animé — gotchas de caché y encuadre (2026-12-15)
+- Si cambia el arte animé se sube `ANIME_V` (en anime.js) **y además** la versión de `anime.js` (`node scripts/subir-version.mjs anime.js`): si no, el navegador sigue con el anime.js viejo, que pide las URLs viejas.
+- Fichas de la cancha (`.tok-photo`, convocatoria): con `width:auto` la imagen toma su ancho propio y queda pegada a la izquierda; el arte animé es angosto y con el zoom al pecho (`--chest-scale` 2.9) se veía corrido. anime.js fuerza `width:calc(100% - var(--tok-name-w))`. La imagen exportada (`drawPhoto(..., contener)`) dibuja el animé con contain + abajo, igual que la pantalla.
+- `scripts/anime-centrar.mjs` centra la cabeza en `AnimeCuerpo.webp`; con brazo levantado (Juan_Martinez4, menardi__14) el cálculo se corre ~10%.
+- Video animé: los clips de Canva nuevos traen 124 cuadros; `prep.mjs` los estira a 150. Gemini (gratis, las dos cuentas) no hace video: pide plan de Google AI.
