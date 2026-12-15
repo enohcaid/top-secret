@@ -255,7 +255,9 @@ const g = cargar();
 // ?playa = entrar directo a la playa con Juan_Martinez4 (para probar).
 // ?jugador=<gt> elige con quién (por defecto, el primero).
 const Q = new URLSearchParams(location.search), conQuien = () => JUGADORES.find(j => j.gt === Q.get('jugador')) || JUGADORES[0];
-if (Q.has('predio')) { estado.jugador = conQuien(); estado.mision = null; noche(); }
+// ?desbloquear = atajo para probar la skin animé sin jugar el viaje: la activa y vuelve al sitio.
+if (Q.has('desbloquear')) { localStorage.setItem('ts_anime', '1'); localStorage.setItem('ts_theme', 'anime'); location.replace('../'); }
+else if (Q.has('predio')) { estado.jugador = conQuien(); estado.mision = null; noche(); }
 else if (Q.has('playa')) { estado.jugador = conQuien(); estado.mision = null; dia(); }
 else if (g?.gt && g.mision && JUGADORES.find(j => j.gt === g.gt)?.listo) {
   estado.jugador = JUGADORES.find(j => j.gt === g.gt); estado.dia = g.dia || 1; estado.mision = g.mision;

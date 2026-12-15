@@ -181,7 +181,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 .t-carta .naipe{width:clamp(60px,min(17cqh,22cqw),128px);border-radius:8px;box-shadow:0 8px 18px #0008}
 .t-carta:hover,.t-carta:focus-visible{transform:rotate(calc(var(--k) * 7deg)) translateY(-16px);outline:none}
 .mi-turno .t-carta .naipe{box-shadow:0 0 0 2px #ffcf53aa,0 8px 18px #0008}
-.t-tanteador{position:absolute;left:10px;top:10px;z-index:4;background:var(--card);border-radius:12px;padding:8px 12px;display:grid;gap:4px;min-width:150px}
+.t-tanteador{position:absolute;left:10px;top:58px;z-index:4;background:var(--card);border-radius:12px;padding:8px 12px;display:grid;gap:4px;min-width:150px}
 .t-fila-pts{display:flex;align-items:center;gap:8px}.t-fila-pts b{min-width:3.6em;font-size:14px}.t-fila-pts i{font-style:normal;font-weight:900;color:var(--oro);margin-left:auto}
 .t-pal{display:flex;gap:3px;min-height:18px}.fosforo{width:18px;height:18px;stroke:#f3d9a4;stroke-width:2.2;stroke-linecap:round}
 .t-tanteador small{opacity:.7;font-size:12px}
@@ -211,3 +211,12 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 .tarjeta-figu.rival{border-color:#7fe0c0;box-shadow:0 0 40px #7fe0c055}.tarjeta-figu.rival img{object-fit:contain;object-position:50% 100%}
 .figu-capa>small{color:#fff}.figu-capa.leyenda>small{color:#c58bff}.figu-capa.rival>small{color:#7fe0c0}
 @media (max-height:500px){.tarjeta-figu{width:min(200px,38vh)}}
+
+/* Salida permanente al sitio (arriba a la izquierda, sobre todas las pantallas; la partida queda guardada) */
+#volver-sitio{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:20;display:flex;align-items:center;gap:6px;padding:7px 13px 7px 9px;border-radius:999px;background:#07101fd9;border:1px solid #e4c77980;color:var(--oro);font:800 12px/1 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;box-shadow:0 6px 18px #0007;transition:background-color .2s,transform .2s}
+#volver-sitio:hover{background:#0d1a30;transform:translateX(-2px)}
+#volver-sitio:focus-visible{outline:2px solid var(--oro);outline-offset:3px}
+#volver-sitio svg{width:15px;height:15px}
+@media (max-width:700px),(max-height:500px){#volver-sitio{padding:9px;min-width:40px;min-height:40px;justify-content:center}#volver-sitio span{display:none}}
+@media (max-height:500px){#hud{max-width:calc(100vw - 130px)}}
+@media (max-width:520px){#hud{left:58px;transform:none;width:calc(100vw - 66px)}.t-tanteador{top:58px}}
