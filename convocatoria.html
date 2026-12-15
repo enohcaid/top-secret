@@ -2097,15 +2097,16 @@ async function buildShareCanvas(FW, FH, _FOOTER, S, withPhotos) {
     ctx.textBaseline = 'alphabetic';
   }
   /* foto: object-fit:cover + object-position 50% 0 + scale(chest) desde 50% 4%, como el CSS */
-  function drawPhoto(img, tx, ty, alpha) {
+  /* arte animé (contener=true): object-fit:contain + object-position 50% 100%, como .ts-anime-img de anime.js */
+  function drawPhoto(img, tx, ty, alpha, contener) {
     const bx = tx + nameW, bw = tokW - nameW, bh = tokH;
-    const cs = Math.max(bw / img.naturalWidth, bh / img.naturalHeight);
+    const cs = (contener ? Math.min : Math.max)(bw / img.naturalWidth, bh / img.naturalHeight);
     const dw = img.naturalWidth * cs, dh = img.naturalHeight * cs;
-    const offX = (bw - dw) / 2, ox = bw * 0.5, oy = bh * 0.04;
+    const offX = (bw - dw) / 2, offY = contener ? bh - dh : 0, ox = bw * 0.5, oy = bh * 0.04;
     ctx.save();
     ctx.beginPath(); ctx.rect(bx, ty, bw, bh); ctx.clip();
     ctx.globalAlpha = alpha || 1;
-    ctx.drawImage(img, bx + ox + (offX - ox) * chest, ty + oy + (0 - oy) * chest, dw * chest, dh * chest);
+    ctx.drawImage(img, bx + ox + (offX - ox) * chest, ty + oy + (offY - oy) * chest, dw * chest, dh * chest);
     ctx.restore();
   }
   function tokenBase(tx, ty) {
@@ -2146,16 +2147,16 @@ async function buildShareCanvas(FW, FH, _FOOTER, S, withPhotos) {
       drawVerticalName(tx, ty, getGuestSlotName(s.key));
       ctx.restore();
     };
-    let img = null;
+    let img = null, esAnime = false;
     if (withPhotos) {
       // Modo animé (anime.js): primero el arte animé del jugador, igual que las fichas en pantalla
       const ani = window.tsAnime && tsAnime.activo() ? tsAnime.url(frente4Web(player)) : null;
-      for (const src of [...(ani ? [ani] : []), ...(player.campo && s.key !== 'GK' ? frente4Campo(player) : []), frente4Web(player), frente4Path(player), frente3Path(player), brazos4Path(player)]) { img = await loadImg(src); if (img) break; }
+      for (const src of [...(ani ? [ani] : []), ...(player.campo && s.key !== 'GK' ? frente4Campo(player) : []), frente4Web(player), frente4Path(player), frente3Path(player), brazos4Path(player)]) { img = await loadImg(src); if (img) { esAnime = src === ani; break; } }
     }
     return () => {
       tokenBase(tx, ty);
       ctx.save(); roundRect(ctx, tx, ty, tokW, tokH, 12 * S); ctx.clip();
-      if (img) drawPhoto(img, tx, ty);
+      if (img) drawPhoto(img, tx, ty, 1, esAnime);
       else if (sil) drawPhoto(sil, tx, ty, 0.55);
       drawVerticalName(tx, ty, player.name);
       drawNumAndCap(tx, ty, player);
