@@ -11,7 +11,11 @@
   const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';
   const VER = 'v2';                                      // mismo VER que web-assets.mjs
   const SPRITE = { base: `${MEDIA}/video-equipo/${VER}/`, n: 22, cols: 6, fw: 480, fh: 854 };
-  const ESCENA_JS = 'scripts/video-plantel/escena.js?v=4';
+  const ESCENA_JS = 'scripts/video-plantel/escena.js?v=5';
+  // Skin animé (anime.js activo): hojas animé de cada jugador en video-equipo/<ANIME_VER>/ (scripts/video-plantel/web-assets.mjs
+  // con POSE=AnimeGesto) y la escena con tema 'anime'. Quien no tenga hoja animé usa la normal.
+  const ANIME_VER = 'anime-v1';
+  const esAnime = () => !!(window.tsAnime && tsAnime.activo());
   const MUXER = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm';
   const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -39,6 +43,7 @@
   }
 
   function armarConfig() {
+    const ani = esAnime();
     const formation = lineup.formation;
     const def = FORMATIONS[formation] || [];
     const porNombre = Object.fromEntries(PLAYERS.map(p => [p.name, p]));
@@ -47,7 +52,8 @@
       return { key: name, num: p.num != null ? String(p.num) : '', slot: s.key, x: s.x, y: s.y,
         puesto: (SLOT_LABEL_ES[formation] || {})[s.key] || s.l, capitan: captain === name,
         // Arquero que juega de campo (campo:true en PLAYERS): fuera del arco usa su variante con kit de jugador
-        img: s.key !== 'GK' && p.campo ? name + '-campo' : undefined };
+        // (en animé el arquero tiene un solo arte: el de su buzo)
+        img: s.key !== 'GK' && p.campo && !(ani && tsAnime.tiene(name)) ? name + '-campo' : undefined };
     });
     let partidos = [];
     try {
@@ -56,7 +62,9 @@
     } catch (_) {}
     const dt = new Date(TODAY + 'T12:00:00');
     return {
-      items, partidos, modo: 'equipo', grilla: false, sprite: SPRITE, layout: { tipo: 'formacion' },
+      items, partidos, modo: 'equipo', grilla: false, layout: { tipo: 'formacion' },
+      sprite: ani ? { ...SPRITE, baseDe: key => tsAnime.tiene(key) ? `${MEDIA}/video-equipo/${ANIME_VER}/` : SPRITE.base } : SPRITE,
+      ...(ani ? { tema: 'anime', crest: `${MEDIA}/logos/anime/escudo.webp?v=${tsAnime.ANIME_V}` } : {}),
       header: { eyebrow: `Equipo de hoy · ${formation}`, title: `${DIAS[dt.getDay()]} ${dt.getDate()} ${MESES[dt.getMonth()]}` },
     };
   }

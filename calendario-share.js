@@ -8,11 +8,16 @@
   const ART = MEDIA + '/logos/duos/duo-defensa-k1.webp?v=2026-09-29b';
   const CREST = MEDIA + '/logos/rebrand/clean-dorado.webp';
   const W = 1080, H = 1350, PAD = 72;
-  const C = {
-    bg: '#0a0a0a', gold: '#c9a84c', goldSoft: 'rgba(201,168,76,.35)', white: '#f4f1ea',
-    mid: 'rgba(244,241,234,.62)', line: 'rgba(244,241,234,.12)',
-    league: { VPN: '#f5c518', VPUG: '#3ecf8e', '11x11': '#4a9eff', Amistoso: '#b8b2a6' },
+  const BASE = {
+    bg: '#0a0a0a', bgRGB: '10,10,10', gold: '#c9a84c', goldRGB: '201,168,76', goldSoft: 'rgba(201,168,76,.35)', white: '#f4f1ea',
+    mid: 'rgba(244,241,234,.62)', line: 'rgba(244,241,234,.12)', titulo: null,
   };
+  // Skin animé (anime.js activo): atardecer violeta, plantel animé en el túnel, escudo animé, títulos Bangers
+  const ANIME = {
+    bg: '#140B26', bgRGB: '20,11,38', gold: '#FFB23F', goldRGB: '255,178,63', goldSoft: 'rgba(255,178,63,.4)', white: '#FFF4E6',
+    mid: 'rgba(255,244,230,.65)', line: 'rgba(255,244,230,.14)', titulo: 'Bangers',
+  };
+  const C = { ...BASE, league: { VPN: '#f5c518', VPUG: '#3ecf8e', '11x11': '#4a9eff', Amistoso: '#b8b2a6' } };
   const COND = "'Barlow Condensed', sans-serif";
   const MONO = "ui-monospace, 'SFMono-Regular', Consolas, monospace";
 
@@ -48,12 +53,17 @@
   }
 
   async function build({ eyebrow, title, matches }) {
+    const ANI = !!(window.tsAnime && tsAnime.activo());
+    Object.assign(C, ANI ? ANIME : BASE);
+    const art0 = ANI ? `${MEDIA}/logos/anime/manada-t5-v3.webp?v=${tsAnime.ANIME_V}` : ART;
+    const crest0 = ANI ? `${MEDIA}/logos/anime/escudo.webp?v=${tsAnime.ANIME_V}` : CREST;
     await Promise.all([
+      ...(ANI ? [document.fonts.load('120px Bangers')] : []),
       document.fonts.load(`900 120px ${COND}`), document.fonts.load(`800 48px ${COND}`),
       document.fonts.load(`700 28px ${COND}`), document.fonts.load(`600 26px 'Barlow'`),
     ]).catch(() => {});
     const list = [...matches].sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
-    const [art, crest, ...badges] = await Promise.all([loadImg(ART), loadImg(CREST), ...list.map(m => loadImg(badgeSrc(m.badge)))]);
+    const [art, crest, ...badges] = await Promise.all([loadImg(art0), loadImg(crest0), ...list.map(m => loadImg(badgeSrc(m.badge)))]);
 
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
@@ -69,12 +79,12 @@
       ctx.globalAlpha = 1;
     }
     let g = ctx.createLinearGradient(0, 0, 0, artH);
-    g.addColorStop(0, 'rgba(10,10,10,.8)'); g.addColorStop(.2, 'rgba(10,10,10,.15)');
-    g.addColorStop(.55, 'rgba(10,10,10,.35)'); g.addColorStop(1, C.bg);
+    g.addColorStop(0, `rgba(${C.bgRGB},.8)`); g.addColorStop(.2, `rgba(${C.bgRGB},.15)`);
+    g.addColorStop(.55, `rgba(${C.bgRGB},.35)`); g.addColorStop(1, C.bg);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, artH);
     ctx.fillStyle = C.bg; ctx.fillRect(0, artH - 1, W, H - artH + 1);
     g = ctx.createRadialGradient(W / 2, artH * .55, 40, W / 2, artH * .55, W * .8);
-    g.addColorStop(0, 'rgba(201,168,76,.10)'); g.addColorStop(1, 'rgba(201,168,76,0)');
+    g.addColorStop(0, `rgba(${C.goldRGB},.10)`); g.addColorStop(1, `rgba(${C.goldRGB},0)`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     corners(ctx);
 
@@ -102,12 +112,20 @@
     // Velo detrás del título: con muchas filas el bloque sube y pisa la foto
     const veilTop = titleY - tSize - 140;
     g = ctx.createLinearGradient(0, veilTop, 0, rowsTop);
-    g.addColorStop(0, 'rgba(10,10,10,0)'); g.addColorStop(.6, 'rgba(10,10,10,.6)'); g.addColorStop(1, 'rgba(10,10,10,.9)');
+    g.addColorStop(0, `rgba(${C.bgRGB},0)`); g.addColorStop(.6, `rgba(${C.bgRGB},.6)`); g.addColorStop(1, `rgba(${C.bgRGB},.9)`);
     ctx.fillStyle = g; ctx.fillRect(0, veilTop, W, rowsTop - veilTop);
     ctx.fillStyle = C.bg; ctx.fillRect(0, rowsTop, W, H - rowsTop); corners(ctx);
-    ctx.font = `900 ${tSize}px ${COND}`;
-    ctx.fillStyle = C.white; ctx.font = `900 ${tSize}px ${COND}`;
-    ctx.fillText(title.toUpperCase(), PAD, titleY);
+    if (C.titulo) {   // trazo de tinta + sombra dura, como los títulos del modo animé
+      const T = title.toUpperCase(), ts = fitText(ctx, T, W - PAD * 2 - 20, Math.round(tSize * 1.05), 400, C.titulo), d = ts * .045;
+      ctx.font = `${ts}px ${C.titulo}`;
+      ctx.fillStyle = '#07030F'; ctx.fillText(T, PAD + d * 2, titleY + d * 2);
+      ctx.fillStyle = '#FF6B4A'; ctx.fillText(T, PAD + d, titleY + d);
+      ctx.lineWidth = Math.max(3, ts * .035); ctx.strokeStyle = '#07030F'; ctx.strokeText(T, PAD, titleY);
+      ctx.fillStyle = C.white; ctx.fillText(T, PAD, titleY);
+    } else {
+      ctx.fillStyle = C.white; ctx.font = `900 ${tSize}px ${COND}`;
+      ctx.fillText(title.toUpperCase(), PAD, titleY);
+    }
     ctx.fillStyle = C.gold; ctx.font = `700 30px ${COND}`; ctx.letterSpacing = '7px';
     ctx.fillText(eyebrow.toUpperCase(), PAD, titleY - tSize * .78 - 18);
     ctx.letterSpacing = '0px';

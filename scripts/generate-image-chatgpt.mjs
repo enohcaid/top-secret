@@ -910,7 +910,10 @@ async function waitForGeneratedImage(page, excludeSrcs = [], excludeSizes = []) 
         'button[data-testid="stop-button"], button[aria-label*="Stop"], button[aria-label*="Detener"]'
       );
       const msgs = [...document.querySelectorAll('[data-message-author-role="assistant"]')];
-      const lastText = msgs[msgs.length - 1]?.textContent?.trim().slice(0, 300) || '';
+      let lastText = msgs[msgs.length - 1]?.textContent?.trim().slice(0, 300) || '';
+      // 2026-12-15: el aviso "Has agotado tu cupo de imágenes … a las HH:MM" sale en una tarjeta sin author-role
+      // y el error quedaba vacío: se lo busca en el texto de la página.
+      if (!lastText) { const m = /(Has agotado tu cupo de im[aá]genes[^]{0,160}?\d{1,2}:\d{2}|You'?ve (?:hit|reached) [^]{0,160}?limit[^]{0,120})/i.exec(document.body.innerText); if (m) lastText = m[1].replace(/\s+/g, ' '); }
       return { imgSrc, streaming, lastText };
     }, [excludeSrcs, excludeSizes]);
 

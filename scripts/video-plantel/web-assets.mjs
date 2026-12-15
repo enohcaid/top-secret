@@ -14,10 +14,12 @@ import sharp from 'sharp';
 import { ROSTER_T5 } from '../../roster.js';
 import { putFile } from '../lib/r2.mjs';
 
-export const VER = 'v2';
+// POSE=AnimeGesto VER=anime-v1 → hojas de la skin animé (video-equipo.js las usa con el modo animé activo)
+const POSE = process.env.POSE || 'Gesto4';
+export const VER = process.env.VER || 'v2';
 export const SPRITE = { n: 22, cols: 6, fw: 480, fh: 854 };   // 22 cuadros = uno cada 2 de los 44 de la entrada
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '../..');
-const FR = path.join(ROOT, 'fuentes/video-plantel/Gesto4/frames');
+const FR = path.join(ROOT, 'fuentes/video-plantel', POSE, 'frames');
 const OUT = path.join(ROOT, 'fuentes/video-plantel/web', VER);
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -33,7 +35,7 @@ for (const gt of lista) {
   if (!fs.existsSync(path.join(FR, gt, '150.jpg'))) { console.log('sin cuadros (correr prep.mjs):', gt); continue; }
   const cells = await Promise.all(indices.map(k => sharp(path.join(FR, gt, String(k).padStart(3, '0') + '.jpg')).resize(SPRITE.fw, SPRITE.fh).toBuffer()));
   const out = path.join(OUT, gt + '.webp');
-  await sharp({ create: { width: SPRITE.cols * SPRITE.fw, height: rows * SPRITE.fh, channels: 3, background: '#0a0a0a' } })
+  await sharp({ create: { width: SPRITE.cols * SPRITE.fw, height: rows * SPRITE.fh, channels: 3, background: POSE.startsWith('Anime') ? '#140B26' : '#0a0a0a' } })
     .composite(cells.map((b, i) => ({ input: b, left: (i % SPRITE.cols) * SPRITE.fw, top: Math.floor(i / SPRITE.cols) * SPRITE.fh })))
     .webp({ quality: 72 }).toFile(out);
   await putFile(out, `video-equipo/${VER}/${gt}.webp`);

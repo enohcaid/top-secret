@@ -8,7 +8,7 @@
   if (window.__tsAnime) return;
   window.__tsAnime = true;
 
-  const ANIME_V = '3';
+  const ANIME_V = '4';
   const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
   // Carpetas de Renders/ con arte anime (los del plantel que viajan a Río).
   const CON_ANIME = new Set(['Juan_Martinez4', 'Ivan_Cabj_La12', 'RS32-DaniStone', 'rivarola90', 'Cabers14', 'Huber236',
@@ -103,13 +103,15 @@
     html.anime-mode .pname{ color:#FFF4E6 !important; }
     html.anime-mode .always-badge{ color:var(--gold) !important; }
 
-    /* Sello de la skin, abajo a la izquierda */
-    .ts-anime-sello{ position:fixed; left:14px; bottom:14px; z-index:150; display:none; align-items:center; gap:8px;
-      padding:6px 12px 6px 6px; border-radius:999px; background:var(--gold); color:#07030F; border:2px solid #07030F; box-shadow:3px 3px 0 #07030F;
+    /* Sello de la skin, abajo a la izquierda: solo la carita (no tapa fichas ni botones); el rótulo aparece al pasar */
+    .ts-anime-sello{ position:fixed; left:14px; bottom:14px; z-index:150; display:none; align-items:center; gap:0;
+      padding:4px; border-radius:999px; background:var(--gold); color:#07030F; border:2px solid #07030F; box-shadow:3px 3px 0 #07030F;
       font:400 .95rem/1 'Bangers',sans-serif; letter-spacing:.08em; text-decoration:none; }
-    .ts-anime-sello img{ width:28px; height:28px; border-radius:50%; object-fit:cover; object-position:50% 10%; border:2px solid #07030F; background:#FF8A5B; }
+    .ts-anime-sello img{ width:34px; height:34px; border-radius:50%; object-fit:cover; object-position:50% 10%; border:2px solid #07030F; background:#FF8A5B; }
+    .ts-anime-sello span{ max-width:0; overflow:hidden; white-space:nowrap; transition:max-width .25s ease, padding .25s ease; }
+    .ts-anime-sello:hover span, .ts-anime-sello:focus-visible span{ max-width:9em; padding:0 8px 0 8px; }
     html.anime-mode .ts-anime-sello{ display:flex; }
-    @media (max-width:600px){ .ts-anime-sello{ left:10px; bottom:10px; font-size:.8rem; } }
+    @media (max-width:600px){ .ts-anime-sello{ left:10px; bottom:10px; } .ts-anime-sello img{ width:30px; height:30px; } }
   `;
   document.head.appendChild(css);
 
@@ -155,6 +157,10 @@
       img.classList.remove('ts-anime-img');
     });
   }
+  // Para la imagen y el video de la convocatoria (se dibujan en canvas, no pasan por el observador):
+  // tsAnime.activo() y tsAnime.url(src) → la versión animé de un render o foto del sitio (o null).
+  window.tsAnime = { activo, url: animeDe, tiene: gt => CON_ANIME.has(gt), MEDIA, ANIME_V };
+
   const recorrer = raiz => { if (raiz.tagName === 'IMG') cambiar(raiz); else if (raiz.querySelectorAll) raiz.querySelectorAll('img').forEach(cambiar); };
 
   new MutationObserver(lista => {
@@ -175,7 +181,8 @@
     sello.className = 'ts-anime-sello';
     sello.href = 'verano/';
     sello.title = 'Skin desbloqueada en Verano en Río';
-    sello.innerHTML = `<img src="${MEDIA}Renders/Juan_Martinez4/Anime.webp?v=${ANIME_V}" alt="">Modo animé`;
+    sello.setAttribute('aria-label', 'Modo animé: volver a Verano en Río');
+    sello.innerHTML = `<img src="${MEDIA}Renders/Juan_Martinez4/Anime.webp?v=${ANIME_V}" alt=""><span>Modo animé</span>`;
     document.body.appendChild(sello);
   }
   if (document.body) iniciar(); else document.addEventListener('DOMContentLoaded', iniciar);

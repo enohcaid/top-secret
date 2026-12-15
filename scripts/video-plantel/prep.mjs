@@ -28,6 +28,13 @@ const W = 1080, H = 1920, FW = 720, FH = 1280, N = 150;
 const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs>
 <radialGradient id="g" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#6b5424"/><stop offset=".45" stop-color="#241c0e"/><stop offset="1" stop-color="#070605"/></radialGradient></defs>
 <rect width="100%" height="100%" fill="url(#g)"/></svg>`);
+// Poses animé (POSE=AnimeGesto, skin animé del sitio): fondo de atardecer violeta en vez del dorado
+const bgAnime = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs>
+<linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1250"/><stop offset=".38" stop-color="#5A2470"/><stop offset=".7" stop-color="#22143A"/><stop offset="1" stop-color="#140B26"/></linearGradient>
+<radialGradient id="s" cx="50%" cy="36%" r="55%"><stop offset="0" stop-color="#FF8A5B" stop-opacity=".55"/><stop offset=".55" stop-color="#B83C7A" stop-opacity=".22"/><stop offset="1" stop-color="#B83C7A" stop-opacity="0"/></radialGradient>
+<pattern id="p" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="2" fill="#FFB23F" fill-opacity=".08"/></pattern></defs>
+<rect width="100%" height="100%" fill="url(#l)"/><rect width="100%" height="100%" fill="url(#s)"/><rect width="100%" height="100%" fill="url(#p)"/></svg>`);
+const fondoBase = POSE.startsWith('Anime') ? bgAnime : bg;
 
 async function base(gt) {
   const out = path.join(D, gt + '.png');
@@ -55,7 +62,7 @@ async function base(gt) {
   const cw = Math.min(bm.width, W);
   const pl = await sharp(big).extract({ left: Math.round((bm.width - cw) / 2), top: 0, width: cw, height: Math.min(H - 230, bm.height) }).png().toBuffer();
   const m = await sharp(pl).metadata();
-  await sharp(bg).composite([{ input: pl, left: Math.round((W - m.width) / 2), top: 230 }]).png().toFile(out);
+  await sharp(fondoBase).composite([{ input: pl, left: Math.round((W - m.width) / 2), top: 230 }]).png().toFile(out);
   return out;
 }
 

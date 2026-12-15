@@ -6,9 +6,13 @@
 // JPEG en base64, salvo con {raw:true}). Todo es determinístico (mismo n → mismo cuadro).
 function crearEscena(cv, cfg) {
   const W = 1080, H = 1920, FW = 720, FH = 1280, NF = 150;
-  const C = { bg: '#0a0a0a', gold: '#c9a84c', goldSoft: 'rgba(201,168,76,.35)', white: '#f4f1ea', mid: 'rgba(244,241,234,.6)' };
+  // cfg.tema === 'anime': skin animé del sitio (anime.js) — atardecer violeta, escudo animé, títulos Bangers con tinta.
+  const ANI = cfg.tema === 'anime';
+  const C = ANI ? { bg: '#140B26', gold: '#FFB23F', goldRGB: '255,178,63', goldSoft: 'rgba(255,178,63,.4)', white: '#FFF4E6', mid: 'rgba(255,244,230,.6)', tinta: '#07030F', sol: '#FF6B4A' }
+                : { bg: '#0a0a0a', gold: '#c9a84c', goldRGB: '201,168,76', goldSoft: 'rgba(201,168,76,.35)', white: '#f4f1ea', mid: 'rgba(244,241,234,.6)' };
   const COND = "'Barlow Condensed', sans-serif";
-  const CREST = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/rebrand/clean-dorado.webp';
+  const CREST = ANI ? (cfg.crest || 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/anime/escudo.webp')
+                    : 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/rebrand/clean-dorado.webp';
   // Tiempos (cuadros a 30 fps)
   const INTRO = 54, SEG = 44, STEP = 38, OUTRO = 96;
   const APARECE = 8, VUELA = 28;          // dentro de cada segmento: aparece 0–8, se queda 8–28, vuela 28–44
@@ -41,7 +45,8 @@ function crearEscena(cv, cfg) {
   // Un cuadro = { im, sx, sy, sw, sh } (recorte de la imagen fuente, en proporción 720×1280).
   // p = avance de la entrada (0 = primer plano, 1 = pose completa).
   const SP = cfg.sprite;
-  const spriteSrc = key => SP.base + encodeURIComponent(key) + '.webp';
+  // SP.baseDe(key) (opcional): carpeta por jugador — p. ej. la hoja animé si la tiene, si no la normal
+  const spriteSrc = key => (SP.baseDe ? SP.baseDe(key) : SP.base) + encodeURIComponent(key) + '.webp';
   async function cuadroJugador(key, p) {
     if (SP) {
       const i = Math.round(clamp(p) * (SP.n - 1));
@@ -129,7 +134,47 @@ function crearEscena(cv, cfg) {
     return s;
   }
 
+  let fondoAnime = null;   // se pinta una vez (degradé + líneas de velocidad + tramado) y se reusa en cada cuadro
+  function pintarFondoAnime() {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const lg = x.createLinearGradient(0, 0, 0, H);
+    lg.addColorStop(0, '#2A1250'); lg.addColorStop(.32, '#5A2470'); lg.addColorStop(.55, '#22143A'); lg.addColorStop(1, '#140B26');
+    x.fillStyle = lg; x.fillRect(0, 0, W, H);
+    const sol = x.createRadialGradient(W / 2, 520, 10, W / 2, 520, 900);
+    sol.addColorStop(0, 'rgba(255,138,91,.38)'); sol.addColorStop(.5, 'rgba(184,60,122,.16)'); sol.addColorStop(1, 'rgba(184,60,122,0)');
+    x.fillStyle = sol; x.fillRect(0, 0, W, H);
+    x.save(); x.translate(W / 2, 700);                     // líneas de velocidad
+    for (let i = 0; i < 72; i++) {
+      const a = i / 72 * Math.PI * 2 + (i % 3) * .01, w = .012 + (i % 4) * .004;
+      x.beginPath(); x.moveTo(Math.cos(a) * 380, Math.sin(a) * 380);
+      x.lineTo(Math.cos(a - w) * 2200, Math.sin(a - w) * 2200); x.lineTo(Math.cos(a + w) * 2200, Math.sin(a + w) * 2200); x.closePath();
+      x.fillStyle = 'rgba(255,178,63,.05)'; x.fill();
+    }
+    x.restore();
+    x.fillStyle = 'rgba(255,178,63,.07)';                  // tramado
+    for (let yy = 9; yy < H; yy += 18) for (let xx = (yy / 18 % 2) * 9 + 9; xx < W; xx += 18) { x.beginPath(); x.arc(xx, yy, 2, 0, Math.PI * 2); x.fill(); }
+    return c;
+  }
+  // Texto con trazo de tinta y sombra dura (títulos del modo animé)
+  function tinta(t, x, y, size) {
+    ctx.font = `${Math.round(size)}px Bangers, ${COND}`;
+    const d = Math.max(2, size * .05);
+    ctx.fillStyle = C.tinta; ctx.fillText(t, x + d * 2, y + d * 2);
+    ctx.fillStyle = C.sol; ctx.fillText(t, x + d, y + d);
+    ctx.lineWidth = Math.max(2, size * .035); ctx.strokeStyle = C.tinta; ctx.strokeText(t, x, y);
+    ctx.fillStyle = C.white; ctx.fillText(t, x, y);
+  }
   function fondo() {
+    if (ANI) {
+      ctx.drawImage(fondoAnime || (fondoAnime = pintarFondoAnime()), 0, 0);
+      ctx.strokeStyle = C.goldSoft; ctx.lineWidth = 3;
+      const L = 40, I = 40;
+      [[I, I, 1, 1], [W - I, I, -1, 1], [I, H - I, 1, -1], [W - I, H - I, -1, -1]].forEach(([x, y, dx, dy]) => {
+        ctx.beginPath(); ctx.moveTo(x, y + dy * L); ctx.lineTo(x, y); ctx.lineTo(x + dx * L, y); ctx.stroke();
+      });
+      return;
+    }
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     let g = ctx.createRadialGradient(W / 2, 260, 20, W / 2, 260, 1100);
     g.addColorStop(0, 'rgba(201,168,76,.16)'); g.addColorStop(1, 'rgba(201,168,76,0)');
@@ -159,9 +204,16 @@ function crearEscena(cv, cfg) {
     const eb = cfg.header.eyebrow.toUpperCase(), ew = ctx.measureText(eb).width;
     ctx.fillText(eb, lerp(W / 2 - ew / 2, 72, sube), ty - ts * .78 - 16);
     ctx.letterSpacing = '0px';
-    ctx.font = `900 ${Math.round(ts)}px ${COND}`; ctx.fillStyle = C.white;
-    const tw = ctx.measureText(titulo).width;
-    ctx.fillText(titulo, lerp(W / 2 - tw / 2, 72, sube), ty);
+    if (ANI) {
+      ctx.font = `${Math.round(ts * 1.05)}px Bangers, ${COND}`; ctx.letterSpacing = '2px';
+      const tw = ctx.measureText(titulo).width;
+      tinta(titulo, lerp(W / 2 - tw / 2, 72, sube), ty, ts * 1.05);
+      ctx.letterSpacing = '0px';
+    } else {
+      ctx.font = `900 ${Math.round(ts)}px ${COND}`; ctx.fillStyle = C.white;
+      const tw = ctx.measureText(titulo).width;
+      ctx.fillText(titulo, lerp(W / 2 - tw / 2, 72, sube), ty);
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -176,7 +228,7 @@ function crearEscena(cv, cfg) {
     if (fr2 && mix > 0 && mix < 1) {   // destello dorado que disimula el cambio de pose
       const f = Math.sin(mix * Math.PI);
       const g = ctx.createRadialGradient(x + w / 2, y + h * .35, 0, x + w / 2, y + h * .35, Math.max(w, h) * .75);
-      g.addColorStop(0, `rgba(255,236,180,${.75 * f})`); g.addColorStop(.5, `rgba(201,168,76,${.35 * f})`); g.addColorStop(1, 'rgba(201,168,76,0)');
+      g.addColorStop(0, `rgba(255,236,180,${.75 * f})`); g.addColorStop(.5, `rgba(${C.goldRGB},${.35 * f})`); g.addColorStop(1, `rgba(${C.goldRGB},0)`);
       ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
     }
     const g = ctx.createLinearGradient(0, y + h * .55, 0, y + h);
@@ -213,11 +265,12 @@ function crearEscena(cv, cfg) {
     }
     ctx.restore();
     rr(x, y, w, h, radio);
-    ctx.strokeStyle = `rgba(201,168,76,${.25 + .35 * label})`; ctx.lineWidth = 2; ctx.stroke();
+    if (ANI) { ctx.strokeStyle = C.tinta; ctx.lineWidth = 5; ctx.stroke(); rr(x, y, w, h, radio); }
+    ctx.strokeStyle = `rgba(${C.goldRGB},${.25 + .35 * label})`; ctx.lineWidth = 2; ctx.stroke();
   }
 
   async function preparar() {
-    await Promise.all([document.fonts.load(`900 100px ${COND}`), document.fonts.load(`800 40px ${COND}`), document.fonts.load(`700 30px ${COND}`)]).catch(() => {});
+    await Promise.all([document.fonts.load(`900 100px ${COND}`), document.fonts.load(`800 40px ${COND}`), document.fonts.load(`700 30px ${COND}`), ...(ANI ? [document.fonts.load('100px Bangers')] : [])]).catch(() => {});
     crest = await img(CREST);
     await Promise.all(items.map(it => cuadroGrilla(it.img || it.key)));
     await Promise.all(partidos.map(async p => { p._img = p.badge ? await img(p.badge.startsWith('http') && !p.badge.includes('/media/') ? 'https://top-secret-proxy.juan-c-m-1985.workers.dev/img-proxy?url=' + encodeURIComponent(p.badge) : p.badge) : null; }));
@@ -280,7 +333,7 @@ function crearEscena(cv, cfg) {
       if (sw > 0 && sw < 1) {
         const gx = lerp(-300, W + 300, ease(sw));
         const g = ctx.createLinearGradient(gx - 220, 0, gx + 220, 0);
-        g.addColorStop(0, 'rgba(201,168,76,0)'); g.addColorStop(.5, 'rgba(201,168,76,.22)'); g.addColorStop(1, 'rgba(201,168,76,0)');
+        g.addColorStop(0, `rgba(${C.goldRGB},0)`); g.addColorStop(.5, `rgba(${C.goldRGB},.22)`); g.addColorStop(1, `rgba(${C.goldRGB},0)`);
         ctx.fillStyle = g; ctx.fillRect(0, HEADER_Y, W, H - HEADER_Y);
       }
     }

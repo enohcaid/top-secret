@@ -2148,7 +2148,9 @@ async function buildShareCanvas(FW, FH, _FOOTER, S, withPhotos) {
     };
     let img = null;
     if (withPhotos) {
-      for (const src of [...(player.campo && s.key !== 'GK' ? frente4Campo(player) : []), frente4Web(player), frente4Path(player), frente3Path(player), brazos4Path(player)]) { img = await loadImg(src); if (img) break; }
+      // Modo animé (anime.js): primero el arte animé del jugador, igual que las fichas en pantalla
+      const ani = window.tsAnime && tsAnime.activo() ? tsAnime.url(frente4Web(player)) : null;
+      for (const src of [...(ani ? [ani] : []), ...(player.campo && s.key !== 'GK' ? frente4Campo(player) : []), frente4Web(player), frente4Path(player), frente3Path(player), brazos4Path(player)]) { img = await loadImg(src); if (img) break; }
     }
     return () => {
       tokenBase(tx, ty);
@@ -2180,13 +2182,22 @@ async function buildMatchPanel(H) {
   const PW = Math.round(H * 0.46), u = H / 1000;          // u = unidad relativa al alto
   const cvs = document.createElement('canvas'); cvs.width = PW; cvs.height = H;
   const ctx = cvs.getContext('2d');
+  // Modo animé: atardecer violeta, escudo animé y títulos Bangers (paleta de anime.js)
+  const ANI = !!(window.tsAnime && tsAnime.activo());
+  const P = ANI ? { bg0: '#5A2470', bg1: '#140B26', txt: '#FFF4E6', dim: 'rgba(255,244,230,.65)', gold: '#FFB23F', fila: '#22143A', titulo: '"Bangers"' }
+                : { bg0: '#231c0f', bg1: '#0B0A07', txt: '#F2EEE0', dim: 'rgba(242,238,224,.6)', gold: '#C9A84C', fila: '#15130e', titulo: null };
   const g = ctx.createRadialGradient(PW / 2, 0, 10, PW / 2, 0, H * 0.75);
-  g.addColorStop(0, '#231c0f'); g.addColorStop(1, '#0B0A07');
+  g.addColorStop(0, P.bg0); g.addColorStop(1, P.bg1);
   ctx.fillStyle = g; ctx.fillRect(0, 0, PW, H);
-  try { await Promise.all([document.fonts.load(`${Math.round(80 * u)}px "Bebas Neue"`), document.fonts.load(`900 ${Math.round(28 * u)}px Barlow`), document.fonts.load(`800 ${Math.round(22 * u)}px Barlow`), document.fonts.load(`500 ${Math.round(17 * u)}px Barlow`)]); } catch (e) {}
+  if (ANI) {   // tramado de puntos, como el fondo del sitio
+    ctx.fillStyle = 'rgba(255,178,63,.08)';
+    const paso = Math.max(8, Math.round(14 * u));
+    for (let yy = paso / 2; yy < H; yy += paso) for (let xx = paso / 2; xx < PW; xx += paso) { ctx.beginPath(); ctx.arc(xx, yy, 1.4 * u + .6, 0, Math.PI * 2); ctx.fill(); }
+  }
+  try { await Promise.all([...(ANI ? [document.fonts.load(`${Math.round(40 * u)}px "Bangers"`)] : []), document.fonts.load(`${Math.round(80 * u)}px "Bebas Neue"`), document.fonts.load(`900 ${Math.round(28 * u)}px Barlow`), document.fonts.load(`800 ${Math.round(22 * u)}px Barlow`), document.fonts.load(`500 ${Math.round(17 * u)}px Barlow`)]); } catch (e) {}
 
   const matches = getTodayMatches().slice().sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
-  const [logo, ...badges] = await Promise.all([loadImg(mediaUrl('logos/rebrand/clean-white.webp')), ...matches.map(m => m.badge ? loadImg(badgeSrc(m.badge)) : null)]);
+  const [logo, ...badges] = await Promise.all([loadImg(ANI ? tsAnime.MEDIA + 'logos/anime/escudo.webp?v=' + tsAnime.ANIME_V : mediaUrl('logos/rebrand/clean-white.webp')), ...matches.map(m => m.badge ? loadImg(badgeSrc(m.badge)) : null)]);
 
   const D = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -2232,26 +2243,32 @@ async function buildMatchPanel(H) {
 
   if (logo) { const lw = logoH * logo.naturalWidth / logo.naturalHeight; ctx.drawImage(logo, center - lw / 2, y, lw, logoH); }
   y += logoH + 50 * u * hs;
-  text('TOP SECRET FC', `900 ${Math.round(30 * u)}px Barlow`, '#F2EEE0', center, y, 'center', 5 * u);
+  if (ANI) {   // título con trazo de tinta y sombra dura, como los h1 del modo animé
+    ctx.font = `${Math.round(40 * u)}px "Bangers"`; ctx.textAlign = 'center'; try { ctx.letterSpacing = 2 * u + 'px'; } catch (e) {}
+    ctx.fillStyle = '#07030F'; ctx.fillText('TOP SECRET FC', center + 5 * u, y + 5 * u);
+    ctx.fillStyle = '#FF6B4A'; ctx.fillText('TOP SECRET FC', center + 2.5 * u, y + 2.5 * u);
+    ctx.lineWidth = 2 * u; ctx.strokeStyle = '#07030F'; ctx.strokeText('TOP SECRET FC', center, y);
+    ctx.fillStyle = P.txt; ctx.fillText('TOP SECRET FC', center, y); try { ctx.letterSpacing = '0px'; } catch (e) {}
+  } else text('TOP SECRET FC', `900 ${Math.round(30 * u)}px Barlow`, P.txt, center, y, 'center', 5 * u);
   y += 30 * u;
-  text(fecha, `500 ${Math.round(17 * u)}px Barlow`, 'rgba(242,238,224,.6)', center, y, 'center', 3 * u);
+  text(fecha, `500 ${Math.round(17 * u)}px Barlow`, P.dim, center, y, 'center', 3 * u);
   y += 40 * u * hs; line(y);
   y += 38 * u * hs;
-  text('ADENTRO', `800 ${Math.round(17 * u)}px Barlow`, '#C9A84C', center, y, 'center', 6 * u);
+  text('ADENTRO', `800 ${Math.round(17 * u)}px Barlow`, P.gold, center, y, 'center', 6 * u);
   y += 80 * u * hs;
-  text(ENTRADA, `${Math.round(88 * u * Math.max(hs, 0.8))}px "Bebas Neue"`, '#F2EEE0', center, y);
+  text(ENTRADA, `${Math.round(88 * u * Math.max(hs, 0.8))}px ${ANI ? '"Bangers"' : '"Bebas Neue"'}`, P.txt, center, y);
   y += 32 * u * hs; line(y);
   y += 40 * u * hs;
 
   if (!n) {
-    text('ENTRENAMIENTO', `900 ${Math.round(40 * u)}px Barlow`, '#F2EEE0', center, y + 70 * u, 'center', 3 * u);
+    text('ENTRENAMIENTO', ANI ? `${Math.round(44 * u)}px "Bangers"` : `900 ${Math.round(40 * u)}px Barlow`, P.txt, center, y + 70 * u, 'center', 3 * u);
     y += 120 * u;
   }
   matches.forEach((m, i) => {
     const c = LEAGUE_COLORS[m.league] || '#9aa3ad';
     ctx.save();
     roundRect(ctx, padX, y, innerW, rowH, 16 * u); ctx.clip();
-    ctx.fillStyle = '#15130e'; ctx.fillRect(padX, y, innerW, rowH);
+    ctx.fillStyle = P.fila; ctx.fillRect(padX, y, innerW, rowH);
     ctx.globalAlpha = 0.16; ctx.fillStyle = c; ctx.fillRect(padX, y, innerW, rowH); ctx.globalAlpha = 1;
     ctx.fillStyle = c; ctx.fillRect(padX, y, 7 * u, rowH);
     ctx.restore();
@@ -2470,9 +2487,9 @@ if (!EDIT_MODE) {
   document.head.appendChild(styleRO);
 }
 </script>
-<script src="video-equipo.js?v=6"></script>
-<script src="calendario-share.js?v=5"></script>
+<script src="video-equipo.js?v=7"></script>
+<script src="calendario-share.js?v=6"></script>
 <script src="convocatoria-convocar.js?v=2"></script>
-<script src="layout.js?v=32"></script>
+<script src="layout.js?v=33"></script>
 </body>
 </html>
