@@ -79,6 +79,14 @@ async function frames(gt, img) {
     if (!clip.startsWith(D)) fs.copyFileSync(clip, path.join(D, gt + '.mp4'));
     execFileSync(ffmpegPath, ['-v', 'error', '-i', clip, '-vf', `scale=${FW}:${FH}:force_original_aspect_ratio=increase,crop=${FW}:${FH}`,
       '-frames:v', String(N), '-q:v', '3', path.join(dir, '%03d.jpg')]);
+    // Clips más cortos (los de Canva de 2026-12 duran ~4 s = 124 cuadros): se reparten para llegar a N sin huecos.
+    const hay = fs.readdirSync(dir).filter(x => /^\d{3}\.jpg$/.test(x)).length;
+    if (hay < N) {
+      const tmp = path.join(dir, '_orig'); fs.mkdirSync(tmp);
+      for (let i = 1; i <= hay; i++) fs.renameSync(path.join(dir, String(i).padStart(3, '0') + '.jpg'), path.join(tmp, String(i).padStart(3, '0') + '.jpg'));
+      for (let i = 1; i <= N; i++) fs.copyFileSync(path.join(tmp, String(1 + Math.round((i - 1) * (hay - 1) / (N - 1))).padStart(3, '0') + '.jpg'), path.join(dir, String(i).padStart(3, '0') + '.jpg'));
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
     return 'canva';
   }
   // Acercamiento simulado: de cuerpo entero a primer plano, como hacen los clips de Canva.

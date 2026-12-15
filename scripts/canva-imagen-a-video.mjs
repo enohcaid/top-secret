@@ -122,9 +122,20 @@ try {
   // 5. Generar.
   const prevVideos = await page.evaluate(() => [...document.querySelectorAll('video')].map(v => v.currentSrc || v.src));
   if (PROMPT) {
-    await page.getByText('Personalizar', { exact: true }).first().click();
-    await page.waitForTimeout(1500);
-    await page.getByPlaceholder('Describí el efecto de movimiento ideal').fill(PROMPT);
+    // Panel viejo: "Personalizar" → campo "Describí el efecto…". Panel 2026-12: el campo "Describí un movimiento (opcional)"
+    // ya está a la vista (placeholder "P. ej.: …").
+    const pers = page.getByText('Personalizar', { exact: true }).first();
+    if (await pers.isVisible().catch(() => false)) { await pers.click(); await page.waitForTimeout(1500); }
+    const viejo = page.getByPlaceholder('Describí el efecto de movimiento ideal');
+    if (await viejo.isVisible().catch(() => false)) await viejo.fill(PROMPT);
+    else {
+      // El campo del panel lateral (x < 430): textarea, input o contenteditable
+      const nuevo = page.locator('textarea:visible, input[type=text]:visible, [contenteditable="true"]:visible').filter({ has: page.locator(':scope') }).first();
+      const enPanel = await page.evaluate(() => [...document.querySelectorAll('textarea, input[type=text], [contenteditable="true"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left < 430 && r.top > 100; }).map(e => `${e.tagName} ph=${e.getAttribute('placeholder') || e.getAttribute('aria-label') || e.getAttribute('data-placeholder') || ''}`));
+      log('campos en el panel:', JSON.stringify(enPanel));
+      if (await nuevo.count()) await nuevo.fill(PROMPT);
+      else { await page.screenshot({ path: 'scripts/debug-canva.png' }); throw new Error('No encontré el campo para describir el movimiento (captura en scripts/debug-canva.png)'); }
+    }
     await page.waitForTimeout(800);
   }
   // Si Canva está en pausa por límite, no aparece el video: esperar 5 min y volver a tocar "Generar".
