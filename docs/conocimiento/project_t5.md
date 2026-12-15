@@ -40,3 +40,8 @@ metadata:
   - Nuevas las de menardi__14 y fedeavv9.
   - `Unica4-sm.webp` (480 px de alto) para páginas livianas como plantel-discord.html.
   - `RENDER_V = '2026-12-10'`, con toda la cadena de `?v=` de roster.js y plantel-datos.js subida.
+
+- **Alta gualichoo (2026-12-15):** extremo derecho, #19, PS, TARGET 68. Juan mandó las capturas de su perfil (y el look nuevo de Huber) a Zitrion: `node scripts/wa-imagenes-recibidas.mjs --horas 3` las lista como "yo | Zitrion". Recortes en `Fotos/T4/gualichoo - carta|cuerpo|cara.png` y `Huber236-anime - …` (look de Huber SOLO para el modo animé).
+  - Dorsales T5 nuevos: Huber236 11, RS32-DaniStone 8, BlackPanther-CG 7 (y pasa a extremo izquierdo). Los renders normales de esos tres siguen con el número viejo (arreglo: `scripts/fix-dorsal.mjs`, usa ChatGPT).
+  - Renders hechos con **Gemini web** porque ChatGPT no tenía cupo: `MOTOR=gemini` en `renders-t4-once.mjs` y `poses-t4-once.mjs` (lib `scripts/lib/gemini-web.mjs`: genera con fondo magenta, `quitarMagenta` lo recorta con flood fill desde el borde para no comerse los rosas del jugador, `encuadrarRender` lo deja en 1024×1536 como los de ChatGPT). Crudos en `fuentes/gemini-crudos/<gt>/`.
+  - Con el render de un compañero como referencia del kit, ChatGPT copió la cara y el dorsal de Guiidow: para gualichoo va solo la lámina del kit.

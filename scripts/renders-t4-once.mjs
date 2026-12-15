@@ -9,6 +9,7 @@
  * Saltea lo que ya existe, asi que se puede relanzar para retomar.
  *
  * Env: PLAYER_ONLY=a,b  POSES_ONLY=Frente4,...  FORCE=1 (regenerar aunque exista)
+ *      MOTOR=gemini: por Gemini web (Nano Banana) cuando ChatGPT no tiene cupo; fondo magenta recortado a transparente.
  */
 import { chromium } from 'playwright';
 import sharp from 'sharp';
@@ -16,6 +17,9 @@ import fs from 'fs';
 import path from 'path';
 import { generateImage, deleteChatById, currentChatId } from './generate-image-chatgpt.mjs';
 import { FOTOS_DIR } from './lib/env.mjs';
+import { generarConGeminiWeb, quitarMagenta, encuadrarRender, FONDO_MAGENTA } from './lib/gemini-web.mjs';
+
+const GEMINI = process.env.MOTOR === 'gemini';
 
 const SRC_DIR = path.join(FOTOS_DIR, 'T4');
 // Caras tapadas: con la lámina original ChatGPT copiaba la cara del modelo del
@@ -46,8 +50,8 @@ const PLAYERS = [
     lookNote: 'Piel morena, pelo corto rubio teñido con rulos apretados arriba y los costados más cortos, barba candado negra corta, contextura atlética. Tiene el ANTEBRAZO IZQUIERDO completo tatuado (tatuaje grande de colores) y usa guantes azules de jugador de campo (NO es arquero: lleva el uniforme de jugador, nunca el de arquero). En la carta y en el cuerpo lleva otros uniformes (rojo y blanco a rayas; blanco de otro club): IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
   // Alta T5 (2026-12-15): extremo derecho, #19, PS5, arquetipo TARGET nivel 68. Carta, cuerpo y cara recortados de la
   // captura de su perfil del juego que mandó Juan por WhatsApp.
-  { key: 'gualichoo',        num: 19, idRefs: [...t4('gualichoo', true), path.join(SRC_DIR, 'gualichoo - cara.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
-    lookNote: 'Piel negra, AFRO ENORME y voluminoso de rulos RUBIO PLATINADO (casi blanco) que le cae sobre la frente, cara madura y seria, sin barba marcada, contextura atlética. Usa guantes de jugador de campo de colores (blancos con manchas rosa, azul y amarillo). NO es arquero: lleva el uniforme de jugador. En la carta lleva otro uniforme (negro de otro club con sponsor USDC) y en el cuerpo ropa de calle (buzo gris con brazalete verde): IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
+  { key: 'gualichoo',        num: 19, idRefs: [...t4('gualichoo', true), path.join(SRC_DIR, 'gualichoo - cara.png')],
+    lookNote: 'Piel negra, AFRO ENORME y voluminoso de rulos RUBIO PLATINADO (casi blanco) que le cae sobre la frente, cara madura y seria, sin barba marcada, contextura atlética. Usa guantes de jugador de campo de colores (blancos con manchas rosa, azul y amarillo). NO es arquero: lleva el uniforme de jugador. En la carta lleva otro uniforme (negro de otro club con sponsor USDC) y en el cuerpo ropa de calle (buzo gris con brazalete verde): IGNORALOS. El uniforme sale SOLO de la lámina del kit. La cara, el pelo afro rubio y el color de piel salen SOLO de sus capturas: es una persona de piel negra con afro rubio enorme, nunca rapado ni con cresta. Dorsal 19 en el short.' },
   // Alta T5 (2026-12-15): mediocentro y extremo, #10, arquetipo MAESTRO nivel 56, Mozambique. Gamertag con espacio
   // (así lo devuelve la API de EA). Carta, cuerpo y cara recortados de la captura del perfil que mandó Juan por WhatsApp.
   { key: 'Daniel Osvaldo9',  num: 10, idRefs: [...t4('Daniel Osvaldo9', true), path.join(SRC_DIR, 'Daniel Osvaldo9 - cara.png'), path.join(SRC_DIR, 'Daniel Osvaldo9 - avatar.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
@@ -198,9 +202,20 @@ async function main() {
           prompt = buildFollowupPrompt(poseName);
         }
 
+        if (GEMINI) prompt = prompt.replace(/Fondo PNG con canal alfa real[^.]*\./, FONDO_MAGENTA).replace(/formato vertical 1024x1536/, 'formato VERTICAL 2:3');
         let done = false;
         for (let attempt = 1; attempt <= 2 && !done; attempt++) {
           try {
+            if (GEMINI) {
+              const buf = await generarConGeminiWeb(page, attachments, prompt);
+              { const dc = path.resolve('fuentes/gemini-crudos', player.key); fs.mkdirSync(dc, { recursive: true }); fs.writeFileSync(path.join(dc, poseName + '-gemini-crudo.png'), buf); }
+              fs.writeFileSync(dest, await encuadrarRender(await quitarMagenta(buf)));
+              if (poseName === 'Frente4') fs.copyFileSync(dest, path.join(T4_FRENTES_DIR, `${player.key}.png`));
+              console.log(`  OK (Gemini) -> ${dest}`);
+              results.push({ id: shotId, file: dest });
+              done = true;
+              continue;
+            }
             const { filename } = await generateImage(
               page, { date: `t4-${shotId}` }, poseName.toLowerCase(), prompt,
               // excludeSizes: que no tome un adjunto como si fuera la imagen generada (pasó con el cuerpo de Daniel Osvaldo9).
@@ -215,7 +230,7 @@ async function main() {
           } catch (e) {
             console.log(`  Error (intento ${attempt}/2): ${e.message.split('\n')[0]}`);
           }
-          await deleteChatById(page, currentChatId(page)).catch(() => {});
+          if (!GEMINI) await deleteChatById(page, currentChatId(page)).catch(() => {});
         }
         if (!done) results.push({ id: shotId, file: null });
       }

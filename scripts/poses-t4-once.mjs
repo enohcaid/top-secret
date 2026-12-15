@@ -7,6 +7,9 @@ import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
 import { generateImage, deleteChatById, currentChatId } from './generate-image-chatgpt.mjs';
+import { generarConGeminiWeb, quitarMagenta, encuadrarRender, FONDO_MAGENTA } from './lib/gemini-web.mjs';
+// MOTOR=gemini: por Gemini web cuando ChatGPT no tiene cupo (fondo magenta recortado a transparente).
+const GEMINI = process.env.MOTOR === 'gemini';
 
 const POSES = {
   'Ivan_Cabj_La12':   'agachado en posición de atajar, piernas flexionadas, guantes abiertos hacia adelante, mirada concentrada al frente',
@@ -32,6 +35,8 @@ const POSES = {
   'menardi__14':      'avanzando de frente con la pelota dominada al pie, torso erguido y un brazo abierto pidiendo espacio, mirada decidida a cámara; piernas anatómicamente correctas',
   'BlackPanther-CG':  'en pique a toda velocidad hacia cámara, tres cuartos de perfil, brazos en movimiento de carrera, cuerpo inclinado hacia adelante, mirada fija al frente; piernas anatómicamente correctas',
   'fedeavv9':         'festejo de goleador: corriendo hacia cámara con un dedo índice levantado al cielo y la otra mano sobre el escudo del pecho',
+  // Alta T5 (2026-12-15): extremo derecho, #19, arquetipo TARGET.
+  'gualichoo':        'encarando en velocidad con la pelota pegada al pie derecho, cuerpo inclinado hacia adelante, el afro rubio ENORME y voluminoso igual al del render (mismo tamaño), la misma cara madura del render, y la mirada clavada al frente; piernas anatómicamente correctas',
   // Alta T5 (2026-12-15): el 10, mediocentro y extremo, arquetipo MAESTRO.
   'Daniel Osvaldo9':  'con la pelota dominada bajo la suela, cuerpo de tres cuartos, cabeza levantada y un brazo extendido señalando hacia adelante, como el 10 que ordena el juego; piernas anatómicamente correctas',
   'davidelapaternal':'pisando la pelota con la suela, cuerpo de tres cuartos, cabeza levantada buscando el pase y una mano abierta marcando hacia dónde tiene que ir la jugada',
@@ -55,11 +60,18 @@ for (const [key, pose] of Object.entries(POSES).filter(([k]) => !only || only.in
   for (let attempt = 1; attempt <= 2 && !ok; attempt++) {
     console.log(`\n==== ${key} (intento ${attempt}) ====`);
     try {
+      if (GEMINI) {
+        const texto = prompt(pose).replace(/Fondo PNG con canal alfa real[^.]*\./, FONDO_MAGENTA).replace('formato vertical 1024x1536', 'formato VERTICAL 2:3');
+        const buf = await generarConGeminiWeb(page, [path.resolve('Renders', key, 'Frente4.png')], texto);
+        { const dc = path.resolve('fuentes/gemini-crudos', key); fs.mkdirSync(dc, { recursive: true }); fs.writeFileSync(path.join(dc, 'Unica4-gemini-crudo.png'), buf); }
+        fs.writeFileSync(dest, await encuadrarRender(await quitarMagenta(buf)));
+        ok = true; continue;
+      }
       const { filename } = await generateImage(page, { date: `unica-${key}` }, 'unica', prompt(pose), { freshChat: true, excludeSrcs: [], attachments: [path.resolve('Renders', key, 'Frente4.png')] });
       fs.renameSync(path.join('Renders/Daily News', filename), dest);
       ok = true;
     } catch (e) { console.log('  Error:', e.message.split('\n')[0]); }
-    await deleteChatById(page, currentChatId(page)).catch(() => {});
+    if (!GEMINI) await deleteChatById(page, currentChatId(page)).catch(() => {});
   }
   results.push(`${ok ? 'OK' : 'FALTA'} ${key}`);
   console.log(results[results.length - 1]);
