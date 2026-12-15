@@ -350,9 +350,9 @@ const PLAYERS_WITH_RENDERS = (fs.existsSync(T4_FRENTES_DIR) ? fs.readdirSync(T4_
 // identidades (pasó el 2026-07-16). Dorsales: los pisa Firestore (plantel/activo.numeros).
 // Actualizar cuando cambie un look (ver Renders/<gt>/Frente4.png).
 const PLAYER_TRAITS = {
-  'Ivan_Cabj_La12':   { dorsal: 12, desc: 'ARQUERO: piel oscura, trenzas largas azul oscuro recogidas hacia atrás, barba corta canosa' },
+  'Ivan_Cabj_La12':   { dorsal: 12, desc: 'ARQUERO: piel oscura, pelo AZUL corto peinado hacia arriba en cresta (sin trenzas), barba corta canosa, sin anteojos (look T5)' },
   'adri_cai':         { dorsal: 32, desc: 'ARQUERO: piel clara, cabeza rapada, barba castaña corta' },
-  'rivarola90':       { dorsal: 2,  desc: 'piel oscura, melena gris plateada hasta los hombros con vincha negra, chivita canosa' },
+  'rivarola90':       { dorsal: 2,  desc: 'piel morena, rastas largas castaño oscuro atadas hacia atrás que caen por la espalda, barba ancha y tupida blanca/canosa, sin vincha (look T5)' },
   'Alexisraies23':    { dorsal: 3,  desc: 'piel morena, dreadlocks negros hasta los hombros, barba negra, anteojos deportivos celestes espejados' },
   'Cabers14':         { dorsal: 5,  desc: 'piel oscura, pelo gris plateado en twists cortos y enrulados que le caen sobre la frente y las orejas, sin barba, cara joven y delgada (avatar nuevo desde 2026-12-09)' },
   'Elianja20':        { dorsal: 24, desc: 'piel trigueña, pelo blanco/plateado muy rizado, anteojos deportivos rojos espejados, barba negra' },
@@ -362,7 +362,11 @@ const PLAYER_TRAITS = {
   'nikileo527':       { dorsal: 10, desc: 'piel clara, pelo castaño corto peinado, sin barba, cara joven' },
   'pepolemmo2710':    { dorsal: 15, desc: 'piel trigueña, vincha roja en la frente, anteojos deportivos naranja/rojos espejados, barba negra' },
   'Juan_Martinez4':   { dorsal: 6,  desc: 'piel clara, pelo rubio con raya al costado, barba castaña prolija, cinta de capitán en el brazo' },
-  'RS32-DaniStone':   { dorsal: 13, desc: 'piel clara, pelo violeta/azul tipo mullet, sin barba' },
+  'Daniel Osvaldo9':  { dorsal: 10, desc: 'piel negra muy oscura, cabeza rapada (calvo), sin barba, cara delgada, anteojos deportivos envolventes con lente espejada roja-naranja, manga de compresión azul en el brazo izquierdo (alta 2026-12-15)' },
+  'menardi__14':      { dorsal: 4,  desc: 'piel trigueña clara, pelo negro corto con volumen arriba y costados rapados, barba negra recortada, cara delgada; usa manga larga' },
+  'fedeavv9':         { dorsal: 9,  desc: 'piel morena clara, pelo rapado decolorado casi blanco, barba corta, cuello y ambos brazos completamente tatuados' },
+  'BlackPanther-CG':  { dorsal: 11, desc: 'piel oscura, pelo rizado corto teñido de rubio dorado arriba y costados cortos, barba corta, tatuaje en el antebrazo izquierdo con una flor naranja' },
+  'RS32-DaniStone':   { dorsal: 13, desc: 'piel clara, pelo fucsia/magenta de rulos apretados, sin barba, cara joven (look T5)' },
   'Ciprimancini32':     { dorsal: 14, desc: 'piel trigueña, pelo castaño con rulos por encima de los hombros, anteojos deportivos rojos, manga térmica azul con estampado rojo en el brazo derecho y manga azul en el izquierdo' },
   'Lil_Dekuroko':     { dorsal: 22, desc: 'piel morena, pelo corto rizado rojo/borgoña, máscara de calavera blanca cubriendo nariz y boca' },
   'Lautavester7':     { dorsal: 7,  desc: 'piel oscura, pelo muy corto teñido azul claro, barba negra tupida, anteojos deportivos rojos espejados' },

@@ -11,6 +11,7 @@
  * Env: PLAYER_ONLY=a,b  POSES_ONLY=Frente4,...  FORCE=1 (regenerar aunque exista)
  */
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
 import { generateImage, deleteChatById, currentChatId } from './generate-image-chatgpt.mjs';
@@ -43,6 +44,10 @@ const PLAYERS = [
   // perfil del juego que mandó Juan por WhatsApp.
   { key: 'BlackPanther-CG',  num: 11, idRefs: [...t4('BlackPanther-CG', true), path.join(SRC_DIR, 'BlackPanther-CG - cara.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
     lookNote: 'Piel morena, pelo corto rubio teñido con rulos apretados arriba y los costados más cortos, barba candado negra corta, contextura atlética. Tiene el ANTEBRAZO IZQUIERDO completo tatuado (tatuaje grande de colores) y usa guantes azules de jugador de campo (NO es arquero: lleva el uniforme de jugador, nunca el de arquero). En la carta y en el cuerpo lleva otros uniformes (rojo y blanco a rayas; blanco de otro club): IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
+  // Alta T5 (2026-12-15): mediocentro y extremo, #10, arquetipo MAESTRO nivel 56, Mozambique. Gamertag con espacio
+  // (así lo devuelve la API de EA). Carta, cuerpo y cara recortados de la captura del perfil que mandó Juan por WhatsApp.
+  { key: 'Daniel Osvaldo9',  num: 10, idRefs: [...t4('Daniel Osvaldo9', true), path.join(SRC_DIR, 'Daniel Osvaldo9 - cara.png'), path.join(SRC_DIR, 'Daniel Osvaldo9 - avatar.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
+    lookNote: 'Piel negra muy oscura, cabeza completamente RAPADA (calvo, sin pelo), sin barba, cara delgada y alargada, labios gruesos, contextura alta y delgada. Usa SIEMPRE unos anteojos deportivos envolventes con lente espejada roja-naranja-amarilla que le tapan los ojos (como visera). Tiene una manga de compresión AZUL en el brazo izquierdo y guantes de jugador de campo de colores (azul y rosa). NO es arquero: lleva el uniforme de jugador. En la carta y en el cuerpo lleva otra ropa (negra de otro club con sponsor; musculosa gris): IGNORALA. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
   // Look T5 (2026-12-09): reemplaza al v2. Su render anterior queda en Renders/Ivan_Cabj_La12/T4/.
   { key: 'Ivan_Cabj_La12',   num: 12, gk: true, idRefs: [...['carta','cuerpo','cara'].map(x => path.join(SRC_DIR, 'Ivan_Cabj_La12-t5 - ' + x + '.png'))], kitExtra: [path.resolve('Renders/Ivan_Cabj_La12/T4/Frente4.png')],
     lookNote: 'Look NUEVO (reemplaza por completo al anterior): piel oscura, pelo AZUL corto peinado hacia arriba en cresta (SIN trenzas ni rastas largas), barba corta canosa (blanca/gris), SIN anteojos. Las imágenes son su carta y su avatar del juego: en la carta lleva otro uniforme y en el cuerpo ropa de calle: IGNORALOS. El render de arquero adjunto es de él con el look VIEJO: copiá de ahí SOLO el kit de arquero, nunca la cara ni el pelo.' },
@@ -194,7 +199,9 @@ async function main() {
           try {
             const { filename } = await generateImage(
               page, { date: `t4-${shotId}` }, poseName.toLowerCase(), prompt,
-              { freshChat: true, excludeSrcs: [], attachments }
+              // excludeSizes: que no tome un adjunto como si fuera la imagen generada (pasó con el cuerpo de Daniel Osvaldo9).
+              // Sin el 1024x1536: es el tamaño del render que se pide (y el de los Frente4 de referencia).
+              { freshChat: true, excludeSrcs: [], attachments, excludeSizes: (await Promise.all(attachments.map(async a => { const m = await sharp(a).metadata(); return [m.width, m.height]; }))).filter(([w, h]) => !(w === 1024 && h === 1536)) }
             );
             fs.renameSync(path.join('Renders/Daily News', filename), dest);
             if (poseName === 'Frente4') fs.copyFileSync(dest, path.join(T4_FRENTES_DIR, `${player.key}.png`));

@@ -27,7 +27,7 @@ const DUOS = [
     kit: `${KIT1}`,
     scene: 'Hombro con hombro, girados tres cuartos hacia cámara, uno con la pelota bajo el brazo y el otro con los brazos cruzados, mirada fija y seria a cámara.' },
   { slug: 'duo-t5-defensa', players: ['Cabers14', 'rivarola90'],
-    who: 'Cabers14 (#5, rasgos del este asiático, piel clara, pelo negro corto y lacio, sin barba) y rivarola90 (#2, piel oscura, pelo largo gris plateado hasta los hombros con vincha negra, barba corta)',
+    who: 'Cabers14 (#5, piel oscura, pelo gris plateado en twists cortos y enrulados, sin barba) y rivarola90 (#2, piel oscura, pelo largo gris plateado hasta los hombros con vincha negra, barba corta)',
     kit: `${KIT1}`,
     scene: 'Espalda con espalda, brazos cruzados, uno mirando al frente y el otro al costado, actitud de muralla defensiva.' },
   { slug: 'duo-t5-arco-lateral', players: ['Ivan_Cabj_La12', 'Huber236'],

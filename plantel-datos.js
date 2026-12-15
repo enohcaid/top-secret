@@ -4,7 +4,7 @@
 //   render de jugador de campo). Sin conv, el jugador llega a la convocatoria desde Firestore plantel/activo.
 (() => {
 // RENDER_V: subir cuando se regeneren renders de jugadores o fotos editoriales — R2 los cachea un año en el navegador.
-const RENDER_V = '2026-12-10';
+const RENDER_V = '2026-12-15';
 
 const ROSTER_T3 = [
   {key:'Ivan_Cabj_La12', pos:'POR', posn:'Portero',         num:'12', nvl:'—', arq:'—', build:'—', stats:[], total:0, plataforma:'ps'},
@@ -63,8 +63,9 @@ const ROSTER_T5 = [
   {key:'menardi__14',      pos:'LAT', posn:'Lateral',         num:'4',  nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:6, pos:'LD'}},
   {key:'Juan_Martinez4',   pos:'MED', posn:'Mediocampista',   num:'6',  nvl:'70', arq:'Maestro', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:7, pos:'MCD'}},
   {key:'RS32-DaniStone',   pos:'MED', posn:'Mediocampista',   num:'13', nvl:'70', arq:'Reciclador', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:8, pos:'MCI'}},
-  {key:'fedeavv9',         pos:'DEL', posn:'Delantero',       num:'9',  nvl:'70', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:9, pos:'DC'}},
-  {key:'BlackPanther-CG',  pos:'DEL', posn:'Delantero',       num:'11', nvl:'70', arq:'Objetivo · Runner 57', build:'—', stats:[], total:0, nat:'uy', plataforma:'ps', conv:{n:10, pos:'DC'}},
+  {key:'Daniel Osvaldo9',  pos:'MED', posn:'Mediocampista · Extremo', num:'10', nvl:'56', arq:'Maestro', build:'—', stats:[], total:0, nat:'mz', plataforma:'ps', conv:{n:9, pos:'MCI'}},
+  {key:'fedeavv9',         pos:'DEL', posn:'Delantero',       num:'9',  nvl:'70', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:10, pos:'DC'}},
+  {key:'BlackPanther-CG',  pos:'DEL', posn:'Delantero',       num:'11', nvl:'70', arq:'Objetivo · Runner 57', build:'—', stats:[], total:0, nat:'uy', plataforma:'ps', conv:{n:11, pos:'DC'}},
 ];
 
 const paraConvocatoria = () => ROSTER_T5.filter(p => p.conv).sort((a, b) => a.conv.n - b.conv.n)
