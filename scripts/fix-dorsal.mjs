@@ -83,7 +83,9 @@ for (const file of FILES) {
         ok = true; continue;
       }
       const { filename } = await generateImage(page, { date: 'dorsal-' + path.basename(path.dirname(file)) + '-' + path.basename(file, '.png') }, 'fix', prompt(file), { freshChat: true, excludeSrcs: [], attachments: [path.resolve(file)] });
-      fs.renameSync(path.join('Renders/Daily News', filename), dest);
+      const gen = path.join('Renders/Daily News', filename);
+      // igual que con Gemini: de la imagen nueva solo se toma la zona del número
+      if (/(^|[\\/])Renders[\\/]/.test(file)) { fs.writeFileSync(dest, await parcheNumero(file, fs.readFileSync(gen))); fs.unlinkSync(gen); } else fs.renameSync(gen, dest);
       ok = true;
     } catch (e) { console.log('  Error:', e.message.split('\n')[0]); }
     if (!GEMINI) await deleteChatById(page, currentChatId(page)).catch(() => {});
