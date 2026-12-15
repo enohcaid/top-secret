@@ -107,7 +107,7 @@ $('#hud-mochila').onclick = async () => {
   const r = await dialogo('Mochila', txt, [['Cerrar'], ['Ver figuritas', 'album']]);
   if (r === 'album') album();
 };
-$('#hud-ayuda').onclick = () => dialogo('Cómo se juega', 'Arrastrá la pantalla (o usá las flechas) para mirar alrededor: la playa y el predio son de 360°.\nTocá la arena para caminar hasta ahí (o W y S).\nTocá a la gente y a las cosas: todo hace algo. Algunas, si insistís, esconden secretos.\nEl radar de arriba muestra a los jugadores; el punto dorado y la flecha marcan tu próximo objetivo.\nEn la arena hay lomitas que esconden cosas: las que brillan de vez en cuando valen la pena.\nEn la mochila: tus objetos, las figuritas del plantel, las leyendas que encontraste y los secretos.', [['¡A jugar!']]);
+$('#hud-ayuda').onclick = () => dialogo('Cómo se juega', 'Arrastrá a los costados (o usá las flechas) para mirar alrededor: la playa y el predio son de 360°.\nArrastrá hacia arriba para caminar hacia adelante y hacia abajo para volver (o W y S). También podés tocar la arena para ir hasta ahí.\nTocá a la gente y a las cosas: todo hace algo. Algunas, si insistís, esconden secretos.\nEl radar de arriba muestra a los jugadores; el punto dorado y la flecha marcan tu próximo objetivo.\nEn la arena hay lomitas que esconden cosas: las que brillan de vez en cuando valen la pena.\nEn la mochila: tus objetos, las figuritas del plantel, las leyendas que encontraste y los secretos.', [['¡A jugar!']]);
 function album() {
   const caja = crear('div', 'album'); caja.innerHTML = '<h2>Figuritas del verano</h2>';
   const g = crear('div', 'album-grilla');

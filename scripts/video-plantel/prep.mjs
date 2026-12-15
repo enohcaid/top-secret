@@ -56,7 +56,8 @@ async function base(gt) {
   const trimmed = await sharp(src).extract({ left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 }).png().toBuffer();
   const tm = { width: x1 - x0 + 1, height: y1 - y0 + 1 };
   // Como mucho se achica al 80% del tamaño normal, para que ningún jugador quede chico en la tarjeta.
-  const scale = Math.max(Math.min(2700 / tm.height, (W - 60) / tm.width), 0.8 * 2700 / tm.height);
+  // (poses animé: hasta el 65%, para que los brazos abiertos de fedeavv9 entren enteros)
+  const scale = Math.max(Math.min(2700 / tm.height, (W - 60) / tm.width), (POSE.startsWith('Anime') ? .65 : .8) * 2700 / tm.height);
   const big = await sharp(trimmed).resize({ height: Math.round(tm.height * scale) }).png().toBuffer();
   const bm = await sharp(big).metadata();
   const cw = Math.min(bm.width, W);

@@ -1,6 +1,7 @@
 // Playa 360 en 2.5D (canvas, sin librerías): panorama en cilindro que gira, arena y mar en perspectiva dibujados por código,
 // personajes y objetos como figuras con posición en el mundo (x, z en metros), ordenadas por distancia, con sombra.
-// Controles: arrastrar = mirar; clic en la arena = caminar; clic en algo = interactuar (si está lejos, camina hasta ahí); WASD/flechas.
+// Controles: arrastrar a los costados = mirar; arrastrar arriba/abajo = caminar adelante/atrás (como un joystick, para el
+// celular); clic en la arena = caminar hasta ahí; clic en algo = interactuar (si está lejos, camina hasta ahí); WASD/flechas.
 // Mundo: z+ = mar (la orilla está en ORILLA), z- = costanera. yaw 0 = mirando al mar.
 const img = s => { const i = new Image(); i.decoding = 'async'; i.src = s; return i; };
 let cv, c, W, H, F, HOR, PANO = null, P = { linea: .62, vert: .9, giro: 0 }, corriendo = false, colorMar = '#3f8fb8';
@@ -22,6 +23,7 @@ export function iniciar(canvas, { panorama, linea = .62, vert = .9, giro = 0, su
   if (panorama) { PANO = img(panorama); PANO.onload = () => { colorMar = muestra(PANO, linea); }; }
   medir(); addEventListener('resize', medir);
   if (!corriendo) { corriendo = true; antes = performance.now(); requestAnimationFrame(cuadro); }
+  escuchar();
   cv.hidden = false;
 }
 export function detener() { corriendo = false; if (cv) cv.hidden = true; }
@@ -326,15 +328,22 @@ const teclas = {};
 addEventListener('keydown', e => { if (!e.target.closest?.('input,textarea')) teclas[e.key.toLowerCase()] = true; });
 addEventListener('keyup', e => { teclas[e.key.toLowerCase()] = false; });
 addEventListener('blur', () => { for (const k in teclas) teclas[k] = false; });
-let arrastre = null, movido = 0;
+let arrastre = null, movido = 0, escuchando = false;
+// Se arma una sola vez, sobre el canvas #mundo (lo llama iniciar(): antes solo lo hacía la playa y el predio quedaba sin control).
 export function escuchar() {
-  cv.addEventListener('pointerdown', e => { if (cam.pausa) return; arrastre = { x: e.clientX, yaw: cam.yaw }; movido = 0; cv.setPointerCapture(e.pointerId); });
+  if (escuchando) return; escuchando = true;
+  cv.addEventListener('pointerdown', e => { if (cam.pausa || arrastre) return; arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: cam.yaw, dy: 0, k: e.pointerType === 'touch' ? 2.6 : 1.2 }; movido = 0; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointercancel', e => { if (arrastre && arrastre.id === e.pointerId) arrastre = null; });
   cv.addEventListener('pointermove', e => {
     if (!arrastre) { const h = !cam.pausa && cosas.some(o => o.caja && o.clic && e.clientX > o.caja.x0 && e.clientX < o.caja.x1 && e.clientY > o.caja.y0 && e.clientY < o.caja.y1); cv.style.cursor = h ? 'pointer' : 'grab'; return; }
-    const dx = e.clientX - arrastre.x; movido = Math.max(movido, Math.abs(dx)); cam.yaw = arrastre.yaw - dx / F * 1.2;
+    if (e.pointerId !== arrastre.id) return;
+    const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y; movido = Math.max(movido, Math.abs(dx), Math.abs(dy));
+    cam.yaw = arrastre.yaw - dx / F * arrastre.k;   // en el celular gira más por centímetro (la pantalla es angosta)
+    arrastre.dy = dy;                        // mover() lo usa para caminar mientras el dedo sigue apoyado
   });
   cv.addEventListener('pointerup', e => {
-    const fue = arrastre; arrastre = null; if (!fue || movido > 6 || cam.pausa) return;
+    if (arrastre && e.pointerId !== arrastre.id) return;
+    const fue = arrastre; arrastre = null; if (!fue || movido > 10 || cam.pausa) return;
     const hit = cosas.filter(o => o.caja && o.clic && e.clientX > o.caja.x0 && e.clientX < o.caja.x1 && e.clientY > o.caja.y0 && e.clientY < o.caja.y1).sort((a, b) => a.caja.prof - b.caja.prof)[0];
     if (hit) { if (hit.caja.prof > (hit.alcance || 4)) cam.meta = { x: hit.x, z: hit.z, luego: hit, parar: (hit.alcance || 4) - .6 }; else hit.clic(hit); return; }
     const a = aArena(e.clientX, e.clientY); if (a) cam.meta = { ...a, parar: .2 };
@@ -347,6 +356,8 @@ function mover(dt) {
   if (teclas['a'] || teclas['arrowleft']) cam.yaw -= 1.7 * dt;
   if (teclas['d'] || teclas['arrowright']) cam.yaw += 1.7 * dt;
   let av = 0; if (teclas['w'] || teclas['arrowup']) av = 1; if (teclas['s'] || teclas['arrowdown']) av = -1;
+  // Arrastre vertical = joystick: hacia arriba camina hacia adelante, hacia abajo retrocede (zona muerta 14 px).
+  if (!av && arrastre && Math.abs(arrastre.dy) > 14) av = Math.max(-1, Math.min(1, -(arrastre.dy - Math.sign(arrastre.dy) * 14) / (H * .18)));
   if (av) { cam.meta = null; cam.x += s * v * av; cam.z += co * v * av; }
   if (cam.meta) {
     const dx = cam.meta.x - cam.x, dz = cam.meta.z - cam.z, d = Math.hypot(dx, dz);
