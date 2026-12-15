@@ -42,8 +42,12 @@ const PLAYERS = [
     lookNote: 'Pelo negro corto con los costados rapados, barba negra tupida y prolija, piel trigueña, contextura atlética. En la carta lleva otro uniforme (negro de otro club): IGNORALO. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
   // Alta T5 (2026-12-10): delantero, #11, PS5, arquetipo RUNNER. Carta, cuerpo y cara recortados de la captura de su
   // perfil del juego que mandó Juan por WhatsApp.
-  { key: 'BlackPanther-CG',  num: 11, idRefs: [...t4('BlackPanther-CG', true), path.join(SRC_DIR, 'BlackPanther-CG - cara.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
+  { key: 'BlackPanther-CG',  num: 7,  idRefs: [...t4('BlackPanther-CG', true), path.join(SRC_DIR, 'BlackPanther-CG - cara.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
     lookNote: 'Piel morena, pelo corto rubio teñido con rulos apretados arriba y los costados más cortos, barba candado negra corta, contextura atlética. Tiene el ANTEBRAZO IZQUIERDO completo tatuado (tatuaje grande de colores) y usa guantes azules de jugador de campo (NO es arquero: lleva el uniforme de jugador, nunca el de arquero). En la carta y en el cuerpo lleva otros uniformes (rojo y blanco a rayas; blanco de otro club): IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
+  // Alta T5 (2026-12-15): extremo derecho, #19, PS5, arquetipo TARGET nivel 68. Carta, cuerpo y cara recortados de la
+  // captura de su perfil del juego que mandó Juan por WhatsApp.
+  { key: 'gualichoo',        num: 19, idRefs: [...t4('gualichoo', true), path.join(SRC_DIR, 'gualichoo - cara.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
+    lookNote: 'Piel negra, AFRO ENORME y voluminoso de rulos RUBIO PLATINADO (casi blanco) que le cae sobre la frente, cara madura y seria, sin barba marcada, contextura atlética. Usa guantes de jugador de campo de colores (blancos con manchas rosa, azul y amarillo). NO es arquero: lleva el uniforme de jugador. En la carta lleva otro uniforme (negro de otro club con sponsor USDC) y en el cuerpo ropa de calle (buzo gris con brazalete verde): IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
   // Alta T5 (2026-12-15): mediocentro y extremo, #10, arquetipo MAESTRO nivel 56, Mozambique. Gamertag con espacio
   // (así lo devuelve la API de EA). Carta, cuerpo y cara recortados de la captura del perfil que mandó Juan por WhatsApp.
   { key: 'Daniel Osvaldo9',  num: 10, idRefs: [...t4('Daniel Osvaldo9', true), path.join(SRC_DIR, 'Daniel Osvaldo9 - cara.png'), path.join(SRC_DIR, 'Daniel Osvaldo9 - avatar.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
@@ -58,13 +62,13 @@ const PLAYERS = [
   // Look T5 (2026-12-09): reemplaza al v2. Render anterior en Renders/Cabers14/T4/.
   { key: 'Cabers14',         num: 5, idRefs: [...['carta','cuerpo','cara'].map(x => path.join(SRC_DIR, 'Cabers14-t5 - ' + x + '.png'))], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
     lookNote: 'Look NUEVO (reemplaza por completo al anterior, ya NO tiene rasgos asiáticos): piel negra/oscura, pelo GRIS plateado con rulos abultados a media altura, SIN barba, rostro serio, contextura delgada. Las imágenes son su carta y su avatar del juego con el LOOK NUEVO de la T5: en la carta lleva otro uniforme (negro de otro club) y en el cuerpo ropa de calle: IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
-  { key: 'Huber236',         num: 8  },
+  { key: 'Huber236',         num: 11 },
   { key: 'Guiidow',          num: 20 },
   { key: 'Lil_Dekuroko',     num: 22 },
   { key: 'Juanchyroman08',   num: 18 },
   { key: 'kee_viin03',       num: 21 },
   // Look T5 (2026-12-09). Render anterior en Renders/RS32-DaniStone/T4/.
-  { key: 'RS32-DaniStone',   num: 13, idRefs: [...['carta','cuerpo','cara'].map(x => path.join(SRC_DIR, 'RS32-DaniStone-t5 - ' + x + '.png'))], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
+  { key: 'RS32-DaniStone',   num: 8,  idRefs: [...['carta','cuerpo','cara'].map(x => path.join(SRC_DIR, 'RS32-DaniStone-t5 - ' + x + '.png'))], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
     lookNote: 'Look NUEVO (reemplaza al anterior): piel clara, pelo FUCSIA/magenta con rulos, corto a media altura (ya NO violeta), sin barba, rostro joven, SIN anteojos (los anteojos del avatar no los usa en la cancha), tatuajes en la pierna izquierda. Las imágenes son su carta y su avatar del juego con el LOOK NUEVO de la T5: en la carta lleva otro uniforme (negro de otro club) y en el cuerpo ropa de calle: IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
   { key: 'Lautavester7',     num: 7,  idRefs: t4('Lautavester7'), renewed: true,
     lookNote: 'Misma persona que en su Frente3 (piel oscura, barba tupida, pelo corto oscuro). Lo nuevo según la carta: anteojos deportivos envolventes ROJOS (ya no verdes).' },
