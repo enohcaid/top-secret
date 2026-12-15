@@ -11,7 +11,10 @@ export let objetivo = null;
 export const setObjetivo = o => { objetivo = o; };
 const OJO = () => F * cam.alto;
 
-function medir() { const d = Math.min(2, devicePixelRatio); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); F = Math.max(W, H * 1.3) * .62; HOR = H * .46; }
+// Resolución del lienzo: en celulares 1.5x alcanza (la ilustración no gana nada más) y, si igual va lento, baja sola a 1x.
+const tactil = matchMedia('(pointer:coarse)').matches;
+let tope = tactil ? 1.5 : 2, lentos = 0, muestras = 0;
+function medir() { const d = Math.min(tope, devicePixelRatio); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); F = Math.max(W, H * 1.3) * .62; HOR = H * .46; }
 
 // suelo: 'arena' (playa con mar) o 'pasto' (cancha de noche). luces: torres de iluminación [{x, z, on}] que iluminan el pasto.
 export function iniciar(canvas, { panorama, linea = .62, vert = .9, giro = 0, suelo = 'arena', luces = [] } = {}) {
@@ -301,7 +304,9 @@ function guia(t) {
     }
   }
   // Radar (arriba a la derecha): el mar arriba si mirás al mar; gira con la vista.
-  const R = Math.min(64, W * .09), cx = W - R - 14, cy = R + 64, esc = R / 34;
+  // En un celular parado el HUD ocupa todo el ancho: el radar va debajo.
+  const hud = W < H && document.querySelector('#hud:not([hidden])')?.getBoundingClientRect().bottom;
+  const R = Math.min(64, W * .09), cx = W - R - 14, cy = hud ? hud + R + 10 : R + 64, esc = R / 34;
   c.fillStyle = 'rgba(13,26,48,.8)'; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fill();
   c.save(); c.beginPath(); c.arc(cx, cy, R - 2, 0, 7); c.clip();
   const pt = (x, z) => { const dx = x - cam.x, dz = z - cam.z, s = Math.sin(cam.yaw), co = Math.cos(cam.yaw); return [cx + (dx * co - dz * s) * esc, cy - (dx * s + dz * co) * esc]; };
@@ -358,7 +363,9 @@ let antes = performance.now();
 export const alCuadro = [];
 function cuadro(ahora) {
   if (!corriendo) return;
-  const dt = Math.min(.05, (ahora - antes) / 1000), t = ahora / 1000; antes = ahora;
+  const crudo = ahora - antes, dt = Math.min(.05, crudo / 1000), t = ahora / 1000; antes = ahora;
+  // Calidad automática: si en una tanda de 90 cuadros la mayoría tarda más de 28 ms, se baja la resolución (una vez).
+  if (tope > 1 && crudo > 0 && crudo < 500) { muestras++; if (crudo > 28) lentos++; if (muestras === 90) { if (lentos > 45) { tope = 1; medir(); } muestras = lentos = 0; } }
   mover(dt); c.clearRect(0, 0, W, H); cielo(t);
   if (P.suelo === 'pasto') { sueloPasto(t); } else { cieloVivo(t); suelo(t); } figuras(t, dt); dibujarGlobos(); guia(t);
   for (const f of alCuadro) f(t, dt);

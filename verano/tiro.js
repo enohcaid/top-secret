@@ -2,28 +2,32 @@
 // Primer toque: elegís dónde. Segundo toque: parás la barra de fuerza (dorado = perfecto, rojo = por arriba, abajo = flojo).
 // El arquero recuerda hacia dónde pateaste y adivina más a medida que pasan los días.
 const memoria = [];
-import { limpiar, poner, crear, sprite, cartel, chispas, sonar } from './verano.js';
+import { limpiar, poner, crear, sprite, cartel, chispas, sonar, visible, vertical } from './verano.js';
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 export const ultimaSerie = { goles: 0 }; // goles de la última serie (para los desbloqueos)
 export async function tiro({ modo, jugador, fondo, arquero, barrera, meta = 3, dia = 1 }) {
   limpiar(fondo);
+  const hud = document.querySelector('#hud'); hud.style.visibility = 'hidden'; // la pantalla entera para patear
   const libre = modo === 'libre';
-  // Arco en % del escenario (centro del fondo).
-  const A = { x0: 33, x1: 67, y0: libre ? 36 : 40, y1: libre ? 62 : 66 };
+  // Arco en % del escenario (centro del fondo). En un celular parado se ve solo la franja del medio: todo se acomoda adentro.
+  const v = visible(), par = vertical(), media = par ? v.ancho * .42 : 17;
+  const A = { x0: 50 - media, x1: 50 + media, y0: libre ? 36 : 40, y1: libre ? 62 : 66 };
+  const abajo = Math.min(103, v.y1 + 3), k = par ? .62 : 1; // pie de la pantalla y escala del pateador
+  const P = par ? { x: 50 - v.ancho * .3, bx: 50 - v.ancho * .1, barra: 50 + v.ancho * .4 } : { x: libre ? 24 : 25, bx: libre ? 34 : 35, barra: 88 };
   const arco = poner(crear('div'), A.x0, A.y0, { width: A.x1 - A.x0 + '%', height: A.y1 - A.y0 + '%', border: '.6vh solid #fff8e0', borderBottom: 'none', borderRadius: '4px 4px 0 0', boxShadow: '0 0 0 2px #1d1d2a55, inset 0 0 0 2000px #ffffff0d', backgroundImage: 'linear-gradient(#ffffff22 1px,transparent 1px),linear-gradient(90deg,#ffffff22 1px,transparent 1px)', backgroundSize: '2.2vh 2.2vh' });
   const arq = sprite([arquero + '-1.webp', arquero + '-2.webp', arquero + '-3.webp'], 50, A.y1 + 1, (A.y1 - A.y0) * .92, { ritmo: 99999 });
   arq.cuadro(0); arq.animate([{ transform: 'translate(-50%,-100%) translateX(-6%)' }, { transform: 'translate(-50%,-100%) translateX(6%)' }], { duration: 1400, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
-  let bar = null; const B = { x0: 41, x1: 59, alto: 15 };
+  let bar = null; const B = { x0: 50 - 9 * k, x1: 50 + 9 * k, alto: 15 * k };
   if (libre) { bar = sprite([barrera + '-1.webp', barrera + '-2.webp', barrera + '-3.webp'], 50, A.y1 + 10, B.alto, { ritmo: 99999 }); bar.cuadro(0); }
-  const yo = sprite(jugador[libre ? 'libre' : 'penal'], libre ? 24 : 25, 103, libre ? 44 : 46, { ritmo: 99999 }); yo.cuadro(0);
-  const pelota = poner(crear('div', 'pelota'), libre ? 34 : 35, libre ? 92 : 93);
+  const yo = sprite(jugador[libre ? 'libre' : 'penal'], P.x, abajo, (libre ? 44 : 46) * k, { ritmo: 99999 }); yo.cuadro(0);
+  const pelota = poner(crear('div', 'pelota'), P.bx, abajo - (libre ? 11 : 10) * k);
   const mira = poner(crear('div', 'mira'), -20, -20);
-  const marcador = poner(crear('div', 'etiqueta'), 50, 12, { fontSize: '16px', transform: 'translate(-50%,0)' });
+  const marcador = poner(crear('div', 'etiqueta'), 50, Math.max(12, v.y0 + (par ? 14 : 4)), { fontSize: '16px', transform: 'translate(-50%,0)' });
   let goles = 0, tiros = 0, ocupado = false; const marcas = []; ultimaSerie.goles = 0;
   const pintar = () => { marcador.textContent = `${libre ? 'Tiros libres' : 'Penales'} · ${goles} goles · ${marcas.join(' ')}${' ○'.repeat(5 - tiros)}`; };
   pintar(); cartel('Apuntá y después pará la barra', 2000);
-  const barra = poner(crear('div', 'barra'), 88, 60); barra.hidden = true; const aguja = crear('i'); barra.appendChild(aguja);
+  const barra = poner(crear('div', 'barra'), P.barra, 60); barra.hidden = true; const aguja = crear('i'); barra.appendChild(aguja);
   let apunto = null, fuerza = 0, t0 = 0, raf = 0;
   const vel = 1.25 + dia * .15; // la barra se acelera con los días
   const mover_barra = ahora => { fuerza = (Math.sin((ahora - t0) / 1000 * vel * Math.PI - Math.PI / 2) + 1) / 2; aguja.style.bottom = fuerza * 100 + '%'; raf = requestAnimationFrame(mover_barra); };
@@ -77,7 +81,7 @@ export async function tiro({ modo, jugador, fondo, arquero, barrera, meta = 3, d
       pelota.getAnimations().forEach(a => a.cancel()); arq.getAnimations().forEach(a => a.cancel()); arq.cuadro(0); yo.cuadro(0); if (bar) bar.cuadro(0);
       arq.animate([{ transform: 'translate(-50%,-100%) translateX(-6%)' }, { transform: 'translate(-50%,-100%) translateX(6%)' }], { duration: 1400, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
       ocupado = false;
-      if (tiros === 5) { barra.remove(); capa.removeEventListener('click', patear); capa.removeEventListener('pointermove', mover); const ok = goles >= meta; cartel(ok ? `${goles} de 5` : `${goles} de 5 · faltaron ${meta - goles}`, 1500, ok ? 'var(--oro)' : ''); await espera(1500); ultimaSerie.goles = goles; res(ok); }
+      if (tiros === 5) { barra.remove(); capa.removeEventListener('click', patear); capa.removeEventListener('pointermove', mover); const ok = goles >= meta; cartel(ok ? `${goles} de 5` : `${goles} de 5 · faltaron ${meta - goles}`, 1500, ok ? 'var(--oro)' : ''); await espera(1500); ultimaSerie.goles = goles; hud.style.visibility = ''; res(ok); }
     };
     capa.addEventListener('click', patear);
   });

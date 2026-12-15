@@ -132,3 +132,20 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
     - Cabers: el botín que aparece en la torre de luz.
     - Huber: el moonwalk.
     - menardi: abrirle el portón.
+- **Los 10 jugables y versión celular (2026-12-14)**:
+  - **Avión:** los 10 viajan sentados sin asiento, como Juan (`sentado-<gt>`, lote F de `generar.mjs`: `loteF`). Cada uno tiene su saludo y su pedido de la noche en `TEXTOS` de `datos.js`. También tienen `penal-<gt>` y `libre-<gt>`.
+  - **Historia:** la cinta perdida es siempre la de Juan_Martinez4, que queda como NPC en la playa (`charlaJuan`) y en el predio. El elegido está en su lugar de siempre, marcado en dorado en el radar. Su clic abre su propia charla, así que la cadena Dani → BlackPanther → Iván funciona aunque el elegido sea uno de ellos.
+  - **Iván elegido:** en la playa ataja **Tião** (`arquero2-playa`, carioca, habla en portugués) y en el predio el **arquero suplente** (`arquero2-noche`). Iván patea.
+  - **Huber elegido:** el baile de los 80 lo hace en su propio lugar (se le cambian los cuadros).
+  - **menardi elegido:** ya está adentro; el portón lo cierra él y eso le da la brillante.
+  - **Prueba:** `?playa&jugador=<gt>` o `?predio&jugador=<gt>` entran directo con ese jugador.
+  - **Celular parado:** el escenario 16:9 tipo "cover" deja ver solo la franja del medio. `visible()` y `vertical()` de `verano.js` dicen qué parte se ve.
+    - Cabina: 2 por fila en celular parado, 4 si no.
+    - Tiros (`tiro.js`): arco, pateador, pelota y barra adentro de esa franja. El HUD se oculta mientras se patea.
+    - Intro y fichas: van sobre la pantalla, no sobre el escenario.
+  - **HUD en celular:** compacto, con botones de 40 px. El radar va debajo del HUD cuando el celular está parado.
+  - **Celular acostado** (`max-height:500px`): truco en dos columnas y diálogo a la derecha.
+  - **Rendimiento** (`mundo.js`):
+    - En pantallas táctiles el lienzo va a 1.5x.
+    - Si en 90 cuadros la mayoría tarda más de 28 ms, baja solo a 1x.
+    - El costo está en pintar píxeles, no en el JS (perfilado: menos de 30 ms de JS en 3 s).

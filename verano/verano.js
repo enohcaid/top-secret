@@ -1,5 +1,5 @@
 // Verano en Río — motor de escenas (piloto: Juan_Martinez4).
-import { JUGADORES, OBJETOS } from './datos.js';
+import { JUGADORES, OBJETOS, ASIENTOS } from './datos.js';
 import { tiro } from './tiro.js';
 import { dia as diaPlaya } from './playa.js';
 import { predio } from './predio.js';
@@ -22,6 +22,12 @@ function encuadre() {
   for (const el of [fondo, capa]) Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (W - w) / 2 + 'px', top: (H - h) / 2 + 'px', right: 'auto', bottom: 'auto' });
 }
 addEventListener('resize', encuadre); encuadre();
+// Parte del escenario que se ve en pantalla, en % del escenario (en un celular parado se ve solo la franja del medio).
+export function visible() {
+  const W = innerWidth, H = innerHeight, r = 16 / 9, w = W / H > r ? W : H * r, h = w / r;
+  return { x0: 50 - 50 * W / w, x1: 50 + 50 * W / w, y0: 50 - 50 * H / h, y1: 50 + 50 * H / h, ancho: 100 * W / w, alto: 100 * H / h };
+}
+export const vertical = () => innerWidth < innerHeight;
 
 export function poner(el, x, y, extra = {}) { Object.assign(el.style, { left: x + '%', top: y + '%', ...extra }); capa.appendChild(el); return el; }
 export function crear(tag, cls, html = '') { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; }
@@ -108,22 +114,21 @@ function album() {
   // Si ganaste su desafío, la ficha abre la carta secreta.
   for (const gt of Object.keys(LEYENDAS)) {
     const t = (estado.mision?.figusLeyenda || []).includes(gt), carta = (estado.mision?.cartas || []).includes(gt);
-    const f = crear(carta ? 'button' : 'div', 'ficha leyenda' + (t ? ' ok' : ' falta') + (carta ? ' con-carta' : ''), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/ex-${gt}-1.webp" alt="">${gt}${carta ? '<em>Ver carta</em>' : ''}` : '<div class="hueco">★</div>Leyenda');
+    const f = crear(carta ? 'button' : 'div', 'ficha leyenda' + (t ? ' ok' : ' falta') + (carta ? ' con-carta' : ''), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/ex-${gt}-1.webp" alt="">${gt}${carta ? '<em>Ver carta</em>' : ''}` : '<div class="hueco">★</div>Leyenda');
     if (carta) { f.type = 'button'; f.onclick = () => cartaSecreta(gt); }
     g.appendChild(f);
   }
   const h = crear('h3', '', 'Rivales de Primera de VPN'), g2 = crear('div', 'album-grilla');
-  for (const r of RIVALES) { const t = (estado.mision?.rivales || []).includes(r.id); g2.appendChild(crear('div', 'ficha rival' + (t ? ' ok' : ' falta'), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/vpn-${r.id}-1.webp" alt="">${r.nombre}<small>${r.club}</small>` : `<div class="hueco"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/esc-${r.eq}.webp" alt=""></div>?`)); }
+  for (const r of RIVALES) { const t = (estado.mision?.rivales || []).includes(r.id); g2.appendChild(crear('div', 'ficha rival' + (t ? ' ok' : ' falta'), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/vpn-${r.id}-1.webp" alt="">${r.nombre}<small>${r.club}</small>` : `<div class="hueco"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/esc-${r.eq}.webp" alt=""></div>?`)); }
   const x = crear('button', 'principal', 'Cerrar'); x.type = 'button'; x.onclick = () => caja.remove();
   caja.append(g, h, g2, x); $("#escena").appendChild(caja); x.focus({ preventScroll: true });
 }
 
 // ── 1. Intro y embarque ──
 async function intro() {
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/cabina.webp'); fondo.style.filter = 'blur(6px) brightness(.45)';
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/cabina.webp'); fondo.style.filter = 'blur(6px) brightness(.45)';
   const i = crear('section', 'intro', `<small>Top Secret FC · Verano</small><h1>Verano en <em>Río</em></h1><p>El plantel se va a Brasil. Subí al avión, elegí con quién viajar y ayudalo a llegar a cada entrenamiento.</p>`);
-  const b = crear('button', 'principal', 'Subir al avión'); b.type = 'button'; i.appendChild(b); capa.appendChild(i);
-  Object.assign(i.style, { inset: 0 });
+  const b = crear('button', 'principal', 'Subir al avión'); b.type = 'button'; i.appendChild(b); $('#escena').appendChild(i);
   await new Promise(r => b.onclick = r); sonar(330, .4, 660);
   i.animate([{ opacity: 1 }, { opacity: 0 }], 500).onfinish = () => i.remove();
   fondo.style.filter = ''; fondo.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 1600, easing: 'cubic-bezier(.3,.1,.2,1)' });
@@ -132,14 +137,15 @@ async function intro() {
 
 // ── 2. Cabina = selección de jugador: filas de 4 asientos; "Fila siguiente" avanza por el pasillo ──
 async function cabina() {
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/cabina.webp'); $('#hud').hidden = true;
-  const filas = Math.max(...JUGADORES.map(j => j.fila)) + 1;
-  let fila = 0, sprites = [];
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/cabina.webp'); $('#hud').hidden = true;
+  let fila = 0, sprites = [], filas = 1;
   const elegido = await new Promise(res => {
     const pintar = () => {
       sprites.forEach(s => { s.parar?.(); s.etiqueta?.remove(); s.remove(); }); sprites = [];
-      for (const j of JUGADORES.filter(j => j.fila === fila)) {
-        const [x, y, alto] = j.asiento;
+      const v = visible(), porFila = vertical() ? 2 : 4; filas = Math.ceil(JUGADORES.length / porFila); fila = Math.min(fila, filas - 1);
+      const lugares = vertical() ? [[50 - v.ancho * .25, v.y1 - 4, v.alto * .4], [50 + v.ancho * .25, v.y1 - 4, v.alto * .4]] : ASIENTOS.map(([x, y, a]) => [x, Math.min(y, v.y1 + (y - 100)), a]);
+      for (const [k, j] of JUGADORES.slice(fila * porFila, fila * porFila + porFila).entries()) {
+        const [x, y, alto] = lugares[k];
         if (!j.listo) { const p = crear('div', 'etiqueta', j.gt + ' · subiendo'); poner(p, x, y - 34, { opacity: .8 }); sprites.push(p); continue; }
         const s = sprite(j.sentado, x, y, alto, {
           etiqueta: j.gt,
@@ -151,9 +157,10 @@ async function cabina() {
         });
         sprites.push(s);
       }
-      const nav = poner(crear('div'), 50, 6, { transform: 'translateX(-50%)', display: 'flex', gap: '8px' });
+      const nav = poner(crear('div', 'cabina-nav'), 50, v.y0 + 1.5, { transform: 'translateX(-50%)' });
       const atras = crear('button', '', '← Fila anterior'), adelante = crear('button', 'principal', 'Fila siguiente →');
       atras.disabled = fila === 0; adelante.disabled = fila === filas - 1;
+      if (vertical()) { atras.textContent = '←'; adelante.textContent = '→'; atras.setAttribute('aria-label', 'Fila anterior'); adelante.setAttribute('aria-label', 'Fila siguiente'); }
       atras.onclick = () => mover(-1); adelante.onclick = () => mover(1);
       nav.append(atras, crear('span', 'etiqueta', 'Fila ' + (fila + 1) + ' de ' + filas), adelante); sprites.push(nav);
       nav.lastChild.previousSibling.style.transform = 'none';
@@ -165,15 +172,17 @@ async function cabina() {
       await espera(330); pintar();
     };
     pintar(); cartel('Elegí con quién viajar', 2200);
+    addEventListener('resize', pintar); cabina.soltar = () => removeEventListener('resize', pintar);
   });
+  cabina.soltar();
   estado.jugador = elegido; return vuelo();
 }
 
 // ── 3. Vuelo y aterrizaje (clic en la persiana) ──
 async function vuelo() {
-  await corte(); limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/cabina.webp'); fondo.style.filter = 'blur(10px) brightness(.35)'; abrir();
-  const v = poner(crear('div', 'ventana clic'), 50, 50, { width: '30%', height: '62%', transform: 'translate(-50%,-50%)', background: '#c9cfdb' });
-  const cielo = crear('div'); Object.assign(cielo.style, { position: 'absolute', inset: 0, background: 'url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/panorama-costa.webp) 0 50%/auto 100%', transform: 'translateY(-100%)', transition: 'transform 1.2s cubic-bezier(.3,.1,.2,1)' });
+  await corte(); limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/cabina.webp'); fondo.style.filter = 'blur(10px) brightness(.35)'; abrir();
+  const vis = visible(), v = poner(crear('div', 'ventana clic'), 50, 50, { width: Math.min(30, vis.ancho * .82) + '%', height: Math.min(62, vis.alto * .7) + '%', transform: 'translate(-50%,-50%)', background: '#c9cfdb' });
+  const cielo = crear('div'); Object.assign(cielo.style, { position: 'absolute', inset: 0, background: 'url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/panorama-costa.webp) 0 50%/auto 100%', transform: 'translateY(-100%)', transition: 'transform 1.2s cubic-bezier(.3,.1,.2,1)' });
   v.appendChild(cielo); cartel('Tocá la ventanilla', 2000);
   await new Promise(r => v.onclick = r); sonar(220, .6, 160);
   cielo.style.transform = 'translateY(0)';
@@ -189,40 +198,19 @@ async function dia() {
   return noche();
 }
 
-// Buscar en la arena: montículos que se cavan con un clic; el objeto buscado aparece después del tercero.
-async function buscar(p) {
-  const lugares = [[30, 80], [44, 88], [58, 79], [70, 90], [83, 81], [52, 70]];
-  const extras = OBJETOS.filter(o => o.id !== p.objeto && !estado.mochila.includes(o)).sort(() => Math.random() - .5);
-  let cavados = 0;
-  await new Promise(res => lugares.forEach(([x, y]) => {
-    const m = poner(crear('div', 'monticulo clic'), x, y);
-    m.setAttribute('role', 'button'); m.title = 'Cavar';
-    m.onclick = async () => {
-      if (m.classList.contains('cavado')) return; m.classList.add('cavado'); cavados++; chispas(x, y, 14, ['#f3c27a', '#c9853f', '#fff1c9']); sonar(180, .15, 90);
-      const toca = cavados >= 3 && Math.random() < .5 || cavados === lugares.length - 1;
-      const o = toca ? OBJETOS.find(o => o.id === p.objeto) : extras.pop();
-      if (!o) return;
-      const img = poner(crear('img', 'objeto'), x, y - 2); img.src = o.img; img.alt = o.nombre;
-      if (toca) { sonar(784, .3, 1046); cartel('¡La encontraste!', 1400, 'var(--oro)'); await espera(900); lugares.length = 0; res(); return; }
-      estado.mochila.push(o); hudMochila();
-      cartel(o.nombre, 1000); setTimeout(() => img.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-160%)' }], 700).onfinish = () => img.remove(), 700);
-    };
-  }));
-}
-
 // ── 5. Noche en el predio: tiros libres + desafío para descansar ──
 async function noche() {
   const j = estado.jugador, p = j.problemas[(estado.dia - 1) % j.problemas.length];
   // El predio 360 (predio.js): tiros libres, cameos y tarjetas brillantes; termina cuando el jugador se va a descansar.
   await corte('Noche · Predio de entrenamiento'); limpiar(); fondo.style.backgroundImage = ''; hud('Noche ' + estado.dia + ' · Predio'); abrir();
   await predio(j);
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/predio-noche.webp');
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/predio-noche.webp');
   await dialogo(j.gt, p.noche, [['Ayudarlo']], j.cara);
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/predio-noche.webp'); fondo.style.filter = 'blur(4px) brightness(.45)';
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/predio-noche.webp'); fondo.style.filter = 'blur(4px) brightness(.45)';
   await fichas();
   await corte(j.gt + ' se va a dormir');
   estado.dia++;
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/playa-dia.webp'); abrir();
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/playa-dia.webp'); abrir();
   const r = await dialogo('Día ' + estado.dia, 'Mañana ' + j.gt + ' va a tener otro problema. (Piloto: los días siguientes se suman cuando se apruebe.)', [['Jugar de nuevo', 'otra'], ['Elegir otro jugador', 'cabina']]);
   if (r === 'otra') { estado.dia = 1; estado.mision = null; estado.mochila = []; guardar(); return dia(); }
   estado.dia = 1; estado.mision = null; estado.mochila = []; guardar(); return cabina();
@@ -232,7 +220,7 @@ async function noche() {
 async function fichas() {
   const lista = JUGADORES.slice().sort(() => Math.random() - .5), orden = JUGADORES.map(x => x.num).sort((a, b) => a - b);
   let k = 0;
-  const caja = poner(crear('div'), 50, 55, { transform: 'translate(-50%,-50%)', display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', width: '86%' });
+  const caja = crear('div', 'fichas'); $('#escena').appendChild(caja);
   cartel('Ordenalas del número más chico al más grande', 2600);
   await new Promise(res => lista.forEach(x => {
     const f = crear('button', 'ficha', `<img src="${x.ficha}" alt="" loading="lazy">${x.num} · ${x.gt}`); f.type = 'button'; caja.appendChild(f);
@@ -248,12 +236,14 @@ async function fichas() {
 // Si hay una partida guardada, se ofrece seguir.
 const g = cargar();
 // ?playa = entrar directo a la playa con Juan_Martinez4 (para probar).
-if (new URLSearchParams(location.search).has('predio')) { estado.jugador = JUGADORES.find(j => j.listo); estado.mision = null; noche(); }
-else if (new URLSearchParams(location.search).has('playa')) { estado.jugador = JUGADORES.find(j => j.listo); estado.mision = null; dia(); }
+// ?jugador=<gt> elige con quién (por defecto, el primero).
+const Q = new URLSearchParams(location.search), conQuien = () => JUGADORES.find(j => j.gt === Q.get('jugador')) || JUGADORES[0];
+if (Q.has('predio')) { estado.jugador = conQuien(); estado.mision = null; noche(); }
+else if (Q.has('playa')) { estado.jugador = conQuien(); estado.mision = null; dia(); }
 else if (g?.gt && g.mision && JUGADORES.find(j => j.gt === g.gt)?.listo) {
   estado.jugador = JUGADORES.find(j => j.gt === g.gt); estado.dia = g.dia || 1; estado.mision = g.mision;
   estado.mochila = (g.mochila || []).map(id => OBJETOS.find(o => o.id === id) || { id, nombre: id === 'cargador' ? 'Cargador portátil' : id, texto: '' });
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3efa640ec2/playa-dia.webp'); fondo.style.filter = 'blur(6px) brightness(.5)';
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/playa-dia.webp'); fondo.style.filter = 'blur(6px) brightness(.5)';
   dialogo('Verano en Río', 'Tenés una partida empezada con ' + g.gt + '.', [['Seguir', 'seguir'], ['Empezar de nuevo', 'nueva']]).then(r => {
     fondo.style.filter = '';
     if (r === 'seguir') return dia();
