@@ -200,7 +200,7 @@ export async function dia(jugador) {
   const busto = gt => J(gt)?.busto || (gt === 'Ivan_Cabj_La12' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/arquero-playa-1.webp'] : gt === TIAO ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/arquero2-playa-1.webp'] : [(P[gt]?.frames || L(gt))[2]]);
   async function hablar(quien, texto, botones, gt) { cam.pausa = true; const r = await dialogo(quien, texto, botones, gt ? cara(gt) : '', gt ? busto(gt) : null); cam.pausa = false; return r; }
   const meta = (o, txt) => { setObjetivo(o); hudMision(txt); };
-  const figurita = gt => { RV.evento('fig-' + gt); if (m.figuritas.includes(gt)) return; m.figuritas.push(gt); mostrarFigurita(gt); hudMochila(); guardar(); };
+  const figurita = gt => { RV.evento('fig-' + gt); if (m.figuritas.includes(gt)) return; m.figuritas.push(gt); hudMochila(); guardar(); return mostrarFigurita(gt); };
   const tengo = id => estado.mochila.some(o => o.id === id);
   const dar = id => { const i = estado.mochila.findIndex(o => o.id === id); if (i >= 0) estado.mochila.splice(i, 1); hudMochila(); };
 
@@ -244,7 +244,7 @@ export async function dia(jugador) {
       await hablar(yo.gt, 'RS32-DaniStone estuvo sacando fotos toda la tarde en la orilla. Capaz que salió en alguna.', [['Voy a ver']], yo.gt);
       m.paso = 1; guardar(); mostrarPaso();
     } else if (m.paso === 7) {
-      dar('cinta'); figurita(JUAN);
+      dar('cinta'); await figurita(JUAN);
       await hablar(yo.gt, '¡La cinta! Sos un crack. Ahora sí: a la noche, predio. Tiros libres con barrera.', [['Ir al predio']], yo.gt);
       fin();
     } else if (!m.rivalesVistos.includes('guille')) {
@@ -260,7 +260,7 @@ export async function dia(jugador) {
       if (gt === TIAO) {
         if (m.paso === 6) {
           await hablar('Tião', 'Olha só: o goleiro de vocês quer bater pênalti? Três de cinco e o menino te dá a fita.', [['Patear']]);
-          const ok = await penales(); if (ok) { estado.mochila.push(OBJETOS.find(x => x.id === 'cinta')); hudMochila(); m.paso = 7; guardar(); await hablar('Nene del castillo', '¡Uh, qué golazos! Tomá la cinta. Decile al capitán que me firme una foto.', [['Trato hecho']]); figurita('Ivan_Cabj_La12'); return mostrarPaso(); }
+          const ok = await penales(); if (ok) { estado.mochila.push(OBJETOS.find(x => x.id === 'cinta')); hudMochila(); m.paso = 7; guardar(); await hablar('Nene del castillo', '¡Uh, qué golazos! Tomá la cinta. Decile al capitán que me firme una foto.', [['Trato hecho']]); await figurita('Ivan_Cabj_La12'); return mostrarPaso(); }
           return hablar('Tião', 'Defendi! Quando quiser, a revanche.', [['Ok']]);
         }
         const r = await hablar('Tião', 'Sou o Tião, goleiro desta praia há vinte anos. Pênaltis? Ninguém me faz cinco de cinco.', [['Patear', 'si'], ['Después', 'no']]); if (r === 'si') await penales();
@@ -268,22 +268,22 @@ export async function dia(jugador) {
       }
       if (gt === 'RS32-DaniStone') {
         if (m.paso === 1) { await hablar(gt, 'Tengo una foto donde se ve algo amarillo en la arena… pero la cámara se quedó sin batería. BlackPanther-CG siempre anda con un cargador portátil.', [['Se lo pido']], gt); m.paso = 1.5; guardar(); return mostrarPaso(); }
-        if (m.paso === 4) { await hablar(gt, 'Ahí prende. Mirá: un nene levanta una cinta amarilla y se la lleva al castillo de arena, allá a la derecha.', [['Voy al castillo']], gt); figurita(gt); m.paso = 5; guardar(); return mostrarPaso(); }
+        if (m.paso === 4) { await hablar(gt, 'Ahí prende. Mirá: un nene levanta una cinta amarilla y se la lleva al castillo de arena, allá a la derecha.', [['Voy al castillo']], gt); await figurita(gt); m.paso = 5; guardar(); return mostrarPaso(); }
         if (tengo('celular')) { dar('celular'); await hablar(gt, '¡Mi celular! Tenía la alarma de la noche. Lo pongo al sol a secar. Tomá, te debo una.', [['De nada']], gt); return figurita(gt); }
         return hablar(gt, 'La luz de esta hora es la mejor. Quedate quieto que te saco una.', [['Sonreír']], gt);
       }
       if (gt === 'BlackPanther-CG') {
         if (m.paso === 1.5) { await hablar(gt, 'El cargador te lo presto, pero ayudame vos: enterré el termo para que no se caliente y no me acuerdo en qué montículo. Está cerca de las sombrillas.', [['Lo busco']], gt); m.paso = 2; guardar(); return mostrarPaso(); }
-        if (m.paso === 3 && tengo('termo')) { dar('termo'); estado.mochila.push({ id: 'cargador', nombre: 'Cargador portátil', texto: 'De BlackPanther-CG, para la cámara de Dani.' }); hudMochila(); await hablar(gt, 'Mi termo, hermano. Tomá el cargador. Y un mate, que te lo ganaste.', [['Gracias']], gt); figurita(gt); m.paso = 4; guardar(); return mostrarPaso(); }
+        if (m.paso === 3 && tengo('termo')) { dar('termo'); estado.mochila.push({ id: 'cargador', nombre: 'Cargador portátil', texto: 'De BlackPanther-CG, para la cámara de Dani.' }); hudMochila(); await hablar(gt, 'Mi termo, hermano. Tomá el cargador. Y un mate, que te lo ganaste.', [['Gracias']], gt); await figurita(gt); m.paso = 4; guardar(); return mostrarPaso(); }
         if (m.paso > 3 && LEY['Lautavester7'].oculto) return hablar(gt, 'Me pareció ver a Lauta salir del agua con una tabla, allá a la derecha, cerca del castillo. ¿Será?', [['Voy a ver']], gt);
         return hablar(gt, m.paso === 2 ? 'Cerca de las sombrillas, te digo. Cavá en los montículos.' : '¿Un mate? Acá a la sombra se está bárbaro.', [['Dale']], gt);
       }
       if (gt === 'Ivan_Cabj_La12') {
-        if (tengo('guante')) { dar('guante'); await hablar(gt, '¡Mi guante! Unos chicos me lo escondieron. Ahora sí tengo el par… preparate.', [['Uh']], gt); figurita(gt); m.ivanGuante = true; }
+        if (tengo('guante')) { dar('guante'); await hablar(gt, '¡Mi guante! Unos chicos me lo escondieron. Ahora sí tengo el par… preparate.', [['Uh']], gt); await figurita(gt); m.ivanGuante = true; }
         if (m.paso === 6 && esIvan) return hablar(gt, 'Yo atajo, no pateo… salvo hoy. Tião, el de la playa, es el que tiene que atajar. Andá a hablarle.', [['Voy']], gt);
         if (m.paso === 6) {
           await hablar(gt, 'Así que le prometiste penales al nene. Tres de cinco. Ojo que te leo la carrera.', [['Patear']], gt);
-          const ok = await penales(); if (ok) { estado.mochila.push(OBJETOS.find(x => x.id === 'cinta')); hudMochila(); m.paso = 7; guardar(); await hablar('Nene del castillo', '¡Uh, qué golazos! Tomá la cinta. Decile al capitán que me firme una foto.', [['Trato hecho']]); figurita('Ivan_Cabj_La12'); return mostrarPaso(); }
+          const ok = await penales(); if (ok) { estado.mochila.push(OBJETOS.find(x => x.id === 'cinta')); hudMochila(); m.paso = 7; guardar(); await hablar('Nene del castillo', '¡Uh, qué golazos! Tomá la cinta. Decile al capitán que me firme una foto.', [['Trato hecho']]); await figurita('Ivan_Cabj_La12'); return mostrarPaso(); }
           return hablar(gt, 'Te faltó. Cuando quieras, la revancha.', [['Ok']], gt);
         }
         if (esIvan) return hablar(gt, '¿Y si por una vez pateo yo? Tião ataja allá al lado del arco.', [['Dale']], gt);
@@ -347,7 +347,7 @@ export async function dia(jugador) {
     cam.pausa = true; const n = await jueguito({ titulo: 'Jueguito', meta: 10 }); cam.pausa = false;
     m.recordJueguito = Math.max(m.recordJueguito || 0, n); guardar();
     if (n >= 25) await brillo('fedeavv9');
-    if (n >= 10) { if (!m.figuritas.includes(gt)) { await hablar(gt, `¡${n} toques! Tomá, te la ganaste.`, [['Gracias']], gt); figurita(gt); } else await hablar(gt, `${n}. Bien ahí.`, [['Dale']], gt); }
+    if (n >= 10) { if (!m.figuritas.includes(gt)) { await hablar(gt, `¡${n} toques! Tomá, te la ganaste.`, [['Gracias']], gt); await figurita(gt); } else await hablar(gt, `${n}. Bien ahí.`, [['Dale']], gt); }
     else await hablar(gt, `${n} toques. Te faltan ${10 - n}.`, [['Después la revancha']], gt);
   }
   async function penales({ meta = 3, dia = 0 } = {}) {

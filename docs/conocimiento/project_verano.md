@@ -169,3 +169,10 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
   - Shanniel usa su imagen de pie, tapada por la mesa (`de-pie`).
 - **Figuritas en grande**: toda figurita nueva (del plantel, de leyenda o rival) aparece en pantalla con `mostrarFigurita()` de `brillos.js`. Las del plantel y las tarjetas brillantes usan el **busto anime** en lugar de la ficha.
 - **Pelotas ilustradas** (`pelota.js`, `img/pelota-1` fútbol y `-2` futvóley, recortadas en círculo): las usan el jueguito, el futvóley, el pase y los tiros (girando).
+
+## Cartel del inicio + skin animé (2026-12-15)
+- **Cartel** (`verano-cartel.js`, solo en `index.html`): pantalla completa una vez por sesión (`sessionStorage ts_cartel_verano`), texto pedido por Juan tal cual. Click → cielo con nubes + avión (`logos/verano/avion.webp`) → playa → `verano/`. Con `prefers-reduced-motion` navega directo. Esc / "Ahora no" lo cierra.
+- **Desbloqueo**: al terminar el viaje (playa + predio + fichas, en `noche()` de `verano.js` → `desbloqueoAnime`) se guarda `localStorage ts_anime=1` y `ts_theme=anime` (mismo origen que el sitio). Es local, por navegador.
+- **Skin**: `layout.js` suma el tema `anime` al ciclo del botón solo si existe `ts_anime`; `anime.js` se carga únicamente con ese tema (CSS manga: tinta, sombras duras, tramado, Bangers en títulos) y cambia por `MutationObserver` los renders de los 11 del plantel (`Frente/Unica/Pose/Brazos*` → `Renders/<gt>/AnimeCuerpo.webp`, `Frente4-cerca` → `Anime.webp`) y las fotos del hero (`logos/duos/*`, `logos/hero-*`) por `logos/verano/cartel.webp`. Al cambiar de tema restaura los `src` originales.
+- Arte en R2 con claves fijas: `node scripts/anime-skin.mjs` (bustos, cuerpos recortados con trim, avión, cartel, playa). /media se cachea un año: si cambia el arte, subir `ANIME_V` en `anime.js`. Jugador nuevo con arte anime → sumarlo a `CUERPO` del script y a `CON_ANIME` de `anime.js`.
+- Ex jugadores y fotos de noticias quedan reales (no hay arte anime de ellos).

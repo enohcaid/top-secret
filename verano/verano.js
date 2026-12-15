@@ -213,11 +213,24 @@ async function noche() {
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/predio-noche.webp'); fondo.style.filter = 'blur(4px) brightness(.45)';
   await fichas();
   await corte(j.gt + ' se va a dormir');
+  await desbloqueoAnime(j);
   estado.dia++;
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/playa-dia.webp'); abrir();
   const r = await dialogo('Día ' + estado.dia, 'Mañana ' + j.gt + ' va a tener otro problema. (Piloto: los días siguientes se suman cuando se apruebe.)', [['Jugar de nuevo', 'otra'], ['Elegir otro jugador', 'cabina']]);
   if (r === 'otra') { estado.dia = 1; estado.mision = null; estado.mochila = []; guardar(); return dia(); }
   estado.dia = 1; estado.mision = null; estado.mochila = []; guardar(); return cabina();
+}
+
+// Terminar el viaje (playa + predio + fichas) desbloquea, en este navegador, la skin animé de todo el sitio.
+// topsecret.ar y /verano/ comparten origen: layout.js lee ts_anime y ofrece el tema 'anime'.
+async function desbloqueoAnime(j) {
+  if (localStorage.getItem('ts_anime') === '1') return;
+  localStorage.setItem('ts_anime', '1');
+  localStorage.setItem('ts_theme', 'anime');
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/playa-dia.webp'); abrir(); chispas(50, 40, 40); sonar(660, .12, 990);
+  const r = await dialogo('Skin desbloqueada', 'Completaste el viaje. Ahora todo topsecret.ar se ve en formato animé, con el plantel dibujado como acá. Queda guardado en este navegador y lo cambiás cuando quieras con el botón de tema.',
+    [['Ver el sitio en animé', 'sitio'], ['Seguir en Río', 'seguir']], j.cara, j.busto);
+  if (r === 'sitio') { location.href = '../'; await new Promise(() => {}); }
 }
 
 // Ordenar las fichas del plantel por número antes de dormir.

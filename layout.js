@@ -8,8 +8,18 @@
   const THEME_KEY = 'ts_theme';
   const htmlEl = document.documentElement;
 
+  // Skin animé: se desbloquea en este navegador al terminar Verano en Río (verano/ guarda ts_anime=1).
+  const ANIME_OK = localStorage.getItem('ts_anime') === '1';
+  function loadAnime() {
+    if (document.getElementById('ts-anime-js')) return;
+    const s = document.createElement('script');
+    s.id = 'ts-anime-js';
+    s.src = 'anime.js?v=1';
+    document.head.appendChild(s);
+  }
   const stored = localStorage.getItem(THEME_KEY);
-  if (stored === 'light') htmlEl.classList.add('light-mode');
+  if (stored === 'anime' && ANIME_OK) { htmlEl.classList.add('anime-mode'); loadAnime(); }
+  else if (stored === 'light') htmlEl.classList.add('light-mode');
   else if (stored === 'dark') { /* dark plata: no class, look original */ }
   else if (stored === 't3') htmlEl.classList.add('t3-mode');
   else htmlEl.classList.add('cls-mode'); // null o 'cls' → Clasificado (negro+dorado) es el default
@@ -334,6 +344,7 @@
   const SUN_SVG  = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
   const T3_SVG   = '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>';
   const CLS_SVG  = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'; // escudo — Clasificado
+  const ANIME_SVG = '<path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/><path d="M19 3v4M17 5h4"/>'; // destello — animé
   const CARET_SVG = '<svg class="tb-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
   const BURGER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
   const CLOSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
@@ -347,10 +358,12 @@
   function getTheme() {
     const s = localStorage.getItem(THEME_KEY);
     if (s === 'light' || s === 'dark' || s === 't3') return s;
+    if (s === 'anime' && ANIME_OK) return s;
     return 'cls';
   }
 
   function themeIcon(theme) {
+    if (theme === 'anime') return ANIME_SVG;
     if (theme === 'light') return SUN_SVG;
     if (theme === 'dark')  return MOON_SVG;
     if (theme === 't3')    return T3_SVG;
@@ -362,7 +375,8 @@
   }
 
   function applyTheme(theme) {
-    htmlEl.classList.remove('light-mode', 't3-mode', 'cls-mode');
+    htmlEl.classList.remove('light-mode', 't3-mode', 'cls-mode', 'anime-mode');
+    if (theme === 'anime') { htmlEl.classList.add('anime-mode'); loadAnime(); }
     if (theme === 'light') htmlEl.classList.add('light-mode');
     if (theme === 't3')    htmlEl.classList.add('t3-mode');
     if (theme === 'cls')   htmlEl.classList.add('cls-mode');
@@ -373,7 +387,7 @@
   }
 
   function cycleTheme() {
-    const next = { cls: 't3', t3: 'dark', dark: 'light', light: 'cls' }[getTheme()];
+    const next = { cls: 't3', t3: 'dark', dark: 'light', light: ANIME_OK ? 'anime' : 'cls', anime: 'cls' }[getTheme()];
     applyTheme(next);
   }
 
