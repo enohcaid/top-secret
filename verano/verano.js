@@ -1,5 +1,5 @@
 // Verano en Río — motor de escenas (piloto: Juan_Martinez4).
-import { JUGADORES, OBJETOS, ASIENTOS } from './datos.js';
+import { JUGADORES, OBJETOS } from './datos.js';
 import { tiro } from './tiro.js';
 import { dia as diaPlaya } from './playa.js';
 import { predio } from './predio.js';
@@ -16,11 +16,19 @@ function cargar() { try { return JSON.parse(localStorage.getItem(CLAVE) || 'null
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 // El escenario es 16:9 "cover": fondo y capa ocupan el mismo rectángulo, las posiciones van en % de la imagen.
+let corrido = 0; // desplazamiento horizontal en px (solo la cabina lo usa, para recorrerla con el dedo)
 function encuadre() {
   const W = innerWidth, H = innerHeight, r = 16 / 9;
-  const w = W / H > r ? W : H * r, h = w / r;
-  for (const el of [fondo, capa]) Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (W - w) / 2 + 'px', top: (H - h) / 2 + 'px', right: 'auto', bottom: 'auto' });
+  const w = W / H > r ? W : H * r, h = w / r, m = (w - W) / 2;
+  corrido = Math.max(-m, Math.min(m, corrido));
+  for (const el of [fondo, capa]) Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (W - w) / 2 + corrido + 'px', top: (H - h) / 2 + 'px', right: 'auto', bottom: 'auto' });
 }
+function panear(d) { corrido += d; encuadre(); }
+panear.cero = () => { panear.id = null; corrido = 0; encuadre(); };
+const margen = () => { const W = innerWidth, H = innerHeight, r = 16 / 9, w = W / H > r ? W : H * r; return (w - W) / 2; };
+// Recorrido automático: a = posición de inicio y b = de llegada, en fracciones del margen (1 = borde izquierdo de la imagen, -1 = derecho).
+panear.recorrer = (a, b, ms) => { const t0 = performance.now(), id = panear.id = {}; const paso = t => { if (panear.id !== id) return; const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; corrido = margen() * (a + (b - a) * e); encuadre(); if (k < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); };
+panear.parar = () => { panear.id = null; };
 addEventListener('resize', encuadre); encuadre();
 // Parte del escenario que se ve en pantalla, en % del escenario (en un celular parado se ve solo la franja del medio).
 export function visible() {
@@ -55,7 +63,7 @@ export function dialogo(quien, texto, botones = [['Seguir', null]], cara = '', b
     // Busto: alterna dos cuadros (boca) mientras escribe; queda en el primero al terminar.
     let k = 0, boca = null;
     bu.onerror = () => { bu.hidden = true; };
-    if (busto?.length) { bu.hidden = false; bu.src = busto[0]; bu.classList.remove('entra'); void bu.offsetWidth; bu.classList.add('entra'); bu.classList.add('habla'); if (busto.length > 1) boca = setInterval(() => { k = 1 - k; bu.src = busto[k % busto.length]; }, 130); }
+    if (busto?.length) { bu.hidden = false; bu.src = busto[0]; bu.classList.remove('entra'); void bu.offsetWidth; bu.classList.add('entra'); bu.classList.add('habla'); if (busto.length > 1) boca = setInterval(() => { k = 1 - k; bu.src = k ? busto[1 + Math.floor(Math.random() * (busto.length - 1))] : busto[0]; }, 130); }
     else bu.hidden = true;
     let i = 0; const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const listo = () => { clearInterval(maq); clearInterval(boca); bu.classList.remove('habla'); if (busto?.length) bu.src = busto[0]; p.textContent = texto; b.style.visibility = ''; b.firstChild?.focus(); d.onclick = null; };
@@ -114,19 +122,19 @@ function album() {
   // Si ganaste su desafío, la ficha abre la carta secreta.
   for (const gt of Object.keys(LEYENDAS)) {
     const t = (estado.mision?.figusLeyenda || []).includes(gt), carta = (estado.mision?.cartas || []).includes(gt);
-    const f = crear(carta ? 'button' : 'div', 'ficha leyenda' + (t ? ' ok' : ' falta') + (carta ? ' con-carta' : ''), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/ex-${gt}-1.webp" alt="">${gt}${carta ? '<em>Ver carta</em>' : ''}` : '<div class="hueco">★</div>Leyenda');
+    const f = crear(carta ? 'button' : 'div', 'ficha leyenda' + (t ? ' ok' : ' falta') + (carta ? ' con-carta' : ''), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/ex-${gt}-1.webp" alt="">${gt}${carta ? '<em>Ver carta</em>' : ''}` : '<div class="hueco">★</div>Leyenda');
     if (carta) { f.type = 'button'; f.onclick = () => cartaSecreta(gt); }
     g.appendChild(f);
   }
   const h = crear('h3', '', 'Rivales de Primera de VPN'), g2 = crear('div', 'album-grilla');
-  for (const r of RIVALES) { const t = (estado.mision?.rivales || []).includes(r.id); g2.appendChild(crear('div', 'ficha rival' + (t ? ' ok' : ' falta'), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/vpn-${r.id}-1.webp" alt="">${r.nombre}<small>${r.club}</small>` : `<div class="hueco"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/esc-${r.eq}.webp" alt=""></div>?`)); }
+  for (const r of RIVALES) { const t = (estado.mision?.rivales || []).includes(r.id); g2.appendChild(crear('div', 'ficha rival' + (t ? ' ok' : ' falta'), t ? `<img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/vpn-${r.id}-1.webp" alt="">${r.nombre}<small>${r.club}</small>` : `<div class="hueco"><img src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/esc-${r.eq}.webp" alt=""></div>?`)); }
   const x = crear('button', 'principal', 'Cerrar'); x.type = 'button'; x.onclick = () => caja.remove();
   caja.append(g, h, g2, x); $("#escena").appendChild(caja); x.focus({ preventScroll: true });
 }
 
 // ── 1. Intro y embarque ──
 async function intro() {
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/cabina.webp'); fondo.style.filter = 'blur(6px) brightness(.45)';
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/cabina.webp'); fondo.style.filter = 'blur(6px) brightness(.45)';
   const i = crear('section', 'intro', `<small>Top Secret FC · Verano</small><h1>Verano en <em>Río</em></h1><p>El plantel se va a Brasil. Subí al avión, elegí con quién viajar y ayudalo a llegar a cada entrenamiento.</p>`);
   const b = crear('button', 'principal', 'Subir al avión'); b.type = 'button'; i.appendChild(b); $('#escena').appendChild(i);
   await new Promise(r => b.onclick = r); sonar(330, .4, 660);
@@ -135,59 +143,55 @@ async function intro() {
   await espera(900); return cabina();
 }
 
-// ── 2. Cabina = selección de jugador: filas de 4 asientos; "Fila siguiente" avanza por el pasillo ──
+// ── 2. Cabina = selección de jugador: una sola imagen con los 10; cada uno se toca. Con el celular parado se desliza de costado. ──
+// [gt, x0, y0, x1, y1] = zona tocable en % de la imagen; [cx, cabeza] = centro y borde de arriba de la cabeza (para el nombre).
+const EN_CABINA = {
+  'Juan_Martinez4': [3, 38, 23, 96, 14, 37], 'Ivan_Cabj_La12': [23, 38, 43, 96, 33, 38], 'RS32-DaniStone': [58, 39, 77, 96, 66, 38.5], 'rivarola90': [77, 40, 98, 96, 85, 39],
+  'Cabers14': [10, 18, 24, 37, 17, 19], 'Huber236': [24, 18, 37, 37, 30.5, 18.5], 'fedeavv9': [37, 13, 45.5, 33, 42.3, 19.5], 'BlackPanther-CG': [46.5, 14, 58, 82, 50.7, 14.5],
+  'Guiidow': [59, 17, 74, 39, 67, 18.5], 'menardi__14': [75, 17, 92, 39, 82.2, 18],
+};
 async function cabina() {
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/cabina.webp'); $('#hud').hidden = true;
-  let fila = 0, sprites = [], filas = 1;
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/cabina-plantel.webp'); $('#hud').hidden = true;
+  const nombres = [], ubicar = () => { const v = visible(); for (const t of nombres) t.style.top = Math.max(v.y0 + 5.5, Math.min(v.y1 - 1.5, t.base)) + '%'; };
   const elegido = await new Promise(res => {
-    const pintar = () => {
-      sprites.forEach(s => { s.parar?.(); s.etiqueta?.remove(); s.remove(); }); sprites = [];
-      const v = visible(), porFila = vertical() ? 2 : 4; filas = Math.ceil(JUGADORES.length / porFila); fila = Math.min(fila, filas - 1);
-      const lugares = vertical() ? [[50 - v.ancho * .25, v.y1 - 4, v.alto * .4], [50 + v.ancho * .25, v.y1 - 4, v.alto * .4]] : ASIENTOS.map(([x, y, a]) => [x, Math.min(y, v.y1 + (y - 100)), a]);
-      for (const [k, j] of JUGADORES.slice(fila * porFila, fila * porFila + porFila).entries()) {
-        const [x, y, alto] = lugares[k];
-        if (!j.listo) { const p = crear('div', 'etiqueta', j.gt + ' · subiendo'); poner(p, x, y - 34, { opacity: .8 }); sprites.push(p); continue; }
-        const s = sprite(j.sentado, x, y, alto, {
-          etiqueta: j.gt,
-          clic: async () => {
-            s.cuadro(2); sonar(700, .08, 900);
-            const r = await dialogo(j.gt, j.saludo, [['Viajar con ' + j.gt, 'si'], ['Seguir mirando', 'no']], j.cara);
-            s.cuadro(null); if (r === 'si') res(j);
-          },
-        });
-        sprites.push(s);
-      }
-      const nav = poner(crear('div', 'cabina-nav'), 50, v.y0 + 1.5, { transform: 'translateX(-50%)' });
-      const atras = crear('button', '', '← Fila anterior'), adelante = crear('button', 'principal', 'Fila siguiente →');
-      atras.disabled = fila === 0; adelante.disabled = fila === filas - 1;
-      if (vertical()) { atras.textContent = '←'; adelante.textContent = '→'; atras.setAttribute('aria-label', 'Fila anterior'); adelante.setAttribute('aria-label', 'Fila siguiente'); }
-      atras.onclick = () => mover(-1); adelante.onclick = () => mover(1);
-      nav.append(atras, crear('span', 'etiqueta', 'Fila ' + (fila + 1) + ' de ' + filas), adelante); sprites.push(nav);
-      nav.lastChild.previousSibling.style.transform = 'none';
-    };
-    const mover = async d => {
-      fila += d; sonar(260, .2, 200);
-      fondo.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', filter: 'blur(3px)' }, { transform: 'scale(1)' }], { duration: 700, easing: 'ease-in-out' });
-      capa.animate([{ opacity: 1 }, { opacity: 0, offset: .45 }, { opacity: 0, offset: .55 }, { opacity: 1 }], 700);
-      await espera(330); pintar();
-    };
-    pintar(); cartel('Elegí con quién viajar', 2200);
-    addEventListener('resize', pintar); cabina.soltar = () => removeEventListener('resize', pintar);
+    let ocupado = false;
+    for (const j of JUGADORES) {
+      const [x0, y0, x1, y1, cx, cab] = EN_CABINA[j.gt];
+      const z = poner(crear('div', 'en-cabina clic'), x0, y0, { width: (x1 - x0) + '%', height: (y1 - y0) + '%' });
+      z.setAttribute('role', 'button'); z.tabIndex = 0; z.setAttribute('aria-label', j.gt);
+      const tag = poner(crear('div', 'etiqueta cab', j.gt), cx, 0); tag.base = y0 >= 38 ? y1 - 4 : cab - .6; nombres.push(tag); // los de adelante llevan el nombre abajo, para no pisar a los de atrás
+      const elegir = async () => {
+        if (ocupado || arrastre.movio) return; ocupado = true; z.classList.add('elegido'); sonar(700, .08, 900);
+        const r = await dialogo(j.gt, j.saludo, [['Viajar con ' + j.gt, 'si'], ['Seguir mirando', 'no']], j.cara, j.busto);
+        z.classList.remove('elegido'); ocupado = false; if (r === 'si') res(j);
+      };
+      z.onclick = elegir; z.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), elegir());
+      z.onpointerenter = () => tag.classList.add('ver'); z.onpointerleave = () => tag.classList.remove('ver');
+    }
+    // Arrastre horizontal (solo cuando la imagen es más ancha que la pantalla).
+    const arrastre = { x: null, movio: false };
+    const esc = $('#escena'); esc.style.touchAction = 'none';
+    esc.onpointerdown = e => { panear.parar(); arrastre.x = e.clientX; arrastre.movio = false; };
+    esc.onpointermove = e => { if (arrastre.x == null) return; const d = e.clientX - arrastre.x; if (Math.abs(d) > 6) arrastre.movio = true; if (arrastre.movio) { panear(d); arrastre.x = e.clientX; } };
+    esc.onpointerup = esc.onpointercancel = () => { arrastre.x = null; setTimeout(() => arrastre.movio = false, 0); };
+    ubicar(); addEventListener('resize', ubicar);
+    cartel(vertical() ? 'Deslizá para ver a todos y tocá con quién viajar' : 'Elegí con quién viajar', 2600);
+    if (vertical()) panear.recorrer(1, 0, 3200); // arranca mostrando la ventanilla izquierda y llega al centro
   });
-  cabina.soltar();
+  const esc = $('#escena'); esc.onpointerdown = esc.onpointermove = esc.onpointerup = esc.onpointercancel = null; esc.style.touchAction = ''; removeEventListener('resize', ubicar); panear.cero();
   estado.jugador = elegido; return vuelo();
 }
 
 // ── 3. Vuelo y aterrizaje (clic en la persiana) ──
 async function vuelo() {
-  await corte(); limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/cabina.webp'); fondo.style.filter = 'blur(10px) brightness(.35)'; abrir();
+  await corte(); limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/cabina.webp'); fondo.style.filter = 'blur(10px) brightness(.35)'; abrir();
   const vis = visible(), v = poner(crear('div', 'ventana clic'), 50, 50, { width: Math.min(30, vis.ancho * .82) + '%', height: Math.min(62, vis.alto * .7) + '%', transform: 'translate(-50%,-50%)', background: '#c9cfdb' });
-  const cielo = crear('div'); Object.assign(cielo.style, { position: 'absolute', inset: 0, background: 'url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/panorama-costa.webp) 0 50%/auto 100%', transform: 'translateY(-100%)', transition: 'transform 1.2s cubic-bezier(.3,.1,.2,1)' });
+  const cielo = crear('div'); Object.assign(cielo.style, { position: 'absolute', inset: 0, background: 'url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/panorama-costa.webp) 0 50%/auto 100%', transform: 'translateY(-100%)', transition: 'transform 1.2s cubic-bezier(.3,.1,.2,1)' });
   v.appendChild(cielo); cartel('Tocá la ventanilla', 2000);
   await new Promise(r => v.onclick = r); sonar(220, .6, 160);
   cielo.style.transform = 'translateY(0)';
   cielo.animate([{ backgroundPosition: '0% 50%', transform: 'translateY(0) scale(1)' }, { backgroundPosition: '60% 50%', transform: 'translateY(0) scale(1.35)' }], { duration: 5200, easing: 'ease-in-out', fill: 'forwards' });
-  await espera(1300); await dialogo(estado.jugador.gt, 'Mirá eso. Río de Janeiro. Esta noche entrenamos en el predio.', [['Bajar del avión']], estado.jugador.cara);
+  await espera(1300); await dialogo(estado.jugador.gt, 'Mirá eso. Río de Janeiro. Esta noche entrenamos en el predio.', [['Bajar del avión']], estado.jugador.cara, estado.jugador.busto);
   return dia();
 }
 
@@ -204,13 +208,13 @@ async function noche() {
   // El predio 360 (predio.js): tiros libres, cameos y tarjetas brillantes; termina cuando el jugador se va a descansar.
   await corte('Noche · Predio de entrenamiento'); limpiar(); fondo.style.backgroundImage = ''; hud('Noche ' + estado.dia + ' · Predio'); abrir();
   await predio(j);
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/predio-noche.webp');
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/predio-noche.webp');
   await dialogo(j.gt, p.noche, [['Ayudarlo']], j.cara);
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/predio-noche.webp'); fondo.style.filter = 'blur(4px) brightness(.45)';
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/predio-noche.webp'); fondo.style.filter = 'blur(4px) brightness(.45)';
   await fichas();
   await corte(j.gt + ' se va a dormir');
   estado.dia++;
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/playa-dia.webp'); abrir();
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/playa-dia.webp'); abrir();
   const r = await dialogo('Día ' + estado.dia, 'Mañana ' + j.gt + ' va a tener otro problema. (Piloto: los días siguientes se suman cuando se apruebe.)', [['Jugar de nuevo', 'otra'], ['Elegir otro jugador', 'cabina']]);
   if (r === 'otra') { estado.dia = 1; estado.mision = null; estado.mochila = []; guardar(); return dia(); }
   estado.dia = 1; estado.mision = null; estado.mochila = []; guardar(); return cabina();
@@ -243,7 +247,7 @@ else if (Q.has('playa')) { estado.jugador = conQuien(); estado.mision = null; di
 else if (g?.gt && g.mision && JUGADORES.find(j => j.gt === g.gt)?.listo) {
   estado.jugador = JUGADORES.find(j => j.gt === g.gt); estado.dia = g.dia || 1; estado.mision = g.mision;
   estado.mochila = (g.mochila || []).map(id => OBJETOS.find(o => o.id === id) || { id, nombre: id === 'cargador' ? 'Cargador portátil' : id, texto: '' });
-  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/playa-dia.webp'); fondo.style.filter = 'blur(6px) brightness(.5)';
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/playa-dia.webp'); fondo.style.filter = 'blur(6px) brightness(.5)';
   dialogo('Verano en Río', 'Tenés una partida empezada con ' + g.gt + '.', [['Seguir', 'seguir'], ['Empezar de nuevo', 'nueva']]).then(r => {
     fondo.style.filter = '';
     if (r === 'seguir') return dia();

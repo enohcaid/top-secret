@@ -140,7 +140,7 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
   - **menardi elegido:** ya está adentro; el portón lo cierra él y eso le da la brillante.
   - **Prueba:** `?playa&jugador=<gt>` o `?predio&jugador=<gt>` entran directo con ese jugador.
   - **Celular parado:** el escenario 16:9 tipo "cover" deja ver solo la franja del medio. `visible()` y `vertical()` de `verano.js` dicen qué parte se ve.
-    - Cabina: 2 por fila en celular parado, 4 si no.
+    - Cabina: ver "Cabina con los 10 juntos" más abajo.
     - Tiros (`tiro.js`): arco, pateador, pelota y barra adentro de esa franja. El HUD se oculta mientras se patea.
     - Intro y fichas: van sobre la pantalla, no sobre el escenario.
   - **HUD en celular:** compacto, con botones de 40 px. El radar va debajo del HUD cuando el celular está parado.
@@ -149,3 +149,12 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
     - En pantallas táctiles el lienzo va a 1.5x.
     - Si en 90 cuadros la mayoría tarda más de 28 ms, baja solo a 1x.
     - El costo está en pintar píxeles, no en el JS (perfilado: menos de 30 ms de JS en 3 s).
+
+- **Cabina con los 10 juntos (2026-12-15)**: a pedido de Juan, la elección ya no va por filas. Es una sola imagen de ChatGPT, `cabina-plantel` (lote G de `generar.mjs`). Adelante están sentados Juan, Iván, Dani y rivarola. Detrás, asomados por encima de los respaldos, Cabers, Huber, Guiidow y menardi. fedeavv9 se asoma al pasillo y BlackPanther está parado en el pasillo con el mate.
+  - Referencia: `ref/plantel-sentados.png`, armada con `hoja-ref.mjs` a partir del cuadro 1 de cada `sentado-<gt>`, más `gen/cabina.png`. Salió reconocible en el primer intento.
+  - `EN_CABINA` de `verano.js` guarda la zona tocable de cada uno en % de la imagen. Si se regenera la imagen, hay que volver a medirlas.
+  - Los nombres de los de adelante van abajo, para no pisar a los de atrás.
+  - Celular parado: se recorre deslizando de costado (`panear` mueve `#fondo` y `#capa` juntos). Al entrar hace un recorrido solo desde la ventanilla izquierda hasta el centro.
+  - La cabina vacía (`cabina.webp`) sigue de fondo en la intro y el vuelo.
+- **Bustos que hablan (2026-12-15)**: `busto-<gt>` es una hoja de 3 cuadros donde solo cambia la boca, con la remera de entrenamiento. En `datos.js` va como `busto` de cada jugador. `dialogo()` alterna el cuadro 1 (cerrada) con el 2 o el 3 (abierta o entreabierta) mientras escribe. Lo usan la playa, el predio, la cabina y el vuelo.
+- **Tiros libres con número en el short**: Guiidow, menardi__14 y fedeavv9 se regeneraron (`-v2`) con una cláusula explícita; las hojas anteriores quedaron en `gen/`. El entrenamiento de menardi también se regeneró (`-v2`, misma cara en los 3 cuadros), así que ya usa los 3 cuadros normales.

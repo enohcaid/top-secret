@@ -1,6 +1,6 @@
 // Datos de "Verano en Río". listo:true = tiene todas sus ilustraciones.
-const MEDIA = gt => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/ficha-${gt}.webp`;
-const S = (tipo, gt) => [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/${tipo}-${gt}-${n}.webp`);
+const MEDIA = gt => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/ficha-${gt}.webp`;
+const S = (tipo, gt) => [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/${tipo}-${gt}-${n}.webp`);
 
 // Filas de la cabina (4 asientos de frente por fila): [x % del centro del asiento, y % de la base, alto %].
 export const ASIENTOS = [[15.5, 114, 74], [31.5, 114, 74], [70.5, 114, 74], [86.5, 114, 74]]; // el jugador va sin asiento, encima de los del fondo
@@ -24,15 +24,15 @@ const TEXTOS = {
 };
 export const JUGADORES = base.map(([gt, num], i) => ({
   gt, num, fila: Math.floor(i / 4), asiento: ASIENTOS[i % 4], ficha: MEDIA(gt), listo: true,
-  sentado: S('sentado', gt), penal: S('penal', gt), libre: S('libre', gt), cara: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/sentado-${gt}-3.webp`,
+  sentado: S('sentado', gt), penal: S('penal', gt), libre: S('libre', gt), cara: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/sentado-${gt}-3.webp`, busto: [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/busto-${gt}-${n}.webp`),
   saludo: TEXTOS[gt][0], problemas: [{ noche: TEXTOS[gt][1] }],
 }));
 // Objetos perdidos en la arena (hoja de objetos de ChatGPT).
 export const OBJETOS = [
-  { id: 'cinta', nombre: 'Cinta de capitán', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/objeto-cinta.webp', texto: 'La de Juan_Martinez4.' },
-  { id: 'ojota', nombre: 'Ojota cortada', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/objeto-ojota.webp', texto: 'Es de Cabers14. La arena quema.' },
-  { id: 'termo', nombre: 'Termo y mate', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/objeto-termo.webp', texto: 'BlackPanther-CG lo está buscando por toda la playa.' },
-  { id: 'celular', nombre: 'Celular mojado', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/objeto-celular.webp', texto: 'El de RS32-DaniStone, con la alarma de la noche.' },
-  { id: 'guante', nombre: 'Guante izquierdo', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/objeto-guante.webp', texto: 'De Ivan_Cabj_La12. Le falta el par.' },
-  { id: 'vincha', nombre: 'Vincha negra', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41a322508f/objeto-vincha.webp', texto: 'rivarola90 dice que una gaviota se la llevó.' },
+  { id: 'cinta', nombre: 'Cinta de capitán', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/objeto-cinta.webp', texto: 'La de Juan_Martinez4.' },
+  { id: 'ojota', nombre: 'Ojota cortada', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/objeto-ojota.webp', texto: 'Es de Cabers14. La arena quema.' },
+  { id: 'termo', nombre: 'Termo y mate', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/objeto-termo.webp', texto: 'BlackPanther-CG lo está buscando por toda la playa.' },
+  { id: 'celular', nombre: 'Celular mojado', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/objeto-celular.webp', texto: 'El de RS32-DaniStone, con la alarma de la noche.' },
+  { id: 'guante', nombre: 'Guante izquierdo', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/objeto-guante.webp', texto: 'De Ivan_Cabj_La12. Le falta el par.' },
+  { id: 'vincha', nombre: 'Vincha negra', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-b13ff6bc13/objeto-vincha.webp', texto: 'rivarola90 dice que una gaviota se la llevó.' },
 ];

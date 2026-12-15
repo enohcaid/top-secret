@@ -354,7 +354,7 @@ const PLAYER_TRAITS = {
   'adri_cai':         { dorsal: 32, desc: 'ARQUERO: piel clara, cabeza rapada, barba castaña corta' },
   'rivarola90':       { dorsal: 2,  desc: 'piel oscura, melena gris plateada hasta los hombros con vincha negra, chivita canosa' },
   'Alexisraies23':    { dorsal: 3,  desc: 'piel morena, dreadlocks negros hasta los hombros, barba negra, anteojos deportivos celestes espejados' },
-  'Cabers14':         { dorsal: 5,  desc: 'rasgos del este asiático, piel clara, pelo negro corto y lacio, sin barba' },
+  'Cabers14':         { dorsal: 5,  desc: 'piel oscura, pelo gris plateado en twists cortos y enrulados que le caen sobre la frente y las orejas, sin barba, cara joven y delgada (avatar nuevo desde 2026-12-09)' },
   'Elianja20':        { dorsal: 24, desc: 'piel trigueña, pelo blanco/plateado muy rizado, anteojos deportivos rojos espejados, barba negra' },
   'endiabladorojo66': { dorsal: 66, desc: 'piel clara, pelo castaño ondulado largo atrás (mullet), barba de pocos días' },
   'Huber236':         { dorsal: 8,  desc: 'piel clara, pelo negro abundante peinado hacia arriba, barba negra completa y prolija' },
