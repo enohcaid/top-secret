@@ -82,6 +82,9 @@
       background:radial-gradient(circle at 50% 30%, #FF8A5B 0, #B83C7A 45%, #2A1250 100%) !important; border-radius:22px !important;
     }
     html.anime-mode img.ts-anime-img{ object-fit:contain !important; object-position:50% 100% !important; }
+    /* Fichas de la cancha (convocatoria): con width:auto la imagen toma su ancho propio y queda pegada a la izquierda;
+       el arte animé es angosto y con el zoom al pecho se veía corrido. Ocupa todo el ancho y queda centrada. */
+    html.anime-mode img.tok-photo.ts-anime-img{ width:calc(100% - var(--tok-name-w)) !important; }
 
     /* Barra superior y botones */
     html.anime-mode .topbar.tb-scrolled{ background:color-mix(in srgb, #140B26 86%, transparent); border-bottom:2px solid var(--anime-tinta); box-shadow:0 3px 0 var(--gold); }
