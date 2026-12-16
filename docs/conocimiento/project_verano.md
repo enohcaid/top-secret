@@ -267,3 +267,7 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 ## Contador de jugadores y viaje directo (2026-12-16)
 - Worker `/verano-jugadores`: GET `{total, hoy}` (cache 60 s); POST suma 1 (el juego lo manda una vez por navegador, `ts_verano_contado`, solo en topsecret.ar y sin `?playa/?predio`; el Worker limita 1 por IP cada 12 h). Arrancó en 21 = IPs distintas de AR/UY que abrieron verano/ del 14 al 16/12 según Cloudflare (zona Free: `httpRequestsAdaptiveGroups` por `clientRequestPath` y `clientIP`). Lo muestran el cartel y el pase de abordar del inicio (`verano-cartel.js`).
 - Pase libre: botón dorado fijo en el HUD (`botonViaje` en verano.js) "Ir al predio" / "Ir a la playa", ida y vuelta directo; la parada del 583 y el portón siguen funcionando.
+
+## Compartir el récord (2026-12-16)
+- Después de anotarse en una pizarra, `verPizarra(..., { compartir })` muestra "Compartir": `compartir.js` dibuja en canvas una imagen 1080x1920 (playa de fondo, escudo dorado de R2 con `crossOrigin`, número, puesto, nombre, @fctopsecret y el link). Celular: `navigator.share` con el archivo (va directo a la historia de Instagram, WhatsApp, etc.); compu: descarga el PNG y copia el texto.
+- Las imágenes de `/media` tienen `Access-Control-Allow-Origin: *`, por eso el canvas no queda "tainted".

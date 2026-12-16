@@ -1,5 +1,6 @@
 // Pizarras de récords compartidas por todos los que juegan (Worker /verano-records?juego=…, top 10 por juego en KV).
 // Al terminar un juego en modo récord, si el puntaje entra en el top 10, se ofrece anotarse con un nombre; después se muestra la pizarra.
+import { compartirRecord } from './compartir.js';
 const URL_R = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/verano-records';
 const NOMBRE = 'verano-nombre';
 const esc = x => String(x).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -28,12 +29,13 @@ const filas = (t, resaltar) => '<ol class="rc-lista">' + t.map((f, i) => `<li cl
 
 // Muestra la pizarra. Con solapas (todos los juegos) salvo que se pida uno solo.
 // jugar: si es true, cada pizarra tiene "Jugar por el récord"; devuelve el id del juego elegido (o null si cierra).
-export async function verPizarra(resaltar = null, t = null, { juego = 'jueguito', jugar = false, solo = false } = {}) {
+// compartir: { n, puesto, nombre } → botón "Compartir" (después de anotarse): imagen del récord para la historia.
+export async function verPizarra(resaltar = null, t = null, { juego = 'jueguito', jugar = false, solo = false, compartir = null } = {}) {
   const ids = solo ? [juego] : Object.keys(JUEGOS);
   const p = capa(`<div class="rc-cab"><small>PIZARRA DE RÉCORDS</small><b class="rc-tit"></b><q class="rc-como"></q></div>`
     + (ids.length > 1 ? `<div class="rc-tabs" role="tablist">${ids.map(id => `<button type="button" role="tab" data-j="${id}">${JUEGOS[id].nombre}</button>`).join('')}</div>` : '')
     + '<div class="rc-cuerpo"></div>'
-    + `<div class="rc-pie">${jugar ? '<button type="button" class="jugar">Jugar por el récord</button>' : ''}<button type="button" class="principal listo">Listo</button></div>`);
+    + `<div class="rc-pie">${compartir ? '<button type="button" class="compartir">Compartir</button>' : ''}${jugar ? '<button type="button" class="jugar">Jugar por el récord</button>' : ''}<button type="button" class="principal listo">Listo</button></div>`);
   let actual = juego;
   const mostrar = async (id, tt) => {
     actual = id;
@@ -50,6 +52,7 @@ export async function verPizarra(resaltar = null, t = null, { juego = 'jueguito'
   const r = await new Promise(res => {
     p.querySelector('.listo').onclick = () => res(null);
     const j = p.querySelector('.jugar'); if (j) j.onclick = () => res(actual);
+    const c = p.querySelector('.compartir'); if (c) c.onclick = () => compartirRecord({ juego: JUEGOS[juego].nombre, n: compartir.n, unidad: unidad(juego, compartir.n), puesto: compartir.puesto, nombre: compartir.nombre });
     p.querySelector('.listo').focus();
   });
   p.remove();
@@ -75,12 +78,12 @@ export async function anotarSiEntra(juego, n) {
         const j = await rr.json();
         if (!rr.ok) { err.hidden = false; err.textContent = j.error === 'esperá un momento' ? 'Esperá un minuto y probá de nuevo.' : 'No se pudo anotar.'; p.querySelector('.si').disabled = false; return; }
         try { localStorage.setItem(NOMBRE, nombre); } catch {}
-        r({ tabla: j.tabla, yo: j.entra ? { nombre: nombre.replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 20), toques: n } : null });
+        r({ tabla: j.tabla, puesto: j.puesto, yo: j.entra ? { nombre: nombre.replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 20), toques: n } : null });
       } catch { err.hidden = false; err.textContent = 'Sin conexión: no se pudo anotar.'; p.querySelector('.si').disabled = false; }
     };
     p.querySelector('.si').onclick = enviar; inp.onkeydown = e => { if (e.key === 'Enter') enviar(); };
   });
   p.remove();
-  if (res) await verPizarra(res.yo, res.tabla, { juego, solo: true });
+  if (res) await verPizarra(res.yo, res.tabla, { juego, solo: true, compartir: res.yo ? { n, puesto: res.puesto || (res.tabla.findIndex(f => f.nombre === res.yo.nombre && f.toques === n) + 1), nombre: res.yo.nombre } : null });
   return !!res;
 }
