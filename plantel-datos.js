@@ -64,9 +64,10 @@ const ROSTER_T5 = [
   {key:'Juan_Martinez4',   pos:'MED', posn:'Mediocampista',   num:'6',  nvl:'70', arq:'Maestro', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:7, pos:'MCD'}},
   {key:'RS32-DaniStone',   pos:'MED', posn:'Mediocampista',   num:'8',  nvl:'70', arq:'Reciclador', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:8, pos:'MCI'}},
   {key:'Daniel Osvaldo9',  pos:'MED', posn:'Mediocampista · Extremo', num:'10', nvl:'56', arq:'Maestro', build:'—', stats:[], total:0, nat:'mz', plataforma:'ps', conv:{n:9, pos:'MCI'}},
-  {key:'fedeavv9',         pos:'DEL', posn:'Delantero',       num:'9',  nvl:'70', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:10, pos:'DC'}},
-  {key:'BlackPanther-CG',  pos:'DEL', posn:'Extremo izquierdo', num:'7',  nvl:'70', arq:'Objetivo · Runner 57', build:'—', stats:[], total:0, nat:'uy', plataforma:'ps', conv:{n:11, pos:'EI'}},
-  {key:'gualichoo',        pos:'DEL', posn:'Extremo derecho', num:'19', nvl:'68', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:12, pos:'ED'}},
+  {key:'Starkhei',         pos:'MED', posn:'Mediocampista',   num:'21', nvl:'63', arq:'Maestro', build:'—', stats:[], total:0, nat:'uy', plataforma:'ps', conv:{n:10, pos:'MCD'}},
+  {key:'fedeavv9',         pos:'DEL', posn:'Delantero',       num:'9',  nvl:'70', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:11, pos:'DC'}},
+  {key:'BlackPanther-CG',  pos:'DEL', posn:'Extremo izquierdo', num:'7',  nvl:'70', arq:'Objetivo · Runner 57', build:'—', stats:[], total:0, nat:'uy', plataforma:'ps', conv:{n:12, pos:'EI'}},
+  {key:'gualichoo',        pos:'DEL', posn:'Extremo derecho', num:'19', nvl:'68', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:13, pos:'ED'}},
 ];
 
 const paraConvocatoria = () => ROSTER_T5.filter(p => p.conv).sort((a, b) => a.conv.n - b.conv.n)

@@ -48,6 +48,10 @@ const PLAYERS = [
   // perfil del juego que mandó Juan por WhatsApp.
   { key: 'BlackPanther-CG',  num: 7,  idRefs: [...t4('BlackPanther-CG', true), path.join(SRC_DIR, 'BlackPanther-CG - cara.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
     lookNote: 'Piel morena, pelo corto rubio teñido con rulos apretados arriba y los costados más cortos, barba candado negra corta, contextura atlética. Tiene el ANTEBRAZO IZQUIERDO completo tatuado (tatuaje grande de colores) y usa guantes azules de jugador de campo (NO es arquero: lleva el uniforme de jugador, nunca el de arquero). En la carta y en el cuerpo lleva otros uniformes (rojo y blanco a rayas; blanco de otro club): IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
+  // Alta T5 (2026-12-16): mediocampista, #21, PS, Uruguay, arquetipo MAESTRO nivel 63. Carta, cuerpo y cara recortados de
+  // la captura de su perfil que Juan se mandó por WhatsApp.
+  { key: 'Starkhei',         num: 21, idRefs: [...t4('Starkhei', true), path.join(SRC_DIR, 'Starkhei - cara.png')],
+    lookNote: 'Piel blanca, pelo castaño oscuro corto peinado hacia el costado con los lados más cortos, BARBA completa oscura y prolija (bigote y barba en candado tupida), cejas gruesas, contextura atlética. Usa una muñequera negra en la muñeca izquierda y una venda negra en la mano/muñeca derecha. NO es arquero: lleva el uniforme de jugador. En la carta lleva otro uniforme (negro de otro club con sponsor USDC) y en el cuerpo uno blanco de otro club (Nacional, sponsor antel): IGNORAR esos uniformes, solo sirven para la cara, el pelo, la barba y el físico.' },
   // Alta T5 (2026-12-15): extremo derecho, #19, PS5, arquetipo TARGET nivel 68. Carta, cuerpo y cara recortados de la
   // captura de su perfil del juego que mandó Juan por WhatsApp.
   { key: 'gualichoo',        num: 19, idRefs: [...t4('gualichoo', true), path.join(SRC_DIR, 'gualichoo - cara.png')],

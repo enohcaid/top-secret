@@ -367,6 +367,7 @@ const PLAYER_TRAITS = {
   'fedeavv9':         { dorsal: 9,  desc: 'piel morena clara, pelo rapado decolorado casi blanco, barba corta, cuello y ambos brazos completamente tatuados' },
   'BlackPanther-CG':  { dorsal: 7,  desc: 'piel oscura, pelo rizado corto teñido de rubio dorado arriba y costados cortos, barba corta, tatuaje en el antebrazo izquierdo con una flor naranja' },
   'gualichoo':        { dorsal: 19, desc: 'piel negra, afro enorme de rulos rubio platinado que le tapa parte de la frente, cara madura y seria, guantes de jugador de campo de colores (alta 2026-12-15, extremo derecho)' },
+  'Starkhei':         { dorsal: 21, desc: 'piel blanca, pelo castaño oscuro corto con los costados más cortos, barba completa oscura y prolija, cejas gruesas, muñequera negra (alta 2026-12-16, mediocampista)' },
   'RS32-DaniStone':   { dorsal: 8,  desc: 'piel clara, pelo fucsia/magenta de rulos apretados, sin barba, cara joven (look T5)' },
   'Ciprimancini32':     { dorsal: 14, desc: 'piel trigueña, pelo castaño con rulos por encima de los hombros, anteojos deportivos rojos, manga térmica azul con estampado rojo en el brazo derecho y manga azul en el izquierdo' },
   'Lil_Dekuroko':     { dorsal: 22, desc: 'piel morena, pelo corto rizado rojo/borgoña, máscara de calavera blanca cubriendo nariz y boca' },

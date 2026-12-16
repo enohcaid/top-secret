@@ -37,6 +37,8 @@ const POSES = {
   'fedeavv9':         'festejo de goleador: corriendo hacia cámara con un dedo índice levantado al cielo y la otra mano sobre el escudo del pecho',
   // Alta T5 (2026-12-15): extremo derecho, #19, arquetipo TARGET.
   'gualichoo':        'encarando en velocidad con la pelota pegada al pie derecho, cuerpo inclinado hacia adelante, el afro rubio ENORME y voluminoso igual al del render (mismo tamaño), la misma cara madura del render, y la mirada clavada al frente; piernas anatómicamente correctas',
+  // Alta T5 (2026-12-16): el 21, mediocampista, arquetipo MAESTRO.
+  'Starkhei':         'terminando un pase largo: pie de apoyo firme, la pierna derecha extendida hacia adelante después de pegarle a la pelota, brazos abiertos para el equilibrio y la mirada siguiendo el pase a lo lejos; piernas anatómicamente correctas',
   // Alta T5 (2026-12-15): el 10, mediocentro y extremo, arquetipo MAESTRO.
   'Daniel Osvaldo9':  'con la pelota dominada bajo la suela, cuerpo de tres cuartos, cabeza levantada y un brazo extendido señalando hacia adelante, como el 10 que ordena el juego; piernas anatómicamente correctas',
   'davidelapaternal':'pisando la pelota con la suela, cuerpo de tres cuartos, cabeza levantada buscando el pase y una mano abierta marcando hacia dónde tiene que ir la jugada',

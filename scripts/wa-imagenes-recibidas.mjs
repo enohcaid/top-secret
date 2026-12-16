@@ -9,11 +9,10 @@ const args = process.argv.slice(2), opt = n => { const i = args.indexOf(n); retu
 const evaluar = async (fn, ...a) => { const r = await fetch(`http://127.0.0.1:${puerto}/evaluar`, { method: 'POST', headers: { 'x-local': clave, 'content-type': 'application/json' }, body: JSON.stringify({ fn: fn.toString(), args: a }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j.r; };
 if (args[0] === '--bajar') {
   const [, id, out] = args;
+  // 2026-12-16: downloadAndMaybeDecrypt dejó de andar (error "addAnnotations"); resolveMediaBlob de whatsapp-web.js sí.
   const b64 = await evaluar(async id => {
-    const msg = window.require('WAWebCollections').Msg.get(id); if (!msg) return null;
-    if (msg.mediaData?.mediaStage !== 'RESOLVED') await msg.downloadMedia({ downloadEvenIfExpensive: true, rmrReason: 1 });
-    const buf = await (window.Store?.DownloadManager || window.require("WAWebDownloadManager").downloadManager).downloadAndMaybeDecrypt({ directPath: msg.directPath, encFilehash: msg.encFilehash, filehash: msg.filehash, mediaKey: msg.mediaKey, mediaKeyTimestamp: msg.mediaKeyTimestamp, type: msg.type, signal: (new AbortController()).signal });
-    return window.WWebJS.arrayBufferToBase64Async(buf);
+    const r = await window.WWebJS.resolveMediaBlob(id);
+    return r ? window.WWebJS.arrayBufferToBase64Async(await r.blob.arrayBuffer()) : null;
   }, id);
   if (!b64) throw new Error('no encontré el mensaje');
   fs.writeFileSync(out, Buffer.from(b64, 'base64')); console.log('OK', out, fs.statSync(out).size, 'bytes');
