@@ -8,6 +8,10 @@
 const SITE = 'https://topsecret.ar/';
 const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
 const NOTICIAS_OG = {
+  't5-verano-en-rio': {
+    t: 'Temporada 5: el plantel se va a Río, y vos podés ir con ellos',
+    i: MEDIA + 'logos/noticias/t5-verano-portada.webp',
+  },
   'discord-top-secret-fc': {
     t: 'El club, en Discord: resultados, fixture, avisos del vivo y charla con el plantel',
     i: MEDIA + 'logos/noticias/discord-portada.webp',
