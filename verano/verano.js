@@ -8,6 +8,7 @@ import { mostrarBrillo } from './brillos.js';
 import { TOTAL as TOTAL_SECRETOS } from './secretos.js';
 import { abrirPistas } from './pistas.js';
 import { audio, efectos, activar, preferencia, escena } from './sonido.js';
+import { cargado } from './mundo.js';
 
 const $ = s => document.querySelector(s);
 const fondo = $('#fondo'), capa = $('#capa');
@@ -97,15 +98,22 @@ export function dialogo(quien, texto, botones = [['Seguir', null]], cara = '', b
   return new Promise(res => {
     const d = $('#dialogo'), p = $('#dialogo-texto'), bu = $('#busto');
     d.hidden = false; $('#dialogo-quien').textContent = quien; p.textContent = '';
-    $('#dialogo-cara').src = busto ? '' : cara; const b = $('#dialogo-botones'); b.replaceChildren(); b.style.visibility = 'hidden';
+    { const dc = $('#dialogo-cara'); dc.style.visibility = cara && !busto ? 'hidden' : ''; dc.onload = () => { dc.style.visibility = ''; }; dc.src = busto ? '' : cara; } const b = $('#dialogo-botones'); b.replaceChildren(); b.style.visibility = 'hidden';
     // Busto: alterna dos cuadros (boca) mientras escribe; queda en el primero al terminar.
     let k = 0, boca = null;
     bu.onerror = () => { bu.hidden = true; };
     // Sin busto propio (cuerpo entero): se agranda hasta la cintura, para que la cara quede cerca (ver #busto.cuerpo).
     const propio = busto?.length && /\/busto-/.test(busto[0]);
     bu.classList.remove('cuerpo', 'ancho');
-    bu.onload = () => { if (propio) return; const r = bu.naturalWidth / bu.naturalHeight; bu.classList.toggle('cuerpo', r < .9); bu.classList.toggle('ancho', r >= .9); };
-    if (busto?.length) { bu.hidden = false; bu.src = busto[0]; bu.classList.remove('entra'); void bu.offsetWidth; bu.classList.add('entra'); bu.classList.add('habla'); if (busto.length > 1) boca = setInterval(() => { k = 1 - k; bu.src = k ? busto[1 + Math.floor(Math.random() * (busto.length - 1))] : busto[0]; }, 130); }
+    // La cara anterior no se ve nunca: el busto queda invisible hasta que baja el cuadro nuevo, y la boca alterna solo
+    // entre cuadros ya cargados (antes quedaba la cara del personaje anterior o parpadeaba mientras bajaba).
+    bu.style.visibility = 'hidden';
+    const pre = (busto || []).map(s => Object.assign(new Image(), { src: s }));
+    bu.onload = () => {
+      if (!propio) { const r = bu.naturalWidth / bu.naturalHeight; bu.classList.toggle('cuerpo', r < .9); bu.classList.toggle('ancho', r >= .9); }
+      if (bu.style.visibility) { bu.style.visibility = ''; bu.classList.remove('entra'); void bu.offsetWidth; bu.classList.add('entra'); }
+    };
+    if (busto?.length) { bu.hidden = false; bu.removeAttribute('src'); bu.src = busto[0]; bu.classList.add('habla'); if (busto.length > 1) boca = setInterval(() => { if (bu.style.visibility) return; const j = k ? 0 : 1 + Math.floor(Math.random() * (busto.length - 1)); if (!pre[j].naturalWidth) return; k = 1 - k; bu.src = busto[j]; }, 130); }
     else bu.hidden = true;
     let i = 0; const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const listo = () => { clearInterval(maq); clearInterval(boca); bu.classList.remove('habla'); if (busto?.length) bu.src = busto[0]; p.textContent = texto; b.style.visibility = ''; b.firstChild?.focus(); d.onclick = null; };
@@ -123,6 +131,20 @@ export async function corte(texto = '') {
   if (texto) { Object.assign(c.style, { display: 'grid', placeContent: 'center', font: "italic 900 clamp(26px,6vh,60px) 'Arial Black',Arial", color: 'var(--oro)' }); c.textContent = texto; await espera(1500); c.textContent = ''; }
 }
 export function abrir() { $('#cortina').classList.remove('cerrada'); }
+// Playa y predio: el mundo se arma después del corte; el telón se abre cuando ya bajó todo (máximo 8 s) y después se
+// precargan los bustos para que las caras de los diálogos aparezcan al toque.
+async function abrirCuandoCargue(ms = 8000) {
+  const t0 = performance.now(); await espera(60);
+  while (!cargado() && performance.now() - t0 < ms) await espera(80);
+  abrir(); precargarBustos();
+}
+let bustosPedidos = false;
+function precargarBustos() {
+  if (bustosPedidos) return; bustosPedidos = true;
+  const urls = JUGADORES.flatMap(j => j.busto || []);
+  let i = 0; const sig = () => { if (i >= urls.length) return; const im = new Image(); im.onload = im.onerror = sig; im.src = urls[i++]; };
+  for (let k = 0; k < 4; k++) sig();
+}
 export function limpiar(bg) { capa.replaceChildren(); if (bg) fondo.style.backgroundImage = `url(${bg})`; fondo.style.transform = ''; fondo.style.filter = ''; }
 export function chispas(x, y, n = 18, colores = ['#fff', '#ffde4c', '#ff6631']) {
   for (let i = 0; i < n; i++) {
@@ -250,7 +272,7 @@ async function vuelo() {
 // ── 4. Día en la playa 360 (playa.js) ──
 async function dia() {
   const libre = etapa() === 3;
-  await corte(libre ? 'Copacabana' : 'Día ' + estado.dia + ' · Copacabana'); limpiar(); fondo.style.backgroundImage = ''; hud(libre ? 'Copacabana · pase libre' : 'Día ' + estado.dia + ' · Playa'); escena('playa'); abrir();
+  await corte(libre ? 'Copacabana' : 'Día ' + estado.dia + ' · Copacabana'); limpiar(); fondo.style.backgroundImage = ''; hud(libre ? 'Copacabana · pase libre' : 'Día ' + estado.dia + ' · Playa'); escena('playa'); abrirCuandoCargue();
   const ir = await diaPlaya(estado.jugador);
   if (ir === 'cabina') return cabina();
   return noche();
@@ -261,14 +283,14 @@ async function noche() {
   const j = estado.jugador;
   // Con el pase libre: el predio sin tarea obligatoria; el 583 (portón) vuelve a la playa.
   if (etapa() === 3) {
-    await corte('Predio de entrenamiento'); limpiar(); fondo.style.backgroundImage = ''; hud('Predio · pase libre'); escena('predio'); abrir();
+    await corte('Predio de entrenamiento'); limpiar(); fondo.style.backgroundImage = ''; hud('Predio · pase libre'); escena('predio'); abrirCuandoCargue();
     const ir = await predio(j);
     if (ir === 'cabina') return cabina();
     return dia();
   }
   const et = etapa(), p = j.problemas[et % j.problemas.length];
   // El predio 360 (predio.js): tiros libres, cameos y tarjetas brillantes; termina cuando el jugador se va a descansar.
-  await corte('Noche · Predio de entrenamiento'); limpiar(); fondo.style.backgroundImage = ''; hud('Noche ' + estado.dia + ' · Predio'); escena('predio'); abrir();
+  await corte('Noche · Predio de entrenamiento'); limpiar(); fondo.style.backgroundImage = ''; hud('Noche ' + estado.dia + ' · Predio'); escena('predio'); abrirCuandoCargue();
   await predio(j);
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/predio-noche.webp');
   await dialogo(j.gt, p.noche, [['Ayudarlo']], j.cara);

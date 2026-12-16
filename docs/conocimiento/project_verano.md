@@ -257,3 +257,9 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 - **Globos** (`dibujarGlobos` en mundo.js): letra 16–22 px con borde dorado, nunca por encima del 25 % de la pantalla (debajo del HUD) y bajan sobre el objeto si es más alto que la pantalla. Antes, en la torre de luz o en las palmeras, quedaban arriba, chiquitos y tapados.
 - **Caras de cerca**: si quien habla no tiene `busto-*` propio (visitas, gente de la playa, leyendas, mantenimiento), `#busto.cuerpo` agranda la imagen de cuerpo entero 2,3 veces y la corta por la cintura; las poses horizontales usan `.ancho`. Va con la variable `--bh`. En el predio, `hablar()` usa el busto propio de los del plantel antes que la imagen que se le pase (Iván).
 - **Diálogos que se pisaban**: un `dialogo()` nuevo corta la máquina de escribir del anterior (`cortarDialogo`). La ayuda automática de la primera vez espera a que no haya otro diálogo abierto.
+
+## Cargas sin muñecos ni caras viejas (2026-12-16)
+- `mundo.js`: un objeto cuyo cuadro no bajó no se dibuja (usa otro cuadro ya cargado si hay); la silueta `dibujo` queda solo si la imagen falló. `cargado()` = panorama + todos los cuadros de lo visible completos.
+- `verano.js`: playa y predio abren el telón con `abrirCuandoCargue()` (espera `cargado()`, máximo 8 s) y después precargan todos los bustos del plantel, de a 4.
+- `dialogo()`: el busto (y la cara chica) quedan invisibles hasta que baja la imagen nueva; la boca alterna solo entre cuadros ya cargados.
+- Minijuegos: `reintento.js` (`otraVez`) muestra "Reintentar / Salir" encima del juego al perder o en modo récord; con `record` anota en la pizarra cada intento.

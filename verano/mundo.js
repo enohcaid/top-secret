@@ -47,6 +47,12 @@ const globos = [];
 export function globo(o, texto, ms = 2800) { for (let i = globos.length - 1; i >= 0; i--) if (globos[i].o === o) globos.splice(i, 1); globos.push({ o, texto, ms, hasta: performance.now() + ms }); }
 export function poner(o) { o.f = (o.frames || []).map(img); o.t0 = o.t0 ?? Math.random() * 9; cosas.push(o); return o; }
 export function quitar(o) { const i = cosas.indexOf(o); if (i >= 0) cosas.splice(i, 1); }
+// Listo para mostrarse: el panorama y todos los cuadros de lo visible ya bajaron (o fallaron). Lo usa verano.js para
+// abrir el telón recién entonces (antes se veían siluetas de reemplazo y cosas que aparecían de golpe).
+export function cargado() {
+  if (PANO && !PANO.complete) return false;
+  return cosas.length > 0 && cosas.every(o => o.oculto || (o.f || []).every(i => i.complete));
+}
 export function vaciar() { cosas.length = 0; objetivo = null; }
 export const distancia = o => Math.hypot(o.x - cam.x, o.z - cam.z);
 
@@ -260,7 +266,9 @@ function figuras(t, dt) {
   for (const { o, p, h } of vis) {
     const n = Math.min(o.cuadros || 2, o.f.length);
     const i = o.fijo != null ? o.fijo : n > 1 ? Math.floor((t + o.t0) / (o.ritmo || 1.3)) % n : 0;
-    const fr = o.f[i], im = fr?.naturalWidth ? fr : null;
+    // Cuadro todavía bajando: se usa otro ya cargado; si no hay ninguno, no se dibuja nada (la silueta queda solo si la imagen falló).
+    const fr = o.f[i]?.naturalWidth ? o.f[i] : o.f.find(x => x.naturalWidth), im = fr || null;
+    if (!im && o.f.some(x => !x.complete)) { o.caja = null; continue; }
     let w = im ? h * im.naturalWidth / im.naturalHeight : h * (o.ancho || .4);
     let hh = h;
     if (o.rebote) { const k = (performance.now() - o.rebote) / 450; if (k >= 1) o.rebote = 0; else { const a = Math.sin(k * Math.PI * 3) * .09 * (1 - k); w *= 1 + a; hh = h * (1 - a); } }
