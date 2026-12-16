@@ -36,7 +36,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 .monticulo{width:9vh;height:4vh;border-radius:50%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 30%,#f3c27a,#c9853f 70%,#a3662e);box-shadow:0 4px 0 #8a5426;transform:translate(-50%,-50%)}
 .monticulo.cavado{background:radial-gradient(ellipse at 50% 50%,#6b3f1d,#a3662e 60%,#d29a55);box-shadow:none}
 .objeto{height:9vh;transform:translate(-50%,-100%);filter:drop-shadow(0 6px 6px #0006);animation:salta .6s cubic-bezier(.2,1.4,.4,1)}
-.pelota{width:5.4vh;height:5.4vh;border-radius:50%;background:url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/pelota-1.webp) center/contain no-repeat;filter:drop-shadow(0 3px 3px #0006);transform:translate(-50%,-50%)}
+.pelota{width:5.4vh;height:5.4vh;border-radius:50%;background:url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/pelota-1.webp) center/contain no-repeat;filter:drop-shadow(0 3px 3px #0006);transform:translate(-50%,-50%)}
 .mira{width:5vh;height:5vh;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0b1430,inset 0 0 0 2px #0b1430;transform:translate(-50%,-50%);pointer-events:none}
 .ventana{border-radius:46% 46% 40% 40%/30% 30% 26% 26%;overflow:hidden;border:1.2vh solid #d9dde6;box-shadow:inset 0 0 30px #0008,0 0 0 .5vh #9aa3b5}
 .ficha{width:12vh;padding:6px;border-radius:10px;background:var(--card);border:2px solid #ffffff30;text-align:center;font-size:12px;font-weight:700;transition:transform .15s,border-color .15s}
@@ -53,7 +53,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 #busto.entra{animation:busto .35s cubic-bezier(.2,.9,.3,1)}
 @keyframes busto{from{opacity:0;transform:translateX(-40px)}}
 #dialogo{cursor:default}
-.jueguito{position:absolute;inset:0;z-index:7;background:linear-gradient(#0d1a3066,#0d1a3000 30%),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/playa-dia.webp) center/cover}
+.jueguito{position:absolute;inset:0;z-index:7;background:linear-gradient(#0d1a3066,#0d1a3000 30%),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/playa-dia.webp) center/cover}
 .jueguito canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 .jueguito-tit{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--card);border-radius:10px;padding:8px 14px;z-index:1;white-space:nowrap;font-size:15px}
 .jueguito-tit span{color:var(--oro);font-weight:900}
@@ -97,7 +97,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 .cs-logro{font-size:11.5px;color:#e9dcff;line-height:1.3}
 @keyframes carta{from{transform:perspective(800px) rotateY(100deg) scale(.6);opacity:0}}
 /* Memoria musical */
-.simon{display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(#07101fd0,#07101ff0),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/playa-dia.webp) center/cover}
+.simon{display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(#07101fd0,#07101ff0),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/playa-dia.webp) center/cover}
 .s-pads{display:grid;grid-template-columns:repeat(2,min(34vw,22vh));gap:14px}
 .s-pad{aspect-ratio:1;border-radius:24px;background:var(--c);opacity:.4;border:3px solid #0b1430;padding:0}
 .s-pad.on{opacity:1;box-shadow:0 0 40px var(--c);transform:scale(1.05)}
@@ -286,3 +286,10 @@ button,a,.clic,[role=button],.en-cabina,.t-carta,.ficha.brilla,.album .ficha.con
 #records .rc-nombre input:focus-visible{outline:none;border-color:var(--oro)}
 #records .rc-error{margin:0;color:var(--loss);font-size:14px}
 #records .rc-pie{display:flex;justify-content:flex-end;gap:8px}
+#records .rc-tabs{display:flex;flex-wrap:wrap;gap:6px}
+#records .rc-tabs button{font:inherit;font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:var(--texto)}
+#records .rc-tabs button[aria-selected="true"]{background:var(--oro);border-color:var(--oro);color:#0d1a30}
+#records .rc-cuerpo{min-height:120px;overflow:auto}
+#records .rc-cargando{margin:0;opacity:.7}
+#records .rc-pie .jugar{margin-right:auto}
+.jueguito.travesano canvas{cursor:var(--cur-botin)}

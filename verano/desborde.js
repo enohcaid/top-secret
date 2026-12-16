@@ -6,14 +6,14 @@ import { sonar, cartel } from './verano.js';
 import { dibujarPelota } from './pelota.js';
 
 const AW = 1000, AH = 560, CARRIL = [372, 440, 508], X = 250, VIDAS = 3;
-const FRAMES = [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/lugar-gualichoo-${n}.webp`);
+const FRAMES = [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/lugar-gualichoo-${n}.webp`);
 const img = s => Object.assign(new Image(), { src: s });
-const DEF = ['m-def-1', 'm-def-2', 'm-def-barrida'].map(n => img(`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/${n}.webp`));
+const DEF = ['m-def-1', 'm-def-2', 'm-def-barrida'].map(n => img(`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/${n}.webp`));
 
 export function desborde({ titulo = 'Desborde', meta = 8 } = {}) {
   return new Promise(res => {
     const caja = document.createElement('div'); caja.className = 'jueguito desborde';
-    caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · gambeteados <span class="d-ok">0</span>/${meta} · pelotas perdidas <span class="d-mal">0</span>/${VIDAS}</div><canvas></canvas>`;
+    caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · gambeteados <span class="d-ok">0</span>${isFinite(meta) ? '/' + meta : ''} · pelotas perdidas <span class="d-mal">0</span>/${VIDAS}</div><canvas></canvas>`;
     document.querySelector('#escena').appendChild(caja);
     const cv = caja.querySelector('canvas'), c = cv.getContext('2d');
     const ok = caja.querySelector('.d-ok'), mal = caja.querySelector('.d-mal');
@@ -79,7 +79,7 @@ export function desborde({ titulo = 'Desborde', meta = 8 } = {}) {
           if (!r.pasado && r.carril === yo.carril && Math.abs(r.x - X) < 42 && !yo.inmune) {
             r.pasado = true; r.robo = true; perdidas++; mal.textContent = perdidas; yo.golpe = .5; yo.inmune = 1.1;
             sonar(150, .25, 80); cartel('¡Te la sacaron!', 800);
-            if (perdidas >= VIDAS) { fase = 'fin'; cartel('Te quedaste sin pelotas', 1500); return terminar(false); }
+            if (perdidas >= VIDAS) { fase = 'fin'; cartel(isFinite(meta) ? 'Te quedaste sin pelotas' : `${pasados} gambeteados`, 1500, isFinite(meta) ? '' : 'var(--oro)'); return terminar(false); }
           }
           if (!r.pasado && r.x < X - 50) { r.pasado = true; pasados++; ok.textContent = pasados; sonar(440 + pasados * 30, .05, 600); }
         }

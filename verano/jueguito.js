@@ -6,7 +6,7 @@ import { anotarSiEntra } from './records.js';
 export function jueguito({ titulo = 'Jueguito', meta = 10, gravedad = 1 } = {}) {
   return new Promise(res => {
     const caja = document.createElement('div'); caja.className = 'jueguito';
-    caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · Tocá la pelota antes de que caiga · <span>0</span> / ${meta}</div><canvas></canvas>`;
+    caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · Tocá la pelota antes de que caiga · <span>0</span>${isFinite(meta) ? ' / ' + meta : ''}</div><canvas></canvas>`;
     document.querySelector('#escena').appendChild(caja);
     const cv = caja.querySelector('canvas'), c = cv.getContext('2d'), cont = caja.querySelector('span');
     let W, H; const medir = () => { const d = Math.min(2, devicePixelRatio); W = caja.clientWidth; H = caja.clientHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
@@ -35,7 +35,7 @@ export function jueguito({ titulo = 'Jueguito', meta = 10, gravedad = 1 } = {}) 
       // Pelota.
       dibujarPelota(c, b.x, b.y, r * 1.12, b.giro);
       if (!empezo) { c.fillStyle = '#ffcf53'; c.font = '800 18px system-ui'; c.textAlign = 'center'; c.fillText('Tocá la pelota', b.x, b.y - r - 14); }
-      if (b.y > H * .92 && vivo) { vivo = false; sonar(140, .3, 60); cartel(toques >= meta ? `${toques} toques` : 'Se cayó', 1000, toques >= meta ? 'var(--oro)' : ''); setTimeout(async () => { caja.remove(); removeEventListener('resize', medir); await anotarSiEntra(toques); res(toques); }, 1000); /* pizarra de récords compartida (records.js) */ return; }
+      if (b.y > H * .92 && vivo) { vivo = false; sonar(140, .3, 60); cartel(toques >= meta || !isFinite(meta) ? `${toques} toques` : 'Se cayó', 1000, toques >= meta || !isFinite(meta) ? 'var(--oro)' : ''); setTimeout(async () => { caja.remove(); removeEventListener('resize', medir); await anotarSiEntra('jueguito', toques); res(toques); }, 1000); /* pizarra de récords compartida (records.js) */ return; }
       requestAnimationFrame(cuadro);
     };
     requestAnimationFrame(cuadro);

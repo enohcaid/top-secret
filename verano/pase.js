@@ -3,13 +3,13 @@
 import { sonar, cartel } from './verano.js';
 import { dibujarPelota } from './pelota.js';
 // Cancha nocturna y jugadorcitos animé (vista de arriba, chibi).
-const IMG = {}; const img = n => IMG[n] ||= Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/${n}.webp` });
+const IMG = {}; const img = n => IMG[n] ||= Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/${n}.webp` });
 ['fondo-pase', 'm-ts-der', 'm-ts-izq', 'm-ts-pase', 'm-rival-marca', 'm-rival-der', 'm-rival-izq'].forEach(img);
 
 export function pase({ titulo = 'Pase al hueco', meta = 5, vidas = 3, pasador = 10, rival = '' } = {}) {
   return new Promise(res => {
     const caja = document.createElement('div'); caja.className = 'jueguito pase';
-    caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · Tocá cuando haya hueco · <span class="p-ok">0</span> / ${meta} · vidas <span class="p-vidas">${vidas}</span></div><canvas></canvas>`;
+    caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · Tocá cuando haya hueco · <span class="p-ok">0</span>${isFinite(meta) ? ' / ' + meta : ''} · vidas <span class="p-vidas">${vidas}</span></div><canvas></canvas>`;
     document.querySelector('#escena').appendChild(caja);
     const cv = caja.querySelector('canvas'), c = cv.getContext('2d');
     let W, H; const medir = () => { const d = Math.min(2, devicePixelRatio); W = caja.clientWidth; H = caja.clientHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
@@ -39,7 +39,7 @@ export function pase({ titulo = 'Pase al hueco', meta = 5, vidas = 3, pasador = 
       sonar(420, .06, 300); aviso = '';
     };
     cv.addEventListener('pointerdown', tocar);
-    const fin = () => { vivo = false; const gane = aciertos >= meta; cartel(gane ? '¡Asistencia perfecta!' : 'Te cortaron el pase', 1200, gane ? 'var(--oro)' : ''); setTimeout(() => { caja.remove(); removeEventListener('resize', medir); res(aciertos); }, 1300); };
+    const fin = () => { vivo = false; const gane = aciertos >= meta; cartel(gane ? '¡Asistencia perfecta!' : isFinite(meta) ? 'Te cortaron el pase' : `${aciertos} asistencias`, 1200, gane ? 'var(--oro)' : ''); setTimeout(() => { caja.remove(); removeEventListener('resize', medir); res(aciertos); }, 1300); };
     const P = (x, y) => [x * W, y * H];
     // Jugadorcito: sprite parado con los pies un poco abajo de (x, y), con sombra y el número en un circulito.
     const jugador = (x, y, sprite, num = '') => {

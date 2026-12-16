@@ -17,7 +17,7 @@ function nota(hz, ms) {
 export function simon({ titulo = 'Memoria musical', meta = 7, rival = '' } = {}) {
   return new Promise(res => {
     const caja = document.createElement('div'); caja.className = 'jueguito simon';
-    caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · ronda <span class="s-ronda">1</span> de ${meta}</div>
+    caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · ronda <span class="s-ronda">1</span>${isFinite(meta) ? ' de ' + meta : ''}</div>
       <div class="s-pads">${PADS.map(([c], i) => `<button type="button" class="s-pad" data-i="${i}" style="--c:${c}" aria-label="Nota ${i + 1}"></button>`).join('')}</div>
       <p class="s-txt">Escuchá y mirá la secuencia${rival ? ' de ' + rival : ''}. Después repetila.</p>`;
     document.querySelector('#escena').appendChild(caja);

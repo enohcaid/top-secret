@@ -5,13 +5,13 @@ const DPR = () => Math.min(2, devicePixelRatio); // en celulares de pantalla den
 export function guardavidas({ meta = 12, vidas = 3, titulo = 'Guardavidas' } = {}) {
   return new Promise(res => {
     const caja = document.createElement('div'); caja.className = 'jueguito guardavidas';
-    caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · rescatados <span class="g-ok">0</span>/${meta} · se te escaparon <span class="g-mal">0</span>/${vidas}</div><canvas></canvas>`;
+    caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · rescatados <span class="g-ok">0</span>${isFinite(meta) ? '/' + meta : ''} · se te escaparon <span class="g-mal">0</span>/${vidas}</div><canvas></canvas>`;
     document.querySelector('#escena').appendChild(caja);
     const cv = caja.querySelector('canvas'), c = cv.getContext('2d');
     let W, H; const medir = () => { W = cv.width = cv.clientWidth * DPR(); H = cv.height = cv.clientHeight * DPR(); }; medir(); addEventListener('resize', medir);
     const nadadores = []; let ok = 0, mal = 0, prox = 600, t0 = performance.now(), ult = t0, vivo = true;
     const horizonte = () => H * .34, orilla = () => H * .84;
-    const cargar = n => Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/${n}.webp` });
+    const cargar = n => Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/${n}.webp` });
     const torre = cargar('u-torre'), fondo = cargar('fondo-mar'), BAN = [cargar('m-banista-1'), cargar('m-banista-2')], SALVO = cargar('m-banista-rescatado');
     const salvados = []; // los rescatados se quedan un ratito en el salvavidas, sonriendo
     function nuevo() {
