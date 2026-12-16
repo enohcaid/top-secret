@@ -11,6 +11,7 @@ import { cam, ORILLA, alCuadro, mar } from './mundo.js';
 
 const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';
 const PREF = 'verano-sonido', RECIENTES = 'verano-temas';
+export const YOUTUBE = 'https://www.youtube.com/@tacetsin/videos'; // su canal (nunca /music: no se publica)
 let ac = null, master, ambBus, musBus, efxBus, ruido = null, activo = false, escenaAct = null, capas = [];
 let tema = null, catalogo = null, alCambiarTema = null;
 
@@ -78,13 +79,13 @@ function capaMar() {
   const g = ac.createGain(); g.gain.value = 0;
   const pan = ac.createStereoPanner(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
   const s1 = fuente(), s2 = fuente(), hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2400;
-  const g2 = ac.createGain(); g2.gain.value = .18;
+  const g2 = ac.createGain(); g2.gain.value = .09;
   s1.connect(lp); s2.connect(hp).connect(g2); lp.connect(g); g2.connect(g); g.connect(pan).connect(ambBus);
   s1.start(); s2.start();
   const upd = () => {
     const cerca = 1 / (1 + Math.max(0, ORILLA - cam.z) / 10), r = rel(cam.x, ORILLA + 6);
     const resp = .75 + .25 * Math.sin(mar.fase * Math.PI * 2);          // sube cuando la ola llega
-    suave(g.gain, .42 * cerca * resp * (.55 + .45 * Math.max(0, r.frente)), .3);
+    suave(g.gain, .13 * cerca * resp * (.55 + .45 * Math.max(0, r.frente)), .3);
     suave(lp.frequency, 380 + 900 * cerca * (.5 + .5 * Math.max(0, r.frente)), .3);
     suave(pan.pan, r.pan * .7, .2);
   };
@@ -99,7 +100,7 @@ function ola(fuerza) {
   const r = rel(cam.x, ORILLA + 1), cerca = 1 / (1 + Math.max(0, ORILLA - cam.z) / 8), z = ac.currentTime;
   const s = fuente(false), bp = ac.createBiquadFilter(), g = ac.createGain(), pan = ac.createStereoPanner();
   bp.type = 'lowpass'; bp.frequency.setValueAtTime(1800, z); bp.frequency.exponentialRampToValueAtTime(260, z + 2.6);
-  const v = .55 * fuerza * cerca * (.5 + .5 * Math.max(0, r.frente));
+  const v = .17 * fuerza * cerca * (.5 + .5 * Math.max(0, r.frente));
   g.gain.setValueAtTime(.0001, z); g.gain.exponentialRampToValueAtTime(v, z + .22); g.gain.exponentialRampToValueAtTime(.0001, z + 3.2);
   pan.pan.value = r.pan * .6 + (Math.random() - .5) * .3;
   s.connect(bp).connect(g).connect(pan).connect(ambBus); s.start(z, Math.random() * 3); s.stop(z + 3.4);
@@ -193,10 +194,10 @@ function elegir(lista) {
   return t;
 }
 // Pone (o cambia) un tema en la posición del parlante. Devuelve { titulo } o null si no se pudo.
-export async function ponerTema(pos, { alCambiar } = {}) {
+export async function ponerTema(pos, { alCambiar, slug } = {}) {
   audio(); if (alCambiar) alCambiarTema = alCambiar;
   const cat = await temas().catch(() => null); if (!cat?.temas.length) return null;
-  const t = elegir(cat.temas);
+  const t = (slug && cat.temas.find(x => x.slug === slug)) || elegir(cat.temas);
   if (!tema) {
     const el = new Audio(); el.crossOrigin = 'anonymous'; el.preload = 'auto';
     const src = ac.createMediaElementSource(el), g = ac.createGain(), lp = ac.createBiquadFilter(), pan = ac.createStereoPanner();
@@ -225,19 +226,28 @@ function actualizarTema() {
   suave(tema.lp.frequency, 1400 + 16000 * cerca * (.55 + .45 * Math.max(0, r.frente)), .2);
   suave(tema.pan.pan, r.pan * (1 - cerca * .5), .15);
   suave(ambBus.gain, 1 - .5 * cerca, .5);                                   // el ambiente se corre cuando suena el tema
+  ubicarTarjeta();
   const e = document.querySelector('#tema-sonando .barra i'); if (e && tema.el.duration) e.style.width = (tema.el.currentTime / tema.el.duration * 100).toFixed(1) + '%';
 }
 // Tarjeta "Sonando ahora" (misma idea que la de los videos del club): portada, ecualizador, título y Tacet Sin.
 function mostrarTarjeta(t, portada) {
   let c = document.querySelector('#tema-sonando');
   if (!c) {
-    c = document.createElement('button'); c.id = 'tema-sonando'; c.type = 'button'; c.title = 'Tocá para cambiar de tema';
-    c.innerHTML = '<img alt=""><span class="eq"><i></i><i></i><i></i><i></i></span><span class="txt"><small>SONANDO AHORA</small><b></b><em>Tacet Sin</em></span><span class="barra"><i></i></span>';
-    c.onclick = () => tema && ponerTema(tema.pos);
+    c = document.createElement('div'); c.id = 'tema-sonando';
+    c.innerHTML = '<img alt=""><span class="eq"><i></i><i></i><i></i><i></i></span><span class="txt"><small>SONANDO AHORA</small><b></b><em>Tacet Sin</em></span>'
+      + '<span class="acciones"><button type="button" class="pedir">Pedir otro</button><a class="yt" href="' + YOUTUBE + '" target="_blank" rel="noopener">YouTube</a></span><span class="barra"><i></i></span>';
+    c.querySelector('.pedir').onclick = async () => { if (!tema) return; const pos = tema.pos, el = await pedirTema(); if (el) ponerTema(pos, { slug: el.slug }); };
     document.querySelector('#escena').appendChild(c);
   }
   c.querySelector('img').src = portada || ''; c.querySelector('img').hidden = !portada;
-  c.querySelector('b').textContent = t.titulo; c.hidden = false; c.classList.remove('entra'); void c.offsetWidth; c.classList.add('entra');
+  c.querySelector('b').textContent = t.titulo; c.hidden = false; ultTop = -1; ubicarTarjeta(); c.classList.remove('entra'); void c.offsetWidth; c.classList.add('entra');
+}
+// La tarjeta va siempre debajo del HUD (que en pantallas angostas o con misiones largas ocupa dos renglones).
+let ultTop = -1;
+function ubicarTarjeta() {
+  const c = document.querySelector('#tema-sonando'); if (!c || c.hidden) return;
+  const h = document.querySelector('#hud'), b = h && !h.hidden && getComputedStyle(h).visibility !== 'hidden' ? h.getBoundingClientRect().bottom : 0;
+  const top = Math.round(Math.max(b, 50) + 10); if (top !== ultTop) { ultTop = top; c.style.top = top + 'px'; }
 }
 function ocultarTarjeta() { const c = document.querySelector('#tema-sonando'); if (c) c.hidden = true; }
 
@@ -286,4 +296,28 @@ export function sonidoEn(tipo, x, z) {
     for (const [k, hz] of [[0, 2350], [.09, 3100]]) { const o = ac.createOscillator(), g = ac.createGain(), t = z0 + k; o.frequency.value = hz;
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.07, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .5); o.connect(g).connect(sal); o.start(t); o.stop(t + .55); }
   }
+}
+
+// ── Pedirle un tema a Tacet Sin: lista con todos los temas (con scroll), "Sorpresa" y el link a su YouTube ──
+// Devuelve el tema elegido ({ slug, titulo, … }), o null si se cerró. Mientras está abierta, el mundo no se mueve.
+export async function pedirTema({ dice = 'Name a song. I play it loud.' } = {}) {
+  const cat = await temas().catch(() => null); if (!cat?.temas.length) return null;
+  const pausaAntes = cam.pausa; cam.pausa = true;
+  const p = document.createElement('div'); p.id = 'pedir-tema'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Pedile un tema a Tacet Sin');
+  const esc = x => String(x).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  p.innerHTML = '<div class="pt-caja"><div class="pt-cab"><small>PEDILE UN TEMA A</small><b>Tacet Sin</b><q>' + esc(dice) + '</q></div>'
+    + '<div class="pt-lista"><button type="button" data-slug="" class="pt-sorpresa">Sorpresa<span>que elija él</span></button>'
+    + cat.temas.map(t => '<button type="button" data-slug="' + esc(t.slug) + '">' + esc(t.titulo) + (t.original ? '<span>' + esc(t.original) + '</span>' : '') + '</button>').join('')
+    + '</div><div class="pt-pie"><a href="' + YOUTUBE + '" target="_blank" rel="noopener">Todos sus temas en YouTube</a><button type="button" class="pt-cerrar">Cerrar</button></div></div>';
+  document.querySelector('#escena').appendChild(p);
+  const r = await new Promise(res => {
+    p.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) { if (e.target === p) res(null); return; }
+      if (b.classList.contains('pt-cerrar')) return res(null);
+      const slug = b.dataset.slug; res(slug ? cat.temas.find(t => t.slug === slug) : elegir(cat.temas));
+    });
+    p.querySelector('.pt-lista button').focus();
+  });
+  p.remove(); cam.pausa = pausaAntes;
+  return r;
 }

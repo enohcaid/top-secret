@@ -239,12 +239,12 @@ async function noche() {
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/predio-noche.webp');
   await dialogo(j.gt, p.noche, [['Ayudarlo']], j.cara);
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/predio-noche.webp'); fondo.style.filter = 'blur(4px) brightness(.45)';
-  await fichas();
+  await fichas(!!p.alReves);
   await corte(j.gt + ' se va a dormir');
   await desbloqueoAnime(j);
   estado.dia++;
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/playa-dia.webp'); abrir();
-  const r = await dialogo('Día ' + estado.dia, 'Mañana ' + j.gt + ' va a tener otro problema. (Piloto: los días siguientes se suman cuando se apruebe.)', [['Jugar de nuevo', 'otra'], ['Elegir otro jugador', 'cabina']]);
+  const r = await dialogo('Día ' + estado.dia, 'Mañana, otro día en Río: otra misión en la playa y otra tarea en el predio.', [['Jugar de nuevo', 'otra'], ['Elegir otro jugador', 'cabina']]);
   // Se juega otro día: la colección queda (antes se borraba todo acá).
   nuevoDia(); guardar();
   if (r === 'otra') return dia();
@@ -264,11 +264,11 @@ async function desbloqueoAnime(j) {
 }
 
 // Ordenar las fichas del plantel por número antes de dormir.
-async function fichas() {
-  const lista = JUGADORES.slice().sort(() => Math.random() - .5), orden = JUGADORES.map(x => x.num).sort((a, b) => a - b);
+async function fichas(alReves = false) {
+  const lista = JUGADORES.slice().sort(() => Math.random() - .5), orden = JUGADORES.map(x => x.num).sort((a, b) => alReves ? b - a : a - b);
   let k = 0;
   const caja = crear('div', 'fichas'); $('#escena').appendChild(caja);
-  cartel('Ordenalas del número más chico al más grande', 2600);
+  cartel(alReves ? 'Ordenalas del número más grande al más chico' : 'Ordenalas del número más chico al más grande', 2600);
   await new Promise(res => lista.forEach(x => {
     const f = crear('button', 'ficha', `<img src="${x.ficha}" alt="" loading="lazy">${x.num} · ${x.gt}`); f.type = 'button'; caja.appendChild(f);
     f.onclick = () => {
@@ -287,8 +287,9 @@ const g = cargar();
 const Q = new URLSearchParams(location.search), conQuien = () => JUGADORES.find(j => j.gt === Q.get('jugador')) || JUGADORES[0];
 // ?desbloquear = atajo para probar la skin animé sin jugar el viaje: la activa y vuelve al sitio.
 if (Q.has('desbloquear')) { localStorage.setItem('ts_anime', '1'); localStorage.setItem('ts_theme', 'anime'); location.replace('../'); }
-else if (Q.has('predio')) { estado.jugador = conQuien(); estado.mision = null; noche(); }
-else if (Q.has('playa')) { estado.jugador = conQuien(); estado.mision = null; dia(); }
+// ?dia=N (con ?playa o ?predio) = probar otro día (las misiones cambian según el día).
+else if (Q.has('predio')) { estado.jugador = conQuien(); estado.mision = null; estado.dia = +Q.get('dia') || 1; noche(); }
+else if (Q.has('playa')) { estado.jugador = conQuien(); estado.mision = null; estado.dia = +Q.get('dia') || 1; dia(); }
 else if (g?.gt && JUGADORES.find(j => j.gt === g.gt)?.listo) {
   estado.jugador = JUGADORES.find(j => j.gt === g.gt); estado.dia = g.dia || 1; estado.mision = g.mision || null;
   estado.mochila = (g.mochila || []).map(id => OBJETOS.find(o => o.id === id) || { id, nombre: id === 'cargador' ? 'Cargador portátil' : id, texto: '' });

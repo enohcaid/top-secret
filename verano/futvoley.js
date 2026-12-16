@@ -29,7 +29,7 @@ export function futvoley() {
     if (!yo) { caja.remove(); return res(null); }
     caja.querySelector('.fv-elegir').remove();
     const rival = yo === 'rivarola90' ? 'Guiidow' : 'rivarola90';
-    const cv = caja.querySelector('canvas'); cv.hidden = false; const c = cv.getContext('2d');
+    const cv = caja.querySelector('canvas'); cv.hidden = false; caja.style.cursor = cv.style.cursor = 'none'; /* sin flecha encima: con el mouse se juega mirando al jugador */ const c = cv.getContext('2d');
     const tit = caja.querySelector('.jueguito-tit');
     let esc = 1, ox = 0, oy = 0;
     const medir = () => { const d = Math.min(2, devicePixelRatio), W = caja.clientWidth, H = caja.clientHeight; cv.width = W * d; cv.height = H * d; esc = Math.min(W / AW, H / AH); ox = (W - AW * esc) / 2; oy = (H - AH * esc) / 2; c.setTransform(d * esc, 0, 0, d * esc, d * ox, d * oy); };

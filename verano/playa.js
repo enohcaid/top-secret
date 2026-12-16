@@ -1,7 +1,7 @@
 // El día en la playa: mundo 360 con todo el plantel, misión principal encadenada y misiones de figuritas.
 import { iniciar, detener, escuchar, poner, vaciar, cam, setObjetivo, objetivo, mirarA, distancia, ORILLA, reaccionar, globo } from './mundo.js';
 import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila, prenderSonido } from './verano.js';
-import { ponerTema } from './sonido.js';
+import { ponerTema, pedirTema } from './sonido.js';
 import { JUGADORES, OBJETOS } from './datos.js';
 import { tiro, ultimaSerie } from './tiro.js';
 import { brillo, mostrarFigurita } from './brillos.js';
@@ -9,6 +9,7 @@ import { jueguito } from './jueguito.js';
 import { futvoley } from './futvoley.js';
 import { armarRivales } from './rivales.js';
 import { armarVoladores } from './voladores.js';
+import { armarDia2 } from './dia2.js';
 
 const L = (gt, n = 3) => Array.from({ length: n }, (_, i) => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/lugar-${gt}-${i + 1}.webp`);
 const U = n => [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/u-${n}.webp`];
@@ -47,6 +48,10 @@ const MONTICULOS = [[4.5, -2.5], [8.5, -6.5], [3, -7], [-4, 2], [12, 4], [-13, -
 export async function dia(jugador) {
   const m = estado.mision ||= { paso: 0, figuritas: [], cavados: [], colectivo: false };
   m.secretos ||= []; m.leyendas ||= []; m.toques ||= {};
+  // Cada día tiene su misión: los impares la cinta del capitán (d1), los pares la pelota firmada (d2, dia2.js).
+  // m.cadena marca cuál se está jugando; si no coincide (día nuevo), arranca de cero. Partidas viejas sin m.cadena en d1 siguen donde estaban.
+  const cadena = estado.dia % 2 === 0 ? 'd2' : 'd1';
+  if (m.cadena !== cadena) { if (m.cadena || cadena === 'd2') { m.paso = cadena === 'd2' ? 8 : 0; m.p2 = 0; } m.cadena = cadena; }
   const cv = document.querySelector('#mundo');
   iniciar(cv, PANO);
   if (!armado) { escuchar(); armado = true; }
@@ -147,15 +152,16 @@ export async function dia(jugador) {
         if (c === 1) return globo(o, 'Una mesa con un mazo de truco a medio jugar. Falta un jugador.');
         return aparecer('zPibu__', '¡Ese truco es mío! No toques las cartas.');
       case 'torre':
+        if (D2 && await D2.enTorre(o)) return;
         if (c === 1) return globo(o, 'Arriba de la torre se escucha a alguien roncando…');
         return aparecer('Zurdo-_CABJ12', '¡Eh! ¿Quién golpea? Estaba de guardavidas… bueno, durmiendo.');
       case 'tabla':
         if (k === UTILERIA.findIndex(u => u[0] === 'tabla' && u[1] === 26)) { if (c === 1) return globo(o, 'Tabla de surf mojada: alguien acaba de salir del agua.'); return aparecer('Lautavester7', '¡Esa tabla es mía! Esperá que me saco el agua de los oídos.'); }
         return globo(o, 'Una tabla de surf. Nadie del plantel sabe surfear. Todavía.');
       case 'parlante':
-        // Pasa un tema de Tacet Sin (The Shorts) desde el parlante; cada toque cambia de tema.
-        prenderSonido(); globo(o, '♪ ♫ ♪', 2000);
-        ponerTema({ x: o.x, z: o.z }).then(t => t && globo(o, '♪ ' + t.titulo + ' · Tacet Sin', 3200));
+        // El parlante de Tacet Sin: le pedís un tema (o "Sorpresa") y suena desde acá. En la lista está el link a su YouTube.
+        { prenderSonido(); const el = await pedirTema({ dice: 'My speaker, your call. Pick one.' }); if (!el) return;
+          globo(o, '♪ ♫ ♪', 2000); ponerTema({ x: o.x, z: o.z }, { slug: el.slug }).then(t => t && globo(o, '♪ ' + t.titulo + ' · Tacet Sin', 3200)); }
         if (c >= 2) setTimeout(() => aparecer('cansitrGd22_', '¡Esa canción! No me puedo quedar quieto.'), 1200);
         return;
       case 'castillo':
@@ -206,6 +212,7 @@ export async function dia(jugador) {
   const figurita = gt => { RV.evento('fig-' + gt); if (m.figuritas.includes(gt)) return; m.figuritas.push(gt); hudMochila(); guardar(); return mostrarFigurita(gt); };
   const tengo = id => estado.mochila.some(o => o.id === id);
   const dar = id => { const i = estado.mochila.findIndex(o => o.id === id); if (i >= 0) estado.mochila.splice(i, 1); hudMochila(); };
+  const D2 = cadena === 'd2' ? armarDia2({ m, P, nene, PROP, hablar, meta, figurita, fin }) : null;
 
   async function cavar(i, o) {
     if (m.cavados.includes(i)) return cartel('Ya cavaste acá', 900);
@@ -236,12 +243,13 @@ export async function dia(jugador) {
     () => meta(P[JUAN], `Devolvele la cinta a ${JUAN}`),
   ];
   // paso 2 = buscando termo usa el índice 3 de PASOS (los pasos de la misión y los textos van desfasados uno).
-  const mostrarPaso = () => (PASOS[{ 0: 0, 1: 1, 1.5: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8 }[m.paso]] || (() => meta(null, 'Recorré la playa')))();
+  const mostrarPaso = () => D2 ? D2.mostrarPaso() : (PASOS[{ 0: 0, 1: 1, 1.5: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8 }[m.paso]] || (() => meta(null, 'Recorré la playa')))();
 
   async function charlaJuan() {
     const yo = { gt: JUAN }; const o = P[JUAN]; o.fijo = 2; sonar(600, .06, 760);
     cam.pausa = true; await mirarA(o, 450);
     try {
+    if (D2) return await D2.charlaJuan();
     if (m.paso === 0) {
       await hablar(yo.gt, 'No encuentro la cinta de capitán. Me la saqué para meterme al mar y la dejé en la arena. Sin cinta no voy al predio esta noche.', [['Te ayudo']], yo.gt);
       await hablar(yo.gt, 'RS32-DaniStone estuvo sacando fotos toda la tarde en la orilla. Capaz que salió en alguna.', [['Voy a ver']], yo.gt);
@@ -259,6 +267,7 @@ export async function dia(jugador) {
   async function charla(gt) {
     const o = P[gt]; o.fijo = o.f.length > 2 ? 2 : null; sonar(600, .06, 760); cam.pausa = true; await mirarA(o, 450);
     try {
+      if (D2 && await D2.charla(gt)) return;
       if (gt === yo.gt && m.paso === 0) return await hablar(gt, `Che, el capitán anda dando vueltas por la arena buscando algo. Vamos a ver qué le pasa a ${JUAN}.`, [['Vamos']], gt);
       if (gt === TIAO) {
         if (m.paso === 6) {
@@ -342,6 +351,7 @@ export async function dia(jugador) {
     } finally { o.fijo = null; }
   }
   async function charlaNene() {
+    if (D2 && await D2.charlaNene()) return;
     cam.pausa = true; await mirarA(nene, 450);
     if (m.paso === 5) { await hablar('Nene del castillo', `La cinta amarilla la encontré yo. Te la doy si le metés tres penales de cinco a ${esIvan ? 'Tião, el arquero de la playa' : 'ese arquero de allá'}.`, [['Trato hecho']]); m.paso = 6; guardar(); return mostrarPaso(); }
     return hablar('Nene del castillo', m.paso > 6 ? '¡Qué golazos!' : 'Estoy haciendo el castillo más grande de Copacabana.', [['Está tremendo']]);
@@ -364,7 +374,8 @@ export async function dia(jugador) {
 
   if (new URLSearchParams(location.search).has('prueba')) window.__prueba = { m, P, nene, monts, charla, charlaJuan, charlaNene, cavar, cam, tocar, PROP, LEY, charlaLeyenda, RV };
   mostrarPaso();
-  if (m.paso === 0) { cartel('Copacabana', 1800, 'var(--oro)'); await espera(400); await mirarA(P[yo.gt], 1200); }
+  if (D2) await D2.intro();
+  else if (m.paso === 0) { cartel('Copacabana', 1800, 'var(--oro)'); await espera(400); await mirarA(P[yo.gt], 1200); }
   await terminado;
   setObjetivo(null); detener(); hudMision('');
 }

@@ -1,7 +1,7 @@
 // La noche en el predio: cancha 360 con el plantel entrenando, tiros libres, cameos y cinco tarjetas brillantes.
 import { iniciar, detener, poner, vaciar, cam, setObjetivo, mirarA, reaccionar, globo } from './mundo.js';
 import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila, prenderSonido } from './verano.js';
-import { ponerTema } from './sonido.js';
+import { ponerTema, pedirTema, YOUTUBE } from './sonido.js';
 import { JUGADORES } from './datos.js';
 import { tiro } from './tiro.js';
 import { jueguito } from './jueguito.js';
@@ -34,6 +34,11 @@ export async function predio(jugador) {
   const m = estado.mision ||= { paso: 0, figuritas: [], cavados: [], colectivo: false };
   const n = m.noche ||= { libres: false, toques: {}, yerba: false, botin: false, luz: false, mj: false, menardi: false };
   LUCES[3].on = n.luz;
+  // La tarea de la pizarra cambia según la noche: impares tiros libres con barrera, pares táctica (pases al hueco).
+  // n.libres = "la tarea de esta noche ya está hecha" (el nombre quedó de cuando solo había tiros libres).
+  const TAREA = estado.dia % 2 === 0
+    ? { id: 'pases', nombre: 'los pases al hueco', primero: 'Primero la táctica: pases al hueco. La pizarra del cuerpo técnico está ahí, al lado del círculo central.', hecha: 'Táctica: hecha. Mañana, playa a la mañana y fútbol a la tarde.', pide: 'Táctica: pases al hueco. Cinco sin que los centrales te los corten y se van a descansar.', ok: '¡Táctica aprobada!', falta: 'Te cortaron pases. La pizarra no perdona: otra vez cuando quieras.' }
+    : { id: 'libres', nombre: 'los tiros libres', primero: 'Primero los tiros libres. La pizarra del cuerpo técnico está ahí, al lado del círculo central.', hecha: 'Tiros libres: hechos. Mañana, táctica a la mañana y playa a la tarde.', pide: 'Tiros libres con barrera: tres adentro de cinco y se van a descansar.', ok: '¡Tiros libres aprobados!', falta: 'Faltaron goles. La pizarra no perdona: otra serie cuando quieras.' };
   const cv = document.querySelector('#mundo');
   iniciar(cv, PANO); vaciar(); cam.x = 0; cam.z = -6; cam.yaw = 0; cam.pausa = false;
   const yo = jugador;
@@ -83,7 +88,7 @@ export async function predio(jugador) {
     const c = cuenta(nom + k);
     switch (nom) {
       case 'pizarra': return pizarra();
-      case 'arco-n': return globo(o, k === 0 ? (esIvan ? 'El arco de los tiros libres. Hoy ataja el suplente.' : 'El arco de los tiros libres. Iván ya está adentro.') : 'El otro arco. La red tiene un agujero que nadie arregla.');
+      case 'arco-n': return globo(o, k === 0 ? (TAREA.id === 'pases' ? 'Hoy el arco descansa: es noche de táctica.' : esIvan ? 'El arco de los tiros libres. Hoy ataja el suplente.' : 'El arco de los tiros libres. Iván ya está adentro.') : 'El otro arco. La red tiene un agujero que nadie arregla.');
       case 'barrera': return globo(o, azar(['La barrera de maniquíes. No se queja nunca.', 'Si la tocás, salta. Como la de verdad.']));
       case 'banco': return globo(o, azar(['El banco de suplentes. Todavía está tibio.', 'Alguien se olvidó una campera con el 11.']));
       case 'dispensador': return globo(o, 'Agua fresca. Hay vasitos con el escudo.');
@@ -98,13 +103,17 @@ export async function predio(jugador) {
     }
   }
   async function pizarra() {
-    if (n.libres) return hablar('Pizarra', 'Tiros libres: hechos. Mañana, táctica a la mañana y playa a la tarde.', [['Ok']]);
-    const r = await hablar('Pizarra del cuerpo técnico', 'Tiros libres con barrera: tres adentro de cinco y se van a descansar.', [['Patear', 'si'], ['Después', 'no']]);
+    if (n.libres) return hablar('Pizarra', TAREA.hecha, [['Ok']]);
+    const r = await hablar('Pizarra del cuerpo técnico', TAREA.pide, [[TAREA.id === 'pases' ? 'Jugar' : 'Patear', 'si'], ['Después', 'no']]);
     if (r !== 'si') return;
-    const ok = await libres();
-    if (ok) { n.libres = true; guardar(); cartel('¡Tiros libres aprobados!', 1600, 'var(--oro)'); }
-    else await hablar('Pizarra', 'Faltaron goles. La pizarra no perdona: otra serie cuando quieras.', [['Ok']]);
+    const ok = TAREA.id === 'pases' ? await pases() : await libres();
+    if (ok) { n.libres = true; guardar(); cartel(TAREA.ok, 1600, 'var(--oro)'); }
+    else await hablar('Pizarra', TAREA.falta, [['Ok']]);
     mostrarPaso();
+  }
+  async function pases() {
+    cam.pausa = true; const k = await pase({ titulo: 'Táctica · pase al hueco', meta: 5 }); cam.pausa = false;
+    return k >= 5;
   }
   async function libres() {
     cam.pausa = true; detener();
@@ -142,7 +151,7 @@ export async function predio(jugador) {
     if (!n.libres) {
       if (propio) return charla(yo.gt);
       cam.pausa = true; await mirarA(P[yo.gt], 450);
-      return hablar(yo.gt, 'Primero los tiros libres. La pizarra del cuerpo técnico está ahí, al lado del círculo central.', [['Voy']], yo.gt);
+      return hablar(yo.gt, TAREA.primero, [['Voy']], yo.gt);
     }
     cam.pausa = true; await mirarA(P[yo.gt], 450);
     const r = await hablar(yo.gt, 'Buen entrenamiento. ¿Vamos a descansar o te quedás un rato más?', [['A descansar', 'si'], ['Me quedo un rato', 'no']], yo.gt);
@@ -153,8 +162,9 @@ export async function predio(jugador) {
     const o = P[gt]; o.fijo = o.f.length > 2 ? 2 : null; sonar(600, .06, 760); cam.pausa = true; await mirarA(o, 450);
     try {
       switch (gt) {
-        case 'Juan_Martinez4': return await hablar(gt, (m.brillos || []).includes(gt) ? 'Guille contó lo de las clases, ¿no? Bueno, sí: algo le enseñé.' : (n.libres ? 'Buenos tiros libres. ¿Viste a Guille en la playa? Preguntale quién le enseñó a jugar.' : 'Tiros libres primero: la pizarra del cuerpo técnico manda. Después charlamos.'), [['Dale']], gt);
-        case 'Ivan_Cabj_La12': if (esIvan) return await hablar(gt, n.libres ? 'Tres adentro. ¿Y si me paso al medio? Mentira, mañana vuelvo al arco.' : 'Hoy pateo yo los tiros libres. El suplente ataja: la pizarra dice cuándo.', [['Dale']], gt, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/arquero-noche-1.webp']);
+        case 'Juan_Martinez4': return await hablar(gt, (m.brillos || []).includes(gt) ? 'Guille contó lo de las clases, ¿no? Bueno, sí: algo le enseñé.' : (n.libres ? (TAREA.id === 'pases' ? 'Buenos pases. ¿Viste a Guille en la playa? Preguntale quién le enseñó a jugar.' : 'Buenos tiros libres. ¿Viste a Guille en la playa? Preguntale quién le enseñó a jugar.') : 'Primero ' + TAREA.nombre + ': la pizarra del cuerpo técnico manda. Después charlamos.'), [['Dale']], gt);
+        case 'Ivan_Cabj_La12': if (TAREA.id === 'pases') return await hablar(gt, n.libres ? 'Esos pases los vi desde el arco. Ni yo los cortaba.' : 'Hoy no hay tiros libres: táctica. Yo miro desde el arco y grito dónde está el hueco.', [['Dale']], gt, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/arquero-noche-1.webp']);
+          if (esIvan) return await hablar(gt, n.libres ? 'Tres adentro. ¿Y si me paso al medio? Mentira, mañana vuelvo al arco.' : 'Hoy pateo yo los tiros libres. El suplente ataja: la pizarra dice cuándo.', [['Dale']], gt, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/arquero-noche-1.webp']);
           return await hablar(gt, n.libres ? 'Mañana la revancha. Hoy me ganaste.' : 'Ya calenté. Cuando el cuerpo técnico diga, los tiros libres: la pizarra manda.', [['Dale']], gt, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/arquero-noche-1.webp']);
         case 'RS32-DaniStone': return await hablar(gt, (m.brillos || []).includes(gt) ? '¿Viste la foto del ascenso? Esa es la que más me gusta.' : 'Estoy armando un álbum del club. La mejor foto que saqué la pegué en la cartelera, al lado de la puerta del vestuario. A ver si la encontrás.', [['La busco']], gt);
         case 'BlackPanther-CG':
@@ -179,6 +189,7 @@ export async function predio(jugador) {
         case 'rivarola90': return await hablar(gt, 'Acá no hay red de futvóley. Mañana en la playa, revancha.', [['Dale']], gt);
         case 'Daniel Osvaldo9': {
           if ((m.brillos || []).includes(gt)) return await hablar(gt, 'Cinco asistencias sin que la toquen. Con vos en la cancha, la 10 tiene a quién pasarla.', [['Dale']], gt);
+          if (TAREA.id === 'pases') { if (!n.libres) return await hablar(gt, 'Esta noche la táctica es lo mío: pases al hueco. Mirá la pizarra y después te espero.', [['Voy']], gt); await hablar(gt, 'Te vi en la táctica: cinco pases al hueco sin que los corten. Eso es de 10. Tomá.', [['Gracias']], gt); return await brillo(gt); }
           const r = await hablar(gt, 'El 9 pica al vacío y los centrales se cruzan. Meté cinco pases al hueco sin que te los corten y te doy algo que brilla.', [['Jugar', 'si'], ['Después', 'no']], gt);
           if (r !== 'si') return;
           cam.pausa = true; const k = await pase({ titulo: 'Pase al hueco', meta: 5 }); cam.pausa = false;
@@ -193,12 +204,21 @@ export async function predio(jugador) {
   async function charlaTacet() {
     cam.pausa = true; await mirarA(tacet, 450);
     const b = ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-tacet-sin-3.webp'];
-    const r = await hablar('Tacet Sin', n.mj ? 'Same time tomorrow. Bring the dancer.' : 'Tacet Sin. I make the sound of this club. Want to hear something new?', n.mj ? [['See you']] : [['Play it', 'si'], ['Later', 'no']], null, b);
-    if (r !== 'si') return;
+    const r = await hablar('Tacet Sin', n.mj ? 'Back for more? Ask for one, I play it.' : 'Tacet Sin. I make the sound of this club. Want to hear something new?', [['Poné algo', 'si'], ['Pedirle un tema', 'pedir'], ['Después', 'no']], null, b);
+    if (r !== 'si' && r !== 'pedir') return;
     // Sus temas de verdad (The Shorts), saliendo de la consola: se oyen desde donde está la consola.
     const dj = PROP.dj?.[0] || tacet;
-    prenderSonido(); globo(tacet, '♪ ♫ ♪', 2500);
-    ponerTema({ x: dj.x, z: dj.z }).then(t => t && globo(tacet, '♪ ' + t.titulo, 3500));
+    prenderSonido();
+    let slug = null;
+    if (r === 'pedir') { const el = await pedirTema({ dice: 'Name a song. I play it loud.' }); if (!el) return; slug = el.slug; }
+    globo(tacet, '♪ ♫ ♪', 2500);
+    ponerTema({ x: dj.x, z: dj.z }, { slug }).then(t => t && globo(tacet, '♪ ' + t.titulo, 3500));
+    // Una vez por noche promociona su canal (el link también está en la tarjeta del tema y en la lista).
+    if (!n.youtube) {
+      await espera(2200); n.youtube = true; guardar();
+      const y = await hablar('Tacet Sin', 'Every song I play here is on my YouTube. Lyrics on screen. Go find them.', [['Ir a su YouTube', 'yt'], ['Después', 'no']], null, b);
+      if (y === 'yt') window.open(YOUTUBE, '_blank', 'noopener');
+    }
     if (n.mj) return;
     await espera(1800);
     n.mj = true; guardar(); bailar(); const q = esHuber ? P['Huber236'] : mj; reaccionar(q); globo(q, '¡Hee-hee!', 2500);

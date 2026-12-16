@@ -23,10 +23,24 @@ const TEXTOS = {
   'Daniel Osvaldo9': ['Recién llegado y ya con la 10. Traje los lentes de sol puestos desde Ezeiza. ¿Te sentás conmigo?', 'Quiero aprenderme el plantel antes del primer partido. Ordenemos las fichas por número, que la 10 ya sé dónde va.'],
   'BlackPanther-CG': ['¿Un mate? El termo pasó la seguridad del aeropuerto de milagro. Sentate conmigo.', 'Último mate de la noche y a dormir. Mientras se enfría, ordenamos las fichas del plantel por número.'],
 };
+// El pedido de la segunda noche (y las pares): las fichas al revés, del número más grande al más chico.
+const NOCHE2 = {
+  'Juan_Martinez4': 'El técnico canta la lista del más grande al más chico, no me preguntes por qué. Ordenámelas así y me voy a dormir.',
+  'Ivan_Cabj_La12': 'Hoy estudio al revés: del número más alto al más bajo. El último que miro antes de dormir es el que más me preocupa.',
+  'RS32-DaniStone': 'Para la contratapa del álbum quiero las fichas al revés: del número más grande al más chico.',
+  'rivarola90': 'Hoy sorteo las parejas al revés, para que no digan que siempre arranco yo. Del número más grande al más chico.',
+  'Cabers14': 'Anoche las ordené y me dormí igual. Probemos al revés, del más grande al más chico. Capaz que funciona.',
+  'Huber236': 'Plan anti-heladera: ordenar las fichas del número más grande al más chico, despacito. Si termino, no ceno.',
+  'Guiidow': 'En el celu armé el once al revés y gané igual. Pasámelas del número más grande al más chico.',
+  'menardi__14': 'Mañana el colectivo sale a las 8 y yo a las 7. Por las dudas, ordenemos al revés: del más grande al más chico.',
+  'fedeavv9': 'Revancha de anoche: ahora al revés, del número más grande al más chico. Y más rápido.',
+  'Daniel Osvaldo9': 'La 10 ya sé dónde va. Ahora al revés: del número más grande al más chico, así me los aprendo de verdad.',
+  'BlackPanther-CG': 'Último mate. Esta vez las fichas al revés: del número más grande al más chico, mientras se enfría.',
+};
 export const JUGADORES = base.map(([gt, num], i) => ({
   gt, num, fila: Math.floor(i / 4), asiento: ASIENTOS[i % 4], ficha: MEDIA(gt), listo: true,
   sentado: S('sentado', gt), penal: S('penal', gt), libre: S('libre', gt), cara: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/sentado-${gt}-3.webp`, busto: [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/busto-${gt}-${n}.webp`),
-  saludo: TEXTOS[gt][0], problemas: [{ noche: TEXTOS[gt][1] }],
+  saludo: TEXTOS[gt][0], problemas: [{ noche: TEXTOS[gt][1] }, { noche: NOCHE2[gt], alReves: true }],
 }));
 // Objetos perdidos en la arena (hoja de objetos de ChatGPT).
 export const OBJETOS = [

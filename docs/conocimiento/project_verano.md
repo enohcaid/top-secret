@@ -211,3 +211,11 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 - Futvóley: red más alta (`PALO.top` 318), el tuyo sigue al mouse/dedo a `VEL_YO` 980 con ganancia 30 (antes 470 y 12: se sentía lento), altura mínima de la pelota −600 para que pase la red. El salto de rivarola90 era el cuadro del puño en alto (parecía que la tocaba con la mano): ahora `img/futvoley-rivarola90-salto.webp` (= `lugar-rivarola90-1` sin la red dibujada; respaldo en `ref/respaldo/`).
 - Tiro libre: la barrera mide 95% del alto del arco; el ancho de choque sale del tamaño real de la imagen dibujada.
 - Prueba en Playwright de un objeto de tiro/futvóley sobre la playa: llamar antes `detener()` de mundo.js (el canvas del mundo tapa la capa del jueguito).
+
+## Días distintos, pedir temas a Tacet Sin (2026-12-16)
+- Pedido de Juan: "las actividades del día 2 no pueden ser las mismas que las del día 1". Días impares = cadena de la cinta (d1: cavar + penales); días pares = `dia2.js` "La pelota firmada" (Guiidow → torre del guardavidas, `guardavidas` meta 6 → Huber236 inflador → Daniel Osvaldo9 firma → fedeavv9 jueguito 12 con gravedad 1.2 → nene → Guiidow). Avance en `m.p2`; en d2 `m.paso` queda en 8 para que no se disparen los diálogos de la cinta. `m.cadena` ('d1'/'d2') reinicia la cadena al cambiar de día. **Falta una misión propia para el día 3** (hoy se alternan d1/d2).
+- Noche: impares tiros libres; pares la pizarra pide pases al hueco (`pase` meta 5) y Daniel Osvaldo9 da su tarjeta brillante por esos pases. Las fichas de antes de dormir: impares de menor a mayor, pares al revés (`problemas[1].alReves` en datos.js, texto propio por jugador).
+- `?playa&dia=2` / `?predio&dia=2` para probar otro día.
+- Tacet Sin: `pedirTema()` (sonido.js) abre la lista de los temas con voz (scroll, "Sorpresa", link a YouTube); el parlante de la playa y la charla del predio la usan. La tarjeta "Sonando ahora" tiene "Pedir otro" + botón YouTube y se ubica debajo del HUD. Link: siempre `YOUTUBE` = `youtube.com/@tacetsin/videos` (nunca /music). En el predio promociona su canal una vez por noche (`n.youtube`). Tacet habla solo en inglés.
+- Mar: el rumor bajó de .42 a .13 y el golpe de ola de .55 a .17 (Juan: "fuertísimo").
+- Futvóley: sin cursor encima de la cancha (`cursor:none` después de elegir jugador).
