@@ -18,17 +18,15 @@ export function armarDia2({ m, P, nene, PROP, hablar, meta, figurita, fin }) {
   const tengo = () => estado.mochila.some(o => o.id === PELOTA.id);
   const avanzar = p => { m.p2 = p; guardar(); mostrarPaso(); };
 
+  const PELOTA = Object.assign(new Image(), { src: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/v-pelota-firmada.webp' });
   // La pelota, flotando al lado de la boya hasta que la rescatan.
   const flotante = poner({
     x: 9.2, z: 26.4, alto: .6, ancho: 1, sobre: -.06, sinSombra: true, alcance: 200, brilla: true, oculto: m.p2 >= 2, nombre: 'Pelota firmada', verDesde: 40,
     mover(o, t) { o.sobre = -.06 + Math.sin(t * 1.5 + 2) * .1; },
     dibujo(c, p, t, w, h, y0) {
-      const r = h / 2, cx = p.x, cy = y0 + r;
+      const r = h / 2, cx = p.x, cy = y0 + r * 1.1;
       c.save(); c.beginPath(); c.rect(cx - w * 2, -1e4, w * 4, 1e4 + p.y + 1); c.clip();
-      c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fill();
-      c.fillStyle = '#ffcf53'; c.beginPath(); c.arc(cx, cy, r, t * .4, t * .4 + 1.2); c.lineTo(cx, cy); c.fill();
-      c.fillStyle = '#0d1a30'; c.beginPath(); c.arc(cx, cy, r, t * .4 + 2.6, t * .4 + 3.6); c.lineTo(cx, cy); c.fill();
-      c.strokeStyle = '#1c2140'; c.lineWidth = Math.max(1, r * .08); c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+      if (PELOTA.naturalWidth) { c.translate(cx, cy); c.rotate(Math.sin(t * .7) * .25); c.drawImage(PELOTA, -r, -r, r * 2, r * 2); }
       c.restore();
       const f = (t * .6) % 1; c.strokeStyle = `rgba(255,255,255,${.6 * (1 - f)})`; c.lineWidth = 1.2; c.beginPath(); c.ellipse(cx, p.y, w * (.5 + f * .6), Math.max(1.5, w * .1), 0, 0, TAU); c.stroke();
     },

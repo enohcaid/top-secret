@@ -36,7 +36,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 .monticulo{width:9vh;height:4vh;border-radius:50%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 30%,#f3c27a,#c9853f 70%,#a3662e);box-shadow:0 4px 0 #8a5426;transform:translate(-50%,-50%)}
 .monticulo.cavado{background:radial-gradient(ellipse at 50% 50%,#6b3f1d,#a3662e 60%,#d29a55);box-shadow:none}
 .objeto{height:9vh;transform:translate(-50%,-100%);filter:drop-shadow(0 6px 6px #0006);animation:salta .6s cubic-bezier(.2,1.4,.4,1)}
-.pelota{width:5.4vh;height:5.4vh;border-radius:50%;background:url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/pelota-1.webp) center/contain no-repeat;filter:drop-shadow(0 3px 3px #0006);transform:translate(-50%,-50%)}
+.pelota{width:5.4vh;height:5.4vh;border-radius:50%;background:url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/pelota-1.webp) center/contain no-repeat;filter:drop-shadow(0 3px 3px #0006);transform:translate(-50%,-50%)}
 .mira{width:5vh;height:5vh;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0b1430,inset 0 0 0 2px #0b1430;transform:translate(-50%,-50%);pointer-events:none}
 .ventana{border-radius:46% 46% 40% 40%/30% 30% 26% 26%;overflow:hidden;border:1.2vh solid #d9dde6;box-shadow:inset 0 0 30px #0008,0 0 0 .5vh #9aa3b5}
 .ficha{width:12vh;padding:6px;border-radius:10px;background:var(--card);border:2px solid #ffffff30;text-align:center;font-size:12px;font-weight:700;transition:transform .15s,border-color .15s}
@@ -53,7 +53,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 #busto.entra{animation:busto .35s cubic-bezier(.2,.9,.3,1)}
 @keyframes busto{from{opacity:0;transform:translateX(-40px)}}
 #dialogo{cursor:default}
-.jueguito{position:absolute;inset:0;z-index:7;background:linear-gradient(#0d1a3066,#0d1a3000 30%),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/playa-dia.webp) center/cover}
+.jueguito{position:absolute;inset:0;z-index:7;background:linear-gradient(#0d1a3066,#0d1a3000 30%),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/playa-dia.webp) center/cover}
 .jueguito canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 .jueguito-tit{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--card);border-radius:10px;padding:8px 14px;z-index:1;white-space:nowrap;font-size:15px}
 .jueguito-tit span{color:var(--oro);font-weight:900}
@@ -97,7 +97,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 .cs-logro{font-size:11.5px;color:#e9dcff;line-height:1.3}
 @keyframes carta{from{transform:perspective(800px) rotateY(100deg) scale(.6);opacity:0}}
 /* Memoria musical */
-.simon{display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(#07101fd0,#07101ff0),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/playa-dia.webp) center/cover}
+.simon{display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(#07101fd0,#07101ff0),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/playa-dia.webp) center/cover}
 .s-pads{display:grid;grid-template-columns:repeat(2,min(34vw,22vh));gap:14px}
 .s-pad{aspect-ratio:1;border-radius:24px;background:var(--c);opacity:.4;border:3px solid #0b1430;padding:0}
 .s-pad.on{opacity:1;box-shadow:0 0 40px var(--c);transform:scale(1.05)}
@@ -256,3 +256,31 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 #tema-sonando .barra{position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
 #tema-sonando .barra i{display:block;height:100%;width:0;background:var(--oro)}
 @media (prefers-reduced-motion:reduce){#tema-sonando .eq i{animation:none;height:10px}#tema-sonando.entra{animation:none}}
+
+/* Cursores propios (2026-12-16, pedido de Juan): flecha de Top Secret, lupa para lo que se toca, botín para patear, etc. */
+:root{--cur-normal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 2 L3 24 L9 18.5 L13 28 L17.5 26 L13.5 16.5 L21 16.5 Z' fill='%23ffcf53' stroke='%230d1a30' stroke-width='2' stroke-linejoin='round'/%3E%3Cellipse cx='24' cy='27.5' rx='7' ry='2' fill='%230d1a30'/%3E%3Cpath d='M19.5 27 Q19.5 21 24 21 Q28.5 21 28.5 27 Z' fill='%230d1a30'/%3E%3Crect x='19.6' y='24.6' width='8.8' height='1.6' fill='%23ffcf53'/%3E%3C/svg%3E") 3 2,auto;--cur-lupa:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cline x1='18' y1='18' x2='28' y2='28' stroke='%230d1a30' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='18' y1='18' x2='28' y2='28' stroke='%23ffcf53' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='12' r='8.5' fill='rgba(255,255,255,.25)' stroke='%230d1a30' stroke-width='5'/%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='%23ffcf53' stroke-width='2.5'/%3E%3Cpath d='M8 9 Q10 6.5 13 6.5' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 12 12,pointer;--cur-botin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M2.5 19 Q2.5 13 8 13 L13 13 Q14.5 7.5 19.5 7.5 L23.5 7.5 L24.5 13.5 Q30 15 30 20.5 L30 22.5 L2.5 22.5 Z' fill='%230d1a30' stroke='white' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M6 20 Q15 20.5 26 15.5' fill='none' stroke='%23ffcf53' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M15 10.5 L18 14 M17.5 9.5 L20.5 13' stroke='white' stroke-width='1'/%3E%3Crect x='5' y='22.5' width='2.4' height='3' fill='%23ffcf53'/%3E%3Crect x='11' y='22.5' width='2.4' height='3' fill='%23ffcf53'/%3E%3Crect x='20' y='22.5' width='2.4' height='3' fill='%23ffcf53'/%3E%3Crect x='26' y='22.5' width='2.4' height='3' fill='%23ffcf53'/%3E%3C/svg%3E") 30 20,pointer;--cur-salvavidas:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%230d1a30' stroke-width='9'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23ff5a3c' stroke-width='6.5'/%3E%3Cg stroke='white' stroke-width='6.5'%3E%3Cpath d='M16 5 v4 M16 23 v4 M5 16 h4 M23 16 h4'/%3E%3C/g%3E%3C/svg%3E") 16 16,pointer;--cur-nota:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M12 25 L12 6 L26 3 L26 21' fill='none' stroke='%230d1a30' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M12 25 L12 6 L26 3 L26 21' fill='none' stroke='%23ffcf53' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cellipse cx='8.5' cy='25' rx='5' ry='3.8' fill='%23ffcf53' stroke='%230d1a30' stroke-width='1.8'/%3E%3Cellipse cx='22.5' cy='21' rx='5' ry='3.8' fill='%23ffcf53' stroke='%230d1a30' stroke-width='1.8'/%3E%3C/svg%3E") 8 25,pointer;--cur-pala:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cline x1='5' y1='5' x2='16' y2='16' stroke='%230d1a30' stroke-width='5.5' stroke-linecap='round'/%3E%3Cline x1='5' y1='5' x2='16' y2='16' stroke='%23b07a45' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M13 18.5 L18.5 13 Q28 15 30 30 Q15 28 13 18.5 Z' fill='%23c9d0dc' stroke='%230d1a30' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M19 17 Q25 19 26.5 26' fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round'/%3E%3Crect x='1.5' y='3' width='7' height='3.2' rx='1.2' transform='rotate(-45 5 4.6)' fill='%23ffcf53' stroke='%230d1a30' stroke-width='1.2'/%3E%3C/svg%3E") 28 28,pointer;}
+html,body,#escena,#mundo,#dialogo{cursor:var(--cur-normal)}
+button,a,.clic,[role=button],.en-cabina,.t-carta,.ficha.brilla,.album .ficha.con-carta,#tema-sonando .acciones button,#tema-sonando .acciones a{cursor:var(--cur-lupa)}
+.jueguito canvas{cursor:var(--cur-botin)}
+.guardavidas canvas{cursor:var(--cur-salvavidas)}
+.simon,.simon canvas,.simon button{cursor:var(--cur-nota)}
+.truco canvas{cursor:var(--cur-lupa)}
+#capa:has(.mira),#capa:has(.mira) *{cursor:var(--cur-botin)}
+/* Pizarra de récords de jueguito (records.js) */
+#records{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:16px;background:rgba(5,10,22,.6)}
+#records .rc-caja{display:flex;flex-direction:column;gap:10px;width:min(400px,100%);max-height:88vh;padding:18px;border-radius:18px;background:var(--card);color:var(--texto);box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:auto}
+#records .rc-cab{display:flex;flex-direction:column;gap:2px}
+#records .rc-cab small{font-size:10px;letter-spacing:.14em;color:var(--oro);font-weight:800}
+#records .rc-cab b{font-size:20px}
+#records .rc-cab q{font-style:italic;opacity:.8;font-size:14px}
+#records .rc-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#records .rc-lista li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05)}
+#records .rc-lista li:first-child{background:rgba(255,207,83,.14)}
+#records .rc-lista li.yo{outline:2px solid var(--oro);background:rgba(255,207,83,.22)}
+#records .rc-pos{font-weight:900;color:var(--oro);text-align:center}
+#records .rc-lista em{font-style:normal;font-weight:900;font-variant-numeric:tabular-nums}
+#records .rc-nombre{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+#records .rc-nombre input{font:inherit;font-weight:600;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--texto)}
+#records .rc-nombre input:focus-visible{outline:none;border-color:var(--oro)}
+#records .rc-error{margin:0;color:var(--loss);font-size:14px}
+#records .rc-pie{display:flex;justify-content:flex-end;gap:8px}

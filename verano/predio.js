@@ -7,15 +7,16 @@ import { tiro } from './tiro.js';
 import { jueguito } from './jueguito.js';
 import { brillo } from './brillos.js';
 import { pase } from './pase.js';
+import { verPizarra } from './records.js';
 
-const E = gt => [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/entrenar-${gt}-${n}.webp`);
-const U = n => [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/u-${n}.webp`];
+const E = gt => [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/entrenar-${gt}-${n}.webp`);
+const U = n => [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/u-${n}.webp`];
 const J = gt => JUGADORES.find(j => j.gt === gt);
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const azar = l => l[Math.floor(Math.random() * l.length)];
 // Torres de iluminación en las esquinas; la de (16, -21) está rota hasta que la arregla el de mantenimiento.
 const LUCES = [{ x: -16, z: -21, on: true }, { x: -16, z: 21, on: true }, { x: 16, z: 21, on: true }, { x: 16, z: -21, on: false }];
-const PANO = { panorama: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/panorama-noche.webp', linea: 1, vert: .85, giro: 4.4683, suelo: 'pasto', luces: LUCES }; // ver armar-panorama.mjs noche
+const PANO = { panorama: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/panorama-noche.webp', linea: 1, vert: .85, giro: 4.4683, suelo: 'pasto', luces: LUCES }; // ver armar-panorama.mjs noche
 const figura = (color = '#14203a') => (c, p, t, w, h, y0) => { c.fillStyle = color; c.beginPath(); c.ellipse(p.x, y0 + h * .1, h * .07, h * .09, 0, 0, 7); c.fill(); c.beginPath(); c.roundRect(p.x - h * .11, y0 + h * .2, h * .22, h * .8, h * .05); c.fill(); };
 const bulto = col => (c, p, t, w, h, y0) => { c.fillStyle = col; c.beginPath(); c.roundRect(p.x - w / 2, y0, w, h, 6); c.fill(); };
 
@@ -44,7 +45,7 @@ export async function predio(jugador) {
   const yo = jugador;
 
   const PROP = {};
-  UTILERIA.forEach(([nom, x, z, alto], k) => { const o = poner({ x, z, alto, frames: nom === 'barrera' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/barrera-1.webp'] : U(nom), dibujo: bulto(COLOR[nom] || '#777'), ancho: nom === 'torre-luz' ? .25 : .9, solido: SOLIDO[nom] ?? 0, alcance: nom === 'torre-luz' ? 8 : 5, clic: o => tocar(nom, o, k) }); (PROP[nom] ||= []).push(o); });
+  UTILERIA.forEach(([nom, x, z, alto], k) => { const o = poner({ x, z, alto, frames: nom === 'barrera' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/barrera-1.webp'] : U(nom), dibujo: bulto(COLOR[nom] || '#777'), ancho: nom === 'torre-luz' ? .25 : .9, solido: SOLIDO[nom] ?? 0, alcance: nom === 'torre-luz' ? 8 : 5, clic: o => tocar(nom, o, k) }); (PROP[nom] ||= []).push(o); });
   // Las torres encendidas tiran luz desde arriba.
   PROP['torre-luz'].forEach((o, i) => { o.foco = LUCES[i].on; });
 
@@ -52,21 +53,22 @@ export async function predio(jugador) {
   const P = {};
   const jug = (gt, x, z, extra = {}) => P[gt] = poner({ x, z, alto: 1.8, frames: E(gt), dibujo: figura(), nombre: gt, radar: '#9fb3d9', solido: .6, alcance: 4, clic: () => charla(gt), ...extra });
   // Si se juega con Iván, él patea y ataja el suplente de la reserva.
-  const esIvan = yo.gt === 'Ivan_Cabj_La12', ARQ = esIvan ? 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/arquero2-noche' : 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/arquero-noche';
-  if (esIvan) poner({ x: 0, z: 19.2, alto: 1.8, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/arquero2-noche-1.webp'], cuadros: 1, dibujo: figura(), nombre: 'Arquero suplente', radar: '#9fb3d9', solido: .6, alcance: 4, clic: o => globo(o, 'Hoy me toca atajar a mí. Iván dice que quiere probarse de nueve.', 2600) });
-  jug('Ivan_Cabj_La12', esIvan ? -3.8 : 0, esIvan ? 2.6 : 19.2, { frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/arquero-noche-1.webp'], cuadros: 1 });
+  const esIvan = yo.gt === 'Ivan_Cabj_La12', ARQ = esIvan ? 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/arquero2-noche' : 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/arquero-noche';
+  if (esIvan) poner({ x: 0, z: 19.2, alto: 1.8, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/arquero2-noche-1.webp'], cuadros: 1, dibujo: figura(), nombre: 'Arquero suplente', radar: '#9fb3d9', solido: .6, alcance: 4, clic: o => globo(o, 'Hoy me toca atajar a mí. Iván dice que quiere probarse de nueve.', 2600) });
+  jug('Ivan_Cabj_La12', esIvan ? -3.8 : 0, esIvan ? 2.6 : 19.2, { frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/arquero-noche-1.webp'], cuadros: 1 });
   jug('RS32-DaniStone', -11, 15.6); jug('rivarola90', 5, 14); jug('Guiidow', -4.4, 13.2);
   jug('Huber236', 10.6, -6.4); jug('fedeavv9', 5.6, -10); jug('Cabers14', -6.8, -12, { salto: 8, ritmo: .4 });
   jug('BlackPanther-CG', 14.2, -9.4, { alto: 1.45 });
   jug('menardi__14', 19.6, -4.2, { oculto: !n.menardi && yo.gt !== 'menardi__14' });
   jug('Juan_Martinez4', -1.8, 1);
   jug('Daniel Osvaldo9', -12.4, -4.6);
+  jug('gualichoo', 12, 13);
   // El elegido entrena en su lugar de siempre, marcado en dorado; su clic lleva a ir a descansar.
   Object.assign(P[yo.gt], { radar: '#ffcf53', clic: () => charlaYo() });
   // Cameos.
-  const tacet = poner({ x: -17.4, z: 2.8, alto: 1.8, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-tacet-sin-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-tacet-sin-3.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-tacet-sin-2.webp'], dibujo: figura('#000'), nombre: 'Tacet Sin', radar: '#ffcf53', solido: .6, alcance: 4, clic: () => charlaTacet() });
-  const mante = poner({ x: 14.4, z: -19.6, alto: 1.75, frames: n.luz ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-mantenimiento-3.webp'] : ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-mantenimiento-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-mantenimiento-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-mantenimiento-2.webp'], cuadros: 3, ritmo: .9, dibujo: figura('#3a5a2a'), nombre: 'Mantenimiento', radar: '#9fb3d9', solido: .6, alcance: 4, clic: () => charlaMante() });
-  const mj = poner({ x: -13.6, z: 1.6, alto: 1.8, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-huber-mj-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-huber-mj-2.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-huber-mj-3.webp'], cuadros: 3, ritmo: .7, dibujo: figura(), nombre: 'Huber236', radar: '#9fb3d9', solido: .6, alcance: 4, oculto: !n.mj, clic: () => charlaMJ() });
+  const tacet = poner({ x: -17.4, z: 2.8, alto: 1.8, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-tacet-sin-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-tacet-sin-3.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-tacet-sin-2.webp'], dibujo: figura('#000'), nombre: 'Tacet Sin', radar: '#ffcf53', solido: .6, alcance: 4, clic: () => charlaTacet() });
+  const mante = poner({ x: 14.4, z: -19.6, alto: 1.75, frames: n.luz ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-mantenimiento-3.webp'] : ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-mantenimiento-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-mantenimiento-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-mantenimiento-2.webp'], cuadros: 3, ritmo: .9, dibujo: figura('#3a5a2a'), nombre: 'Mantenimiento', radar: '#9fb3d9', solido: .6, alcance: 4, clic: () => charlaMante() });
+  const mj = poner({ x: -13.6, z: 1.6, alto: 1.8, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-huber-mj-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-huber-mj-2.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-huber-mj-3.webp'], cuadros: 3, ritmo: .7, dibujo: figura(), nombre: 'Huber236', radar: '#9fb3d9', solido: .6, alcance: 4, oculto: !n.mj, clic: () => charlaMJ() });
   const esHuber = yo.gt === 'Huber236';
   const bailar = () => { if (esHuber) { P['Huber236'].f = mj.f; P['Huber236'].cuadros = 3; P['Huber236'].ritmo = .7; } else { P['Huber236'].oculto = true; mj.oculto = false; } };
   if (n.mj) bailar();
@@ -117,7 +119,7 @@ export async function predio(jugador) {
   }
   async function libres() {
     cam.pausa = true; detener();
-    const ok = await tiro({ modo: 'libre', jugador: yo, fondo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/predio-noche.webp', arquero: ARQ, barrera: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/barrera', meta: 3, dia: estado.dia });
+    const ok = await tiro({ modo: 'libre', jugador: yo, fondo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/predio-noche.webp', arquero: ARQ, barrera: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/barrera', meta: 3, dia: estado.dia });
     document.querySelector('#capa').replaceChildren(); document.querySelector('#fondo').style.backgroundImage = '';
     iniciar(cv, PANO); cam.pausa = false;
     return ok;
@@ -163,9 +165,9 @@ export async function predio(jugador) {
     try {
       switch (gt) {
         case 'Juan_Martinez4': return await hablar(gt, (m.brillos || []).includes(gt) ? 'Guille contó lo de las clases, ¿no? Bueno, sí: algo le enseñé.' : (n.libres ? (TAREA.id === 'pases' ? 'Buenos pases. ¿Viste a Guille en la playa? Preguntale quién le enseñó a jugar.' : 'Buenos tiros libres. ¿Viste a Guille en la playa? Preguntale quién le enseñó a jugar.') : 'Primero ' + TAREA.nombre + ': la pizarra del cuerpo técnico manda. Después charlamos.'), [['Dale']], gt);
-        case 'Ivan_Cabj_La12': if (TAREA.id === 'pases') return await hablar(gt, n.libres ? 'Esos pases los vi desde el arco. Ni yo los cortaba.' : 'Hoy no hay tiros libres: táctica. Yo miro desde el arco y grito dónde está el hueco.', [['Dale']], gt, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/arquero-noche-1.webp']);
-          if (esIvan) return await hablar(gt, n.libres ? 'Tres adentro. ¿Y si me paso al medio? Mentira, mañana vuelvo al arco.' : 'Hoy pateo yo los tiros libres. El suplente ataja: la pizarra dice cuándo.', [['Dale']], gt, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/arquero-noche-1.webp']);
-          return await hablar(gt, n.libres ? 'Mañana la revancha. Hoy me ganaste.' : 'Ya calenté. Cuando el cuerpo técnico diga, los tiros libres: la pizarra manda.', [['Dale']], gt, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/arquero-noche-1.webp']);
+        case 'Ivan_Cabj_La12': if (TAREA.id === 'pases') return await hablar(gt, n.libres ? 'Esos pases los vi desde el arco. Ni yo los cortaba.' : 'Hoy no hay tiros libres: táctica. Yo miro desde el arco y grito dónde está el hueco.', [['Dale']], gt, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/arquero-noche-1.webp']);
+          if (esIvan) return await hablar(gt, n.libres ? 'Tres adentro. ¿Y si me paso al medio? Mentira, mañana vuelvo al arco.' : 'Hoy pateo yo los tiros libres. El suplente ataja: la pizarra dice cuándo.', [['Dale']], gt, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/arquero-noche-1.webp']);
+          return await hablar(gt, n.libres ? 'Mañana la revancha. Hoy me ganaste.' : 'Ya calenté. Cuando el cuerpo técnico diga, los tiros libres: la pizarra manda.', [['Dale']], gt, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/arquero-noche-1.webp']);
         case 'RS32-DaniStone': return await hablar(gt, (m.brillos || []).includes(gt) ? '¿Viste la foto del ascenso? Esa es la que más me gusta.' : 'Estoy armando un álbum del club. La mejor foto que saqué la pegué en la cartelera, al lado de la puerta del vestuario. A ver si la encontrás.', [['La busco']], gt);
         case 'BlackPanther-CG':
           if (tengo('yerba')) { dar('yerba'); await hablar(gt, '¡Yerba! Ahora sí. Tomá el primero, que es el más feo. Mentira, el más rico.', [['Gracias']], gt); return await brillo(gt); }
@@ -177,7 +179,8 @@ export async function predio(jugador) {
           return await hablar(gt, (m.brillos || []).includes(gt) ? 'Con los dos botines salto el doble.' : 'Perdí un botín. Juro que lo dejé cerca de la torre de luz que no anda. Entreno con uno solo, mirá.', [['Lo busco']], gt);
         case 'menardi__14': { const ya = (m.brillos || []).includes(gt); await hablar(gt, ya ? 'Mañana me tomo el 583 con tiempo. Prometido.' : 'Me tomé el 583 al revés y di toda la vuelta. Si no me abrías, entrenaba del otro lado de la reja.', [['Jaja']], gt); if (!ya) await brillo(gt); return; }
         case 'fedeavv9': {
-          const r = await hablar(gt, `Con botines sale mejor. Tu récord: ${m.recordJueguito || 0}. ¿Jueguito? El que llegue a 25 se lleva algo que brilla.`, [['Jugar', 'si'], ['Después', 'no']], gt);
+          const r = await hablar(gt, `Con botines sale mejor. Tu récord: ${m.recordJueguito || 0}. ¿Jueguito? El que llegue a 25 se lleva algo que brilla.`, [['Jugar', 'si'], ['Ver la pizarra de récords', 'pizarra'], ['Después', 'no']], gt);
+          if (r === 'pizarra') return await verPizarra();
           if (r !== 'si') return;
           cam.pausa = true; const k = await jueguito({ titulo: 'Jueguito en el predio', meta: 25 }); cam.pausa = false;
           m.recordJueguito = Math.max(m.recordJueguito || 0, k); guardar();
@@ -197,13 +200,14 @@ export async function predio(jugador) {
           return await hablar(gt, `${k} de 5. Mirá a los centrales, no a la pelota: el hueco aparece un segundo.`, [['Otra vez']], gt);
         }
         case 'Guiidow': return await hablar(gt, 'Probé la chilena en pasto. En la arena duele menos.', [['Jaja']], gt);
+        case 'gualichoo': return await hablar(gt, (m.brillos || []).includes(gt) ? 'Ocho gambeteados y ninguna perdida. Eso no lo hace cualquiera.' : 'En la arena la pelota no corre: hay que llevarla pegada. Acá en el pasto vuela. Mañana en la playa, otro desborde.', [['Dale']], gt);
       }
     } finally { o.fijo = null; }
   }
   // Tacet Sin habla solo en inglés.
   async function charlaTacet() {
     cam.pausa = true; await mirarA(tacet, 450);
-    const b = ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-tacet-sin-3.webp'];
+    const b = ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-tacet-sin-3.webp'];
     const r = await hablar('Tacet Sin', n.mj ? 'Back for more? Ask for one, I play it.' : 'Tacet Sin. I make the sound of this club. Want to hear something new?', [['Poné algo', 'si'], ['Pedirle un tema', 'pedir'], ['Después', 'no']], null, b);
     if (r !== 'si' && r !== 'pedir') return;
     // Sus temas de verdad (The Shorts), saliendo de la consola: se oyen desde donde está la consola.
@@ -227,20 +231,20 @@ export async function predio(jugador) {
   }
   async function charlaMJ() {
     cam.pausa = true; await mirarA(esHuber ? P['Huber236'] : mj, 450);
-    await hablar('Huber236', 'Paso atrás, sombrero, un solo guante. Lo practico desde chico y nunca nadie lo vio. Hasta hoy.', [['Una leyenda']], null, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-huber-mj-3.webp']);
+    await hablar('Huber236', 'Paso atrás, sombrero, un solo guante. Lo practico desde chico y nunca nadie lo vio. Hasta hoy.', [['Una leyenda']], null, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-huber-mj-3.webp']);
     await brillo('Huber236');
   }
   async function charlaMante() {
     cam.pausa = true; await mirarA(mante, 450);
-    if (n.luz) return hablar('Mantenimiento', n.botin ? 'Torre arreglada. Ahora voy por el agujero de la red. Algún día.' : '¡Listo, prendió!', [['Gracias']], null, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-mantenimiento-3.webp']);
+    if (n.luz) return hablar('Mantenimiento', n.botin ? 'Torre arreglada. Ahora voy por el agujero de la red. Algún día.' : '¡Listo, prendió!', [['Gracias']], null, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-mantenimiento-3.webp']);
     const c = cuenta('mante');
-    const b = ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-mantenimiento-1.webp'];
+    const b = ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-mantenimiento-1.webp'];
     if (c === 1) { taladro(); return hablar('Mantenimiento', 'Esta torre no prende desde el martes. Dame un minuto… ¡Bzzzz!', [['Te espero']], null, b); }
     if (c === 2) { taladro(); return hablar('Mantenimiento', 'Ya casi. Un tornillito más… ¡Bzzzz! ¿Me sostenés la linterna?', [['La sostengo']], null, b); }
     taladro(); await espera(900);
     n.luz = true; LUCES[3].on = true; PROP['torre-luz'][3].foco = true; sonar(523, .4, 1046); cartel('¡Se prendió la torre!', 1600, 'var(--oro)');
-    mante.f = [Object.assign(new Image(), { src: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-mantenimiento-3.webp' })]; // termina contento, pulgar arriba
-    await hablar('Mantenimiento', 'Y adentro de la base había esto: un botín. ¿De quién será?', [['Lo devuelvo yo']], null, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/cameo-mantenimiento-3.webp']);
+    mante.f = [Object.assign(new Image(), { src: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-mantenimiento-3.webp' })]; // termina contento, pulgar arriba
+    await hablar('Mantenimiento', 'Y adentro de la base había esto: un botín. ¿De quién será?', [['Lo devuelvo yo']], null, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/cameo-mantenimiento-3.webp']);
     n.botin = true; recibir('botin', 'Botín izquierdo', 'Estaba adentro de la torre de luz. ¿De Cabers14?'); guardar();
   }
   function taladro() { for (let i = 0; i < 6; i++) setTimeout(() => sonar(90 + Math.random() * 30, .07, 140, .05), i * 80); }

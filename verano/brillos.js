@@ -15,6 +15,7 @@ export const BRILLOS = {
   'Huber236': 'Lo viste hacer el moonwalk con Tacet Sin.',
   'menardi__14': 'Le abriste el portón cuando llegó tarde.',
   'Daniel Osvaldo9': 'Metiste 5 pases al hueco en el predio.',
+  'gualichoo': 'Hiciste el desborde completo sin perder ninguna pelota.',
 };
 
 // Desbloquea la tarjeta brillante (y la figurita común, si faltaba) y la muestra.

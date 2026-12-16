@@ -1086,6 +1086,32 @@ export default {
       }
 
       // ── VISIT COUNTER (/counter) ─────────────────
+      // Verano en Río: pizarra de récords de jueguito compartida por todos los que juegan (top 10, KV verano_jueguito).
+      // GET = la tabla; POST { nombre, toques } = se anota si entra en el top 10. Arranca con el récord de Juan y el plantel.
+      if (url.pathname === '/verano-records') {
+        const KEY = 'verano_jueguito';
+        const SEMILLA = [['Juan_Martinez4', 36], ['fedeavv9', 20], ['Guiidow', 19], ['RS32-DaniStone', 17], ['BlackPanther-CG', 15], ['rivarola90', 14], ['menardi__14', 13], ['Ivan_Cabj_La12', 12], ['Cabers14', 11], ['Huber236', 10]]
+          .map(([nombre, toques]) => ({ nombre, toques, fecha: '2026-12-16' }));
+        let tabla = JSON.parse(await env.TS_KV.get(KEY) || 'null');
+        if (!Array.isArray(tabla)) { tabla = SEMILLA; await env.TS_KV.put(KEY, JSON.stringify(tabla)); }
+        if (request.method === 'POST') {
+          let b = {}; try { b = await request.json(); } catch {}
+          const nombre = String(b.nombre || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 20);
+          const toques = Math.floor(Number(b.toques));
+          if (nombre.length < 2 || !Number.isFinite(toques) || toques < 1 || toques > 150) return jsonResp({ error: 'datos inválidos', tabla }, 400);
+          // Un anotado por minuto por IP (para que nadie llene la pizarra con un script).
+          const ip = request.headers.get('CF-Connecting-IP') || 'x', lim = 'verano_jueguito_ip_' + ip;
+          if (await env.TS_KV.get(lim)) return jsonResp({ error: 'esperá un momento', tabla }, 429);
+          await env.TS_KV.put(lim, '1', { expirationTtl: 60 });
+          const entra = tabla.length < 10 || toques > tabla[tabla.length - 1].toques;
+          if (!entra) return jsonResp({ entra: false, tabla });
+          const nuevo = { nombre, toques, fecha: new Date().toISOString().slice(0, 10) };
+          tabla = [...tabla, nuevo].sort((x, y) => y.toques - x.toques).slice(0, 10);
+          await env.TS_KV.put(KEY, JSON.stringify(tabla));
+          return jsonResp({ entra: true, puesto: tabla.indexOf(nuevo) + 1, tabla });
+        }
+        return jsonResp({ tabla });
+      }
       if (url.pathname === '/counter') {
         const key = 'site:visits';
         if (request.method === 'POST') {

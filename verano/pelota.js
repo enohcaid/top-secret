@@ -1,6 +1,6 @@
 // Pelotas ilustradas (hoja de ChatGPT recortada): fútbol y futvóley. Se dibujan girando en canvas;
 // mientras la imagen no cargó, se dibuja una de reemplazo.
-const IMG = { futbol: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/pelota-1.webp', futvoley: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/pelota-2.webp' };
+const IMG = { futbol: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/pelota-1.webp', futvoley: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/pelota-2.webp' };
 const cache = {};
 const cargar = t => cache[t] ||= Object.assign(new Image(), { src: IMG[t] });
 cargar('futbol'); cargar('futvoley');

@@ -302,24 +302,25 @@ function dibujarGlobos() {
     c.globalAlpha = 1;
   }
 }
-// Gaviotas y barriletes por código (giran con la vista).
+// Gaviotas y barriletes lejanos (giran con la vista): las mismas ilustraciones animé de voladores.js, chiquitas.
+const LEJANOS = { gav: [1, 2, 3].map(n => Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/v-gaviota-${n}.webp` })), bar: Object.assign(new Image(), { src: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/v-barrilete.webp' }) };
 function cieloVivo(t) {
   for (let i = 0; i < 12; i++) {
     const a = i * .53 + t * .025 * (i % 2 ? 1 : -1), rel = ((a - cam.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
     if (Math.abs(rel) > 1.2) continue;
-    const x = W / 2 + F * Math.tan(rel), y = HOR * (.22 + .2 * Math.sin(i * 3 + t * .4)), z = 6 + (i % 3) * 2, al = Math.sin(t * 8 + i) * 3;
-    c.strokeStyle = '#1c2140'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x - z, y + al); c.quadraticCurveTo(x - z / 2, y - 4, x, y); c.quadraticCurveTo(x + z / 2, y - 4, x + z, y + al); c.stroke();
+    const x = W / 2 + F * Math.tan(rel), y = HOR * (.22 + .2 * Math.sin(i * 3 + t * .4)), tam = 16 + (i % 3) * 6;
+    const k = Math.sin(t * .5 + i) > .45 ? 2 : Math.floor(t * 5 + i) % 2, im = LEJANOS.gav[k];
+    if (!im.naturalWidth) continue;
+    const esc = tam / 250, w = im.naturalWidth * esc, h = im.naturalHeight * esc;
+    c.save(); c.translate(x, y); if (i % 2) c.scale(-1, 1); c.globalAlpha = .9; c.drawImage(im, -w / 2, -h / 2, w, h); c.restore();
   }
-  const kites = [[2.6, '#ffcf53'], [3.4, '#ff6a4d'], [-2.2, '#3ccf7a']];
-  for (const [a0, col] of kites) {
+  const kites = [[2.6, 0], [3.4, 1], [-2.2, 2]];
+  for (const [a0, n] of kites) {
     const rel = ((a0 + Math.sin(t * .3 + a0) * .05 - cam.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-    if (Math.abs(rel) > 1.2) continue;
-    const x = W / 2 + F * Math.tan(rel), y = HOR * (.3 + .05 * Math.sin(t * 1.1 + a0)), r = 12;
-    c.save(); c.translate(x, y); c.rotate(Math.sin(t * 1.7 + a0) * .25);
-    c.fillStyle = col; c.beginPath(); c.moveTo(0, -r); c.lineTo(r * .7, 0); c.lineTo(0, r * 1.3); c.lineTo(-r * .7, 0); c.fill();
-    c.strokeStyle = '#1c2140'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, r * 1.3); for (let k = 1; k < 8; k++) c.lineTo(Math.sin(t * 3 + k) * 5, r * 1.3 + k * 7); c.stroke();
-    c.restore();
-    c.strokeStyle = 'rgba(30,30,50,.35)'; c.beginPath(); c.moveTo(x, y + r * 1.3); c.lineTo(x + 40, HOR + 40); c.stroke();
+    if (Math.abs(rel) > 1.2 || !LEJANOS.bar.naturalWidth) continue;
+    const x = W / 2 + F * Math.tan(rel), y = HOR * (.3 + .05 * Math.sin(t * 1.1 + a0)), h = 34 + n * 4, w = h * LEJANOS.bar.naturalWidth / LEJANOS.bar.naturalHeight;
+    c.strokeStyle = 'rgba(30,30,50,.3)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + h * .35); c.quadraticCurveTo(x + 30, (y + HOR + 40) / 2, x + 40, HOR + 40); c.stroke();
+    c.save(); c.translate(x, y); c.rotate(Math.sin(t * 1.7 + a0) * .2); c.drawImage(LEJANOS.bar, -w / 2, -h * .25, w, h); c.restore();
   }
 }
 
@@ -364,7 +365,7 @@ export function escuchar() {
   cv.addEventListener('pointerdown', e => { if (cam.pausa || arrastre) return; arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: cam.yaw, dy: 0, k: e.pointerType === 'touch' ? 2.6 : 1.2 }; movido = 0; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointercancel', e => { if (arrastre && arrastre.id === e.pointerId) arrastre = null; });
   cv.addEventListener('pointermove', e => {
-    if (!arrastre) { const h = !cam.pausa && cosas.some(o => o.caja && o.clic && e.clientX > o.caja.x0 && e.clientX < o.caja.x1 && e.clientY > o.caja.y0 && e.clientY < o.caja.y1); cv.style.cursor = h ? 'pointer' : 'grab'; return; }
+    if (!arrastre) { const h = !cam.pausa && cosas.find(o => o.caja && o.clic && e.clientX > o.caja.x0 && e.clientX < o.caja.x1 && e.clientY > o.caja.y0 && e.clientY < o.caja.y1); cv.style.cursor = h ? `var(--cur-${h.cursor || 'lupa'})` : 'var(--cur-normal)'; return; }
     if (e.pointerId !== arrastre.id) return;
     const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y; movido = Math.max(movido, Math.abs(dx), Math.abs(dy));
     cam.yaw = arrastre.yaw - dx / F * arrastre.k;   // en el celular gira más por centímetro (la pantalla es angosta)

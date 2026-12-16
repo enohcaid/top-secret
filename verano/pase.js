@@ -2,6 +2,9 @@
 // Tocá para soltar el pase: la pelota va adonde va a estar el 9. Si un defensor la corta, perdés una vida.
 import { sonar, cartel } from './verano.js';
 import { dibujarPelota } from './pelota.js';
+// Cancha nocturna y jugadorcitos animé (vista de arriba, chibi).
+const IMG = {}; const img = n => IMG[n] ||= Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-a7f687c420/${n}.webp` });
+['fondo-pase', 'm-ts-der', 'm-ts-izq', 'm-ts-pase', 'm-rival-marca', 'm-rival-der', 'm-rival-izq'].forEach(img);
 
 export function pase({ titulo = 'Pase al hueco', meta = 5, vidas = 3, pasador = 10, rival = '' } = {}) {
   return new Promise(res => {
@@ -38,11 +41,12 @@ export function pase({ titulo = 'Pase al hueco', meta = 5, vidas = 3, pasador = 
     cv.addEventListener('pointerdown', tocar);
     const fin = () => { vivo = false; const gane = aciertos >= meta; cartel(gane ? '¡Asistencia perfecta!' : 'Te cortaron el pase', 1200, gane ? 'var(--oro)' : ''); setTimeout(() => { caja.remove(); removeEventListener('resize', medir); res(aciertos); }, 1300); };
     const P = (x, y) => [x * W, y * H];
-    const jugador = (x, y, col, num, borde = '#0d1a30') => {
-      const [px, py] = P(x, y), r = Math.max(16, Math.min(W, H) * .035);
-      c.fillStyle = '#0005'; c.beginPath(); c.ellipse(px, py + r * .9, r, r * .35, 0, 0, 7); c.fill();
-      c.fillStyle = col; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = borde; c.stroke();
-      if (num !== '') { c.fillStyle = borde; c.font = `900 ${r * .95}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(num, px, py + 1); }
+    // Jugadorcito: sprite parado con los pies un poco abajo de (x, y), con sombra y el número en un circulito.
+    const jugador = (x, y, sprite, num = '') => {
+      const [px, py] = P(x, y), r = Math.max(16, Math.min(W, H) * .035), im = img(sprite), h = r * 3.4, pie = py + r * .9;
+      c.fillStyle = '#0006'; c.beginPath(); c.ellipse(px, pie, r * .95, r * .32, 0, 0, 7); c.fill();
+      if (im.naturalWidth) { const w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, px - w / 2, pie - h, w, h); }
+      if (num !== '') { const bx = px + r * .95, by = pie - h * .9; c.fillStyle = '#ffcf53'; c.beginPath(); c.arc(bx, by, r * .42, 0, 7); c.fill(); c.fillStyle = '#0d1a30'; c.font = `900 ${r * .5}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(num, bx, by + 1); }
     };
     const cuadro = ahora => {
       const dt = Math.min(.033, (ahora - antes) / 1000); antes = ahora; t += dt;
@@ -58,20 +62,16 @@ export function pase({ titulo = 'Pase al hueco', meta = 5, vidas = 3, pasador = 
         else if (k >= 1) { bola = null; aciertos++; caja.querySelector('.p-ok').textContent = aciertos; sonar(660, .12, 990); aviso = aciertos >= meta ? '' : '¡Adentro! Otra.'; if (aciertos >= meta) fin(); else armarDefensa(); }
       }
       // Cancha vista de arriba.
-      c.fillStyle = '#2f7d3f'; c.fillRect(0, 0, W, H);
-      for (let i = 0; i < 8; i++) if (i % 2) { c.fillStyle = '#ffffff0d'; c.fillRect(0, i * H / 8, W, H / 8); }
-      c.strokeStyle = '#ffffff88'; c.lineWidth = 2; c.strokeRect(W * .04, H * .04, W * .92, H * 1.2);
-      c.beginPath(); c.rect(W * .3, H * .04, W * .4, H * .14); c.stroke();
-      c.beginPath(); c.arc(W / 2, H * 1.04, H * .2, Math.PI, 0); c.stroke();
-      // Arco.
-      c.fillStyle = '#ffffffcc'; c.fillRect(W * .42, H * .025, W * .16, 4);
+      const f = img('fondo-pase');
+      if (f.naturalWidth) { const k = Math.max(W / f.naturalWidth, H / f.naturalHeight), fw = f.naturalWidth * k, fh = f.naturalHeight * k; c.drawImage(f, (W - fw) / 2, Math.min(0, H * .02 - fh * .14), fw, fh); }
+      else { c.fillStyle = '#2f7d3f'; c.fillRect(0, 0, W, H); }
       // Línea de pase prevista: adónde iría la pelota si tocás ahora.
       if (!bola && vivo) { const [ox, oy] = P(ORIGEN.x, ORIGEN.y), [nx, ny] = P(destino(.55), LINEA9); c.setLineDash([6, 8]); c.strokeStyle = '#ffcf5366'; c.beginPath(); c.moveTo(ox, oy); c.lineTo(nx, ny); c.stroke(); c.setLineDash([]); }
-      for (const d of defs) jugador(d.x, d.y, '#d23c3c', '', '#3a0d0d');
-      jugador(nueve.x, LINEA9, '#ffcf53', 9);
-      jugador(ORIGEN.x, ORIGEN.y, '#ffcf53', pasador);
+      [...defs].sort((a, b) => a.y - b.y).forEach((d, i) => jugador(d.x, d.y, (i + Math.floor(t * 1.5)) % 3 ? 'm-rival-marca' : (Math.cos(t) > 0 ? 'm-rival-der' : 'm-rival-izq')));
+      jugador(nueve.x, LINEA9, nueve.dir > 0 ? 'm-ts-der' : 'm-ts-izq', 9);
+      jugador(ORIGEN.x, ORIGEN.y, 'm-ts-pase', pasador);
       if (bola) { const [bx, by] = P(bola.x, bola.y); dibujarPelota(c, bx, by, Math.max(9, Math.min(W, H) * .018), t * 14); }
-      if (aviso) { c.fillStyle = '#ffcf53'; c.font = '800 18px system-ui'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(aviso, W / 2, H * .97); }
+      if (aviso) { c.fillStyle = '#ffcf53'; c.font = '800 18px system-ui'; c.shadowColor = '#000'; c.shadowBlur = 6; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(aviso, W / 2, H * .97); c.shadowBlur = 0; }
       if (caja.isConnected) requestAnimationFrame(cuadro);
     };
     requestAnimationFrame(cuadro);

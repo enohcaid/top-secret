@@ -20,9 +20,11 @@ export async function tiro({ modo, jugador, fondo, arquero, barrera, meta = 3, d
   arq.cuadro(0); arq.animate([{ transform: 'translate(-50%,-100%) translateX(-6%)' }, { transform: 'translate(-50%,-100%) translateX(6%)' }], { duration: 1400, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
   // Barrera: está más cerca del que patea que el arco, así que se ve casi tan alta como el arco (antes era 15% de la
   // pantalla y parecía de juguete). El ancho de choque sale del tamaño real de la imagen ya dibujada.
-  let bar = null; const B = { x0: 50 - 9, x1: 50 + 9, alto: (A.y1 - A.y0) * .95 };
+  // 2026-12-16: más grande todavía (1,3 veces el arco) y apoyada más abajo, más cerca del que patea; el borde de arriba queda
+  // a ~40% de la altura del arco, así que se puede pasar por arriba igual que antes.
+  let bar = null; const B = { x0: 50 - 12, x1: 50 + 12, alto: (A.y1 - A.y0) * 1.3, pie: A.y1 + 20 };
   if (libre) {
-    bar = sprite([barrera + '-1.webp', barrera + '-2.webp', barrera + '-3.webp'], 50, A.y1 + 10, B.alto, { ritmo: 99999 }); bar.cuadro(0);
+    bar = sprite([barrera + '-1.webp', barrera + '-2.webp', barrera + '-3.webp'], 50, B.pie, B.alto, { ritmo: 99999 }); bar.cuadro(0);
     const medir = () => { const r = bar.getBoundingClientRect(), c = bar.parentElement.getBoundingClientRect(); if (!r.width) return; const m = r.width / c.width * 100 * .42; B.x0 = 50 - m; B.x1 = 50 + m; };
     const im = bar.querySelector('img'); if (im.complete) medir(); else im.addEventListener('load', medir, { once: true });
   }
@@ -68,7 +70,7 @@ export async function tiro({ modo, jugador, fondo, arquero, barrera, meta = 3, d
       await pelota.animate([{ left: x0 + '%', top: y0 + '%', transform: 'translate(-50%,-50%) scale(1) rotate(0deg)' }, { left: (x0 + x) / 2 + curva + '%', top: Math.min(y0, y) - 8 + '%', transform: 'translate(-50%,-50%) scale(.75) rotate(400deg)', offset: .5 }, { left: x + '%', top: y + '%', transform: 'translate(-50%,-50%) scale(.5) rotate(760deg)' }], { duration: 620, easing: 'ease-out', fill: 'forwards' }).finished;
       const adentro = x > A.x0 + 1 && x < A.x1 - 1 && y > A.y0 + 1;
       const palo = !adentro && x > A.x0 - 1.5 && x < A.x1 + 1.5 && y > A.y0 - 1.5;
-      const enBarrera = libre && x > B.x0 && x < B.x1 && y > A.y1 + 10 - B.alto - 6;
+      const enBarrera = libre && x > B.x0 && x < B.x1 && y > B.pie - B.alto - 4;
       // Si adivina el lado, ataja todo salvo el ángulo de arriba; si no, solo lo que va al medio.
       const angulo = Math.abs(x - 50) > 12 && y < A.y0 + 7;
       const alcanza = flojo ? 22 : perfecto ? 14 : 17, centro = flojo ? 9 : 4;

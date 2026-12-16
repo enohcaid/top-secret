@@ -1,6 +1,7 @@
 // Jueguito / futvóley: la pelota cae; tocala para levantarla. Cuenta toques hasta que se cae.
 import { sonar, cartel } from './verano.js';
 import { dibujarPelota } from './pelota.js';
+import { anotarSiEntra } from './records.js';
 
 export function jueguito({ titulo = 'Jueguito', meta = 10, gravedad = 1 } = {}) {
   return new Promise(res => {
@@ -34,7 +35,7 @@ export function jueguito({ titulo = 'Jueguito', meta = 10, gravedad = 1 } = {}) 
       // Pelota.
       dibujarPelota(c, b.x, b.y, r * 1.12, b.giro);
       if (!empezo) { c.fillStyle = '#ffcf53'; c.font = '800 18px system-ui'; c.textAlign = 'center'; c.fillText('Tocá la pelota', b.x, b.y - r - 14); }
-      if (b.y > H * .92 && vivo) { vivo = false; sonar(140, .3, 60); cartel(toques >= meta ? `${toques} toques` : 'Se cayó', 1000, toques >= meta ? 'var(--oro)' : ''); setTimeout(() => { caja.remove(); removeEventListener('resize', medir); res(toques); }, 1000); return; }
+      if (b.y > H * .92 && vivo) { vivo = false; sonar(140, .3, 60); cartel(toques >= meta ? `${toques} toques` : 'Se cayó', 1000, toques >= meta ? 'var(--oro)' : ''); setTimeout(async () => { caja.remove(); removeEventListener('resize', medir); await anotarSiEntra(toques); res(toques); }, 1000); /* pizarra de récords compartida (records.js) */ return; }
       requestAnimationFrame(cuadro);
     };
     requestAnimationFrame(cuadro);
