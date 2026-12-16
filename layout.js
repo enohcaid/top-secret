@@ -14,7 +14,7 @@
     if (document.getElementById('ts-anime-js')) return;
     const s = document.createElement('script');
     s.id = 'ts-anime-js';
-    s.src = 'anime.js?v=8';
+    s.src = 'anime.js?v=9';
     document.head.appendChild(s);
   }
   const stored = localStorage.getItem(THEME_KEY);
@@ -484,10 +484,10 @@
 
   // Dupla que ilustra cada página interior (logos/duos/*.webp en R2).
   const PAGE_ART = {
-    'estadisticas.html':  { img: 'duo-t5-medio-ataque-v2', pos: '50% 0%' },
+    'estadisticas.html':  { img: 'duo-t5-medio-ataque-v3', pos: '50% 0%' },
     'posiciones.html':    { img: 'duo-t5-defensa-v2',     pos: '50% 0%' },
-    'calendario.html':    { img: 'duo-t5-k2-defensa',  pos: '50% 0%' },
-    'noticias.html':      { img: 'duo-t5-arco-lateral-v2', pos: '50% 0%' },
+    'calendario.html':    { img: 'duo-t5-k2-defensa-v2',  pos: '50% 0%' },
+    'noticias.html':      { img: 'duo-t5-arco-lateral-v3', pos: '50% 0%' },
     'reclutamiento.html': { img: 'solo-juanchyroman-k2-v3',    pos: '50% 0%' },
   };
 

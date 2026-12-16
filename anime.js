@@ -127,7 +127,9 @@
   const FOTOS = {
     'logos/hero-t5': 'hero-t5', 'logos/duos/duo-t5-k2': 'duo-t5-k2', 'logos/duos/duo-t5-medio-ataque-v2': 'duo-t5-medio-ataque-v2',
     'logos/duos/duo-t5-defensa-v2': 'duo-t5-defensa-v2', 'logos/duos/duo-t5-arco-lateral-v2': 'duo-t5-arco-lateral-v2',
-    'logos/duos/duo-t5-k2-defensa': 'duo-t5-k2-defensa', 'logos/duos/solo-juanchyroman-k2-v3': 'solo-reclutamiento',
+    'logos/duos/duo-t5-k2-defensa': 'duo-t5-k2-defensa', 'logos/duos/duo-t5-k2-defensa-v2': 'duo-t5-k2-defensa-v2',
+    'logos/duos/duo-t5-extremos': 'duo-t5-extremos', 'logos/duos/duo-t5-lateral-medio': 'duo-t5-lateral-medio',
+    'logos/duos/duo-t5-medio-ataque-v3': 'duo-t5-medio-ataque-v3', 'logos/duos/duo-t5-arco-lateral-v3': 'duo-t5-arco-lateral-v3', 'logos/duos/solo-juanchyroman-k2-v3': 'solo-reclutamiento',
     'logos/nosotros/manada-t5-v3': 'manada-t5-v3', 'logos/nosotros/manada-k1': 'manada-t5-v3', 'logos/nosotros/vestuario-kits': 'vestuario-kits',
     'logos/nosotros/detalle-k1': 'detalle-k1', 'logos/nosotros/detalle-k2-v3': 'detalle-k2-v3', 'logos/nosotros/detalle-gk': 'detalle-gk',
     'logos/rebrand/badge-metal': 'escudo',

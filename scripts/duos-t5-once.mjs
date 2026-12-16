@@ -75,6 +75,28 @@ const DUOS = [
     who: 'rivarola90 (#2, piel trigueña, rastas largas castaño oscuro atadas hacia atrás, barba ANCHA y tupida BLANCA) y Huber236 (#8, pelo oscuro peinado hacia arriba, barba prolija, cejas marcadas). Los dos primeros renders adjuntos son ellos (con el kit negro: copiá solo caras y cuerpos); el TERCERO es de un compañero que NO aparece en la foto: de él copiá SOLO el kit azul',
     kit: KIT2,
     scene: 'Hombro con hombro, uno girado tres cuartos con la pelota bajo el brazo y el otro de frente con los brazos cruzados, los dos mirando a cámara.' },
+  // 2026-12-16: altas (BlackPanther-CG, Daniel Osvaldo9, gualichoo, menardi__14) y dorsales nuevos
+  // (Huber236 11, RS32-DaniStone 8, BlackPanther-CG 7). Nombres nuevos por el cache de /media/.
+  { slug: 'duo-t5-extremos', players: ['BlackPanther-CG', 'gualichoo'],
+    who: 'BlackPanther-CG (#7, extremo izquierdo: piel oscura, pelo rizado corto teñido de rubio dorado arriba y costados cortos, barba corta, tatuaje en el antebrazo izquierdo con una flor naranja) y gualichoo (#19, extremo derecho: piel negra, afro ENORME de rulos rubio platinado que le tapa parte de la frente, cara madura y seria, guantes de jugador de campo de colores)',
+    kit: `${KIT1}`,
+    scene: 'Los dos extremos espalda con espalda, cada uno mirando hacia su banda, girados tres cuartos; uno con la pelota apoyada en la cadera y el otro con los brazos cruzados, actitud filosa y segura.' },
+  { slug: 'duo-t5-lateral-medio', players: ['menardi__14', 'Daniel Osvaldo9'],
+    who: 'menardi__14 (#4, lateral derecho: piel trigueña clara, pelo negro corto con volumen arriba y costados rapados, barba negra recortada, cara delgada, MANGA LARGA) y Daniel Osvaldo9 (#10, mediocampista: piel negra muy oscura, cabeza rapada, sin barba, cara delgada, anteojos deportivos envolventes con lente espejada roja-naranja, manga de compresión azul en el brazo izquierdo)',
+    kit: `${KIT1} menardi__14 con la camiseta de MANGA LARGA, el resto igual.`,
+    scene: 'Hombro con hombro, uno un paso adelante girado tres cuartos con la mano en el hombro del compañero, el otro con la pelota bajo el brazo, los dos mirando a cámara con media sonrisa.' },
+  { slug: 'duo-t5-medio-ataque-v3', players: ['RS32-DaniStone', 'fedeavv9'],
+    who: 'RS32-DaniStone (#8, piel clara, pelo FUCSIA/magenta con rulos, sin barba, manga de tatuajes de colores en un brazo) y fedeavv9 (#9, pelo corto rubio platinado, barba candado, cuello y los dos brazos tatuados, muñequera blanca en la muñeca derecha)',
+    kit: `${KIT1}`,
+    scene: 'Hombro con hombro, girados tres cuartos hacia cámara, uno con la pelota bajo el brazo y el otro con los brazos cruzados, mirada fija y seria a cámara.' },
+  { slug: 'duo-t5-arco-lateral-v3', players: ['Ivan_Cabj_La12', 'Huber236'],
+    who: 'Ivan_Cabj_La12 (#12, ARQUERO: piel oscura, pelo AZUL corto peinado hacia arriba en cresta, barba corta canosa, sin anteojos) y Huber236 (#11, piel clara, pelo negro abundante peinado hacia arriba, barba negra completa y prolija, cejas marcadas)',
+    kit: `Ivan_Cabj_La12 lleva el kit de ARQUERO de su render — camiseta naranja con ondas amarillas, short y medias rojas, swoosh de Nike blanco y escudo BLANCO del club en el pecho, guantes de arquero puestos. Huber236 lleva ${KIT1}`,
+    scene: 'Ivan de pie sosteniendo una pelota con ambas manos a la altura del pecho; Huber a su lado, un paso adelante y girado tres cuartos, con los brazos cruzados. Los dos mirando a cámara.' },
+  { slug: 'duo-t5-k2-defensa-v2', players: ['rivarola90', 'Huber236'], kit2: true, refs: [R('rivarola90'), R('Huber236'), R('Guiidow', true)],
+    who: 'rivarola90 (#2, piel trigueña, rastas largas castaño oscuro atadas hacia atrás, barba ANCHA y tupida BLANCA) y Huber236 (#11, piel clara, pelo negro abundante peinado hacia arriba, barba negra completa y prolija). Los dos primeros renders adjuntos son ellos (con el kit negro: copiá solo caras y cuerpos); el TERCERO es de un compañero que NO aparece en la foto: de él copiá SOLO el kit azul',
+    kit: KIT2,
+    scene: 'Hombro con hombro, uno girado tres cuartos con la pelota bajo el brazo y el otro de frente con los brazos cruzados, los dos mirando a cámara.' },
 ];
 
 function prompt(d) {

@@ -280,12 +280,14 @@ if (!reduced && typeof gsap !== 'undefined') {
 /* ── HERO ROTATIVO (duplas del plantel, kit principal y secundario) ── */
 (function () {
   const SLIDES = [
-    // Temporada 5 (2026-12-09): solo el plantel actual (scripts/duos-t5-once.mjs).
+    // Temporada 5 (2026-12-09; 2026-12-16 altas y dorsales nuevos): solo el plantel actual (scripts/duos-t5-once.mjs).
     ['logos/hero-t5.webp',                     'Juan_Martinez4 · Guiidow'],
-    ['logos/duos/duo-t5-medio-ataque-v2.webp',    'RS32-DaniStone · fedeavv9'],
+    ['logos/duos/duo-t5-extremos.webp',           'BlackPanther-CG · gualichoo'],
+    ['logos/duos/duo-t5-medio-ataque-v3.webp',    'RS32-DaniStone · fedeavv9'],
     ['logos/duos/duo-t5-defensa-v2.webp',         'Cabers14 · rivarola90'],
-    ['logos/duos/duo-t5-arco-lateral-v2.webp',    'Ivan_Cabj_La12 · Huber236'],
-    ['logos/duos/duo-t5-k2-defensa.webp','rivarola90 · Huber236 · Kit 2'],
+    ['logos/duos/duo-t5-lateral-medio.webp',      'menardi__14 · Daniel Osvaldo9'],
+    ['logos/duos/duo-t5-arco-lateral-v3.webp',    'Ivan_Cabj_La12 · Huber236'],
+    ['logos/duos/duo-t5-k2-defensa-v2.webp','rivarola90 · Huber236 · Kit 2'],
   ].map(([p, cap]) => ({ src: mediaUrl(p), cap }));
   const imgs = [$('hero-a'), $('hero-b')], cap = $('hero-cap');
   let cur = 0, front = 0, timer = null, busy = false;
