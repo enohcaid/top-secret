@@ -50,3 +50,9 @@ Relanzamiento T4: TikTok + Instagram con **"Red Right Hand" (Nick Cave & The Bad
 - **YouTube**: Studio → Customization → Profile → "Add link" (título + URL) y descripción → Publish. Los textos SÍ se guardan desde el Chrome CDP (solo las imágenes se revierten).
 
 **Chrome CDP trabado (2026-10-23):** TikTok, YouTube y X fallaron con `connectOverCDP: Timeout 20000ms exceeded` aunque `localhost:9222/json/version` respondía. Causa: pestañas colgadas (el chat de ChatGPT recién borrado tras generar una imagen y un TikTok Studio a medio subir). Arreglo: cerrarlas por HTTP (`curl localhost:9222/json/close/<id>`, ids de `/json/list`) y borrar `estado`/`error` de las piezas en el lote para que publicar.mjs las reintente (las piezas con error no se reintentan solas). Ojo: un "fetch failed" en YouTube puede ser después de publicar (el Short quedó público): mirar Studio antes de reintentar para no duplicar. `publicar-video.mjs` ahora guarda `fuentes/redes/pub-<red>-error.png` al fallar.
+
+## YouTube: subidas cortadas anotadas como publicadas (corregido 2026-12-16)
+- `publicar-video.mjs youtube` salía de la espera apenas el texto de progreso no tenía "%" (al arrancar dice "Subiendo…" o está vacío) → Listo + cerrar pestaña con la subida a medias. 8 videos entre 21/10 y 16/12 figuraban publicados y en Studio estaban "Processing abandoned", "Upload failed" o "Upload interrupted" (el tráiler T5).
+- Ahora espera "complete / 100 % / procesando / comprobaciones" (máx. 17 min) y si no, falla; las líneas `subida:` quedan en `scripts/ronda-redes.log`.
+- Si un archivo coincide con una subida interrumpida, Studio la **retoma** en vez de abrir el diálogo nuevo (no aparece `#next-button`): así se recuperó el tráiler T5 con su mismo id.
+- Para auditar: la lista de Studio (`videos/upload` y `videos/short`) contra los `publicado https://…` del log.

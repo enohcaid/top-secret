@@ -197,7 +197,8 @@ async function publicar(p) {
     case 'x-video':     return link(correr('scripts/publicar-video.mjs', ['x', video, '--texto', p.texto]));
     case 'tiktok':      return link(correr('scripts/publicar-video.mjs', ['tiktok', video, '--texto', p.texto])) || 'https://www.tiktok.com/@topsecretfc';
     case 'tiktok-fotos': return link(correr('scripts/publicar-tiktok-fotos.mjs', [...p.local.slides, '--titulo', p.titulo || '', '--texto', p.texto])) || 'https://www.tiktok.com/@topsecretfc';
-    case 'youtube':     return link(correr('scripts/publicar-video.mjs', ['youtube', video, '--titulo', p.titulo, '--texto', p.texto, ...(p.miniatura && fs.existsSync(p.miniatura) ? ['--miniatura', p.miniatura] : [])]));
+    // Se anota cómo avanzó la subida: el tráiler T5 figuraba publicado y estaba cortado (2026-12-16).
+    case 'youtube':     { const out = correr('scripts/publicar-video.mjs', ['youtube', video, '--titulo', p.titulo, '--texto', p.texto, ...(p.miniatura && fs.existsSync(p.miniatura) ? ['--miniatura', p.miniatura] : [])]); out.split('\n').filter(l => /^subida:|sin cartel/.test(l)).forEach(l => log(`  ${l}`)); return link(out); }
     default: throw new Error('Método desconocido: ' + p.metodo);
   }
 }

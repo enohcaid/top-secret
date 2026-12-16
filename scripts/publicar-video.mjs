@@ -61,14 +61,26 @@ try {
     await shot('1');
     // Esperar a que termine la SUBIDA antes de publicar y cerrar la pestaña: el video de la quincena (109 MB, 01/11)
     // quedó trabado en "procesando" porque la pestaña se cerró a los 8 s, con la subida a la mitad
-    const t0 = Date.now();
-    for (let ultimo = ''; Date.now() - t0 < 30 * 60000; await espera(10000)) {
-      const estado = await p.evaluate(() => (document.querySelector('ytcp-video-upload-progress, .progress-label') || {}).textContent || '').catch(() => '');
-      if (estado.trim() !== ultimo) { ultimo = estado.trim(); console.log('subida:', ultimo.replace(/\s+/g, ' ').slice(0, 80)); }
-      if (!/\d+\s*%/.test(estado) || /complet|procesando|processing|checks|comprobaci/i.test(estado)) break;
+    // 2026-12-16: antes salía del bucle apenas el texto no tenía "%" (al principio dice "Subiendo…" o está vacío), así
+    // que apretaba Listo y cerraba la pestaña con la subida a medias: el tráiler T5 quedó "Upload interrupted" y 6 Shorts
+    // en "Processing abandoned", todos anotados como publicados. Ahora solo sigue cuando YouTube dice que la subida
+    // terminó; si no termina en 17 min, falla (y la pieza queda con error, no como publicada).
+    const t0 = Date.now(); let ultimo = '', termino = false;
+    const progreso = () => p.evaluate(() => [...document.querySelectorAll('ytcp-video-upload-progress, ytcp-uploads-dialog .progress-label')].map(e => e.innerText || '').join(' ').replace(/\s+/g, ' ').trim()).catch(() => '');
+    while (Date.now() - t0 < 17 * 60000) {
+      const estado = await progreso();
+      if (estado !== ultimo) { ultimo = estado; console.log('subida:', estado.slice(0, 100)); }
+      if (/interrump|interrupt|error|fall[oó]|failed/i.test(estado)) throw new Error('YouTube: la subida falló (' + estado.slice(0, 80) + ')');
+      // "Subiendo 45 %… quedan 2 min" = sigue. "Upload complete… Processing will begin shortly", "100 %", "Procesando
+      // hasta SD/HD" o "Comprobaciones completas" = la subida ya terminó (YouTube procesa solo, con la pestaña cerrada).
+      if (/complet|100\s*%|procesando|processing|comprobaci|checks|\bSD\b|\bHD\b/i.test(estado)) { termino = true; break; }
+      await espera(5000);
     }
+    if (!termino) throw new Error('YouTube: la subida no terminó en 17 min (último estado: ' + (ultimo || 'vacío') + ')');
     await p.locator('#done-button').click();
-    await espera(8000);
+    // Confirmación: aparece el cartel "Video publicado" con el link. Recién ahí se cierra la pestaña.
+    await p.locator('ytcp-video-share-dialog, ytcp-uploads-still-processing-dialog').first().waitFor({ timeout: 60000 }).catch(() => console.log('sin cartel de confirmación'));
+    await espera(5000);
     await shot('2');
     console.log('publicado en YouTube:', link);
   }
