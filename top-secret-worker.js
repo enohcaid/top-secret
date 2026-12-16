@@ -1086,21 +1086,32 @@ export default {
       }
 
       // ── VISIT COUNTER (/counter) ─────────────────
-      // Verano en Río: pizarra de récords de jueguito compartida por todos los que juegan (top 10, KV verano_jueguito).
-      // GET = la tabla; POST { nombre, toques } = se anota si entra en el top 10. Arranca con el récord de Juan y el plantel.
+      // Verano en Río: pizarras de récords compartidas por todos los que juegan (top 10 por juego, en KV).
+      // GET ?juego=<id> = la tabla; POST { juego, nombre, toques } = se anota si entra en el top 10 ("toques" = el puntaje).
+      // jueguito usa la clave original (verano_jueguito). Cada pizarra arranca con puntajes del plantel.
       if (url.pathname === '/verano-records') {
-        const KEY = 'verano_jueguito';
-        const SEMILLA = [['Juan_Martinez4', 36], ['fedeavv9', 20], ['Guiidow', 19], ['RS32-DaniStone', 17], ['BlackPanther-CG', 15], ['rivarola90', 14], ['menardi__14', 13], ['Ivan_Cabj_La12', 12], ['Cabers14', 11], ['Huber236', 10]]
-          .map(([nombre, toques]) => ({ nombre, toques, fecha: '2026-12-16' }));
+        const JUEGOS = {
+          jueguito: { max: 150, semilla: [['Juan_Martinez4', 36], ['fedeavv9', 20], ['Guiidow', 19], ['RS32-DaniStone', 17], ['BlackPanther-CG', 15], ['rivarola90', 14], ['menardi__14', 13], ['Ivan_Cabj_La12', 12], ['Cabers14', 11], ['Huber236', 10]] },
+          simon: { max: 60, semilla: [['rivarola90', 14], ['Cabers14', 12], ['Guiidow', 11], ['Juan_Martinez4', 11], ['menardi__14', 10], ['Huber236', 9], ['RS32-DaniStone', 9], ['fedeavv9', 8], ['Ivan_Cabj_La12', 8], ['BlackPanther-CG', 7]] },
+          guardavidas: { max: 300, semilla: [['Ivan_Cabj_La12', 41], ['Guiidow', 33], ['Juan_Martinez4', 30], ['Huber236', 27], ['Cabers14', 24], ['RS32-DaniStone', 21], ['menardi__14', 19], ['rivarola90', 17], ['gualichoo', 15], ['fedeavv9', 12]] },
+          desborde: { max: 400, semilla: [['gualichoo', 38], ['BlackPanther-CG', 31], ['Daniel Osvaldo9', 27], ['fedeavv9', 24], ['Guiidow', 20], ['menardi__14', 18], ['Juan_Martinez4', 16], ['rivarola90', 14], ['Cabers14', 12], ['Huber236', 10]] },
+          pase: { max: 200, semilla: [['Daniel Osvaldo9', 22], ['Juan_Martinez4', 19], ['RS32-DaniStone', 17], ['Guiidow', 14], ['fedeavv9', 12], ['gualichoo', 11], ['Huber236', 10], ['menardi__14', 9], ['rivarola90', 8], ['Ivan_Cabj_La12', 6]] },
+          travesano: { max: 100, semilla: [['fedeavv9', 9], ['Juan_Martinez4', 7], ['BlackPanther-CG', 6], ['gualichoo', 5], ['Daniel Osvaldo9', 5], ['RS32-DaniStone', 4], ['Guiidow', 4], ['rivarola90', 3], ['Cabers14', 3], ['Ivan_Cabj_La12', 2]] },
+        };
+        let b = {};
+        if (request.method === 'POST') { try { b = await request.json(); } catch {} }
+        const juego = String(b.juego || url.searchParams.get('juego') || 'jueguito');
+        const J = JUEGOS[juego];
+        if (!J) return jsonResp({ error: 'juego desconocido' }, 400);
+        const KEY = juego === 'jueguito' ? 'verano_jueguito' : 'verano_' + juego;
         let tabla = JSON.parse(await env.TS_KV.get(KEY) || 'null');
-        if (!Array.isArray(tabla)) { tabla = SEMILLA; await env.TS_KV.put(KEY, JSON.stringify(tabla)); }
+        if (!Array.isArray(tabla)) { tabla = J.semilla.map(([nombre, toques]) => ({ nombre, toques, fecha: '2026-12-16' })); await env.TS_KV.put(KEY, JSON.stringify(tabla)); }
         if (request.method === 'POST') {
-          let b = {}; try { b = await request.json(); } catch {}
           const nombre = String(b.nombre || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 20);
           const toques = Math.floor(Number(b.toques));
-          if (nombre.length < 2 || !Number.isFinite(toques) || toques < 1 || toques > 150) return jsonResp({ error: 'datos inválidos', tabla }, 400);
-          // Un anotado por minuto por IP (para que nadie llene la pizarra con un script).
-          const ip = request.headers.get('CF-Connecting-IP') || 'x', lim = 'verano_jueguito_ip_' + ip;
+          if (nombre.length < 2 || !Number.isFinite(toques) || toques < 1 || toques > J.max) return jsonResp({ error: 'datos inválidos', tabla }, 400);
+          // Un anotado por minuto por IP y por juego (para que nadie llene la pizarra con un script).
+          const ip = request.headers.get('CF-Connecting-IP') || 'x', lim = KEY + '_ip_' + ip;
           if (await env.TS_KV.get(lim)) return jsonResp({ error: 'esperá un momento', tabla }, 429);
           await env.TS_KV.put(lim, '1', { expirationTtl: 60 });
           const entra = tabla.length < 10 || toques > tabla[tabla.length - 1].toques;
