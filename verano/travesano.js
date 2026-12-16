@@ -30,6 +30,7 @@ export function travesano({ titulo = 'Travesaño' } = {}) {
     cv.addEventListener('pointerdown', patear);
     const kd = e => { if ([' ', 'enter'].includes(e.key.toLowerCase())) { e.preventDefault(); patear(); } };
     addEventListener('keydown', kd);
+    if (location.search.includes('prueba')) window.__tr = { get u() { return u; }, get fase() { return fase; }, banda, patear };
     const terminar = () => {
       vivo = false; cartel(seguidos ? `${seguidos} travesaño${seguidos > 1 ? 's' : ''} seguido${seguidos > 1 ? 's' : ''}` : 'Ni uno', 1300, seguidos ? 'var(--oro)' : '');
       setTimeout(() => { removeEventListener('resize', medir); removeEventListener('keydown', kd); caja.remove(); res(seguidos); }, 1400);

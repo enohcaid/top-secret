@@ -53,6 +53,7 @@ export function desborde({ titulo = 'Desborde', meta = 8 } = {}) {
       else if ([' ', 'enter'].includes(k)) { e.preventDefault(); tocarCentro(); }
     };
     addEventListener('keydown', kd);
+    if (location.search.includes('prueba')) window.__db = { yo, rivales, centro, X, get fase() { return fase; }, mover, tocarCentro };
 
     function terminar(gane) {
       if (!vivo) return; vivo = false;
