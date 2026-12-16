@@ -36,7 +36,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 .monticulo{width:9vh;height:4vh;border-radius:50%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 30%,#f3c27a,#c9853f 70%,#a3662e);box-shadow:0 4px 0 #8a5426;transform:translate(-50%,-50%)}
 .monticulo.cavado{background:radial-gradient(ellipse at 50% 50%,#6b3f1d,#a3662e 60%,#d29a55);box-shadow:none}
 .objeto{height:9vh;transform:translate(-50%,-100%);filter:drop-shadow(0 6px 6px #0006);animation:salta .6s cubic-bezier(.2,1.4,.4,1)}
-.pelota{width:5.4vh;height:5.4vh;border-radius:50%;background:url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/pelota-1.webp) center/contain no-repeat;filter:drop-shadow(0 3px 3px #0006);transform:translate(-50%,-50%)}
+.pelota{width:5.4vh;height:5.4vh;border-radius:50%;background:url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/pelota-1.webp) center/contain no-repeat;filter:drop-shadow(0 3px 3px #0006);transform:translate(-50%,-50%)}
 .mira{width:5vh;height:5vh;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0b1430,inset 0 0 0 2px #0b1430;transform:translate(-50%,-50%);pointer-events:none}
 .ventana{border-radius:46% 46% 40% 40%/30% 30% 26% 26%;overflow:hidden;border:1.2vh solid #d9dde6;box-shadow:inset 0 0 30px #0008,0 0 0 .5vh #9aa3b5}
 .ficha{width:12vh;padding:6px;border-radius:10px;background:var(--card);border:2px solid #ffffff30;text-align:center;font-size:12px;font-weight:700;transition:transform .15s,border-color .15s}
@@ -44,7 +44,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 .ficha.elegida{border-color:var(--oro);transform:translateY(-6px)}
 .ficha.ok{border-color:var(--win)}
 .chispa{width:7px;height:7px;border-radius:50%;pointer-events:none}
-@keyframes sube{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes sube{from{opacity:0;transform:translate(-50%,-12px)}}
 @keyframes salta{from{transform:translate(-50%,-40%) scale(.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #mundo{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;z-index:1}
@@ -53,7 +53,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 #busto.entra{animation:busto .35s cubic-bezier(.2,.9,.3,1)}
 @keyframes busto{from{opacity:0;transform:translateX(-40px)}}
 #dialogo{cursor:default}
-.jueguito{position:absolute;inset:0;z-index:7;background:linear-gradient(#0d1a3066,#0d1a3000 30%),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/playa-dia.webp) center/cover}
+.jueguito{position:absolute;inset:0;z-index:7;background:linear-gradient(#0d1a3066,#0d1a3000 30%),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/playa-dia.webp) center/cover}
 .jueguito canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 .jueguito-tit{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--card);border-radius:10px;padding:8px 14px;z-index:1;white-space:nowrap;font-size:15px}
 .jueguito-tit span{color:var(--oro);font-weight:900}
@@ -97,7 +97,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 .cs-logro{font-size:11.5px;color:#e9dcff;line-height:1.3}
 @keyframes carta{from{transform:perspective(800px) rotateY(100deg) scale(.6);opacity:0}}
 /* Memoria musical */
-.simon{display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(#07101fd0,#07101ff0),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/playa-dia.webp) center/cover}
+.simon{display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(#07101fd0,#07101ff0),url(https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/playa-dia.webp) center/cover}
 .s-pads{display:grid;grid-template-columns:repeat(2,min(34vw,22vh));gap:14px}
 .s-pad{aspect-ratio:1;border-radius:24px;background:var(--c);opacity:.4;border:3px solid #0b1430;padding:0}
 .s-pad.on{opacity:1;box-shadow:0 0 40px var(--c);transform:scale(1.05)}
@@ -220,3 +220,21 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 @media (max-width:700px),(max-height:500px){#volver-sitio{padding:9px;min-width:40px;min-height:40px;justify-content:center}#volver-sitio span{display:none}}
 @media (max-height:500px){#hud{max-width:calc(100vw - 130px)}}
 @media (max-width:520px){#hud{left:58px;transform:none;width:calc(100vw - 66px)}.t-tanteador{top:58px}}
+
+/* Tarjeta "Sonando ahora" (tema de Tacet Sin que pasa el parlante / la consola). Tocarla cambia de tema. */
+#tema-sonando{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px;padding:8px 14px 12px 8px;min-width:230px;max-width:min(360px,86vw);border:0;border-radius:16px;background:rgba(12,18,36,.86);color:#f6f1e3;font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+#tema-sonando[hidden]{display:none}
+#tema-sonando.entra{animation:tema-entra .5s cubic-bezier(.2,.8,.3,1)}
+@keyframes tema-entra{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translateX(-50%)}}
+#tema-sonando img{width:44px;height:44px;border-radius:9px;object-fit:cover}
+#tema-sonando .eq{display:flex;gap:2px;align-items:flex-end;height:18px}
+#tema-sonando .eq i{width:3px;background:var(--oro);border-radius:2px;animation:eq 1s ease-in-out infinite}
+#tema-sonando .eq i:nth-child(2){animation-delay:-.3s}#tema-sonando .eq i:nth-child(3){animation-delay:-.6s}#tema-sonando .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:4px}50%{height:18px}}
+#tema-sonando .txt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+#tema-sonando small{font-size:10px;letter-spacing:.14em;color:var(--oro);font-weight:800}
+#tema-sonando b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tema-sonando em{font-style:normal;font-size:12px;opacity:.7}
+#tema-sonando .barra{position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
+#tema-sonando .barra i{display:block;height:100%;width:0;background:var(--oro)}
+@media (prefers-reduced-motion:reduce){#tema-sonando .eq i{animation:none;height:10px}#tema-sonando.entra{animation:none}}

@@ -4,15 +4,16 @@ import { sonar, cartel } from './verano.js';
 import { dibujarPelota } from './pelota.js';
 
 const JUG = {
-  rivarola90: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-rivarola90-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-rivarola90-3.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-rivarola90-3.webp' },
-  Guiidow: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-Guiidow-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-Guiidow-1.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/lugar-Guiidow-3.webp' },
+  rivarola90: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/lugar-rivarola90-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/futvoley-rivarola90-salto.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/lugar-rivarola90-3.webp' },
+  Guiidow: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/lugar-Guiidow-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/lugar-Guiidow-1.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/lugar-Guiidow-3.webp' },
 };
 const img = s => { const i = new Image(); i.src = s; return i; };
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 // Espacio lógico fijo (se escala a la pantalla).
-const AW = 1000, AH = 560, PISO = 500, PALO = { x0: 493, x1: 507, top: 360 }, META = 10;
+const AW = 1000, AH = 560, PISO = 500, PALO = { x0: 493, x1: 507, top: 318 }, META = 10;
 const G = 1250, GJ = 2600, SALTO = 980, VEL = 470, R = 17;
+const VEL_YO = 980; // el tuyo responde rápido al mouse/dedo (la compu sigue con VEL)
 
 export function futvoley() {
   return new Promise(async res => {
@@ -84,7 +85,7 @@ export function futvoley() {
       const nx = dx / d, ny = dy / d; bola.x = ce.x + nx * (ce.r + R); bola.y = ce.y + ny * (ce.r + R);
       // Rebote: sale en la dirección del choque, con la velocidad del jugador sumada; siempre con algo de altura.
       const v = Math.max(620, Math.min(1050, Math.hypot(bola.vx, bola.vy) * .7 + 420));
-      bola.vx = nx * v + p.vx * .45; bola.vy = Math.min(ny * v + p.vy * .35, -520);
+      bola.vx = nx * v + p.vx * .45; bola.vy = Math.min(ny * v + p.vy * .35, -600); // alcanza para pasar la red alta
       // Hacia el campo rival.
       // Si sale casi vertical, un empujoncito hacia el campo rival.
       if (Math.abs(bola.vx) < 140) bola.vx = -p.lado * 160;
@@ -106,8 +107,8 @@ export function futvoley() {
       while (total > 0) {
         const dt = Math.min(.008, total); total -= dt;
         // Vos.
-        if (teclas.a || teclas.arrowleft) { usaPuntero = false; A.vx = -VEL; } else if (teclas.d || teclas.arrowright) { usaPuntero = false; A.vx = VEL; }
-        else if (usaPuntero) { const d = objetivoX - A.x; A.vx = Math.abs(d) < 4 ? 0 : Math.sign(d) * Math.min(VEL, Math.abs(d) * 12); } else A.vx = 0;
+        if (teclas.a || teclas.arrowleft) { usaPuntero = false; A.vx = -VEL * 1.25; } else if (teclas.d || teclas.arrowright) { usaPuntero = false; A.vx = VEL * 1.25; }
+        else if (usaPuntero) { const d = objetivoX - A.x; A.vx = Math.abs(d) < 4 ? 0 : Math.sign(d) * Math.min(VEL_YO, Math.abs(d) * 30); } else A.vx = 0;
         ia(B, dt);
         fisicaJugador(A, dt, 40, PALO.x0 - 30); fisicaJugador(B, dt, PALO.x1 + 30, AW - 40);
         A.festeja = Math.max(0, A.festeja - dt); B.festeja = Math.max(0, B.festeja - dt);

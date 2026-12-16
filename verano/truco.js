@@ -4,8 +4,8 @@
 // irse al mazo y tanteador con fósforos.
 import { sonar, cartel } from './verano.js';
 
-const MESA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/mesa-truco.webp', BORDE = 60; // % de alto donde está el borde de atrás de la mesa
-const SENTADOS = { 'zPibu__': [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/truco-pibu-${n}.webp`) };
+const MESA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/mesa-truco.webp', BORDE = 60; // % de alto donde está el borde de atrás de la mesa
+const SENTADOS = { 'zPibu__': [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/truco-pibu-${n}.webp`) };
 const PALOS = ['espada', 'basto', 'oro', 'copa'], NUMS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
 const COLOR = { espada: '#2f5fc4', basto: '#2f7a2e', oro: '#c99a12', copa: '#c62f2f' };
 const PINTAS = { oro: 0, copa: 1, espada: 2, basto: 3 }; // cortes del marco, como en la baraja española

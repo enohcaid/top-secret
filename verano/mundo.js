@@ -6,6 +6,9 @@
 const img = s => { const i = new Image(); i.decoding = 'async'; i.src = s; return i; };
 let cv, c, W, H, F, HOR, PANO = null, P = { linea: .62, vert: .9, giro: 0 }, corriendo = false, colorMar = '#3f8fb8';
 export const ORILLA = 15;
+// Estado del mar para el sonido: fase de la ola (0 = rompe) y quién escucha cuando rompe (sonido.js).
+export const mar = { fase: 0, alRomper: [] };
+const PER = 7.2; let faseAnt = 0;
 export const cam = { x: 0, z: 0, yaw: 0, alto: 1.6, meta: null, pausa: false };
 export const cosas = [];
 export let objetivo = null;
@@ -123,29 +126,55 @@ function suelo(t) {
   c.fillStyle = g; c.fillRect(0, HOR, W, H - HOR);
   arenita(t);
   const co = Math.cos(cam.yaw), s = Math.sin(cam.yaw);
-  // Arena mojada, espuma y mar: por filas (cada 2px), del lado del mundo donde z supera cada límite.
+  // Mar vivo: series de olas. Cada PER segundos una ola rompe en la orilla (mar.fase = 0): la espuma sube por la arena,
+  // se queda un instante y se retira dejando la lámina de agua; mientras tanto las crestas de las próximas avanzan desde
+  // lo lejos. Una de cada tres es más grande. mar.alRomper avisa al sonido (sonido.js) en el momento exacto del dibujo.
+  const n = Math.floor(t / PER), ph = (t % PER) / PER, fuerza = n % 3 === 2 ? 1.3 : n % 3 === 1 ? .8 : 1;
+  if (ph < faseAnt) for (const fn of mar.alRomper) fn(fuerza);
+  faseAnt = ph; mar.fase = ph;
+  let sube; if (ph < .2) sube = 1 - (1 - ph / .2) ** 3; else if (ph < .78) { const k = (ph - .2) / .58; sube = 1 - k * k * (3 - 2 * k); } else sube = 0;
+  const borde = ORILLA - 1.9 * fuerza * sube;
+  // Por filas (cada 2px), del lado del mundo donde z supera cada límite.
   const capas = [
-    [ORILLA - 2.2, 'rgba(176,120,70,.45)', 0], // arena mojada
-    [ORILLA, '#fff6e4', .35], // espuma (ondula)
-    [ORILLA + .45, null, .35], // agua: turquesa cerca, azul profundo lejos
+    [ORILLA - 2.6, 'rgba(176,120,70,.4)', 0],                                      // arena mojada
+    [borde, `rgba(255,251,240,${.95 - .25 * (ph > .2 && ph < .78 ? (ph - .2) / .58 : 0)})`, .14], // borde de espuma (sube y baja)
+    [borde + .28 + .35 * (1 - sube), 'rgba(120,205,210,.5)', .14],                 // lámina de agua que sube y se va
+    [ORILLA + .55, null, .22],                                                      // agua: turquesa cerca, azul profundo lejos
   ];
   for (const [zl, col, ola] of capas) {
     c.fillStyle = col || '#000';
     for (let y = Math.ceil(HOR) + 1; y < H; y += 2) {
       const prof = OJO() / (y - HOR); if (prof > 400) continue;
-      if (!col) { const k = Math.min(1, Math.max(0, (prof - 4) / 70)) ** .6; c.fillStyle = `rgb(${71 - 45 * k | 0},${193 - 95 * k | 0},${201 - 50 * k | 0})`; }
-      const z = zl + (ola ? Math.sin(t * 1.3 + prof * .05) * ola + Math.sin(t * .7) * ola * .6 : 0);
       const zc = cam.z + prof * co; // z en el centro de la fila
+      if (!col) {
+        const k = Math.min(1, Math.max(0, (prof - 4) / 70)) ** .6, luz = 1 + .07 * Math.sin(zc * .8 + t * 1.7) * (1 - k);  // franjas de mar de fondo que vienen
+        c.fillStyle = `rgb(${(71 - 45 * k) * luz | 0},${(193 - 95 * k) * luz | 0},${(201 - 50 * k) * luz | 0})`;
+      }
+      const z = zl + (ola ? Math.sin(t * 1.1 + prof * .07) * ola + Math.sin(t * .6 + prof * .19) * ola * .7 : 0);
       const xb = cruce(y, z);
       if (xb == null) { if (zc > z) c.fillRect(0, y, W, 2); continue; }
       // ¿De qué lado de xb el z es mayor? dz/dx = -s*prof/F
       if (s > 0) c.fillRect(0, y, Math.max(0, Math.min(W, xb)), 2); else c.fillRect(Math.max(0, xb), y, W, 2);
     }
   }
-  // Brillos del agua.
+  // Crestas de las olas que vienen: líneas en el mundo, más blancas y gruesas al acercarse; justo antes de romper,
+  // el lomo oscuro de la ola debajo de la cresta.
+  for (let j = 0; j < 3; j++) {
+    const d = (1 - ph + j) * 6.5, cerca = Math.max(0, 1 - d / 19.5), rompe = d < 2.2 ? 1 - d / 2.2 : 0;
+    for (const [dz, col, grosor] of [[-.35, `rgba(18,92,112,${.38 * rompe})`, 2.6], [0, `rgba(255,253,245,${.18 + .6 * cerca})`, 1 + 1.6 * rompe]]) {
+      if (dz && !rompe) continue;
+      c.strokeStyle = col; c.beginPath(); let abierto = false, kk = 0, nn = 0;
+      for (let x = cam.x - 52; x <= cam.x + 52; x += 2.5) {
+        const p = proyectar(x, ORILLA + .7 + d + dz + .28 * Math.sin(x * .17 + j * 2.1 + t * .5)); if (!p || p.y < HOR) { abierto = false; continue; }
+        if (abierto) c.lineTo(p.x, p.y); else { c.moveTo(p.x, p.y); abierto = true; } kk += p.k; nn++;
+      }
+      c.lineWidth = Math.max(1, (nn ? kk / nn : 10) * .045 * grosor); c.stroke();
+    }
+  }
+  // Brillos del agua (se corren despacio con la corriente).
   c.fillStyle = '#fffbe9';
-  for (let i = 0; i < 70; i++) {
-    const wx = ((i * 37.7) % 80) - 40, wz = ORILLA + 2 + ((i * 13.3) % 60);
+  for (let i = 0; i < 80; i++) {
+    const wx = ((i * 37.7 + t * .35) % 80) - 40, wz = ORILLA + 1.5 + ((i * 13.3) % 60);
     const p = proyectar(wx, wz); if (!p || p.y < HOR || p.y > H) continue;
     c.globalAlpha = .7 * Math.max(0, Math.sin(t * 2.2 + i * 5)); c.fillRect(p.x, p.y, Math.max(2, p.k * .6), Math.max(1, p.k * .04));
   }

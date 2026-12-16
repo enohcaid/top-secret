@@ -18,8 +18,14 @@ export async function tiro({ modo, jugador, fondo, arquero, barrera, meta = 3, d
   const arco = poner(crear('div'), A.x0, A.y0, { width: A.x1 - A.x0 + '%', height: A.y1 - A.y0 + '%', border: '.6vh solid #fff8e0', borderBottom: 'none', borderRadius: '4px 4px 0 0', boxShadow: '0 0 0 2px #1d1d2a55, inset 0 0 0 2000px #ffffff0d', backgroundImage: 'linear-gradient(#ffffff22 1px,transparent 1px),linear-gradient(90deg,#ffffff22 1px,transparent 1px)', backgroundSize: '2.2vh 2.2vh' });
   const arq = sprite([arquero + '-1.webp', arquero + '-2.webp', arquero + '-3.webp'], 50, A.y1 + 1, (A.y1 - A.y0) * .92, { ritmo: 99999 });
   arq.cuadro(0); arq.animate([{ transform: 'translate(-50%,-100%) translateX(-6%)' }, { transform: 'translate(-50%,-100%) translateX(6%)' }], { duration: 1400, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
-  let bar = null; const B = { x0: 50 - 9 * k, x1: 50 + 9 * k, alto: 15 * k };
-  if (libre) { bar = sprite([barrera + '-1.webp', barrera + '-2.webp', barrera + '-3.webp'], 50, A.y1 + 10, B.alto, { ritmo: 99999 }); bar.cuadro(0); }
+  // Barrera: está más cerca del que patea que el arco, así que se ve casi tan alta como el arco (antes era 15% de la
+  // pantalla y parecía de juguete). El ancho de choque sale del tamaño real de la imagen ya dibujada.
+  let bar = null; const B = { x0: 50 - 9, x1: 50 + 9, alto: (A.y1 - A.y0) * .95 };
+  if (libre) {
+    bar = sprite([barrera + '-1.webp', barrera + '-2.webp', barrera + '-3.webp'], 50, A.y1 + 10, B.alto, { ritmo: 99999 }); bar.cuadro(0);
+    const medir = () => { const r = bar.getBoundingClientRect(), c = bar.parentElement.getBoundingClientRect(); if (!r.width) return; const m = r.width / c.width * 100 * .42; B.x0 = 50 - m; B.x1 = 50 + m; };
+    const im = bar.querySelector('img'); if (im.complete) medir(); else im.addEventListener('load', medir, { once: true });
+  }
   const yo = sprite(jugador[libre ? 'libre' : 'penal'], P.x, abajo, (libre ? 44 : 46) * k, { ritmo: 99999 }); yo.cuadro(0);
   const pelota = poner(crear('div', 'pelota'), P.bx, abajo - (libre ? 11 : 10) * k);
   const mira = poner(crear('div', 'mira'), -20, -20);

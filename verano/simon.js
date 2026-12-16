@@ -1,12 +1,13 @@
 // Memoria musical (desafío de cansitrGd22_ y de Agus): repetí la secuencia de notas; cada ronda suma una.
 import { estado } from './verano.js';
+import { audio } from './sonido.js';
 
 const PADS = [['#ff6a4d', 392], ['#ffcf53', 523], ['#3ccf7a', 659], ['#3d6fd9', 784]];
-let ctx;
+
 function nota(hz, ms) {
   // Este juego necesita sonido: lo usa aunque el botón general esté apagado, bajito.
   try {
-    ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = audio(); ctx.resume();
     const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = hz;
     g.gain.setValueAtTime(estado.sonido ? .12 : .06, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + ms / 1000);
     o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + ms / 1000);
