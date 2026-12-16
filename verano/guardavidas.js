@@ -24,6 +24,7 @@ export function guardavidas({ meta = 12, vidas = 3, titulo = 'Guardavidas' } = {
       const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * DPR(), y = (e.clientY - r.top) * DPR();
       for (let i = nadadores.length - 1; i >= 0; i--) { const n = nadadores[i], R = 46 * n.esc * DPR(); if (Math.hypot(x - n.x, y - n.y) < R) { nadadores.splice(i, 1); salvados.push({ x: n.x, y: n.y, esc: n.esc, t: 0 }); ok++; sonar(880, .12, 1320); actualizar(); return; } }
     });
+    if (location.search.includes('prueba')) window.__gv = { nadadores, cv, DPR };
     const actualizar = () => { caja.querySelector('.g-ok').textContent = ok; caja.querySelector('.g-mal').textContent = mal; if (ok >= meta || mal >= vidas) terminar(); };
     function terminar() { if (!vivo) return; vivo = false; setTimeout(() => { removeEventListener('resize', medir); caja.remove(); res({ gane: ok >= meta, ok, mal }); }, 900); }
     function cuadro(now) {

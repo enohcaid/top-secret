@@ -330,7 +330,7 @@ export async function predio(jugador) {
   }
   function taladro() { for (let i = 0; i < 6; i++) setTimeout(() => sonar(90 + Math.random() * 30, .07, 140, .05), i * 80); }
 
-  if (new URLSearchParams(location.search).has('prueba')) window.__predio = { m, n, P, PROP, tacet, mante, mj, charla, charlaYo, charlaTacet, charlaMJ, charlaMante, tocar, cam, LUCES, diez, siete, perro, charlaDiez, charlaSiete, charlaPerro, TAREA };
+  if (new URLSearchParams(location.search).has('prueba')) window.__predio = { m, n, P, PROP, tacet, mante, mj, charla, charlaYo, charlaTacet, charlaMJ, charlaMante, tocar, cam, LUCES, diez, siete, perro, charlaDiez, charlaSiete, charlaPerro, TAREA, libres };
   mostrarPaso();
   cartel('Predio · Noche', 1800, 'var(--oro)'); await espera(400); await mirarA(PROP.pizarra[0], 1100);
   await terminado;

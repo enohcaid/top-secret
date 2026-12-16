@@ -23,6 +23,7 @@ export function jueguito({ titulo = 'Jueguito', meta = 10, gravedad = 1 } = {}) 
       if (toques === meta) cartel('¡' + meta + '!', 900, 'var(--oro)');
     };
     cv.addEventListener('pointerdown', tocar);
+    if (location.search.includes('prueba')) window.__jg = { b, cv, get H() { return H; }, get vivo() { return vivo; } };
     const cuadro = ahora => {
       const dt = Math.min(.033, (ahora - antes) / 1000); antes = ahora;
       if (empezo) { b.vy += g() * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.giro += b.vx * dt * .01; }
