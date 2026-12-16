@@ -97,12 +97,20 @@ const DUOS = [
     who: 'rivarola90 (#2, piel trigueña, rastas largas castaño oscuro atadas hacia atrás, barba ANCHA y tupida BLANCA) y Huber236 (#11, piel clara, pelo negro abundante peinado hacia arriba, barba negra completa y prolija). Los dos primeros renders adjuntos son ellos (con el kit negro: copiá solo caras y cuerpos); el TERCERO es de un compañero que NO aparece en la foto: de él copiá SOLO el kit azul',
     kit: KIT2,
     scene: 'Hombro con hombro, uno girado tres cuartos con la pelota bajo el brazo y el otro de frente con los brazos cruzados, los dos mirando a cámara.' },
+  // 2026-12-16: el túnel con los 12 del plantel actual. Son muchos renders para un mensaje: van en dos hojas
+  // de referencia (scripts/hoja-plantel.mjs) con el gamertag y el número debajo de cada uno.
+  { slug: 'manada-t5-v4', players: ['Juan_Martinez4', 'Guiidow', 'gualichoo', 'BlackPanther-CG', 'Daniel Osvaldo9', 'RS32-DaniStone', 'fedeavv9', 'Huber236', 'Cabers14', 'rivarola90', 'menardi__14', 'Ivan_Cabj_La12'],
+    hoja: true, refs: [path.resolve('_tmp/wa/hoja-plantel-1.png'), path.resolve('_tmp/wa/hoja-plantel-2.png')],
+    who: 'los 12 de las dos hojas adjuntas: cada render tiene debajo su gamertag y su número. Copiá a cada uno tal cual (cara, pelo, barba, piel, tatuajes, guantes, mangas, anteojos) y con SU número: Juan_Martinez4 #6, Guiidow #20, gualichoo #19 (afro enorme rubio platinado), BlackPanther-CG #7, Daniel Osvaldo9 #10 (anteojos espejados rojos, manga azul), RS32-DaniStone #8 (pelo fucsia), fedeavv9 #9, Huber236 #11, Cabers14 #5, rivarola90 #2 (barba blanca, rastas), menardi__14 #4 (manga larga) e Ivan_Cabj_La12 #12 ARQUERO',
+    kit: `los once jugadores de campo llevan ${KIT1} Ivan_Cabj_La12 lleva el kit de ARQUERO de su render (naranja con ondas amarillas, short y medias rojas, escudo BLANCO, guantes).`,
+    horizontal: true,
+    scene: 'Los doce caminan saliendo de un túnel de estadio oscuro hacia la cancha, con luces cálidas al fondo y un poco de humo en el piso. Formación SUELTA y natural, en grupitos a distintas profundidades, NADA de fila ni de soldados: Juan_Martinez4 (capitán, con la cinta) y Guiidow adelante, el resto escalonado detrás. Mirada al frente, paso firme. Cuerpo entero. Son EXACTAMENTE DOCE personas (once de negro y el arquero de naranja): contalas antes de terminar, nadie repetido, nadie de relleno al fondo.' },
 ];
 
 function prompt(d) {
   return `Sos fotógrafo de campañas de moda deportiva. Necesito una foto de campaña de Top Secret FC (club argentino de EA Sports FC Clubs Pro) para la portada de la web de la Temporada 5.
 
-JUGADORES (${d.players.length}): ${d.who}. Te adjunto el render oficial de cada jugador: copiá exactamente sus caras, pelo, barba, tatuajes, tono de piel, contextura y accesorios. Son exactamente ${d.players.length} personas, ni una más.
+JUGADORES (${d.players.length}): ${d.who}. ${d.hoja ? 'Te adjunto dos HOJAS de referencia con el render oficial de cada jugador (su gamertag y número debajo): son solo referencia, la foto NO es una grilla.' : 'Te adjunto el render oficial de cada jugador:'} copiá exactamente sus caras, pelo, barba, tatuajes, tono de piel, contextura y accesorios. Son exactamente ${d.players.length} personas, ni una más.
 
 UNIFORME: ${d.kit} No cambies nada del kit. Sin sponsor en el pecho. ${SHORT}
 
