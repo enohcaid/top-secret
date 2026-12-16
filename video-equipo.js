@@ -14,7 +14,7 @@
   const ESCENA_JS = 'scripts/video-plantel/escena.js?v=5';
   // Skin animé (anime.js activo): hojas animé de cada jugador en video-equipo/<ANIME_VER>/ (scripts/video-plantel/web-assets.mjs
   // con POSE=AnimeGesto) y la escena con tema 'anime'. Quien no tenga hoja animé usa la normal.
-  const ANIME_VER = 'anime-v4';
+  const ANIME_VER = 'anime-v5';
   const esAnime = () => !!(window.tsAnime && tsAnime.activo());
   const MUXER = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm';
   const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
