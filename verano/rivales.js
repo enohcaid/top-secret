@@ -40,7 +40,7 @@ const JUAN = [
 export const RIVALES = [
   { id: 'santi', nombre: 'Santi', club: 'Independiente', eq: 27722, x: 6.6, z: 6.4, evento: 'fig-Ivan_Cabj_La12', dato: '18 asistencias en una temporada y 4 goles en un solo partido', reto: { tipo: 'penales', meta: 4, dia: 2 }, pide: 'Vi los penales. Mirá, a mí no me alcanza con tres: si le metés 4 de 5 a Iván, te firmo la figurita.' },
   { id: 'leo', nombre: 'Leo', club: 'Belgrano', eq: 26653, x: 21, z: -4, evento: 'hablo-fedeavv9', dato: '161 goles, 60 asistencias y 53 veces figura del partido', reto: { tipo: 'jueguito', meta: 15 }, pide: '¿Diez toques? Eso es para la tribuna. Hacé 15 y hablamos.' },
-  { id: 'roman', nombre: 'Román', club: 'All Boys', eq: 26578, x: -21, z: 2.6, evento: 'fig-Guiidow', dato: '35 asistencias y 21 veces figura', reto: { tipo: 'futvoley' }, pide: 'Te vi jugar al futvóley. Ganá otro partido y te doy mi figurita.' },
+  { id: 'roman', nombre: 'Román', club: 'All Boys', eq: 26578, x: -21, z: 2.6, evento: 'fig-Guiidow', dato: '35 asistencias y 21 veces figura', reto: { tipo: 'futvoley', contra: { gt: 'Román', suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/vpn-roman-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/vpn-roman-2.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-49913f0d16/vpn-roman-3.webp' } }, pide: 'Te vi jugar al futvóley. Ahora contra mí: elegí compañero y ganame un partido a 10. Si me ganás, te doy mi figurita.' },
   { id: 'agus', nombre: 'Agus', club: 'Argentino de Merlo', eq: 28950, x: .6, z: -3.6, evento: 'cavar-3', dato: '73 goles, 26 en una sola temporada', reto: { tipo: 'simon', meta: 5 }, pide: 'Cavás más que un perro. ¿Y memoria tenés? Repetime cinco notas.' },
   { id: 'ale', nombre: 'Ale', club: 'Talleres', eq: 26355, x: 13.6, z: 12.6, evento: 'hablo-surfista', dato: '74 goles y 20 veces figura', reto: { tipo: 'guardavidas', meta: 8 }, pide: 'El guardavidas está dormido arriba de la torre. Ayudame: rescatemos a 8 bañistas.' },
   { id: 'brian', nombre: 'Brian', club: 'Chacarita', eq: 26365, x: 6.8, z: -11, evento: 'carrito-2', dato: '62 goles', reto: { tipo: 'penales', meta: 3, dia: 4 }, pide: 'Iván ya está caliente y te tiene leído. Meteme 3 de 5 igual.' },
@@ -84,7 +84,7 @@ async function jugar(reto, { penales, nombre, cara }) {
       case 'pase': return (await pase({ meta: reto.meta, pasador: '', rival: nombre })) >= reto.meta;
       case 'simon': return (await simon({ meta: reto.meta, rival: nombre })) >= reto.meta;
       case 'guardavidas': return (await guardavidas({ meta: reto.meta })).gane;
-      case 'futvoley': return !!(await futvoley())?.gane;
+      case 'futvoley': return !!(await futvoley({ rival: reto.contra }))?.gane;
       case 'trivia': {
         for (const [q, ops] of mezclar(reto.preguntas).slice(0, 3)) {
           const r = await dialogo(nombre, q, mezclar(ops.map((o, i) => [o, i === 0 ? 'ok' : 'mal'])), cara);

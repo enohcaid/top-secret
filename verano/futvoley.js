@@ -15,20 +15,22 @@ const AW = 1000, AH = 560, PISO = 500, PALO = { x0: 493, x1: 507, top: 318 }, ME
 const G = 1250, GJ = 2600, SALTO = 980, VEL = 470, R = 17;
 const VEL_YO = 980; // el tuyo responde rápido al mouse/dedo (la compu sigue con VEL)
 
-export function futvoley() {
+// futvoley({ rival }) = jugar contra otro (p. ej. Román, desafío de rivales.js): elegís a rivarola90 o a Guiidow y el rival lo maneja la compu.
+export function futvoley({ rival: contra = null } = {}) {
   return new Promise(async res => {
     const caja = document.createElement('div'); caja.className = 'jueguito futvoley';
     caja.innerHTML = `<div class="jueguito-tit"><b>Futvóley</b> · a ${META} puntos</div>
-      <div class="fv-elegir"><h2>¿Con quién jugás?</h2><div>
+      <div class="fv-elegir"><h2>${contra ? '¿Con quién le jugás a ' + contra.gt + '?' : '¿Con quién jugás?'}</h2><div>
         <button type="button" data-gt="rivarola90"><img src="${JUG.rivarola90.suelo}" alt="">rivarola90</button>
         <button type="button" data-gt="Guiidow"><img src="${JUG.Guiidow.suelo}" alt="">Guiidow</button>
-      </div><p>Movete con el mouse o el dedo (o A-D / flechas). Saltá con clic o toque (o espacio). La pelota no puede tocar la arena de tu lado.</p>
+      </div>${contra ? `<p><b>Rival: ${contra.gt}</b></p>` : ''}<p>Movete con el mouse o el dedo (o A-D / flechas). Saltá con clic o toque (o espacio). La pelota no puede tocar la arena de tu lado.</p>
       <button type="button" class="fv-salir">Ahora no</button></div><canvas hidden></canvas>`;
     document.querySelector('#escena').appendChild(caja);
     const yo = await new Promise(r => { caja.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => r(b.dataset.gt)); caja.querySelector('.fv-salir').onclick = () => r(null); caja.querySelector('[data-gt]').focus(); });
     if (!yo) { caja.remove(); return res(null); }
     caja.querySelector('.fv-elegir').remove();
-    const rival = yo === 'rivarola90' ? 'Guiidow' : 'rivarola90';
+    if (contra) JUG[contra.gt] = { suelo: contra.suelo, salto: contra.salto || contra.suelo, festejo: contra.festejo || contra.suelo };
+    const rival = contra ? contra.gt : yo === 'rivarola90' ? 'Guiidow' : 'rivarola90';
     const cv = caja.querySelector('canvas'); cv.hidden = false; caja.style.cursor = cv.style.cursor = 'none'; /* sin flecha encima: con el mouse se juega mirando al jugador */ const c = cv.getContext('2d');
     const tit = caja.querySelector('.jueguito-tit');
     let esc = 1, ox = 0, oy = 0;
@@ -39,7 +41,7 @@ export function futvoley() {
     const A = mk(yo, -1), B = mk(rival, 1); // A = vos (izquierda), B = la compu (derecha)
     const bola = { x: 250, y: 200, vx: 0, vy: 0, quieta: true };
     let saca = A, pausa = 0, fin = false, objetivoX = A.x;
-    const centro = p => ({ x: p.x, y: p.y - p.alto * .72, r: p.alto * .3 });
+    const centro = p => ({ x: p.x, y: p.y - p.alto * .72, r: p.alto * (p === A ? .34 : .3) }); // el tuyo le pega con un poco más de margen
     const sacar = p => { saca = p; Object.assign(bola, { x: p.x, y: 200, vx: 0, vy: 0, quieta: true }); pausa = .9; };
     sacar(A);
     if (location.search.includes('prueba')) window.__fv = { A, B, bola };
@@ -62,17 +64,17 @@ export function futvoley() {
     function ia(p, dt) {
       piensa -= dt;
       if (piensa <= 0) {
-        piensa = .07 + Math.random() * .06;
+        piensa = .1 + Math.random() * .08; // reacciona un poco más tarde (antes .07–.13 s)
         if (bola.x > 500 || bola.vx > 0) {
           // Simular la caída hasta la altura de la cabeza.
           let x = bola.x, y = bola.y, vx = bola.vx, vy = bola.vy;
           for (let i = 0; i < 160 && !(vy > 0 && y > PISO - p.alto * .8); i++) { vy += G * .016; x += vx * .016; y += vy * .016; if (x < R) { x = R; vx = -vx; } if (x > AW - R) { x = AW - R; vx = -vx; } }
-          metaIA = Math.max(530, Math.min(AW - 30, x + 22 + (Math.random() - .5) * 26));
+          metaIA = Math.max(530, Math.min(AW - 30, x + 22 + (Math.random() - .5) * 44));
         } else metaIA = 760;
       }
-      const d = metaIA - p.x; p.vx = Math.abs(d) < 6 ? 0 : Math.sign(d) * Math.min(VEL * .92, Math.abs(d) * 9);
+      const d = metaIA - p.x; p.vx = Math.abs(d) < 6 ? 0 : Math.sign(d) * Math.min(VEL * .82, Math.abs(d) * 8);
       const ce = centro(p);
-      if (bola.x > 505 && Math.abs(bola.x - p.x) < 70 && bola.y < ce.y && bola.y > ce.y - 210 && bola.vy > -100 && Math.random() < .25) saltar(p);
+      if (bola.x > 505 && Math.abs(bola.x - p.x) < 70 && bola.y < ce.y && bola.y > ce.y - 210 && bola.vy > -100 && Math.random() < .19) saltar(p);
     }
 
     function fisicaJugador(p, dt, min, max) {
@@ -144,7 +146,7 @@ export function futvoley() {
         const k = Math.max(.4, 1 - (PISO - p.y) / 300); c.fillStyle = `rgba(80,40,30,${.3 * k})`; c.beginPath(); c.ellipse(p.x, PISO + 2, 46 * k, 9 * k, 0, 0, 7); c.fill();
         const im = p.festeja > 0 ? p.f.festejo : p.y < PISO - 4 ? p.f.salto : p.f.suelo;
         if (im.naturalWidth) { const h = p.alto * 1.08, w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, p.x - w / 2, p.y - h, w, h); }
-        c.font = '800 15px system-ui'; c.textAlign = 'center'; c.fillStyle = p === A ? '#ffcf53' : '#f6f1e3'; c.fillText(p === A ? 'VOS' : 'COMPU', p.x, p.y - p.alto * 1.12 - 8);
+        c.font = '800 15px system-ui'; c.textAlign = 'center'; c.fillStyle = p === A ? '#ffcf53' : '#f6f1e3'; c.fillText(p === A ? 'VOS' : contra ? contra.gt.toUpperCase() : 'COMPU', p.x, p.y - p.alto * 1.12 - 8);
       }
       // Pelota (y su sombra).
       c.fillStyle = 'rgba(80,40,30,.25)'; c.beginPath(); c.ellipse(bola.x, PISO + 2, 14, 4, 0, 0, 7); c.fill();

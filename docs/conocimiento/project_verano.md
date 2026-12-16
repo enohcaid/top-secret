@@ -218,4 +218,4 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 - `?playa&dia=2` / `?predio&dia=2` para probar otro día.
 - Tacet Sin: `pedirTema()` (sonido.js) abre la lista de los temas con voz (scroll, "Sorpresa", link a YouTube); el parlante de la playa y la charla del predio la usan. La tarjeta "Sonando ahora" tiene "Pedir otro" + botón YouTube y se ubica debajo del HUD. Link: siempre `YOUTUBE` = `youtube.com/@tacetsin/videos` (nunca /music). En el predio promociona su canal una vez por noche (`n.youtube`). Tacet habla solo en inglés.
 - Mar: el rumor bajó de .42 a .13 y el golpe de ola de .55 a .17 (Juan: "fuertísimo").
-- Futvóley: sin cursor encima de la cancha (`cursor:none` después de elegir jugador).
+- Futvóley: sin cursor encima de la cancha (`cursor:none` después de elegir jugador). `futvoley({ rival })` = jugar contra otro: el desafío de Román (rivales.js) es ganarle a él (elegís a rivarola90 o Guiidow de compañero). Dificultad bajada un poco (2026-12-16): compu más lenta (VEL×.82), reacciona más tarde, apunta peor (±22), salta menos (.19) y tu cabeza le pega con 13% más de margen.
