@@ -4,10 +4,10 @@ import { sonar, cartel } from './verano.js';
 import { dibujarPelota } from './pelota.js';
 import { otraVez } from './reintento.js';
 // Cancha nocturna y jugadorcitos animé (vista de arriba, chibi).
-const IMG = {}; const img = n => IMG[n] ||= Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/${n}.webp` });
+const IMG = {}; const img = n => IMG[n] ||= Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/${n}.webp` });
 ['fondo-pase', 'm-ts-der', 'm-ts-izq', 'm-ts-pase', 'm-rival-marca', 'm-rival-der', 'm-rival-izq'].forEach(img);
 
-export function pase({ titulo = 'Pase al hueco', meta = 5, vidas = 3, pasador = 10, rival = '', record = null } = {}) {
+export function pase({ titulo = 'Pase al hueco', meta = 5, vidas = 3, pasador = 10, receptor = 9, rival = '', record = null } = {}) {
   return new Promise(res => {
     const caja = document.createElement('div'); caja.className = 'jueguito pase';
     caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · Tocá cuando haya hueco · <span class="p-ok">0</span>${isFinite(meta) ? ' / ' + meta : ''} · vidas <span class="p-vidas">${vidas}</span></div><canvas></canvas>`;
@@ -40,7 +40,7 @@ export function pase({ titulo = 'Pase al hueco', meta = 5, vidas = 3, pasador = 
       sonar(420, .06, 300); aviso = '';
     };
     cv.addEventListener('pointerdown', tocar);
-    const fin = () => { vivo = false; const gane = aciertos >= meta; cartel(gane ? '¡Asistencia perfecta!' : isFinite(meta) ? 'Te cortaron el pase' : `${aciertos} asistencias`, 1200, gane ? 'var(--oro)' : ''); setTimeout(async () => { removeEventListener('resize', medir); const otra = await otraVez({ gano: gane, siempre: !isFinite(meta), titulo: `${aciertos} asistencia${aciertos === 1 ? '' : 's'}`, detalle: isFinite(meta) ? `La meta es ${meta}.` : '', record, n: aciertos }); caja.remove(); res(otra ? pase({ titulo, meta, vidas, pasador, rival, record }) : aciertos); }, 1300); };
+    const fin = () => { vivo = false; const gane = aciertos >= meta; cartel(gane ? '¡Asistencia perfecta!' : isFinite(meta) ? 'Te cortaron el pase' : `${aciertos} asistencias`, 1200, gane ? 'var(--oro)' : ''); setTimeout(async () => { removeEventListener('resize', medir); const otra = await otraVez({ gano: gane, siempre: !isFinite(meta), titulo: `${aciertos} asistencia${aciertos === 1 ? '' : 's'}`, detalle: isFinite(meta) ? `La meta es ${meta}.` : '', record, n: aciertos }); caja.remove(); res(otra ? pase({ titulo, meta, vidas, pasador, receptor, rival, record }) : aciertos); }, 1300); };
     const P = (x, y) => [x * W, y * H];
     // Jugadorcito: sprite parado con los pies un poco abajo de (x, y), con sombra y el número en un circulito.
     const jugador = (x, y, sprite, num = '') => {
@@ -69,7 +69,7 @@ export function pase({ titulo = 'Pase al hueco', meta = 5, vidas = 3, pasador = 
       // Línea de pase prevista: adónde iría la pelota si tocás ahora.
       if (!bola && vivo) { const [ox, oy] = P(ORIGEN.x, ORIGEN.y), [nx, ny] = P(destino(.55), LINEA9); c.setLineDash([6, 8]); c.strokeStyle = '#ffcf5366'; c.beginPath(); c.moveTo(ox, oy); c.lineTo(nx, ny); c.stroke(); c.setLineDash([]); }
       [...defs].sort((a, b) => a.y - b.y).forEach((d, i) => jugador(d.x, d.y, (i + Math.floor(t * 1.5)) % 3 ? 'm-rival-marca' : (Math.cos(t) > 0 ? 'm-rival-der' : 'm-rival-izq')));
-      jugador(nueve.x, LINEA9, nueve.dir > 0 ? 'm-ts-der' : 'm-ts-izq', 9);
+      jugador(nueve.x, LINEA9, nueve.dir > 0 ? 'm-ts-der' : 'm-ts-izq', receptor);
       jugador(ORIGEN.x, ORIGEN.y, 'm-ts-pase', pasador);
       if (bola) { const [bx, by] = P(bola.x, bola.y); dibujarPelota(c, bx, by, Math.max(9, Math.min(W, H) * .018), t * 14); }
       if (aviso) { c.fillStyle = '#ffcf53'; c.font = '800 18px system-ui'; c.shadowColor = '#000'; c.shadowBlur = 6; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(aviso, W / 2, H * .97); c.shadowBlur = 0; }

@@ -17,6 +17,7 @@ const FIGURITA = {
   'Daniel Osvaldo9': ['El nuevo quiere saber si conocés su número.', 'Hablá con Daniel Osvaldo9 en la playa y elegí "la 10".'],
   'Guiidow': ['En la red de la playa se juega por figuritas.', 'Ganale un futvóley a 10 puntos a Guiidow o con Guiidow.'],
   'gualichoo': ['El 19 vive pegado a la raya.', 'Jugá el desborde de gualichoo en la playa y llegá al centro.'],
+  'Starkhei': ['El amigo de Huber236 quiere saber qué pasó con los alfajores.', 'Hablá con Huber236 en la playa (después de su figurita) y contale a Starkhei cuántos alfajores quedan.'],
   'Huber236': ['El de los alfajores sabe todo lo que pasa en la playa.', 'Hablá con Huber236 en la playa: te cuenta lo del colectivo y te da su figurita.'],
   'menardi__14': ['Alguien siempre se toma el colectivo equivocado.', 'Leé el cartel de la parada y después decile a menardi__14 que el que va al predio es el 583.'],
 };
@@ -34,6 +35,7 @@ const BRILLA = {
   'menardi__14': ['De noche alguien golpea el portón del predio.', 'Tocá dos veces el portón del predio para abrirle a menardi__14.'],
   'Daniel Osvaldo9': ['La 10 vive de los pases al hueco.', 'Meté 5 pases al hueco con Daniel Osvaldo9 en el predio (o en la táctica de la noche del día 2).'],
   'gualichoo': ['El desborde perfecto no pierde ninguna pelota.', 'Hacé el desborde de gualichoo sin perder ninguna pelota.'],
+  'Starkhei': ['Starkhei no cree que su amigo corra en el predio.', 'Meté 5 pases al hueco para Huber236 con Starkhei en el predio.'],
 };
 // Qué hace aparecer a cada figura rival (rivales.js: evento).
 const EVENTO = {

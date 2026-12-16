@@ -1,13 +1,13 @@
 // Datos de "Verano en Río". listo:true = tiene todas sus ilustraciones.
-const MEDIA = gt => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/ficha-${gt}.webp`;
-const S = (tipo, gt) => [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/${tipo}-${gt}-${n}.webp`);
+const MEDIA = gt => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/ficha-${gt}.webp`;
+const S = (tipo, gt) => [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/${tipo}-${gt}-${n}.webp`);
 
 // Filas de la cabina (4 asientos de frente por fila): [x % del centro del asiento, y % de la base, alto %].
 export const ASIENTOS = [[15.5, 114, 74], [31.5, 114, 74], [70.5, 114, 74], [86.5, 114, 74]]; // el jugador va sin asiento, encima de los del fondo
 const base = [
   ['Juan_Martinez4', 6], ['Ivan_Cabj_La12', 12], ['RS32-DaniStone', 8], ['rivarola90', 2],
   ['Cabers14', 5], ['Huber236', 11], ['Guiidow', 20], ['menardi__14', 4],
-  ['fedeavv9', 9], ['BlackPanther-CG', 7], ['Daniel Osvaldo9', 10], ['gualichoo', 19],
+  ['fedeavv9', 9], ['BlackPanther-CG', 7], ['Daniel Osvaldo9', 10], ['gualichoo', 19], ['Starkhei', 21],
 ];
 // Lo que dice cada uno al elegirlo en el avión, y el pedido de la noche antes de dormir.
 const TEXTOS = {
@@ -22,6 +22,7 @@ const TEXTOS = {
   'fedeavv9': ['La pelota viene conmigo hasta en el avión. ¿Me acompañás? En la playa te enseño jueguito.', 'Antes de dormir, último desafío: ordená las fichas del plantel por número más rápido que yo.'],
   'Daniel Osvaldo9': ['Recién llegado y ya con la 10. Traje los lentes de sol puestos desde Ezeiza. ¿Te sentás conmigo?', 'Quiero aprenderme el plantel antes del primer partido. Ordenemos las fichas por número, que la 10 ya sé dónde va.'],
   'gualichoo': ['Extremo derecho, la 19. Traje el peine para el afro y nada más: lo demás lo compro allá. ¿Te sentás conmigo?', 'Mañana quiero arrancar pegado a la raya, como siempre. Antes de dormir, ordenamos las fichas del plantel por número.'],
+  'Starkhei': ['Starkhei, la 21, desde Uruguay. Vine porque Huber236 me prometió alfajores para todo el viaje. Todavía no vi ninguno. ¿Te sentás conmigo?', 'En el medio se juega con la cabeza levantada. Antes de dormir, ordenamos las fichas del plantel por número, que yo cierro la lista con la 21.'],
   'BlackPanther-CG': ['¿Un mate? El termo pasó la seguridad del aeropuerto de milagro. Sentate conmigo.', 'Último mate de la noche y a dormir. Mientras se enfría, ordenamos las fichas del plantel por número.'],
 };
 // El pedido de la segunda noche (y las pares): las fichas al revés, del número más grande al más chico.
@@ -36,20 +37,21 @@ const NOCHE2 = {
   'menardi__14': 'Mañana el colectivo sale a las 8 y yo a las 7. Por las dudas, ordenemos al revés: del más grande al más chico.',
   'fedeavv9': 'Revancha de anoche: ahora al revés, del número más grande al más chico. Y más rápido.',
   'Daniel Osvaldo9': 'La 10 ya sé dónde va. Ahora al revés: del número más grande al más chico, así me los aprendo de verdad.',
-  'gualichoo': 'La banda se corre de atrás para adelante. Las fichas también: del número más grande al más chico, y la 19 arriba de todo.',
+  'gualichoo': 'La banda se corre de atrás para adelante. Las fichas también: del número más grande al más chico, y la 19 bien arriba.',
+  'Starkhei': 'Hoy arranco yo: del número más grande al más chico, y la 21 primera. Huber236 dice que es trampa. Huber236 se comió los alfajores.',
   'BlackPanther-CG': 'Último mate. Esta vez las fichas al revés: del número más grande al más chico, mientras se enfría.',
 };
 export const JUGADORES = base.map(([gt, num], i) => ({
   gt, num, fila: Math.floor(i / 4), asiento: ASIENTOS[i % 4], ficha: MEDIA(gt), listo: true,
-  sentado: S('sentado', gt), penal: S('penal', gt), libre: S('libre', gt), cara: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/sentado-${gt}-3.webp`, busto: [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/busto-${gt}-${n}.webp`),
+  sentado: S('sentado', gt), penal: S('penal', gt), libre: S('libre', gt), cara: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/sentado-${gt}-3.webp`, busto: [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/busto-${gt}-${n}.webp`),
   saludo: TEXTOS[gt][0], problemas: [{ noche: TEXTOS[gt][1] }, { noche: NOCHE2[gt], alReves: true }],
 }));
 // Objetos perdidos en la arena (hoja de objetos de ChatGPT).
 export const OBJETOS = [
-  { id: 'cinta', nombre: 'Cinta de capitán', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/objeto-cinta.webp', texto: 'La de Juan_Martinez4.' },
-  { id: 'ojota', nombre: 'Ojota cortada', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/objeto-ojota.webp', texto: 'Es de Cabers14. La arena quema.' },
-  { id: 'termo', nombre: 'Termo y mate', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/objeto-termo.webp', texto: 'BlackPanther-CG lo está buscando por toda la playa.' },
-  { id: 'celular', nombre: 'Celular mojado', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/objeto-celular.webp', texto: 'El de RS32-DaniStone, con la alarma de la noche.' },
-  { id: 'guante', nombre: 'Guante izquierdo', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/objeto-guante.webp', texto: 'De Ivan_Cabj_La12. Le falta el par.' },
-  { id: 'vincha', nombre: 'Vincha negra', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/objeto-vincha.webp', texto: 'rivarola90 dice que una gaviota se la llevó.' },
+  { id: 'cinta', nombre: 'Cinta de capitán', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/objeto-cinta.webp', texto: 'La de Juan_Martinez4.' },
+  { id: 'ojota', nombre: 'Ojota cortada', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/objeto-ojota.webp', texto: 'Es de Cabers14. La arena quema.' },
+  { id: 'termo', nombre: 'Termo y mate', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/objeto-termo.webp', texto: 'BlackPanther-CG lo está buscando por toda la playa.' },
+  { id: 'celular', nombre: 'Celular mojado', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/objeto-celular.webp', texto: 'El de RS32-DaniStone, con la alarma de la noche.' },
+  { id: 'guante', nombre: 'Guante izquierdo', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/objeto-guante.webp', texto: 'De Ivan_Cabj_La12. Le falta el par.' },
+  { id: 'vincha', nombre: 'Vincha negra', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/objeto-vincha.webp', texto: 'rivarola90 dice que una gaviota se la llevó.' },
 ];

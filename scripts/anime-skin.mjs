@@ -30,7 +30,7 @@ const avion = path.join(TMP, 'avion.webp');
 await sharp('propuestas/verano/sprites/avion-transicion-1.webp').resize({ width: 900 }).webp({ quality: 88 }).toFile(avion);
 await putFile(avion, 'logos/verano/avion.webp', 'image/webp');
 // Cartel del inicio (plantel en la cabina) y destino del vuelo (playa al atardecer).
-for (const [src, key] of [['cabina-plantel', 'cartel'], ['playa-dia', 'playa']]) {
+for (const [src, key] of [['cabina-plantel', 'cartel-v2'], ['playa-dia', 'playa']]) {
   const f = path.join(TMP, `${key}.webp`);
   await sharp(path.join(IMG, `${src}.webp`)).resize({ width: 1440 }).webp({ quality: 80 }).toFile(f);
   await putFile(f, `logos/verano/${key}.webp`, 'image/webp');

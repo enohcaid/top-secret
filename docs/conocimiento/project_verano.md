@@ -271,3 +271,11 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 ## Compartir el récord (2026-12-16)
 - Después de anotarse en una pizarra, `verPizarra(..., { compartir })` muestra "Compartir": `compartir.js` dibuja en canvas una imagen 1080x1920 (playa de fondo, escudo dorado de R2 con `crossOrigin`, número, puesto, nombre, @fctopsecret y el link). Celular: `navigator.share` con el archivo (va directo a la historia de Instagram, WhatsApp, etc.); compu: descarga el PNG y copia el texto.
 - Las imágenes de `/media` tienen `Access-Control-Allow-Origin: *`, por eso el canvas no queda "tainted".
+
+## 2026-12-16 — Starkhei (#21), el amigo de Huber236
+- Alta en el juego con todas sus hojas (`generar.mjs loteS`: sentado, penal, libre, busto, lugar, entrenar, `cabina-plantel-t7`, `cameo-starkhei-baile`, `anime2-busto/cuerpo-Starkhei`). Uruguayo, mediocampista; Juan pidió una historia alrededor de Huber236 (son amigos) y que baile con él cuando suena Tacet Sin.
+- **Playa (figurita):** Huber236, después de dar su figurita, confiesa que los alfajores "eran doce, bueno once… no queda ninguno" (`m.alfajores`). Starkhei pregunta cuántos quedan: "Ninguno" con la bandera (o jugando con Huber) da la figurita. El kiosquero tiene una línea del "uruguayo".
+- **Predio (brillante):** `pase({ pasador: 21, receptor: 11 })` — cinco pases al hueco para Huber236. `pase.js` ganó la opción `receptor` (número del que pica; antes fijo 9).
+- **Baile:** `baile` en predio.js (x −11.2, z 2.8) aparece con el moonwalk (`bailar()`); si jugás con Starkhei, baila en su lugar. `charlaMJ` sigue con `charlaBaile`.
+- Cabina: zonas nuevas Huber236 x 24–32.5, Starkhei 32.5–39.5, fedeavv9 39.5–45.5. El entrenamiento salió con la camiseta negra del partido: se pide explícito "remera AZUL NOCHE, no negra".
+- Skin animé: `Renders/Starkhei/Anime.webp` y `AnimeCuerpo.webp` (magenta sacado con `quitarMagenta`), `CON_ANIME` + `ANIME_V = '8'`. Sin `AnimeGesto` ni clip de video (Canva sin cupo de IA hasta el 2 de enero): en el video animé entra con la hoja normal.
