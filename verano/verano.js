@@ -11,7 +11,28 @@ const fondo = $('#fondo'), capa = $('#capa');
 export const estado = { jugador: null, dia: 1, mochila: [], sonido: false, mision: null };
 // Progreso en el navegador (si el navegador no deja guardar, se juega igual).
 const CLAVE = 'verano-rio-v2';
-export function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify({ gt: estado.jugador?.gt, dia: estado.dia, mochila: estado.mochila.map(o => o.id), mision: estado.mision })); } catch {} }
+// Los atajos de prueba (?playa, ?predio) no guardan: si no, pisaban la partida real con una vacía.
+const PRUEBA = /[?&](playa|predio)\b/.test(location.search);
+export function guardar() { if (PRUEBA) return; try { localStorage.setItem(CLAVE, JSON.stringify({ gt: estado.jugador?.gt, dia: estado.dia, mochila: estado.mochila.map(o => o.id), mision: estado.mision })); } catch {} }
+addEventListener('pagehide', () => { if (estado.jugador) guardar(); });
+// La colección (figuritas, brillos, leyendas, cartas, rivales, secretos, récords) se conserva entre días y jugadores;
+// lo del día (paso de la misión, lomitas cavadas, la noche en el predio) arranca de nuevo.
+const COLECCION = ['figuritas', 'brillos', 'figusLeyenda', 'cartas', 'leyendas', 'rivales', 'rivalesVistos', 'secretos', 'recordJueguito', 'recordFutvoley', 'ayudaVista'];
+function nuevoDia() {
+  const m = estado.mision || {};
+  estado.mision = { paso: 0, figuritas: [], cavados: [], colectivo: false, ...Object.fromEntries(COLECCION.filter(k => m[k] != null).map(k => [k, m[k]])) };
+  estado.mochila = [];
+}
+// "Empezar de nuevo": pide confirmación y avisa qué se pierde. La skin animé del sitio, si ya se desbloqueó, queda.
+async function empezarDeNuevo() {
+  const r = await dialogo('¿Empezar de nuevo?', 'Se borra TODO el progreso guardado en este navegador: el jugador elegido, los días jugados, la mochila, las figuritas (también las brillantes), las leyendas, las cartas secretas, los rivales y los secretos encontrados, y los récords. No se puede deshacer.\n\n(Si ya desbloqueaste la skin animé del sitio, esa se queda.)',
+    [['Sí, borrar todo', 'si'], ['Cancelar', 'no']]);
+  if (r !== 'si') return false;
+  try { localStorage.removeItem(CLAVE); } catch {}
+  estado.jugador = null; estado.mision = null; estado.mochila = []; estado.dia = 1;
+  location.replace(location.pathname);
+  await new Promise(() => {});
+}
 function cargar() { try { return JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch { return null; } }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
@@ -107,7 +128,7 @@ $('#hud-mochila').onclick = async () => {
   const r = await dialogo('Mochila', txt, [['Cerrar'], ['Ver figuritas', 'album']]);
   if (r === 'album') album();
 };
-$('#hud-ayuda').onclick = () => dialogo('Cómo se juega', 'Arrastrá a los costados (o usá las flechas) para mirar alrededor: la playa y el predio son de 360°.\nArrastrá hacia arriba para caminar hacia adelante y hacia abajo para volver (o W y S). También podés tocar la arena para ir hasta ahí.\nTocá a la gente y a las cosas: todo hace algo. Algunas, si insistís, esconden secretos.\nEl radar de arriba muestra a los jugadores; el punto dorado y la flecha marcan tu próximo objetivo.\nEn la arena hay lomitas que esconden cosas: las que brillan de vez en cuando valen la pena.\nEn la mochila: tus objetos, las figuritas del plantel, las leyendas que encontraste y los secretos.', [['¡A jugar!']]);
+$('#hud-ayuda').onclick = async () => { const r = await dialogo('Cómo se juega', 'Arrastrá a los costados (o usá las flechas) para mirar alrededor: la playa y el predio son de 360°.\nArrastrá hacia arriba para caminar hacia adelante y hacia abajo para volver (o W y S). También podés tocar la arena para ir hasta ahí.\nTocá a la gente y a las cosas: todo hace algo. Algunas, si insistís, esconden secretos.\nEl radar de arriba muestra a los jugadores; el punto dorado y la flecha marcan tu próximo objetivo.\nEn la arena hay lomitas que esconden cosas: las que brillan de vez en cuando valen la pena.\nEn la mochila: tus objetos, las figuritas del plantel, las leyendas que encontraste y los secretos.\nEl progreso se guarda solo en este navegador.', [['¡A jugar!'], ['Empezar de nuevo', 'reset']]); if (r === 'reset') empezarDeNuevo(); };
 function album() {
   const caja = crear('div', 'album'); caja.innerHTML = '<h2>Figuritas del verano</h2>';
   const g = crear('div', 'album-grilla');
@@ -179,7 +200,7 @@ async function cabina() {
     if (vertical()) panear.recorrer(1, 0, 3200); // arranca mostrando la ventanilla izquierda y llega al centro
   });
   const esc = $('#escena'); esc.onpointerdown = esc.onpointermove = esc.onpointerup = esc.onpointercancel = null; esc.style.touchAction = ''; removeEventListener('resize', ubicar); panear.cero();
-  estado.jugador = elegido; return vuelo();
+  estado.jugador = elegido; guardar(); return vuelo();
 }
 
 // ── 3. Vuelo y aterrizaje (clic en la persiana) ──
@@ -217,8 +238,10 @@ async function noche() {
   estado.dia++;
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/playa-dia.webp'); abrir();
   const r = await dialogo('Día ' + estado.dia, 'Mañana ' + j.gt + ' va a tener otro problema. (Piloto: los días siguientes se suman cuando se apruebe.)', [['Jugar de nuevo', 'otra'], ['Elegir otro jugador', 'cabina']]);
-  if (r === 'otra') { estado.dia = 1; estado.mision = null; estado.mochila = []; guardar(); return dia(); }
-  estado.dia = 1; estado.mision = null; estado.mochila = []; guardar(); return cabina();
+  // Se juega otro día: la colección queda (antes se borraba todo acá).
+  nuevoDia(); guardar();
+  if (r === 'otra') return dia();
+  return cabina();
 }
 
 // Terminar el viaje (playa + predio + fichas) desbloquea, en este navegador, la skin animé de todo el sitio.
@@ -259,13 +282,16 @@ const Q = new URLSearchParams(location.search), conQuien = () => JUGADORES.find(
 if (Q.has('desbloquear')) { localStorage.setItem('ts_anime', '1'); localStorage.setItem('ts_theme', 'anime'); location.replace('../'); }
 else if (Q.has('predio')) { estado.jugador = conQuien(); estado.mision = null; noche(); }
 else if (Q.has('playa')) { estado.jugador = conQuien(); estado.mision = null; dia(); }
-else if (g?.gt && g.mision && JUGADORES.find(j => j.gt === g.gt)?.listo) {
-  estado.jugador = JUGADORES.find(j => j.gt === g.gt); estado.dia = g.dia || 1; estado.mision = g.mision;
+else if (g?.gt && JUGADORES.find(j => j.gt === g.gt)?.listo) {
+  estado.jugador = JUGADORES.find(j => j.gt === g.gt); estado.dia = g.dia || 1; estado.mision = g.mision || null;
   estado.mochila = (g.mochila || []).map(id => OBJETOS.find(o => o.id === id) || { id, nombre: id === 'cargador' ? 'Cargador portátil' : id, texto: '' });
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c1196c10c7/playa-dia.webp'); fondo.style.filter = 'blur(6px) brightness(.5)';
-  dialogo('Verano en Río', 'Tenés una partida empezada con ' + g.gt + '.', [['Seguir', 'seguir'], ['Empezar de nuevo', 'nueva']]).then(r => {
-    fondo.style.filter = '';
-    if (r === 'seguir') return dia();
-    estado.mision = null; estado.mochila = []; estado.dia = 1; guardar(); intro();
-  });
+  const f = g.mision?.figuritas?.length || 0;
+  (async () => {
+    for (;;) {
+      const r = await dialogo('Verano en Río', `Tenés una partida guardada con ${g.gt} (día ${estado.dia}${f ? ', ' + f + ' figurita' + (f > 1 ? 's' : '') : ''}).`, [['Seguir', 'seguir'], ['Empezar de nuevo', 'nueva']]);
+      if (r === 'seguir') { fondo.style.filter = ''; return dia(); }
+      if (await empezarDeNuevo()) return;     // si cancela, vuelve a preguntar
+    }
+  })();
 } else intro();
