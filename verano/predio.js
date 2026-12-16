@@ -86,7 +86,7 @@ export async function predio(jugador) {
   const diez = poner({ x: -18.4, z: -7.6, alto: 1.68, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/cameo-diez-${k}.webp`), cuadros: 1, dibujo: figura('#6fb6e8'), nombre: '¿Messi?', radar: '#ffcf53', solido: .6, alcance: 4, oculto: !d3 || (!n.libres && !n.diez), clic: () => charlaDiez() });
   const siete = poner({ x: 6.6, z: 17.4, alto: 1.87, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/cameo-siete-${k}.webp`), cuadros: 1, dibujo: figura('#c0282d'), nombre: '¿Cristiano?', radar: '#ffcf53', solido: .6, alcance: 4, oculto: !d3, clic: () => charlaSiete() });
   // Starkhei, el amigo de Huber236, se suma al baile al lado de él.
-  const baile = poner({ x: -11.2, z: 2.8, alto: 1.8, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/cameo-starkhei-baile-${k}.webp`), cuadros: 3, ritmo: .65, dibujo: figura(), nombre: 'Starkhei', radar: '#9fb3d9', solido: .6, alcance: 4, oculto: true, clic: () => charlaBaile() });
+  const baile = poner({ x: -11.2, z: 2.8, alto: 1.8, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/cameo-starkhei-baile-${k}.webp`), cuadros: 3, ritmo: .65, dibujo: figura(), nombre: 'Starkhei', radar: '#9fb3d9', solido: .6, alcance: 4, oculto: true, clic: () => charlaBaile(true) });
   const esHuber = yo.gt === 'Huber236', esStark = yo.gt === 'Starkhei';
   const bailar = () => {
     if (esHuber) { P['Huber236'].f = mj.f; P['Huber236'].cuadros = 3; P['Huber236'].ritmo = .7; } else { P['Huber236'].oculto = true; mj.oculto = false; }
@@ -309,14 +309,7 @@ export async function predio(jugador) {
           return await hablar(gt, `${k} de 5. Mirá a los centrales, no a la pelota: el hueco aparece un segundo.`, [['Otra vez']], gt);
         }
         case 'Guiidow': return await hablar(gt, 'Probé la chilena en pasto. En la arena duele menos.', [['Jaja']], gt);
-        case 'Starkhei': {
-          if ((m.brillos || []).includes(gt)) return await hablar(gt, 'Cinco de cinco y Huber236 llegó a todas. Ahora sí le creo que corre.', [['Jaja']], gt);
-          const r = await hablar(gt, 'Huber236 dice que en el predio pica al vacío como un nueve. Yo no le creo. Si le metés cinco pases al hueco, te doy algo que brilla.', [['Jugar', 'si'], ['Después', 'no']], gt);
-          if (r !== 'si') return;
-          cam.pausa = true; const k = await pase({ titulo: 'Pases para Huber236', meta: 5, pasador: 21, receptor: 11 }); cam.pausa = false;
-          if (k >= 5) { await hablar('Huber236', '¿Viste? Corro. Cuando hay alfajor de premio, corro.', [['Jaja']], 'Huber236'); return await brillo(gt); }
-          return await hablar(gt, `${k} de 5. No es culpa tuya: Huber236 frenó a saludar.`, [['Otra vez']], gt);
-        }
+        case 'Starkhei': return await retoStarkhei();
         case 'gualichoo': return await hablar(gt, (m.brillos || []).includes(gt) ? 'Ocho gambeteados y ninguna perdida. Eso no lo hace cualquiera.' : 'En la arena la pelota no corre: hay que llevarla pegada. Acá en el pasto vuela. Mañana en la playa, otro desborde.', [['Dale']], gt);
       }
     } finally { o.fijo = null; }
@@ -352,9 +345,20 @@ export async function predio(jugador) {
     await brillo('Huber236');
     await charlaBaile();
   }
-  async function charlaBaile() {
+  // El desafío de Starkhei: cinco pases al hueco para Huber236 (se llega hablándole en su lugar o mientras baila).
+  async function retoStarkhei() {
+    const gt = 'Starkhei';
+    if ((m.brillos || []).includes(gt)) return await hablar(gt, 'Cinco de cinco y Huber236 llegó a todas. Ahora sí le creo que corre.', [['Jaja']], gt);
+    const r = await hablar(gt, 'Huber236 dice que en el predio pica al vacío como un nueve. Yo no le creo. Si le metés cinco pases al hueco, te doy algo que brilla.', [['Jugar', 'si'], ['Después', 'no']], gt);
+    if (r !== 'si') return;
+    cam.pausa = true; const k = await pase({ titulo: 'Pases para Huber236', meta: 5, pasador: 21, receptor: 11 }); cam.pausa = false;
+    if (k >= 5) { await hablar('Huber236', '¿Viste? Corro. Cuando hay alfajor de premio, corro.', [['Jaja']], 'Huber236'); return await brillo(gt); }
+    return await hablar(gt, `${k} de 5. No es culpa tuya: Huber236 frenó a saludar.`, [['Otra vez']], gt);
+  }
+  async function charlaBaile(conReto = false) {
     cam.pausa = true; await mirarA(esStark ? P['Starkhei'] : baile, 450);
     await hablar('Starkhei', '¿Desde chico lo practica y nunca me lo mostró? Correte, Huber236, que me sumo.', [['¡Eso!']], null, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/cameo-starkhei-baile-3.webp']);
+    if (conReto) return retoStarkhei();
   }
   async function charlaMante() {
     cam.pausa = true; await mirarA(mante, 450);
