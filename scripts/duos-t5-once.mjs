@@ -105,6 +105,17 @@ const DUOS = [
     kit: `los once jugadores de campo llevan ${KIT1} Ivan_Cabj_La12 lleva el kit de ARQUERO de su render (naranja con ondas amarillas, short y medias rojas, escudo BLANCO, guantes).`,
     horizontal: true,
     scene: 'Los doce caminan saliendo de un túnel de estadio oscuro hacia la cancha, con luces cálidas al fondo y un poco de humo en el piso. Formación SUELTA y natural, en grupitos a distintas profundidades, NADA de fila ni de soldados: Juan_Martinez4 (capitán, con la cinta) y Guiidow adelante, el resto escalonado detrás. Mirada al frente, paso firme. Cuerpo entero. Son EXACTAMENTE DOCE personas (once de negro y el arquero de naranja): contalas antes de terminar, nadie repetido, nadie de relleno al fondo.' },
+  // 2026-12-16 (noche): alta de Starkhei (#21). Túnel con los 13 (tres hojas de referencia) y dupla con su amigo Huber236.
+  { slug: 'manada-t5-v5', players: ['Juan_Martinez4', 'Guiidow', 'gualichoo', 'BlackPanther-CG', 'Daniel Osvaldo9', 'RS32-DaniStone', 'fedeavv9', 'Huber236', 'Starkhei', 'Cabers14', 'rivarola90', 'menardi__14', 'Ivan_Cabj_La12'],
+    hoja: true, refs: [1, 2, 3].map(n => path.resolve(`_tmp/wa/hoja-plantel-${n}.png`)),
+    who: 'los 13 de las tres hojas adjuntas: cada render tiene debajo su gamertag y su número. Copiá a cada uno tal cual (cara, pelo, barba, piel, tatuajes, guantes, mangas, anteojos, muñequeras) y con SU número: Juan_Martinez4 #6, Guiidow #20, gualichoo #19 (afro enorme rubio platinado), BlackPanther-CG #7, Daniel Osvaldo9 #10 (anteojos espejados rojos, manga azul), RS32-DaniStone #8 (pelo fucsia), fedeavv9 #9, Huber236 #11, Starkhei #21 (piel blanca, pelo castaño oscuro corto, barba oscura completa, muñequeras negras), Cabers14 #5, rivarola90 #2 (barba blanca, rastas), menardi__14 #4 (manga larga) e Ivan_Cabj_La12 #12 ARQUERO',
+    kit: `los doce jugadores de campo llevan ${KIT1} Ivan_Cabj_La12 lleva el kit de ARQUERO de su render (naranja con ondas amarillas, short y medias rojas, escudo BLANCO, guantes).`,
+    horizontal: true,
+    scene: 'Los trece caminan saliendo de un túnel de estadio oscuro hacia la cancha, con luces cálidas al fondo y un poco de humo en el piso. Formación SUELTA y natural, en grupitos a distintas profundidades, NADA de fila ni de soldados: Juan_Martinez4 (capitán, con la cinta) y Guiidow adelante, el resto escalonado detrás; Huber236 y Starkhei caminan juntos, uno al lado del otro. Mirada al frente, paso firme. Cuerpo entero. Son EXACTAMENTE TRECE personas (doce de negro y el arquero de naranja): contalas antes de terminar, nadie repetido, nadie de relleno al fondo.' },
+  { slug: 'duo-t5-amigos', players: ['Huber236', 'Starkhei'],
+    who: 'Huber236 (#11, piel clara, pelo negro abundante peinado hacia arriba, barba negra completa y prolija, cejas marcadas) y Starkhei (#21, mediocampista: piel blanca, pelo castaño oscuro corto con los costados más cortos, barba oscura completa, cejas gruesas, muñequeras negras). Son amigos de toda la vida',
+    kit: `${KIT1}`,
+    scene: 'Los dos amigos hombro con hombro, Starkhei con el brazo apoyado sobre el hombro de Huber236 y Huber236 con la pelota bajo el brazo, los dos girados tres cuartos hacia cámara con una sonrisa cómplice y relajada.' },
 ];
 
 function prompt(d) {
