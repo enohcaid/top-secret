@@ -3,6 +3,7 @@
 // Mazo español de 40 dibujado en SVG, envido / envido envido / real / falta, "el envido está primero", truco / retruco / vale cuatro,
 // irse al mazo y tanteador con fósforos.
 import { sonar, cartel } from './verano.js';
+import { otraVez } from './reintento.js';
 
 const MESA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/mesa-truco.webp', BORDE = 60; // % de alto donde está el borde de atrás de la mesa
 const SENTADOS = { 'zPibu__': [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/truco-pibu-${n}.webp`) };
@@ -248,7 +249,7 @@ export function truco({ rival = 'zPibu__', cara = '', meta = 10 } = {}) {
       while (!termino()) { await jugarMano(); manoYo = !manoYo; }
       const gane = pts.yo >= meta;
       await decir(gane ? '¡Me ganaste! Tomá, te la ganaste.' : 'Te gané. Volvé cuando quieras.', 1900, gane ? 1 : 2);
-      caja.remove(); res({ gane, yo: pts.yo, el: pts.el });
+      const otra = await otraVez({ gano: gane, titulo: `${pts.yo} a ${pts.el}`, detalle: `Se juega a ${meta}. ¿La revancha?` }); caja.remove(); res(otra ? truco({ rival, cara, meta }) : { gane, yo: pts.yo, el: pts.el });
     })();
   });
 }

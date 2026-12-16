@@ -4,13 +4,14 @@
 // Devuelve { gane, pasados, perdidas, perfecto }.
 import { sonar, cartel } from './verano.js';
 import { dibujarPelota } from './pelota.js';
+import { otraVez } from './reintento.js';
 
 const AW = 1000, AH = 560, CARRIL = [372, 440, 508], X = 250, VIDAS = 3;
 const FRAMES = [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/lugar-gualichoo-${n}.webp`);
 const img = s => Object.assign(new Image(), { src: s });
 const DEF = ['m-def-1', 'm-def-2', 'm-def-barrida'].map(n => img(`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/${n}.webp`));
 
-export function desborde({ titulo = 'Desborde', meta = 8 } = {}) {
+export function desborde({ titulo = 'Desborde', meta = 8, record = null } = {}) {
   return new Promise(res => {
     const caja = document.createElement('div'); caja.className = 'jueguito desborde';
     caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · gambeteados <span class="d-ok">0</span>${isFinite(meta) ? '/' + meta : ''} · pelotas perdidas <span class="d-mal">0</span>/${VIDAS}</div><canvas></canvas>`;
@@ -57,7 +58,7 @@ export function desborde({ titulo = 'Desborde', meta = 8 } = {}) {
 
     function terminar(gane) {
       if (!vivo) return; vivo = false;
-      setTimeout(() => { removeEventListener('resize', medir); removeEventListener('keydown', kd); caja.remove(); res({ gane, pasados, perdidas, perfecto: gane && perdidas === 0 }); }, 1700);
+      setTimeout(async () => { removeEventListener('resize', medir); removeEventListener('keydown', kd); const otra = await otraVez({ gano: gane, siempre: !isFinite(meta), titulo: `${pasados} gambeteado${pasados === 1 ? '' : 's'}`, detalle: isFinite(meta) ? (pasados >= meta ? 'Faltó meter el centro.' : `La meta es ${meta} y meter el centro.`) : '', record, n: pasados }); caja.remove(); res(otra ? desborde({ titulo, meta, record }) : { gane, pasados, perdidas, perfecto: gane && perdidas === 0 }); }, 1700);
     }
 
     // ── Lógica ──

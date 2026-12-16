@@ -297,3 +297,11 @@ button,a,.clic,[role=button],.en-cabina,.t-carta,.ficha.brilla,.album .ficha.con
 #records .rc-cargando{margin:0;opacity:.7}
 #records .rc-pie .jugar{margin-right:auto}
 .jueguito.travesano canvas{cursor:var(--cur-botin)}
+/* Reintentar sin salir del minijuego (reintento.js): queda encima del juego congelado. */
+.otra-vez{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:rgba(5,10,22,.55);animation:ov-entra .25s ease-out}
+.otra-vez .ov-caja{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(340px,100%);padding:20px 18px 16px;border-radius:18px;background:var(--card);color:var(--texto);box-shadow:0 12px 40px rgba(0,0,0,.45);text-align:center}
+.otra-vez b{font-size:24px;color:var(--oro)}
+.otra-vez p{margin:0;opacity:.85;font-size:15px}
+.otra-vez .ov-pie{display:flex;gap:10px;width:100%;margin-top:8px}
+.otra-vez .ov-pie button{flex:1;min-height:46px;font-size:16px}
+@keyframes ov-entra{from{opacity:0;transform:scale(.96)}}

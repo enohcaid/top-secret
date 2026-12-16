@@ -3,10 +3,11 @@
 // Devuelve la cantidad de travesaños seguidos.
 import { sonar, cartel, estado } from './verano.js';
 import { dibujarPelota } from './pelota.js';
+import { otraVez } from './reintento.js';
 
 const FONDO = Object.assign(new Image(), { src: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/predio-noche.webp' });
 
-export function travesano({ titulo = 'Travesaño' } = {}) {
+export function travesano({ titulo = 'Travesaño', meta = 3, record = null } = {}) {
   return new Promise(res => {
     const caja = document.createElement('div'); caja.className = 'jueguito travesano';
     caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · Tocá cuando la mira pase por el travesaño · seguidos <span class="t-ok">0</span></div><canvas></canvas>`;
@@ -33,7 +34,7 @@ export function travesano({ titulo = 'Travesaño' } = {}) {
     if (location.search.includes('prueba')) window.__tr = { get u() { return u; }, get fase() { return fase; }, banda, patear };
     const terminar = () => {
       vivo = false; cartel(seguidos ? `${seguidos} travesaño${seguidos > 1 ? 's' : ''} seguido${seguidos > 1 ? 's' : ''}` : 'Ni uno', 1300, seguidos ? 'var(--oro)' : '');
-      setTimeout(() => { removeEventListener('resize', medir); removeEventListener('keydown', kd); caja.remove(); res(seguidos); }, 1400);
+      setTimeout(async () => { removeEventListener('resize', medir); removeEventListener('keydown', kd); const otra = await otraVez({ gano: seguidos >= meta, siempre: !isFinite(meta), titulo: `${seguidos} travesaño${seguidos === 1 ? '' : 's'} seguido${seguidos === 1 ? '' : 's'}`, detalle: isFinite(meta) ? `Hay que pegarle ${meta} seguidos.` : '', record, n: seguidos }); caja.remove(); res(otra ? travesano({ titulo, meta, record }) : seguidos); }, 1400);
     };
     const cuadro = ahora => {
       const dt = Math.min(.033, (ahora - antes) / 1000); antes = ahora; t += dt;

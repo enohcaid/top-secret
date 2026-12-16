@@ -1,6 +1,7 @@
 // Memoria musical (desafío de cansitrGd22_ y de Agus): repetí la secuencia de notas; cada ronda suma una.
 import { estado } from './verano.js';
 import { audio } from './sonido.js';
+import { otraVez } from './reintento.js';
 
 const PADS = [['#ff6a4d', 392], ['#ffcf53', 523], ['#3ccf7a', 659], ['#3d6fd9', 784]];
 
@@ -14,7 +15,7 @@ function nota(hz, ms) {
   } catch {}
 }
 
-export function simon({ titulo = 'Memoria musical', meta = 7, rival = '' } = {}) {
+export function simon({ titulo = 'Memoria musical', meta = 7, rival = '', record = null } = {}) {
   return new Promise(res => {
     const caja = document.createElement('div'); caja.className = 'jueguito simon';
     caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · ronda <span class="s-ronda">1</span>${isFinite(meta) ? ' de ' + meta : ''}</div>
@@ -39,6 +40,6 @@ export function simon({ titulo = 'Memoria musical', meta = 7, rival = '' } = {})
       pos = 0; turno = true; txt.textContent = 'Tu turno.';
     }
     ronda();
-    fin.then(n => { caja.remove(); res(n); });
+    fin.then(async n => { const otra = await otraVez({ gano: n >= meta, siempre: !isFinite(meta), titulo: `${n} nota${n === 1 ? '' : 's'} seguida${n === 1 ? '' : 's'}`, detalle: isFinite(meta) ? `Hay que llegar a ${meta}.` : '', record, n }); caja.remove(); res(otra ? simon({ titulo, meta, rival, record }) : n); });
   });
 }

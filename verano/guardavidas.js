@@ -1,8 +1,9 @@
 // Guardavidas (desafío de Zurdo-_CABJ12): tocá a los bañistas que piden ayuda antes de que se les acabe el aire.
 import { sonar } from './verano.js';
+import { otraVez } from './reintento.js';
 const DPR = () => Math.min(2, devicePixelRatio); // en celulares de pantalla densa, más no se nota y cuesta batería
 
-export function guardavidas({ meta = 12, vidas = 3, titulo = 'Guardavidas' } = {}) {
+export function guardavidas({ meta = 12, vidas = 3, titulo = 'Guardavidas', record = null } = {}) {
   return new Promise(res => {
     const caja = document.createElement('div'); caja.className = 'jueguito guardavidas';
     caja.innerHTML = `<div class="jueguito-tit"><b>${titulo}</b> · rescatados <span class="g-ok">0</span>${isFinite(meta) ? '/' + meta : ''} · se te escaparon <span class="g-mal">0</span>/${vidas}</div><canvas></canvas>`;
@@ -26,7 +27,7 @@ export function guardavidas({ meta = 12, vidas = 3, titulo = 'Guardavidas' } = {
     });
     if (location.search.includes('prueba')) window.__gv = { nadadores, cv, DPR };
     const actualizar = () => { caja.querySelector('.g-ok').textContent = ok; caja.querySelector('.g-mal').textContent = mal; if (ok >= meta || mal >= vidas) terminar(); };
-    function terminar() { if (!vivo) return; vivo = false; setTimeout(() => { removeEventListener('resize', medir); caja.remove(); res({ gane: ok >= meta, ok, mal }); }, 900); }
+    function terminar() { if (!vivo) return; vivo = false; setTimeout(async () => { removeEventListener('resize', medir); const gane = ok >= meta; const otra = await otraVez({ gano: gane, siempre: !isFinite(meta), titulo: `${ok} rescatado${ok === 1 ? '' : 's'}`, detalle: isFinite(meta) ? `La meta es ${meta}.` : '', record, n: ok }); caja.remove(); res(otra ? guardavidas({ meta, vidas, titulo, record }) : { gane, ok, mal }); }, 900); }
     function cuadro(now) {
       if (!vivo && !nadadores.length && !salvados.length) return; const dt = Math.min(50, now - ult); ult = now;
       // Mar con olas.

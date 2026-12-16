@@ -2,6 +2,7 @@
 // Te movés de izquierda a derecha (mouse/dedo o A-D/flechas) y saltás con clic/toque (o W/espacio/flecha arriba). Gana el primero a 10.
 import { sonar, cartel } from './verano.js';
 import { dibujarPelota } from './pelota.js';
+import { otraVez } from './reintento.js';
 
 const JUG = {
   rivarola90: { suelo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/lugar-rivarola90-2.webp', salto: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/futvoley-rivarola90-salto.webp', festejo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/lugar-rivarola90-3.webp' },
@@ -16,7 +17,7 @@ const G = 1250, GJ = 2600, SALTO = 980, VEL = 470, R = 17;
 const VEL_YO = 980; // el tuyo responde rápido al mouse/dedo (la compu sigue con VEL)
 
 // futvoley({ rival }) = jugar contra otro (p. ej. Román, desafío de rivales.js): elegís a rivarola90 o a Guiidow y el rival lo maneja la compu.
-export function futvoley({ rival: contra = null } = {}) {
+export function futvoley({ rival: contra = null, con = null } = {}) {
   return new Promise(async res => {
     const caja = document.createElement('div'); caja.className = 'jueguito futvoley';
     caja.innerHTML = `<div class="jueguito-tit"><b>Futvóley</b> · a ${META} puntos</div>
@@ -26,7 +27,7 @@ export function futvoley({ rival: contra = null } = {}) {
       </div>${contra ? `<p><b>Rival: ${contra.gt}</b></p>` : ''}<p>Movete con el mouse o el dedo (o A-D / flechas). Saltá con clic o toque (o espacio). La pelota no puede tocar la arena de tu lado.</p>
       <button type="button" class="fv-salir">Ahora no</button></div><canvas hidden></canvas>`;
     document.querySelector('#escena').appendChild(caja);
-    const yo = await new Promise(r => { caja.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => r(b.dataset.gt)); caja.querySelector('.fv-salir').onclick = () => r(null); caja.querySelector('[data-gt]').focus(); });
+    const yo = con || await new Promise(r => { caja.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => r(b.dataset.gt)); caja.querySelector('.fv-salir').onclick = () => r(null); caja.querySelector('[data-gt]').focus(); });
     if (!yo) { caja.remove(); return res(null); }
     caja.querySelector('.fv-elegir').remove();
     if (contra) JUG[contra.gt] = { suelo: contra.suelo, salto: contra.salto || contra.suelo, festejo: contra.festejo || contra.suelo };
@@ -99,7 +100,7 @@ export function futvoley({ rival: contra = null } = {}) {
       if (gana.puntos >= META) { fin = true; setTimeout(cerrar, 1800); cartel(gana === A ? '¡Ganaste ' + A.puntos + ' a ' + B.puntos + '!' : 'Perdiste ' + A.puntos + ' a ' + B.puntos, 1800, gana === A ? 'var(--oro)' : ''); }
       else sacar(gana);
     }
-    function cerrar() { vivo = false; removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', medir); caja.remove(); res({ gane: A.puntos > B.puntos, yo: A.puntos, rival: B.puntos, con: yo }); }
+    async function cerrar() { vivo = false; removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', medir); const gane = A.puntos > B.puntos; const otra = await otraVez({ gano: gane, titulo: `${A.puntos} a ${B.puntos}`, detalle: '¿La revancha?' }); caja.remove(); res(otra ? futvoley({ rival: contra, con: yo }) : { gane, yo: A.puntos, rival: B.puntos, con: yo }); }
 
     let antes = performance.now(), vivo = true;
     const cuadro = ahora => {

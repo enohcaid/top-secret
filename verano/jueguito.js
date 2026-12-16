@@ -1,7 +1,7 @@
 // Jueguito / futvóley: la pelota cae; tocala para levantarla. Cuenta toques hasta que se cae.
 import { sonar, cartel } from './verano.js';
 import { dibujarPelota } from './pelota.js';
-import { anotarSiEntra } from './records.js';
+import { otraVez } from './reintento.js';
 
 export function jueguito({ titulo = 'Jueguito', meta = 10, gravedad = 1 } = {}) {
   return new Promise(res => {
@@ -36,7 +36,7 @@ export function jueguito({ titulo = 'Jueguito', meta = 10, gravedad = 1 } = {}) 
       // Pelota.
       dibujarPelota(c, b.x, b.y, r * 1.12, b.giro);
       if (!empezo) { c.fillStyle = '#ffcf53'; c.font = '800 18px system-ui'; c.textAlign = 'center'; c.fillText('Tocá la pelota', b.x, b.y - r - 14); }
-      if (b.y > H * .92 && vivo) { vivo = false; sonar(140, .3, 60); cartel(toques >= meta || !isFinite(meta) ? `${toques} toques` : 'Se cayó', 1000, toques >= meta || !isFinite(meta) ? 'var(--oro)' : ''); setTimeout(async () => { caja.remove(); removeEventListener('resize', medir); await anotarSiEntra('jueguito', toques); res(toques); }, 1000); /* pizarra de récords compartida (records.js) */ return; }
+      if (b.y > H * .92 && vivo) { vivo = false; sonar(140, .3, 60); cartel(toques >= meta || !isFinite(meta) ? `${toques} toques` : 'Se cayó', 1000, toques >= meta || !isFinite(meta) ? 'var(--oro)' : ''); setTimeout(async () => { removeEventListener('resize', medir); const otra = await otraVez({ gano: toques >= meta, siempre: !isFinite(meta), titulo: `${toques} toque${toques === 1 ? '' : 's'}`, detalle: isFinite(meta) ? `La meta es ${meta}.` : '', record: 'jueguito', n: toques }); caja.remove(); res(otra ? jueguito({ titulo, meta, gravedad }) : toques); }, 1000); /* pizarra de récords compartida (records.js) */ return; }
       requestAnimationFrame(cuadro);
     };
     requestAnimationFrame(cuadro);

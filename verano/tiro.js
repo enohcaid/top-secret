@@ -4,6 +4,7 @@
 const memoria = [];
 import { limpiar, poner, crear, sprite, cartel, chispas, sonar, visible, vertical } from './verano.js';
 const espera = ms => new Promise(r => setTimeout(r, ms));
+import { otraVez } from './reintento.js';
 
 export const ultimaSerie = { goles: 0 }; // goles de la última serie (para los desbloqueos)
 export async function tiro({ modo, jugador, fondo, arquero, barrera, meta = 3, dia = 1 }) {
@@ -89,7 +90,7 @@ export async function tiro({ modo, jugador, fondo, arquero, barrera, meta = 3, d
       pelota.getAnimations().forEach(a => a.cancel()); arq.getAnimations().forEach(a => a.cancel()); arq.cuadro(0); yo.cuadro(0); if (bar) bar.cuadro(0);
       arq.animate([{ transform: 'translate(-50%,-100%) translateX(-6%)' }, { transform: 'translate(-50%,-100%) translateX(6%)' }], { duration: 1400, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
       ocupado = false;
-      if (tiros === 5) { barra.remove(); capa.removeEventListener('click', patear); capa.removeEventListener('pointermove', mover); const ok = goles >= meta; cartel(ok ? `${goles} de 5` : `${goles} de 5 · faltaron ${meta - goles}`, 1500, ok ? 'var(--oro)' : ''); await espera(1500); ultimaSerie.goles = goles; hud.style.visibility = ''; res(ok); }
+      if (tiros === 5) { barra.remove(); capa.removeEventListener('click', patear); capa.removeEventListener('pointermove', mover); const ok = goles >= meta; cartel(ok ? `${goles} de 5` : `${goles} de 5 · faltaron ${meta - goles}`, 1500, ok ? 'var(--oro)' : ''); await espera(1500); ultimaSerie.goles = goles; if (await otraVez({ gano: ok, titulo: `${goles} de 5`, detalle: `Necesitás ${meta}.` })) return res(await tiro({ modo, jugador, fondo, arquero, barrera, meta, dia })); hud.style.visibility = ''; res(ok); }
     };
     capa.addEventListener('click', patear);
   });
