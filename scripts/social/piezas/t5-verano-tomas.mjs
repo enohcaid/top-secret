@@ -73,6 +73,8 @@ const TOMAS = {
   async intro(b) {
     const ctx = await b.newContext({ viewport: { width: VW, height: VH }, isMobile: ORI === 'v', hasTouch: true });
     const p = await ctx.newPage(); await p.goto(BASE); await espera(2500);
+    // el cartel de ayuda de la cabina en vertical es largo y queda cortado por el encuadre del tráiler
+    await p.addStyleTag({ content: SIN_HUD + (ORI === 'v' ? '#cartel{visibility:hidden!important}' : '') });
     await grabar(p, 'intro', 12, async () => {
       await espera(2000); await p.locator('.intro button').first().click().catch(() => {});
       await espera(5200);   // después del cartel, recorrer la cabina arrastrando
