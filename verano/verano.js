@@ -17,6 +17,12 @@ export const estado = { jugador: null, dia: 1, mochila: [], sonido: preferencia(
 const CLAVE = 'verano-rio-v2';
 // Los atajos de prueba (?playa, ?predio) no guardan: si no, pisaban la partida real con una vacía.
 const PRUEBA = /[?&](playa|predio)\b/.test(location.search);
+// Contador de jugadores (Worker /verano-jugadores, lo muestra el acceso en el inicio): una vez por navegador, nunca en
+// pruebas ni en la copia local.
+if (!PRUEBA && location.hostname === 'topsecret.ar') try {
+  if (!localStorage.getItem('ts_verano_contado')) fetch('https://top-secret-proxy.juan-c-m-1985.workers.dev/verano-jugadores', { method: 'POST' })
+    .then(r => { if (r.ok) localStorage.setItem('ts_verano_contado', '1'); }).catch(() => {});
+} catch {}
 export function guardar() { if (PRUEBA) return; try { localStorage.setItem(CLAVE, JSON.stringify({ gt: estado.jugador?.gt, dia: estado.dia, mochila: estado.mochila.map(o => o.id), mision: estado.mision })); } catch {} }
 addEventListener('pagehide', () => { if (estado.jugador) guardar(); });
 // La colección (figuritas, brillos, leyendas, cartas, rivales, secretos, récords) se conserva entre días y jugadores;
@@ -123,6 +129,12 @@ export function dialogo(quien, texto, botones = [['Seguir', null]], cara = '', b
     botones.forEach(([txt, val], n) => { const x = crear('button', n ? '' : 'principal', txt); x.type = 'button'; x.onclick = () => { d.hidden = true; bu.hidden = true; sonar(520, .06); res(val ?? txt); }; b.appendChild(x); });
   });
 }
+// Pase libre (después del día 3): botón fijo en el HUD para viajar directo entre la playa y el predio, ida y vuelta.
+// No hace nada si hay un diálogo abierto (que termine la charla primero).
+export function botonViaje(texto, alTocar) {
+  const b = $('#hud-viaje'); b.textContent = texto; b.hidden = false;
+  b.onclick = () => { if (!$('#dialogo').hidden) return; b.hidden = true; sonar(180, .5, 120); alTocar(); };
+}
 export function hudMision(t) { const e = $('#hud-mision'); e.textContent = t; e.hidden = !t; }
 export function hudMochila() { $('#hud-mochila b').textContent = estado.mochila.length + (estado.mision?.figuritas?.length ? ' · ' + estado.mision.figuritas.length + '/' + JUGADORES.length : ''); }
 export function cartel(txt, ms = 1300, color = '') { const c = $('#cartel'); c.textContent = txt; c.style.color = color; c.classList.add('ver'); clearTimeout(c.t); c.t = setTimeout(() => c.classList.remove('ver'), ms); }
@@ -165,6 +177,7 @@ const pintarSonido = () => { const b = $('#hud-sonido'); b.setAttribute('aria-pr
 pintarSonido();
 document.addEventListener('pointerdown', () => { if (estado.sonido) activar(true); }, { once: true, capture: true });
 function hud(momento) {
+  $('#hud-viaje').hidden = true; $('#hud-viaje').onclick = null;
   $('#hud').hidden = false; $('#hud-quien').textContent = estado.jugador.gt; $('#hud-momento').textContent = momento;
   hudMochila();
 }

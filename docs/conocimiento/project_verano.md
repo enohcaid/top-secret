@@ -263,3 +263,7 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 - `verano.js`: playa y predio abren el telón con `abrirCuandoCargue()` (espera `cargado()`, máximo 8 s) y después precargan todos los bustos del plantel, de a 4.
 - `dialogo()`: el busto (y la cara chica) quedan invisibles hasta que baja la imagen nueva; la boca alterna solo entre cuadros ya cargados.
 - Minijuegos: `reintento.js` (`otraVez`) muestra "Reintentar / Salir" encima del juego al perder o en modo récord; con `record` anota en la pizarra cada intento.
+
+## Contador de jugadores y viaje directo (2026-12-16)
+- Worker `/verano-jugadores`: GET `{total, hoy}` (cache 60 s); POST suma 1 (el juego lo manda una vez por navegador, `ts_verano_contado`, solo en topsecret.ar y sin `?playa/?predio`; el Worker limita 1 por IP cada 12 h). Arrancó en 21 = IPs distintas de AR/UY que abrieron verano/ del 14 al 16/12 según Cloudflare (zona Free: `httpRequestsAdaptiveGroups` por `clientRequestPath` y `clientIP`). Lo muestran el cartel y el pase de abordar del inicio (`verano-cartel.js`).
+- Pase libre: botón dorado fijo en el HUD (`botonViaje` en verano.js) "Ir al predio" / "Ir a la playa", ida y vuelta directo; la parada del 583 y el portón siguen funcionando.

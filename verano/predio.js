@@ -1,6 +1,6 @@
 // La noche en el predio: cancha 360 con el plantel entrenando, tiros libres, cameos y cinco tarjetas brillantes.
 import { iniciar, detener, poner, vaciar, cam, setObjetivo, mirarA, reaccionar, globo } from './mundo.js';
-import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila, prenderSonido, etapa } from './verano.js';
+import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila, prenderSonido, etapa, botonViaje } from './verano.js';
 import { ponerTema, pedirTema, YOUTUBE } from './sonido.js';
 import { JUGADORES } from './datos.js';
 import { tiro } from './tiro.js';
@@ -96,9 +96,10 @@ export async function predio(jugador) {
   const dar = id => { const i = estado.mochila.findIndex(o => o.id === id); if (i >= 0) estado.mochila.splice(i, 1); hudMochila(); };
   const recibir = (id, nombre, texto) => { estado.mochila.push({ id, nombre, texto }); hudMochila(); guardar(); sonar(784, .3, 1046); cartel(nombre, 1400, 'var(--oro)'); };
   const cuenta = id => (n.toques[id] = (n.toques[id] || 0) + 1);
-  const mostrarPaso = () => libre ? (setObjetivo(null), hudMision('Pase libre · el 583 a la playa sale del portón')) : n.libres ? meta(P[yo.gt], `Hablá con ${yo.gt} para ir a descansar`) : meta(PROP.pizarra[0], 'Mirá la pizarra del cuerpo técnico');
+  const mostrarPaso = () => libre ? (setObjetivo(null), hudMision('Pase libre · récords y secretos, sin misiones')) : n.libres ? meta(P[yo.gt], `Hablá con ${yo.gt} para ir a descansar`) : meta(PROP.pizarra[0], 'Mirá la pizarra del cuerpo técnico');
 
   let fin; const terminado = new Promise(r => fin = r);
+  if (libre) botonViaje('Ir a la playa', () => { destino = 'playa'; fin(); });
 
   async function tocar(nom, o, k) {
     reaccionar(o); sonar(300 + Math.random() * 200, .05);

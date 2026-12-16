@@ -61,6 +61,15 @@
     .vc-mini-txt b{font-family:'Barlow',sans-serif;font-weight:900;font-size:1rem;letter-spacing:-.01em;line-height:1;}
     .vc-mini-txt span{display:flex;align-items:center;gap:6px;font-family:'Barlow',sans-serif;font-size:.66rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold, #C8A84B);}
     .vc-mini-txt svg{width:13px;height:13px;}
+    /* Contador de jugadores (Worker /verano-jugadores) */
+    .vc-cuenta{display:inline-flex;align-items:center;gap:8px;font-family:'Barlow',sans-serif;font-size:.9rem;font-weight:700;color:var(--text, #F2EEE0);text-shadow:0 2px 10px rgba(0,0,0,.8);}
+    .vc-cuenta b{font-weight:900;font-size:1.15em;color:var(--gold, #C8A84B);font-variant-numeric:tabular-nums;}
+    .vc-cuenta i{width:8px;height:8px;border-radius:50%;background:var(--gold, #C8A84B);box-shadow:0 0 0 0 var(--gold, #C8A84B);animation:vc-late 1.8s ease-out infinite;}
+    .vc-cuenta[hidden]{display:none;}
+    .vc-mini-txt .vc-cuenta{font-size:.68rem;font-weight:700;letter-spacing:.02em;text-transform:none;color:var(--text, #F2EEE0);text-shadow:none;gap:5px;}
+    .vc-mini-txt .vc-cuenta i{width:6px;height:6px;}
+    @keyframes vc-late{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--gold, #C8A84B) 70%, transparent);}100%{box-shadow:0 0 0 8px transparent;}}
+    @media (prefers-reduced-motion: reduce){.vc-cuenta i{animation:none;}}
     @keyframes vc-entra{from{opacity:0;transform:translateX(40px) scale(.9);}to{opacity:1;transform:none;}}
     @keyframes vc-vuela{0%,35%{transform:translate(0,0) rotate(-8deg);}75%,100%{transform:translate(170px,-26px) rotate(-12deg);}}
 
@@ -88,10 +97,21 @@
       <div class="vc-texto">
         <span class="vc-eyebrow">Verano en Río · Temporada 5</span>
         <h2 class="vc-titulo">La nueva temporada se juega en el verano, <em>vivilo con el plantel acá</em></h2>
+        <span class="vc-cuenta" hidden><i></i><span><b class="vc-num"></b> <span class="vc-que"></span></span></span>
         <span class="vc-cta">Subir al avión ${FLECHA}</span>
       </div>
       <button class="vc-cerrar" type="button" aria-label="Cerrar">${CRUZ}<span>Ahora no</span></button>
     </div>`;
+
+  // Cuántos ya viajaron (una vez por navegador, lo cuenta el juego). Se pide una sola vez y se pinta en el cartel y en el pase.
+  let cuenta = null;
+  fetch('https://top-secret-proxy.juan-c-m-1985.workers.dev/verano-jugadores').then(r => r.ok ? r.json() : null).then(d => { cuenta = d; pintarCuenta(); }).catch(() => {});
+  function pintarCuenta() {
+    if (!cuenta?.total) return;
+    const n = cuenta.total.toLocaleString('es-AR'), que = cuenta.total === 1 ? 'ya viajó a Río' : 'ya viajaron a Río';
+    const extra = cuenta.hoy > 1 ? ` · ${cuenta.hoy} hoy` : '';
+    new Set([...capa.querySelectorAll('.vc-cuenta'), ...document.querySelectorAll('.vc-cuenta')]).forEach(e => { e.querySelector('.vc-num').textContent = n; e.querySelector('.vc-que').textContent = que + extra; e.hidden = false; });
+  }
 
   let saliendo = false;
   function cerrar() {
@@ -110,10 +130,11 @@
     pase.type = 'button';
     pase.className = 'vc-mini';
     pase.setAttribute('aria-label', 'Verano en Río: subir al avión');
-    pase.innerHTML = `<span class="vc-mini-img"><img src="${MEDIA}avion.webp" alt=""></span><span class="vc-mini-txt"><b>Verano en Río</b><span>Subir al avión ${FLECHA}</span></span>`;
+    pase.innerHTML = `<span class="vc-mini-img"><img src="${MEDIA}avion.webp" alt=""></span><span class="vc-mini-txt"><b>Verano en Río</b><span>Subir al avión ${FLECHA}</span><span class="vc-cuenta" hidden><i></i><span><b class="vc-num"></b> <span class="vc-que"></span></span></span></span>`;
     pase.addEventListener('click', volar);
     pase.addEventListener('pointerenter', () => { new Image().src = MEDIA + 'playa.webp'; }, { once: true });
     document.body.appendChild(pase);
+    pintarCuenta();
   }
   function teclas(e) {
     if (e.key === 'Escape') cerrar();

@@ -1127,6 +1127,24 @@ export default {
         }
         return jsonResp({ tabla });
       }
+      // ── Jugadores de Verano en Río (/verano-jugadores) ──
+      // GET → { total, hoy }. POST → suma 1: el juego lo manda una sola vez por navegador (localStorage) y acá se
+      // limita a una por IP cada 12 h. Arranca en 21 = personas distintas (AR/UY) que abrieron verano/ del 14 al 16/12
+      // según las estadísticas de Cloudflare, antes de que existiera el contador.
+      if (url.pathname === '/verano-jugadores') {
+        const hoyArt = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
+        let d = JSON.parse(await env.TS_KV.get('verano_jugadores') || 'null') || { total: 21, dia: hoyArt, hoy: 0 };
+        if (d.dia !== hoyArt) { d.dia = hoyArt; d.hoy = 0; }
+        if (request.method === 'POST') {
+          const ip = request.headers.get('CF-Connecting-IP') || 'x', lim = 'verano_jug_ip_' + ip;
+          if (!(await env.TS_KV.get(lim))) {
+            await env.TS_KV.put(lim, '1', { expirationTtl: 43200 });
+            d.total++; d.hoy++;
+            await env.TS_KV.put('verano_jugadores', JSON.stringify(d));
+          }
+        }
+        return new Response(JSON.stringify({ total: d.total, hoy: d.hoy }), { headers: { ...CORS_HEADERS, 'Content-Type': 'application/json', 'Cache-Control': request.method === 'GET' ? 'public, max-age=60' : 'no-store' } });
+      }
       if (url.pathname === '/counter') {
         const key = 'site:visits';
         if (request.method === 'POST') {

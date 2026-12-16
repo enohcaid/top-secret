@@ -1,6 +1,6 @@
 // El día en la playa: mundo 360 con todo el plantel, misión principal encadenada y misiones de figuritas.
 import { iniciar, detener, escuchar, poner, vaciar, cam, setObjetivo, objetivo, mirarA, distancia, ORILLA, reaccionar, globo } from './mundo.js';
-import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila, prenderSonido, etapa } from './verano.js';
+import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila, prenderSonido, etapa, botonViaje } from './verano.js';
 import { ponerTema, pedirTema } from './sonido.js';
 import { JUGADORES, OBJETOS } from './datos.js';
 import { tiro, ultimaSerie } from './tiro.js';
@@ -215,6 +215,7 @@ export async function dia(jugador) {
 
   // ── Diálogos y misión ──
   let fin; const terminado = new Promise(r => fin = r);
+  if (libre) botonViaje('Ir al predio', () => { destino = 'predio'; fin(); });
   const cara = gt => J(gt)?.ficha || '';
   // Bustos que mueven la boca (lote B); mientras tanto, el cuadro 1 de su lugar, quieto.
   const busto = gt => J(gt)?.busto || (gt === 'Ivan_Cabj_La12' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/arquero-playa-1.webp'] : gt === TIAO ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/arquero2-playa-1.webp'] : [(P[gt]?.frames || L(gt))[2]]);
@@ -255,7 +256,7 @@ export async function dia(jugador) {
     () => meta(P[JUAN], `Devolvele la cinta a ${JUAN}`),
   ];
   // paso 2 = buscando termo usa el índice 3 de PASOS (los pasos de la misión y los textos van desfasados uno).
-  const mostrarPaso = () => libre ? (setObjetivo(null), hudMision('Pase libre · el 583 al predio sale de la parada')) : D2 ? D2.mostrarPaso() : (PASOS[{ 0: 0, 1: 1, 1.5: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8 }[m.paso]] || (() => meta(null, 'Recorré la playa')))();
+  const mostrarPaso = () => libre ? (setObjetivo(null), hudMision('Pase libre · récords y secretos, sin misiones')) : D2 ? D2.mostrarPaso() : (PASOS[{ 0: 0, 1: 1, 1.5: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8 }[m.paso]] || (() => meta(null, 'Recorré la playa')))();
 
   async function charlaJuan() {
     const yo = { gt: JUAN }; const o = P[JUAN]; o.fijo = 2; sonar(600, .06, 760);

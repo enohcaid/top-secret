@@ -305,3 +305,4 @@ button,a,.clic,[role=button],.en-cabina,.t-carta,.ficha.brilla,.album .ficha.con
 .otra-vez .ov-pie{display:flex;gap:10px;width:100%;margin-top:8px}
 .otra-vez .ov-pie button{flex:1;min-height:46px;font-size:16px}
 @keyframes ov-entra{from{opacity:0;transform:scale(.96)}}
+#hud-viaje{background:var(--oro);color:#101828;border-color:transparent;font-weight:800}
