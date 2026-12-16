@@ -43,6 +43,7 @@
       { label: 'Historia',      desc: 'Temporada a temporada',           url: 'nosotros.html#historia' },
       { label: 'El escudo',     desc: 'El espía y sus variantes',        url: 'nosotros.html#escudo' },
       { label: 'Equipaciones',  desc: 'Titular, alternativa y arquero',  url: 'nosotros.html#equipaciones' },
+      { label: 'Verano en Río', desc: 'El juego del plantel en Copacabana', url: 'verano/' },
     ]},
   ];
 
