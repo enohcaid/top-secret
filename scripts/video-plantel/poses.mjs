@@ -34,6 +34,12 @@ export const GESTOS = {
   Lautavester7:     'levanta el puño cerrado bien alto por encima de la cabeza, brazo estirado, el otro brazo firme al costado (T3).',
   NicoBJ_96:        'señala directo a la cámara con el dedo índice de la mano derecha, brazo extendido hacia adelante, el otro en la cintura.',
   davidelapaternal: 'con la mano derecha se corre el flequillo hacia un costado, media sonrisa, el otro brazo suelto y relajado, peso en una pierna.',
+  // T5 (2026-12-16): los mismos gestos que su versión animé (propuestas/verano/generar.mjs GESTO_ANIME)
+  menardi__14:      'señala hacia el cielo con los dos dedos índices, brazos levantados, sonrisa amplia.',
+  fedeavv9:         'abre los dos brazos en cruz bien estirados, pecho hacia adelante y boca abierta gritando, festejo de goleador.',
+  'BlackPanther-CG': 'levanta los dos pulgares hacia arriba con los brazos al frente, sonrisa grande mostrando los dientes.',
+  'Daniel Osvaldo9': 'hace el saludo militar llevándose la mano derecha recta a la frente, cuerpo firme, media sonrisa (es el refuerzo recién reclutado).',
+  gualichoo:        'con las dos manos se acomoda el afro rubio hacia atrás, codos bien abiertos, sonrisa confiada (es el refuerzo nuevo).',
 };
 
 const FORMAT_BLOCK = 'Cuerpo entero de pies a cabeza, con margen de aire arriba y abajo, cámara frontal, encuadre de estudio tipo ficha de videojuego (tarjeta de jugador), formato vertical 1024x1536. Fondo PNG con canal alfa real, completamente transparente — cero viñeta, resplandor, aura de color o degradado. Iluminación de estudio limpia y uniforme. Nada de texto, títulos, marcos ni marcas de agua.';
