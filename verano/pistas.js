@@ -1,6 +1,6 @@
 // Pistas para el que se traba: qué le falta (figuritas, brillantes, secretos, leyendas, rivales) y cómo conseguirlo.
 // Primero la pista vaga; si pide "Más clara", la explícita. "Otra pista" pasa a la siguiente cosa pendiente.
-import { dialogo, estado, guardar } from './verano.js';
+import { dialogo, estado, guardar, etapa } from './verano.js';
 import { JUGADORES } from './datos.js';
 import { SECRETOS, TOTAL } from './secretos.js';
 import { LEYENDAS, RIVALES } from './rivales.js';
@@ -32,7 +32,7 @@ const BRILLA = {
   'Cabers14': ['En el predio alguien entrena con un solo botín.', 'Ayudá al de mantenimiento a arreglar la torre de luz apagada (hablale tres veces) y devolvele el botín a Cabers14.'],
   'Huber236': ['Con la música justa, alguien se larga a bailar.', 'En el predio, pedile a Tacet Sin que ponga un tema y mirá a Huber236.'],
   'menardi__14': ['De noche alguien golpea el portón del predio.', 'Tocá dos veces el portón del predio para abrirle a menardi__14.'],
-  'Daniel Osvaldo9': ['La 10 vive de los pases al hueco.', 'Meté 5 pases al hueco con Daniel Osvaldo9 en el predio (o en la táctica de las noches pares).'],
+  'Daniel Osvaldo9': ['La 10 vive de los pases al hueco.', 'Meté 5 pases al hueco con Daniel Osvaldo9 en el predio (o en la táctica de la noche del día 2).'],
   'gualichoo': ['El desborde perfecto no pierde ninguna pelota.', 'Hacé el desborde de gualichoo sin perder ninguna pelota.'],
 };
 // Qué hace aparecer a cada figura rival (rivales.js: evento).
@@ -47,7 +47,9 @@ function pendientes() {
   const l = [];
   for (const j of JUGADORES) if (!fig.includes(j.gt) && FIGURITA[j.gt]) l.push({ que: `Figurita de ${j.gt}`, vaga: FIGURITA[j.gt][0], clara: FIGURITA[j.gt][1] });
   for (const j of JUGADORES) if (!bri.includes(j.gt) && BRILLA[j.gt]) l.push({ que: `Brillante de ${j.gt}`, vaga: BRILLA[j.gt][0], clara: BRILLA[j.gt][1] });
-  for (const s of SECRETOS) if (!sec.includes(s.id)) l.push({ que: `Un secreto (${s.lugar === 'playa' ? 'en la playa' : 'en el predio'})`, vaga: s.vaga, clara: s.clara });
+  // Los del predio que llegan el día 3 (las dos visitas, el afiche y el perro) no se piden antes.
+  const d3 = etapa() >= 2;
+  for (const s of SECRETOS) if (!sec.includes(s.id) && (d3 || !['diez', 'siete', 'ags', 'perro'].includes(s.id))) l.push({ que: `Un secreto (${s.lugar === 'playa' ? 'en la playa' : 'en el predio'})`, vaga: s.vaga, clara: s.clara });
   for (const gt of Object.keys(LEYENDAS)) {
     if (!ley.includes(gt)) continue; // las que no aparecieron ya están como secretos
     if (!car.includes(gt)) l.push({ que: `Carta secreta de ${gt}`, vaga: `${gt} está de vacaciones en la playa y tiene una carta guardada.`, clara: `Hablá con ${gt} en la playa, escuchá su historia y aceptale el desafío.` });

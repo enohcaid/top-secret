@@ -44,7 +44,7 @@ function muestra(im, linea) {
 
 export function reaccionar(o) { o.rebote = performance.now(); }
 const globos = [];
-export function globo(o, texto, ms = 2800) { for (let i = globos.length - 1; i >= 0; i--) if (globos[i].o === o) globos.splice(i, 1); globos.push({ o, texto, hasta: performance.now() + ms }); }
+export function globo(o, texto, ms = 2800) { for (let i = globos.length - 1; i >= 0; i--) if (globos[i].o === o) globos.splice(i, 1); globos.push({ o, texto, ms, hasta: performance.now() + ms }); }
 export function poner(o) { o.f = (o.frames || []).map(img); o.t0 = o.t0 ?? Math.random() * 9; cosas.push(o); return o; }
 export function quitar(o) { const i = cosas.indexOf(o); if (i >= 0) cosas.splice(i, 1); }
 export function vaciar() { cosas.length = 0; objetivo = null; }
@@ -287,19 +287,31 @@ function figuras(t, dt) {
   }
 }
 
+// Globo de lo que dice un objeto o una persona (2026-12-16: más grande y siempre a la vista). Antes iba pegado arriba del
+// objeto: en los grandes (torre de luz, palmera, arco) quedaba contra el borde de arriba, chiquito y lejos de lo tocado.
+// Ahora va sobre el objeto si entra; si el objeto es más alto que la pantalla, baja hasta el tercio de arriba, encima de él.
 function dibujarGlobos() {
   const ahora = performance.now();
+  const fs = Math.round(Math.max(16, Math.min(22, Math.min(W, H * 1.6) / 52))), lh = Math.round(fs * 1.3), maxAncho = Math.min(W * .78, fs * 19);
   for (let i = globos.length - 1; i >= 0; i--) {
     const g = globos[i]; if (ahora > g.hasta || !g.o.caja) { if (ahora > g.hasta) globos.splice(i, 1); continue; }
-    const a = Math.min(1, (g.hasta - ahora) / 300); c.globalAlpha = a;
-    c.font = '700 14px system-ui,sans-serif'; c.textAlign = 'center';
-    const lineas = []; let l = ''; for (const pal of g.texto.split(' ')) { if (c.measureText(l + ' ' + pal).width > 220 && l) { lineas.push(l); l = pal; } else l = l ? l + ' ' + pal : pal; } lineas.push(l);
-    const ancho = Math.max(...lineas.map(x => c.measureText(x).width)) + 22, alto = lineas.length * 18 + 12;
-    const x = Math.max(ancho / 2 + 6, Math.min(W - ancho / 2 - 6, (g.o.caja.x0 + g.o.caja.x1) / 2)), y = Math.max(alto + 8, g.o.caja.y0 - 12);
-    c.fillStyle = '#fff8e8'; c.beginPath(); c.roundRect(x - ancho / 2, y - alto, ancho, alto, 10); c.fill();
-    c.beginPath(); c.moveTo(x - 7, y); c.lineTo(x + 7, y); c.lineTo(x, y + 9); c.fill();
-    c.fillStyle = '#1c2140'; lineas.forEach((ln, k) => c.fillText(ln, x, y - alto + 22 + k * 18));
-    c.globalAlpha = 1;
+    const vida = ahora - (g.hasta - (g.ms || 2800)), a = Math.min(1, (g.hasta - ahora) / 300), esc = Math.min(1, .75 + vida / 600);
+    c.font = `800 ${fs}px system-ui,sans-serif`; c.textAlign = 'center';
+    const lineas = []; let l = ''; for (const pal of g.texto.split(' ')) { if (c.measureText(l + ' ' + pal).width > maxAncho && l) { lineas.push(l); l = pal; } else l = l ? l + ' ' + pal : pal; } lineas.push(l);
+    const ancho = Math.max(...lineas.map(x => c.measureText(x).width)) + fs * 1.6, alto = lineas.length * lh + fs * .9;
+    const cx = (g.o.caja.x0 + g.o.caja.x1) / 2, x = Math.max(ancho / 2 + 8, Math.min(W - ancho / 2 - 8, cx));
+    // nunca debajo del HUD (arriba ocupa hasta ~22% de la pantalla en el celular)
+    const arriba = H * .25 + alto, y = Math.min(H * .66, Math.max(arriba, g.o.caja.y0 - 14));
+    c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(esc, esc); c.translate(-x, -y);
+    c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 18; c.shadowOffsetY = 6;
+    c.fillStyle = '#fff8e8'; c.beginPath(); c.roundRect(x - ancho / 2, y - alto, ancho, alto, fs * .7); c.fill();
+    c.shadowColor = 'transparent';
+    // la colita apunta al objeto (si quedó encima de él, apunta hacia abajo igual)
+    const px = Math.max(x - ancho / 2 + 18, Math.min(x + ancho / 2 - 18, cx));
+    c.beginPath(); c.moveTo(px - 10, y - 1); c.lineTo(px + 10, y - 1); c.lineTo(px, y + 13); c.fill();
+    c.strokeStyle = '#e4c779'; c.lineWidth = 2; c.beginPath(); c.roundRect(x - ancho / 2, y - alto, ancho, alto, fs * .7); c.stroke();
+    c.fillStyle = '#1c2140'; lineas.forEach((ln, k) => c.fillText(ln, x, y - alto + fs * .45 + fs + k * lh));
+    c.restore();
   }
 }
 // Gaviotas y barriletes lejanos (giran con la vista): las mismas ilustraciones animé de voladores.js, chiquitas.

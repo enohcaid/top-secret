@@ -20,7 +20,7 @@ export function guardar() { if (PRUEBA) return; try { localStorage.setItem(CLAVE
 addEventListener('pagehide', () => { if (estado.jugador) guardar(); });
 // La colección (figuritas, brillos, leyendas, cartas, rivales, secretos, récords) se conserva entre días y jugadores;
 // lo del día (paso de la misión, lomitas cavadas, la noche en el predio) arranca de nuevo.
-const COLECCION = ['figuritas', 'brillos', 'figusLeyenda', 'cartas', 'leyendas', 'rivales', 'rivalesVistos', 'secretos', 'recordJueguito', 'recordFutvoley', 'ayudaVista'];
+const COLECCION = ['hechos', 'libre', 'figuritas', 'brillos', 'figusLeyenda', 'cartas', 'leyendas', 'rivales', 'rivalesVistos', 'secretos', 'recordJueguito', 'recordFutvoley', 'ayudaVista'];
 function nuevoDia() {
   const m = estado.mision || {};
   estado.mision = { paso: 0, figuritas: [], cavados: [], colectivo: false, ...Object.fromEntries(COLECCION.filter(k => m[k] != null).map(k => [k, m[k]])) };
@@ -35,6 +35,16 @@ async function empezarDeNuevo() {
   estado.jugador = null; estado.mision = null; estado.mochila = []; estado.dia = 1;
   location.replace(location.pathname);
   await new Promise(() => {});
+}
+// Etapa del viaje (2026-12-16, pedido de Juan: las misiones no se repiten): 0, 1 y 2 = día 1, 2 y 3 (cada uno con su misión
+// en la playa y su tarea en el predio, una sola vez); 3 = viaje terminado, pase libre del 583 entre la playa y el predio.
+// m.hechos guarda los días terminados; en partidas de antes (sin m.hechos) se deduce del día, sin dar nunca el 3 por hecho.
+// ?libre (con ?playa o ?predio) = probar el pase libre.
+export function etapa() {
+  const m = estado.mision ||= { paso: 0, figuritas: [], cavados: [], colectivo: false };
+  if (m.libre || /[?&]libre\b/.test(location.search)) return 3;
+  m.hechos ||= ['d1', 'd2', 'd3'].slice(0, Math.min(Math.max(estado.dia - 1, 0), 2));
+  return Math.min(m.hechos.length, 2);
 }
 function cargar() { try { return JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch { return null; } }
 const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -79,7 +89,11 @@ export function sprite(frames, x, y, alto, { clic, etiqueta, ritmo = 1300 } = {}
   return el;
 }
 
+// Si se abre un diálogo mientras otro se está escribiendo (p. ej. la ayuda automática de la primera vez), el anterior se
+// corta: antes las dos máquinas de escribir mezclaban los textos en la misma caja.
+let cortarDialogo = null;
 export function dialogo(quien, texto, botones = [['Seguir', null]], cara = '', busto = null) {
+  cortarDialogo?.();
   return new Promise(res => {
     const d = $('#dialogo'), p = $('#dialogo-texto'), bu = $('#busto');
     d.hidden = false; $('#dialogo-quien').textContent = quien; p.textContent = '';
@@ -87,10 +101,15 @@ export function dialogo(quien, texto, botones = [['Seguir', null]], cara = '', b
     // Busto: alterna dos cuadros (boca) mientras escribe; queda en el primero al terminar.
     let k = 0, boca = null;
     bu.onerror = () => { bu.hidden = true; };
+    // Sin busto propio (cuerpo entero): se agranda hasta la cintura, para que la cara quede cerca (ver #busto.cuerpo).
+    const propio = busto?.length && /\/busto-/.test(busto[0]);
+    bu.classList.remove('cuerpo', 'ancho');
+    bu.onload = () => { if (propio) return; const r = bu.naturalWidth / bu.naturalHeight; bu.classList.toggle('cuerpo', r < .9); bu.classList.toggle('ancho', r >= .9); };
     if (busto?.length) { bu.hidden = false; bu.src = busto[0]; bu.classList.remove('entra'); void bu.offsetWidth; bu.classList.add('entra'); bu.classList.add('habla'); if (busto.length > 1) boca = setInterval(() => { k = 1 - k; bu.src = k ? busto[1 + Math.floor(Math.random() * (busto.length - 1))] : busto[0]; }, 130); }
     else bu.hidden = true;
     let i = 0; const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const listo = () => { clearInterval(maq); clearInterval(boca); bu.classList.remove('habla'); if (busto?.length) bu.src = busto[0]; p.textContent = texto; b.style.visibility = ''; b.firstChild?.focus(); d.onclick = null; };
+    cortarDialogo = () => { clearInterval(maq); clearInterval(boca); };
     const maq = setInterval(() => { i += 2; p.textContent = texto.slice(0, i); if (i % 6 === 0) sonar(380 + Math.random() * 120, .03); if (i >= texto.length) listo(); }, 22);
     if (reduce) listo(); else d.onclick = e => { if (!e.target.closest('button')) listo(); };
     botones.forEach(([txt, val], n) => { const x = crear('button', n ? '' : 'principal', txt); x.type = 'button'; x.onclick = () => { d.hidden = true; bu.hidden = true; sonar(520, .06); res(val ?? txt); }; b.appendChild(x); });
@@ -230,14 +249,24 @@ async function vuelo() {
 
 // ── 4. Día en la playa 360 (playa.js) ──
 async function dia() {
-  await corte('Día ' + estado.dia + ' · Copacabana'); limpiar(); fondo.style.backgroundImage = ''; hud('Día ' + estado.dia + ' · Playa'); escena('playa'); abrir();
-  await diaPlaya(estado.jugador);
+  const libre = etapa() === 3;
+  await corte(libre ? 'Copacabana' : 'Día ' + estado.dia + ' · Copacabana'); limpiar(); fondo.style.backgroundImage = ''; hud(libre ? 'Copacabana · pase libre' : 'Día ' + estado.dia + ' · Playa'); escena('playa'); abrir();
+  const ir = await diaPlaya(estado.jugador);
+  if (ir === 'cabina') return cabina();
   return noche();
 }
 
 // ── 5. Noche en el predio: tiros libres + desafío para descansar ──
 async function noche() {
-  const j = estado.jugador, p = j.problemas[(estado.dia - 1) % j.problemas.length];
+  const j = estado.jugador;
+  // Con el pase libre: el predio sin tarea obligatoria; el 583 (portón) vuelve a la playa.
+  if (etapa() === 3) {
+    await corte('Predio de entrenamiento'); limpiar(); fondo.style.backgroundImage = ''; hud('Predio · pase libre'); escena('predio'); abrir();
+    const ir = await predio(j);
+    if (ir === 'cabina') return cabina();
+    return dia();
+  }
+  const et = etapa(), p = j.problemas[et % j.problemas.length];
   // El predio 360 (predio.js): tiros libres, cameos y tarjetas brillantes; termina cuando el jugador se va a descansar.
   await corte('Noche · Predio de entrenamiento'); limpiar(); fondo.style.backgroundImage = ''; hud('Noche ' + estado.dia + ' · Predio'); escena('predio'); abrir();
   await predio(j);
@@ -247,13 +276,24 @@ async function noche() {
   await fichas(!!p.alReves);
   await corte(j.gt + ' se va a dormir');
   await desbloqueoAnime(j);
+  const m = estado.mision, hecho = ['d1', 'd2', 'd3'][et];
+  if (!m.hechos.includes(hecho)) m.hechos.push(hecho);
   estado.dia++;
+  if (m.hechos.length >= 3) { m.libre = true; nuevoDia(); guardar(); await paseLibre(j); return dia(); }
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/playa-dia.webp'); abrir();
-  const r = await dialogo('Día ' + estado.dia, 'Mañana, otro día en Río: otra misión en la playa y otra tarea en el predio.', [['Jugar de nuevo', 'otra'], ['Elegir otro jugador', 'cabina']]);
+  const r = await dialogo('Día ' + estado.dia, 'Mañana, otro día en Río: una misión nueva en la playa y otra tarea en el predio.', [['Jugar de nuevo', 'otra'], ['Elegir otro jugador', 'cabina']]);
   // Se juega otro día: la colección queda (antes se borraba todo acá).
   nuevoDia(); guardar();
   if (r === 'otra') return dia();
   return cabina();
+}
+
+// Después del día 3: el pase libre del 583. El colectivo que va de la parada de la playa al portón del predio (el que
+// menardi__14 se toma siempre al revés) ahora se puede tomar cuando quieras, de día o de noche.
+async function paseLibre(j) {
+  limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/playa-dia.webp'); abrir(); chispas(50, 40, 50); sonar(523, .15, 784); setTimeout(() => sonar(784, .3, 1046), 180);
+  await dialogo('Pase libre del 583', 'Terminaste los tres días en Río. El club te dio el pase libre del 583: ahora vas y venís cuando quieras entre la playa y el predio.\n\nEn la playa se toma en la parada; en el predio, en el portón. Las misiones ya están hechas: quedan los juegos, los récords, las figuritas y los secretos que te falten.',
+    [['Ir a la playa']], j.cara, j.busto);
 }
 
 // Terminar el viaje (playa + predio + fichas) desbloquea, en este navegador, la skin animé de todo el sitio.

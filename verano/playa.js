@@ -1,6 +1,6 @@
 // El día en la playa: mundo 360 con todo el plantel, misión principal encadenada y misiones de figuritas.
 import { iniciar, detener, escuchar, poner, vaciar, cam, setObjetivo, objetivo, mirarA, distancia, ORILLA, reaccionar, globo } from './mundo.js';
-import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila, prenderSonido } from './verano.js';
+import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila, prenderSonido, etapa } from './verano.js';
 import { ponerTema, pedirTema } from './sonido.js';
 import { JUGADORES, OBJETOS } from './datos.js';
 import { tiro, ultimaSerie } from './tiro.js';
@@ -56,8 +56,10 @@ export async function dia(jugador) {
   // Cada día tiene su misión, en un ciclo de tres: la cinta del capitán (d1), la pelota firmada (d2, dia2.js) y los mejores
   // de verdad: nicovillalba y Cocoymona (d3, dia3.js). m.cadena marca cuál se está jugando; si no coincide (día nuevo), arranca
   // de cero. Partidas viejas sin m.cadena en d1 siguen donde estaban. (Hasta 2026-12-16 el ciclo era de dos días.)
-  const cadena = ['d1', 'd2', 'd3'][(estado.dia - 1) % 3];
-  if (m.cadena !== cadena) { if (m.cadena || cadena !== 'd1') { m.paso = cadena === 'd1' ? 0 : 8; m.p2 = 0; m.p3 = 0; } m.cadena = cadena; }
+  // Cada misión se juega una sola vez (etapa() en verano.js); después del día 3, 'libre': sin misión, con el pase del 583.
+  const et = etapa(), libre = et === 3, cadena = libre ? 'libre' : ['d1', 'd2', 'd3'][et];
+  if (m.cadena !== cadena) { if (m.cadena || cadena !== 'd1') { m.paso = cadena === 'd1' ? 0 : libre ? 99 : 8; m.p2 = 0; m.p3 = 0; } m.cadena = cadena; }
+  let destino = null;
   const cv = document.querySelector('#mundo');
   iniciar(cv, PANO);
   if (!armado) { escuchar(); armado = true; }
@@ -171,6 +173,11 @@ export async function dia(jugador) {
         return globo(o, azar(['Un castillo enorme. No lo pises.', 'Tiene foso y todo.', 'El nene te mira: no lo toques.']));
       case 'parada':
         m.colectivo = true; guardar();
+        if (libre) {
+          const r = await hablar('Parada del 583', 'Línea 583 — Predio de entrenamiento. Con el pase libre del club subís cuando quieras.', [['Ir al predio', 'si'], ['Después', 'no']]);
+          if (r === 'si') { sonar(180, .5, 120); destino = 'predio'; fin(); }
+          return;
+        }
         if (secreto('parada')) return globo(o, 'Cartel de la parada: "Línea 583 — Predio de entrenamiento". El colectivo de menardi__14.');
         return globo(o, 'Línea 583 — Predio.');
       case 'cartel':
@@ -201,7 +208,9 @@ export async function dia(jugador) {
   }
   if (!m.ayudaVista) {
     m.ayudaVista = true; guardar();
-    setTimeout(() => document.querySelector('#hud-ayuda')?.click(), 2600);
+    // solo si no hay otro diálogo abierto (no corta una charla que ya empezó)
+    const ayuda = () => document.querySelector('#dialogo').hidden ? document.querySelector('#hud-ayuda')?.click() : setTimeout(ayuda, 1500);
+    setTimeout(ayuda, 2600);
   }
 
   // ── Diálogos y misión ──
@@ -246,12 +255,17 @@ export async function dia(jugador) {
     () => meta(P[JUAN], `Devolvele la cinta a ${JUAN}`),
   ];
   // paso 2 = buscando termo usa el índice 3 de PASOS (los pasos de la misión y los textos van desfasados uno).
-  const mostrarPaso = () => D2 ? D2.mostrarPaso() : (PASOS[{ 0: 0, 1: 1, 1.5: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8 }[m.paso]] || (() => meta(null, 'Recorré la playa')))();
+  const mostrarPaso = () => libre ? (setObjetivo(null), hudMision('Pase libre · el 583 al predio sale de la parada')) : D2 ? D2.mostrarPaso() : (PASOS[{ 0: 0, 1: 1, 1.5: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8 }[m.paso]] || (() => meta(null, 'Recorré la playa')))();
 
   async function charlaJuan() {
     const yo = { gt: JUAN }; const o = P[JUAN]; o.fijo = 2; sonar(600, .06, 760);
     cam.pausa = true; await mirarA(o, 450);
     try {
+    if (libre) {
+      const r = await hablar(yo.gt, azar(['Tres días en Río y no paramos. Ahora la playa y el predio son nuestros: el 583 sale de la parada, allá atrás.', 'Si querés romper algún récord, la pizarra de la competencia la tiene fedeavv9.', '¿Te falta alguna figurita? Tocá Pistas, que ahí está todo.']), [['Dale', 'no'], ['Cambiar de jugador', 'cabina']], yo.gt);
+      if (r === 'cabina') { destino = 'cabina'; fin(); }
+      return;
+    }
     if (D2) return await D2.charlaJuan();
     if (m.paso === 0) {
       await hablar(yo.gt, 'No encuentro la cinta de capitán. Me la saqué para meterme al mar y la dejé en la arena. Sin cinta no voy al predio esta noche.', [['Te ayudo']], yo.gt);
@@ -388,10 +402,12 @@ export async function dia(jugador) {
 
   if (new URLSearchParams(location.search).has('prueba')) window.__prueba = { m, P, nene, monts, charla, charlaJuan, charlaNene, cavar, cam, tocar, PROP, LEY, charlaLeyenda, RV, D2, penales };
   mostrarPaso();
-  if (D2) await D2.intro();
+  if (libre) { cartel('Copacabana', 1800, 'var(--oro)'); await espera(400); await mirarA(P[yo.gt], 1200); }
+  else if (D2) await D2.intro();
   else if (m.paso === 0) { cartel('Copacabana', 1800, 'var(--oro)'); await espera(400); await mirarA(P[yo.gt], 1200); }
   await terminado;
   setObjetivo(null); detener(); hudMision('');
+  return destino;
 }
 
 const CHARLA_GENTE = {

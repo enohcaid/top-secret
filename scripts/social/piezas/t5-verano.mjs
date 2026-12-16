@@ -4,7 +4,9 @@
 // de tráiler con Gemini: t5-verano-voz.mjs), sin un tema de Tacet Sin (música original de ACE-Step, estilo verano-t5) y
 // en dos formatos: YouTube (1920x1080) y redes (1080x1920). Tomas reales del juego: t5-verano-tomas.mjs.
 // La música manda: los cortes caen en su grilla (128 BPM, drop en 30,03 s, silencio en 59,56 s, golpe en 60,5 s).
-// Redes = la misma película más corta: se saltea un tramo del drop (41,28 → 57,22 s de la música).
+// Redes = la misma película más corta: se saltea un tramo del drop (41,28 → 52,53 s de la música).
+// Antes del cierre, el modo secreto (pedido de Juan): terminar el viaje desbloquea la skin animé de topsecret.ar; se ve
+// la página del plantel normal y, con un destello, la misma en animé.
 //
 //   node scripts/social/piezas/t5-verano.mjs <yt|story> --cuadros 5,30,61   → capturas (revisión)
 //   node scripts/social/piezas/t5-verano.mjs <yt|story>                    → render de ese formato
@@ -29,7 +31,7 @@ const MODO = process.argv[2];
 
 // Grilla de la música
 const B = 0.46875, D0 = 30.03, beat = k => +(D0 + k * B).toFixed(3);
-const SALTO = { desde: beat(24), hasta: 57.22 };                // tramo que no va en redes (41,28 → 57,22)
+const SALTO = { desde: beat(24), hasta: beat(48) };             // tramo que no va en redes (41,28 → 52,53)
 
 // Plantel T5 (plantel-datos.js ROSTER_T5): gamertag tal cual, número y puesto
 const PLANTEL = [
@@ -51,10 +53,12 @@ async function plan(fmt) {
     jueguito: { fy: .5, z0: 1.05, z1: 1.15 }, futvoley: { fy: .44, z0: 1.7, z1: 1.8 }, guardavidas: { fx: .45, fy: .3, z0: 1.15, z1: 1.25 },
     desborde: { fx: .4, fy: .45, z0: 2.2, z1: 2.3 }, penales: { fy: .55, z0: 1.05, z1: 1.15 }, libre: { fy: .6, z0: 1.02, z1: 1.1 },
     travesano: { fy: .5, z0: 1.05, z1: 1.15 }, records: { fy: .4, z0: 1.35, z1: 1.45 },
+    web: { fy: .3, z0: 1, z1: 1.05 }, webanime: { fy: .3, z0: 1.05, z1: 1.16 }, webanime2: { fy: .4, z0: 1.12, z1: 1.02 },
   } : {
     intro: { z0: 1, z1: 1.06 }, playa: { fy: .45, z0: 1.05, z1: 1.15 }, orilla: { z0: 1.05, z1: 1.15 }, predio: { fy: .55, z0: 1.05, z1: 1.12 },
     jueguito: { z0: 1, z1: 1.08 }, futvoley: { fy: .55, z0: 1.1, z1: 1.18 }, guardavidas: { z0: 1, z1: 1.08 }, desborde: { fy: .6, z0: 1.15, z1: 1.22 },
     penales: { fy: .55, z0: 1.05, z1: 1.12 }, libre: { fy: .55, z0: 1.02, z1: 1.08 }, travesano: { fy: .5, z0: 1.05, z1: 1.12 }, records: { fy: .45, z0: 1.25, z1: 1.32 },
+    web: { fy: .3, z0: 1, z1: 1.05 }, webanime: { fy: .3, z0: 1.05, z1: 1.16 }, webanime2: { fy: .4, z0: 1.12, z1: 1.02 },
   };
   const T = (id, en, fin, desde = 1, o = {}) => ({ id, ...meta[id], fx: .5, fy: .5, z0: 1, z1: 1.1, ...ENC[id], desde, en, dur: fin - en, ...o });
   // tiempo de la música → tiempo del video (en redes se saltea un tramo)
@@ -71,10 +75,8 @@ async function plan(fmt) {
     ? [['desborde', 40], ['penales', 50], ['travesano', 30], ['futvoley', 90], ['guardavidas', 100], ['libre', 45]]
     : [['desborde', 40], ['penales', 50], ['travesano', 30], ['futvoley', 90], ['guardavidas', 100], ['jueguito', 90], ['libre', 45], ['playa', 60], ['desborde', 120], ['penales', 120], ['orilla', 100], ['predio', 150]];
   drop1.forEach(([id, d], i) => tomas.push(T(id, beat(2 * i), beat(2 * i + 2), d, i ? {} : { suave: true })));
-  // después del plantel, hasta el silencio
-  const cierre = V ? [['penales', 150, 57.22, beat(62.5)], ['libre', 140, beat(62.5), 59.56]]
-    : [['travesano', 120, beat(48), beat(51)], ['penales', 150, beat(51), beat(54)], ['libre', 140, beat(54), beat(57)], ['desborde', 160, beat(57), beat(60)], ['futvoley', 140, beat(60), 59.56]];
-  cierre.forEach(([id, d, a, b]) => tomas.push(T(id, a, b, d)));
+  // después del plantel, hasta el silencio: el modo secreto (la web del club normal → destello → en animé)
+  tomas.push(T('web', beat(48), beat(52), 1), T('webanime', beat(52), beat(57), 1, { destello: true }), T('webanime2', beat(57), 59.56, 1));
 
   const plantel = [
     { en: 8.44, dur: 6 * B, jugadores: PLANTEL.slice(0, 6) },
@@ -84,14 +86,15 @@ async function plan(fmt) {
   plantel[0].jugadores = [PLANTEL[0], PLANTEL[6], PLANTEL[9], PLANTEL[2], PLANTEL[10], PLANTEL[4]];
   plantel[0].dur = 11.25 - 8.44;
 
-  const voz = [['v1', 2.0], ['v2', 4.4], ['v3', 8.6], ['v4', 16.5], ['v5', 20.7], ['v6', 23.95], ['v7', 60.75], ['v8', 63.9], ['v9', 66.5]]
-    .map(([id, en]) => ({ ...VOZ[id], en: tv(en) }));
+  const voz = [['v1', 2.0], ['v2', 4.4], ['v3', 8.6], ['v4', 16.5], ['v5', 20.7], ['v6', 23.95], ['v10', 52.62], ['v11', 54.7, 1.1], ['v7', 60.75], ['v8', 63.9], ['v9', 66.5]]
+    .map(([id, en, tempo]) => ({ ...VOZ[id], en: tv(en), tempo }));
   const titulos = [
     { en: 16.3, dur: 4.2, k: 'De día', h: 'La arena', franjas: true },
     { en: 20.6, dur: 3.0, k: 'De noche', h: 'El predio', franjas: true },
     { en: 23.85, dur: 2.6, k: 'Seis juegos', h: 'Récords para romper', franjas: true },
     { en: 26.5, dur: 2.9, k: 'Y en cada rincón', h: 'Secretos', franjas: true },
-  ];
+    { en: 56.85, dur: 2.6, k: 'Terminá el viaje', h: 'Modo secreto', franjas: true },
+  ].map(x => ({ ...x, en: tv(x.en) }));
   const fin = tv(71.6);
   const datos = {
     tomas: tomas.map(x => ({ ...x, en: tv(x.en) })),
@@ -118,7 +121,7 @@ function pistaMusica(V, fin, salida) {
 function mezclar(mudo, musica, voz, salida) {
   const args = ['-hide_banner', '-loglevel', 'error', '-y', '-i', mudo, '-i', musica];
   voz.forEach(v => args.push('-i', v.archivo));
-  const vs = voz.map((v, i) => `[${i + 2}:a]aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=7,adelay=${Math.round(v.en * 1000)}:all=1[v${i}]`);
+  const vs = voz.map((v, i) => `[${i + 2}:a]aresample=48000,${v.tempo ? `atempo=${v.tempo},` : ''}loudnorm=I=-14:TP=-1.5:LRA=7,adelay=${Math.round(v.en * 1000)}:all=1[v${i}]`);
   const f = [...vs, `${voz.map((_, i) => `[v${i}]`).join('')}amix=inputs=${voz.length}:normalize=0,apad,asplit=2[vz1][vz2]`,
     `[1:a]volume=0.62[mu]`, `[mu][vz1]sidechaincompress=threshold=0.025:ratio=6:attack=20:release=500[mud]`,
     `[mud][vz2]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]`];
@@ -176,23 +179,23 @@ if (MODO === 'lote') {
   const uV = `${M}${kV}?v=${v}`, uH = `${M}${kH}?v=${v}`;
   const uPortada = await subirPortada(jpgPortada, 'social/t5/t5-verano-portada.jpg');
   const link = `https://${URL}/`;
-  const desc = 'Tráiler del lanzamiento de la Temporada 5 en Verano en Río: tomas reales del juego, voz masculina de tráiler y música original (sin Tacet Sin). Redes 9:16 (~56 s) y YouTube 16:9 (~72 s).';
+  const desc = 'Tráiler del lanzamiento de la Temporada 5 en Verano en Río: tomas reales del juego, voz masculina de tráiler y música original (sin Tacet Sin). Cierra con el modo secreto de la web (skin animé al terminar el viaje). Redes 9:16 (~60 s) y YouTube 16:9 (~72 s).';
   const base = { decision: 'pendiente', protagonistas: [], descripcion: desc };
   const PV = o => ({ ...base, media: [{ tipo: 'video', url: uV, vertical: true }], local: { video: vVp }, portada: { url: uPortada, local: jpgPortada }, ...o });
   const lote = {
     id: 't5-verano-lanzamiento', tipo: 'viral', creado: new Date().toISOString(),
     titulo: 'Temporada 5: Verano en Río', piezas: [
       PV({ id: 'ig-reel', red: 'instagram', formato: 'Reel', metodo: 'ig-reel',
-        texto: `Arranca la Temporada 5 y el plantel se va a Río.\n\nUn plantel nuevo, una playa entera y un predio que no duerme. De día se juega en la arena, de noche se entrena. Récords para romper y secretos por descubrir.\n\nJugalo gratis: ${URL} (link en la bio)\n\n#TopSecretFC #ProClubs #Temporada5` }),
+        texto: `Arranca la Temporada 5 y el plantel se va a Río.\n\nUn plantel nuevo, una playa entera y un predio que no duerme. De día se juega en la arena, de noche se entrena. Récords para romper, secretos por descubrir y, si llegás al final, un modo secreto para ver la web del club.\n\nJugalo gratis: ${URL} (link en la bio)\n\n#TopSecretFC #ProClubs #Temporada5` }),
       PV({ id: 'fb-video', red: 'facebook', formato: 'Reel / video', metodo: 'fb-video',
-        texto: `Arranca la Temporada 5 y el plantel se va a Río.\n\nUn plantel nuevo, una playa entera y un predio que no duerme. De día se juega en la arena, de noche se entrena. Récords para romper y secretos por descubrir.\n\nJugalo gratis: ${link}` }),
+        texto: `Arranca la Temporada 5 y el plantel se va a Río.\n\nUn plantel nuevo, una playa entera y un predio que no duerme. De día se juega en la arena, de noche se entrena. Récords para romper, secretos por descubrir y, si llegás al final, un modo secreto para ver la web del club.\n\nJugalo gratis: ${link}` }),
       PV({ id: 'tiktok', red: 'tiktok', formato: 'Video', metodo: 'tiktok',
-        texto: `Temporada 5: el plantel se va a Río. Playa, predio, seis juegos con récord y secretos. Gratis en ${URL} #TopSecretFC #ProClubs #Temporada5` }),
+        texto: `Temporada 5: el plantel se va a Río. Playa, predio, seis juegos con récord y un modo secreto de la web si llegás al final. Gratis en ${URL} #TopSecretFC #ProClubs #Temporada5` }),
       PV({ id: 'x', red: 'x', formato: 'Post con video', metodo: 'x-video',
-        texto: `Arranca la Temporada 5 y el plantel se va a Río. Playa, predio, seis juegos con récord y secretos por descubrir. Jugalo gratis: ${link} #TopSecretFC` }),
+        texto: `Arranca la Temporada 5 y el plantel se va a Río. Playa, predio, récords y un modo secreto de la web si llegás al final. Jugalo gratis: ${link} #TopSecretFC` }),
       { ...base, id: 'youtube', red: 'youtube', formato: 'Video (16:9)', metodo: 'youtube', titulo: 'Temporada 5: Verano en Río | Tráiler oficial · Top Secret FC Pro Clubs',
         media: [{ tipo: 'video', url: uH }], local: { video: vH }, miniatura, portada: { local: miniatura },
-        texto: `Arranca la Temporada 5 de Top Secret FC y el plantel se va a Río.\n\nUn plantel nuevo, una playa entera y un predio que no duerme. De día se juega en la arena, de noche se entrena: jueguito, futvóley, guardavidas, desborde, penales, tiros libres y travesaño, con pizarra de récords compartida. Y en cada rincón, secretos por descubrir.\n\nJugalo gratis, en el celu o en la compu: ${link}\n\n#TopSecretFC #ProClubs #EAFC` },
+        texto: `Arranca la Temporada 5 de Top Secret FC y el plantel se va a Río.\n\nUn plantel nuevo, una playa entera y un predio que no duerme. De día se juega en la arena, de noche se entrena: jueguito, futvóley, guardavidas, desborde, penales, tiros libres y travesaño, con pizarra de récords compartida. Y en cada rincón, secretos por descubrir. Si llegás al final del viaje, desbloqueás un modo secreto para ver la web del club.\n\nJugalo gratis, en el celu o en la compu: ${link}\n\n#TopSecretFC #ProClubs #EAFC` },
     ],
   };
   let avisos = 0;

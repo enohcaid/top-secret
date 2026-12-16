@@ -1,6 +1,6 @@
 // La noche en el predio: cancha 360 con el plantel entrenando, tiros libres, cameos y cinco tarjetas brillantes.
 import { iniciar, detener, poner, vaciar, cam, setObjetivo, mirarA, reaccionar, globo } from './mundo.js';
-import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila, prenderSonido } from './verano.js';
+import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila, prenderSonido, etapa } from './verano.js';
 import { ponerTema, pedirTema, YOUTUBE } from './sonido.js';
 import { JUGADORES } from './datos.js';
 import { tiro } from './tiro.js';
@@ -29,9 +29,9 @@ const UTILERIA = [
   ['banco', 15.4, -12.4, 1.6], ['puerta', -6.4, -23.2, 2.4], ['cartelera', -10.4, -23, 1.7], ['dispensador', 15.2, -6.4, 1.3],
   ['torre-luz', -16, -21, 9], ['torre-luz', -16, 21, 9], ['torre-luz', 16, 21, 9], ['torre-luz', 16, -21, 9],
   ['lanzapelotas', 8.6, 6, 1.3], ['pelotas', 10, 7.4, .9], ['conos', -6, -9.6, .5], ['dj', -16.4, 4.6, 1.5], ['porton', 21.5, -3, 2.6],
-  // 2026-12-16: más cosas para tocar (secretos y recompensas en el predio).
-  ['ags', -2.6, -23.1, 1.5], ['camiseta-cuadro', 2.4, -23.1, 1.2], ['vitrina', -13.6, -21.4, 1.5], ['bici', 9.4, -16.2, 1.2], ['pesas', 12, -14.6, .7],
 ];
+// 2026-12-16: más cosas para tocar (secretos y recompensas en el predio). Son del día 3: antes no están (pedido de Juan).
+const UTILERIA_D3 = [['ags', -2.6, -23.1, 1.5], ['camiseta-cuadro', 2.4, -23.1, 1.2], ['vitrina', -13.6, -21.4, 1.5], ['bici', 9.4, -16.2, 1.2], ['pesas', 12, -14.6, .7]];
 const COLOR = { ags: '#7a3fd0', 'camiseta-cuadro': '#5a3a1c', vitrina: '#9fd3ff', bici: '#222', pesas: '#333', 'arco-n': '#ffffff', barrera: '#ffcf53', pizarra: '#f2f2f2', banco: '#2a3550', puerta: '#151515', cartelera: '#9a6a3c', dispensador: '#3d6fd9', 'torre-luz': '#8892a8', lanzapelotas: '#3a3a3a', pelotas: '#f2f2f2', conos: '#ff7a2a', dj: '#1c2140', porton: '#111' };
 const SOLIDO = { vitrina: .7, bici: .7, pesas: .6, 'arco-n': 1.4, banco: 1.4, puerta: 1, 'torre-luz': 1.2, lanzapelotas: .9, dj: 1, porton: 1.2, pizarra: .7, dispensador: .7, cartelera: .7 };
 
@@ -41,7 +41,10 @@ export async function predio(jugador) {
   LUCES[3].on = n.luz;
   // La tarea de la pizarra cambia según la noche, en un ciclo de tres: tiros libres con barrera, táctica (pases al hueco)
   // y definición (travesaño). n.libres = "la tarea de esta noche ya está hecha" (el nombre quedó de cuando solo había tiros libres).
-  const ciclo = (estado.dia - 1) % 3;
+  // Una sola vez cada una (etapa() en verano.js): noche 1 tiros libres, 2 táctica, 3 travesaño y lo nuevo del día 3
+  // (afiche, vitrina, bici, pesas, el perro y las dos visitas). Con el pase libre (etapa 3) está todo y la pizarra deja elegir.
+  const ciclo = Math.min(etapa(), 2), libre = etapa() === 3, d3 = ciclo === 2;
+  let destino = null;
   const TAREA = ciclo === 2
     ? { id: 'travesano', nombre: 'la definición', primero: 'Primero la definición: tres travesaños seguidos. La pizarra del cuerpo técnico está ahí, al lado del círculo central.', hecha: 'Definición: hecha. Mañana arranca otra vuelta: tiros libres.', pide: 'Definición fina: pegale al travesaño tres veces seguidas y se van a descansar.', ok: '¡Definición aprobada!', falta: 'No hubo tres seguidos. La pizarra no perdona: otra vez cuando quieras.' }
     : ciclo === 1
@@ -52,7 +55,7 @@ export async function predio(jugador) {
   const yo = jugador;
 
   const PROP = {};
-  UTILERIA.forEach(([nom, x, z, alto], k) => { const o = poner({ x, z, alto, frames: nom === 'barrera' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/barrera-1.webp'] : U(nom), dibujo: bulto(COLOR[nom] || '#777'), ancho: nom === 'torre-luz' ? .25 : .9, solido: SOLIDO[nom] ?? 0, alcance: nom === 'torre-luz' ? 8 : 5, clic: o => tocar(nom, o, k) }); (PROP[nom] ||= []).push(o); });
+  (d3 ? [...UTILERIA, ...UTILERIA_D3] : UTILERIA).forEach(([nom, x, z, alto], k) => { const o = poner({ x, z, alto, frames: nom === 'barrera' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/barrera-1.webp'] : U(nom), dibujo: bulto(COLOR[nom] || '#777'), ancho: nom === 'torre-luz' ? .25 : .9, solido: SOLIDO[nom] ?? 0, alcance: nom === 'torre-luz' ? 8 : 5, clic: o => tocar(nom, o, k) }); (PROP[nom] ||= []).push(o); });
   // Las torres encendidas tiran luz desde arriba.
   PROP['torre-luz'].forEach((o, i) => { o.foco = LUCES[i].on; });
 
@@ -78,22 +81,22 @@ export async function predio(jugador) {
   const mj = poner({ x: -13.6, z: 1.6, alto: 1.8, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/cameo-huber-mj-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/cameo-huber-mj-2.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/cameo-huber-mj-3.webp'], cuadros: 3, ritmo: .7, dibujo: figura(), nombre: 'Huber236', radar: '#9fb3d9', solido: .6, alcance: 4, oculto: !n.mj, clic: () => charlaMJ() });
   // El perro del predio (lo acariciás y se hace amigo), y dos visitas famosas: el 10 mira desde la tribuna cuando terminás
   // la tarea de la noche, y el 7 practica tiros libres al lado del arco (te desafía al travesaño).
-  const perro = poner({ x: 6.2, z: -2.4, alto: .75, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/u-perro.webp'], dibujo: bulto('#a0703a'), nombre: 'Perro del predio', radar: '#9fb3d9', solido: .4, alcance: 4, clic: o => charlaPerro(o) });
-  const diez = poner({ x: -18.4, z: -7.6, alto: 1.68, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/cameo-diez-${k}.webp`), cuadros: 1, dibujo: figura('#6fb6e8'), nombre: '¿Messi?', radar: '#ffcf53', solido: .6, alcance: 4, oculto: !n.libres && !n.diez, clic: () => charlaDiez() });
-  const siete = poner({ x: 6.6, z: 17.4, alto: 1.87, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/cameo-siete-${k}.webp`), cuadros: 1, dibujo: figura('#c0282d'), nombre: '¿Cristiano?', radar: '#ffcf53', solido: .6, alcance: 4, clic: () => charlaSiete() });
+  const perro = poner({ oculto: !d3, x: 6.2, z: -2.4, alto: .75, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/u-perro.webp'], dibujo: bulto('#a0703a'), nombre: 'Perro del predio', radar: '#9fb3d9', solido: .4, alcance: 4, clic: o => charlaPerro(o) });
+  const diez = poner({ x: -18.4, z: -7.6, alto: 1.68, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/cameo-diez-${k}.webp`), cuadros: 1, dibujo: figura('#6fb6e8'), nombre: '¿Messi?', radar: '#ffcf53', solido: .6, alcance: 4, oculto: !d3 || (!n.libres && !n.diez), clic: () => charlaDiez() });
+  const siete = poner({ x: 6.6, z: 17.4, alto: 1.87, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-12257ce93e/cameo-siete-${k}.webp`), cuadros: 1, dibujo: figura('#c0282d'), nombre: '¿Cristiano?', radar: '#ffcf53', solido: .6, alcance: 4, oculto: !d3, clic: () => charlaSiete() });
   const esHuber = yo.gt === 'Huber236';
   const bailar = () => { if (esHuber) { P['Huber236'].f = mj.f; P['Huber236'].cuadros = 3; P['Huber236'].ritmo = .7; } else { P['Huber236'].oculto = true; mj.oculto = false; } };
   if (n.mj) bailar();
 
   // ── Diálogos ──
   const busto = gt => { if (J(gt)?.busto) return J(gt).busto; const f = P[gt]?.frames || E(gt); return [f[2] || f[0]]; };
-  async function hablar(quien, texto, botones, gt, b) { cam.pausa = true; const r = await dialogo(quien, texto, botones, gt ? J(gt)?.ficha || '' : '', b || (gt ? busto(gt) : null)); cam.pausa = false; return r; }
+  async function hablar(quien, texto, botones, gt, b) { cam.pausa = true; const r = await dialogo(quien, texto, botones, gt ? J(gt)?.ficha || '' : '', (gt && J(gt)?.busto) || b || (gt ? busto(gt) : null)); cam.pausa = false; return r; }
   const meta = (o, txt) => { setObjetivo(o); hudMision(txt); };
   const tengo = id => estado.mochila.some(o => o.id === id);
   const dar = id => { const i = estado.mochila.findIndex(o => o.id === id); if (i >= 0) estado.mochila.splice(i, 1); hudMochila(); };
   const recibir = (id, nombre, texto) => { estado.mochila.push({ id, nombre, texto }); hudMochila(); guardar(); sonar(784, .3, 1046); cartel(nombre, 1400, 'var(--oro)'); };
   const cuenta = id => (n.toques[id] = (n.toques[id] || 0) + 1);
-  const mostrarPaso = () => n.libres ? meta(P[yo.gt], `Hablá con ${yo.gt} para ir a descansar`) : meta(PROP.pizarra[0], 'Mirá la pizarra del cuerpo técnico');
+  const mostrarPaso = () => libre ? (setObjetivo(null), hudMision('Pase libre · el 583 a la playa sale del portón')) : n.libres ? meta(P[yo.gt], `Hablá con ${yo.gt} para ir a descansar`) : meta(PROP.pizarra[0], 'Mirá la pizarra del cuerpo técnico');
 
   let fin; const terminado = new Promise(r => fin = r);
 
@@ -124,13 +127,20 @@ export async function predio(jugador) {
     }
   }
   async function pizarra() {
+    if (libre) {
+      const r = await hablar('Pizarra del cuerpo técnico', 'Pase libre: hoy entrenás lo que quieras.', [['Tiros libres', 'libres'], ['Pases al hueco', 'pases'], ['Travesaño', 'travesano'], ['Después', 'no']]);
+      if (r === 'no') return;
+      const ok = r === 'pases' ? await pases() : r === 'travesano' ? await travesanos() : await libres();
+      if (ok) { n.libres = true; guardar(); cartel('¡Aprobado!', 1400, 'var(--oro)'); if (diez.oculto) { diez.oculto = false; await espera(1500); cartel('Alguien con la 10 mira desde la tribuna…', 2200, 'var(--oro)'); cam.pausa = true; await mirarA(diez, 900); cam.pausa = false; } }
+      return;
+    }
     if (n.libres) return hablar('Pizarra', TAREA.hecha, [['Ok']]);
     const r = await hablar('Pizarra del cuerpo técnico', TAREA.pide, [[TAREA.id === 'libres' ? 'Patear' : 'Jugar', 'si'], ['Después', 'no']]);
     if (r !== 'si') return;
     const ok = TAREA.id === 'pases' ? await pases() : TAREA.id === 'travesano' ? await travesanos() : await libres();
     if (ok) {
       n.libres = true; guardar(); cartel(TAREA.ok, 1600, 'var(--oro)');
-      if (diez.oculto) { diez.oculto = false; await espera(1700); cartel('Alguien con la 10 mira desde la tribuna…', 2200, 'var(--oro)'); cam.pausa = true; await mirarA(diez, 900); cam.pausa = false; }
+      if (d3 && diez.oculto) { diez.oculto = false; await espera(1700); cartel('Alguien con la 10 mira desde la tribuna…', 2200, 'var(--oro)'); cam.pausa = true; await mirarA(diez, 900); cam.pausa = false; }
     }
     else await hablar('Pizarra', TAREA.falta, [['Ok']]);
     mostrarPaso();
@@ -161,6 +171,11 @@ export async function predio(jugador) {
     await espera(1500); return brillo('RS32-DaniStone');
   }
   async function porton(o, c) {
+    if (libre && (n.menardi || c > 2)) {
+      const r = await hablar('Portón · parada del 583', 'El 583 para acá en la puerta. Con el pase libre, a la playa cuando quieras.', [['Ir a la playa', 'si'], ['Después', 'no']]);
+      if (r === 'si') { sonar(180, .5, 120); destino = 'playa'; fin(); }
+      return;
+    }
     if (n.menardi) return globo(o, 'El portón de entrada. Ya está cerrado.');
     if (yo.gt === 'menardi__14') {
       if (c === 1) return globo(o, 'El portón por el que entraste. Hoy llegaste primero: ¿lo cerrás vos?');
@@ -231,6 +246,12 @@ export async function predio(jugador) {
   }
   async function charlaYo() {
     const propio = yo.gt !== 'Juan_Martinez4'; // los demás tienen además su charla de entrenamiento
+    if (libre) {
+      cam.pausa = true; await mirarA(P[yo.gt], 450);
+      const r = await hablar(yo.gt, '¿Nos tomamos el 583 a la playa o te quedás un rato más?', [['A la playa', 'playa'], ['Cambiar de jugador', 'cabina'], ['Me quedo', 'no']], yo.gt);
+      if (r === 'playa' || r === 'cabina') { destino = r; return fin(); }
+      return propio ? charla(yo.gt) : undefined;
+    }
     if (!n.libres) {
       if (propio) return charla(yo.gt);
       cam.pausa = true; await mirarA(P[yo.gt], 450);
@@ -335,4 +356,5 @@ export async function predio(jugador) {
   cartel('Predio · Noche', 1800, 'var(--oro)'); await espera(400); await mirarA(PROP.pizarra[0], 1100);
   await terminado;
   setObjetivo(null); detener(); hudMision('');
+  return destino;
 }

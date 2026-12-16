@@ -121,6 +121,8 @@ async function pintar(datos, formato = 'story') {
   });
   // cortes: barrido dorado en los que no son suaves
   D.tomas.forEach((x, i) => {
+    // destello: el corte que transforma la web en animé (flash pleno, más largo)
+    if (x.destello) { tl.fromTo('#flash', { opacity: 1 }, { opacity: 0, duration: 0.6, ease: 'power2.out', immediateRender: false }, x.en); return; }
     if (!i || x.suave) return;
     tl.fromTo('#barrido', { left: '-60%' }, { left: '120%', duration: 0.32, ease: 'power2.inOut', immediateRender: false }, x.en - 0.16);
     tl.fromTo('#flash', { opacity: 0.28 }, { opacity: 0, duration: 0.28, immediateRender: false }, x.en);

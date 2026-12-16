@@ -49,7 +49,11 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #mundo{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;z-index:1}
 #hud-mision{color:var(--texto);background:#ffcf5322;border:1px solid #ffcf5366;border-radius:6px;padding:3px 10px!important;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#busto{position:absolute;left:max(0px,calc(50% - 560px));bottom:0;height:min(78vh,720px);width:auto;z-index:5;pointer-events:none;filter:drop-shadow(0 10px 30px #0008)}
+#busto{--bh:min(78vh,720px);position:absolute;left:max(0px,calc(50% - 560px));bottom:0;height:var(--bh);width:auto;z-index:5;pointer-events:none;filter:drop-shadow(0 10px 30px #0008)}
+/* Personajes sin busto propio (visitas, gente de la playa, leyendas): su imagen es de cuerpo entero; se agranda y se
+   corta por la cintura para que la cara quede tan cerca como en los bustos del plantel. ancho = poses horizontales. */
+#busto.cuerpo{height:calc(var(--bh) * 2.3);bottom:calc(var(--bh) * -1.25)}
+#busto.ancho{height:calc(var(--bh) * 1.5);bottom:calc(var(--bh) * -.45)}
 #busto.entra{animation:busto .35s cubic-bezier(.2,.9,.3,1)}
 @keyframes busto{from{opacity:0;transform:translateX(-40px)}}
 #dialogo{cursor:default}
@@ -63,7 +67,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 .album .ficha.falta{opacity:.55}.album .hueco{height:12vh;display:grid;place-content:center;font:900 5vh system-ui;color:#ffffff40;border:2px dashed #ffffff30;border-radius:6px;margin-bottom:4px}
 .barra{width:3vh;height:30vh;border-radius:999px;background:linear-gradient(0deg,#5b6f99 0 50%,#3ccf7a 50% 68%,#ffcf53 68% 82%,#3ccf7a 82% 90%,#ff6a4d 90%);border:3px solid #0b1430;transform:translate(-50%,-50%);overflow:visible}
 .barra i{position:absolute;left:-30%;right:-30%;height:4px;background:#fff;box-shadow:0 0 0 2px #0b1430;border-radius:2px}
-@media (max-width:700px){.album-grilla{grid-template-columns:repeat(3,auto)}#busto{height:52vh;left:-8vw}#hud-mision{max-width:90vw}}
+@media (max-width:700px){.album-grilla{grid-template-columns:repeat(3,auto)}#busto{--bh:52vh;left:-8vw}#hud-mision{max-width:90vw}}
 #busto.habla{animation:busto .35s cubic-bezier(.2,.9,.3,1),habla .32s ease-in-out .35s infinite alternate;transform-origin:50% 100%}
 @keyframes habla{to{transform:scaleY(1.012) translateY(-2px)}}
 .futvoley .fv-elegir{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:#07101fcc;z-index:2;padding:20px}
@@ -134,7 +138,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
   #hud{top:6px;padding:4px 6px;gap:4px;flex-wrap:nowrap;max-width:98vw}#hud-momento{display:none}#hud span{padding:0 4px}
   #hud-mision{max-width:34vw}
   #dialogo{bottom:6px;padding:10px;width:min(680px,70vw);left:auto;right:8px;transform:none;animation:none}#dialogo p{font-size:15px;margin:2px 0 8px}#dialogo-cara{width:56px;height:56px}
-  #busto{height:92vh}
+  #busto{--bh:92vh}
   .album .ficha{width:15vh}.album .ficha img,.album .hueco{height:15vh}
   .carta-secreta,.tarjeta-brillo{width:min(220px,40vh)}
   .fichas .ficha{width:12vh}.fichas .ficha img{height:11vh}

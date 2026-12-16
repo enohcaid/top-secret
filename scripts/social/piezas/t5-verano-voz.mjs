@@ -25,6 +25,8 @@ export const FRASES = [
   { id: 'v4', t: 'De día, se juega en la arena.', e: 'Luminoso, con energía que empieza a subir.' },
   { id: 'v5', t: 'De noche, se entrena.', e: 'Más grave y serio, con determinación.' },
   { id: 'v6', t: 'Récords para romper. Secretos por descubrir.', e: 'Desafiante, con intriga en la segunda parte.' },
+  { id: 'v10', t: 'Y si llegás hasta el final...', e: 'Bajando la voz, misterioso, como quien cuenta un secreto.' },
+  { id: 'v11', t: 'desbloqueás un modo secreto para ver la web del club.', e: 'Con intriga y una sonrisa, revelando algo que pocos saben.' },
   { id: 'v7', t: 'Temporada cinco.', e: 'Épico, lento, cada palabra pesada, como el título de la película.' },
   { id: 'v8', t: 'Verano en Río.', e: 'Épico y luminoso, cerrando el título con orgullo.' },
   { id: 'v9', t: 'Jugalo ya, en topsecret punto ar.', e: 'Cercano y directo, invitando.' },

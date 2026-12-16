@@ -69,7 +69,24 @@ async function patear(p, fin, blancos, demora) {
   }
 }
 
+// La web real (topsecret.ar) normal o con la skin animé que desbloquea terminar el viaje. Mismo recorrido en las dos para
+// que el corte de una a otra se vea como una transformación.
+async function web(b, nombre, pagina, anime, seg, y) {
+  const ctx = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1, isMobile: ORI === 'v', hasTouch: ORI === 'v' });
+  await ctx.addInitScript(a => { try { if (a) { localStorage.setItem('ts_anime', '1'); localStorage.setItem('ts_theme', 'anime'); } else { localStorage.removeItem('ts_anime'); localStorage.setItem('ts_theme', 'dark'); } } catch {} }, anime);
+  const p = await ctx.newPage();
+  await p.goto('https://topsecret.ar/' + pagina, { waitUntil: 'networkidle' }).catch(() => {}); await espera(3000);
+  await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise(r => setTimeout(r, 120)); } scrollTo(0, 0); });   // que carguen las imágenes diferidas
+  // quieta (el screencast de una página que se desplaza sale a 8-11 fps): el movimiento lo pone la cámara del tráiler
+  await p.evaluate(y => scrollTo(0, y), y); await espera(1500);
+  await grabar(p, nombre, seg);
+  await ctx.close();
+}
+
 const TOMAS = {
+  web: b => web(b, 'web', 'plantilla.html', false, 4, ORI === 'v' ? 230 : 120),
+  webanime: b => web(b, 'webanime', 'plantilla.html', true, 4, ORI === 'v' ? 230 : 120),
+  webanime2: b => web(b, 'webanime2', 'plantilla.html', true, 4, ORI === 'v' ? 1250 : 560),
   async intro(b) {
     const ctx = await b.newContext({ viewport: { width: VW, height: VH }, isMobile: ORI === 'v', hasTouch: true });
     const p = await ctx.newPage(); await p.goto(BASE); await espera(2500);
