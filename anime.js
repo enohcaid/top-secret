@@ -8,7 +8,7 @@
   if (window.__tsAnime) return;
   window.__tsAnime = true;
 
-  const ANIME_V = '10';
+  const ANIME_V = '11';
   const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
   // Carpetas de Renders/ con arte anime (los del plantel que viajan a Río).
   const CON_ANIME = new Set(['Juan_Martinez4', 'Ivan_Cabj_La12', 'RS32-DaniStone', 'rivarola90', 'Cabers14', 'Huber236',

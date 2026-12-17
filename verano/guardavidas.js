@@ -12,7 +12,7 @@ export function guardavidas({ meta = 12, vidas = 3, titulo = 'Guardavidas', reco
     let W, H; const medir = () => { W = cv.width = cv.clientWidth * DPR(); H = cv.height = cv.clientHeight * DPR(); }; medir(); addEventListener('resize', medir);
     const nadadores = []; let ok = 0, mal = 0, prox = 600, t0 = performance.now(), ult = t0, vivo = true;
     const horizonte = () => H * .34, orilla = () => H * .84;
-    const cargar = n => Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-1d1a8a2afc/${n}.webp` });
+    const cargar = n => Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/${n}.webp` });
     const torre = cargar('u-torre'), fondo = cargar('fondo-mar'), BAN = [cargar('m-banista-1'), cargar('m-banista-2')], SALVO = cargar('m-banista-rescatado');
     const salvados = []; // los rescatados se quedan un ratito en el salvavidas, sonriendo
     function nuevo() {
