@@ -55,7 +55,7 @@ export async function dia(jugador) {
   const m = estado.mision ||= { paso: 0, figuritas: [], cavados: [], colectivo: false };
   m.secretos ||= []; m.leyendas ||= []; m.toques ||= {};
   // Cada día tiene su misión, en un ciclo de tres: la cinta del capitán (d1), la pelota firmada (d2, dia2.js) y los mejores
-  // de verdad: nicovillalba y Cocoymona (d3, dia3.js). m.cadena marca cuál se está jugando; si no coincide (día nuevo), arranca
+  // de verdad: nico99 y coco (d3, dia3.js). m.cadena marca cuál se está jugando; si no coincide (día nuevo), arranca
   // de cero. Partidas viejas sin m.cadena en d1 siguen donde estaban. (Hasta 2026-12-16 el ciclo era de dos días.)
   // Cada misión se juega una sola vez (etapa() en verano.js); después del día 3, 'libre': sin misión, con el pase del 583.
   const et = etapa(), libre = et === 3, cadena = libre ? 'libre' : ['d1', 'd2', 'd3'][et];

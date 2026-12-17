@@ -303,3 +303,5 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 - `estado.dia` ya no sube después del día 3, y las partidas viejas con `dia: 4` se recortan a 3 al cargar. El pase libre no muestra número: el HUD de la noche dice "Predio · pase libre" y la partida guardada dice "pase libre".
 - En el pase libre se quedan nicovillalba y Cocoymona en la playa (`armarDia3({ …, hecho: true })`: una copia de la misión con p3 = 3, sin volver a disparar la cadena ni tocar la mochila). En el predio se quedan el 10 y menardi__14 (y el portón lleva directo al 583).
 - Regla: un personaje que ya apareció no desaparece en los días siguientes ni en el pase libre.
+
+- 2026-12-17: Juan pidió que en el juego se llamen **nico99** y **coco** (antes nicovillalba y Cocoymona). Los prompts de imágenes de `generar.mjs` conservan los nombres viejos (no se ven en el juego).
