@@ -48,6 +48,10 @@ const PLAYERS = [
   // perfil del juego que mandó Juan por WhatsApp.
   { key: 'BlackPanther-CG',  num: 7,  idRefs: [...t4('BlackPanther-CG', true), path.join(SRC_DIR, 'BlackPanther-CG - cara.png')], kitExtra: [path.resolve('Renders/Guiidow/Frente4.png')],
     lookNote: 'Piel morena, pelo corto rubio teñido con rulos apretados arriba y los costados más cortos, barba candado negra corta, contextura atlética. Tiene el ANTEBRAZO IZQUIERDO completo tatuado (tatuaje grande de colores) y usa guantes azules de jugador de campo (NO es arquero: lleva el uniforme de jugador, nunca el de arquero). En la carta y en el cuerpo lleva otros uniformes (rojo y blanco a rayas; blanco de otro club): IGNORALOS. El render de un COMPAÑERO adjunto (otra persona) es la referencia del uniforme: copiá SOLO el uniforme, nunca la cara.' },
+  // Alta T5 (2026-12-17): defensa central, #3, PS, Argentina, arquetipo BOSS (Jefe) nivel 37. Carta, cuerpo y cara
+  // recortados de la captura de su perfil que Juan se mandó por WhatsApp.
+  { key: 'Nahuel-Perez-1',   num: 3,  idRefs: [...t4('Nahuel-Perez-1', true), path.join(SRC_DIR, 'Nahuel-Perez-1 - cara.png')],
+    lookNote: 'Piel trigueña clara, pelo negro MUY corto (casi rapado, apenas más largo arriba), sin barba, mandíbula marcada, cara joven y seria, contextura atlética. SIEMPRE lleva anteojos deportivos envolventes de una sola lente espejada rojo-naranja-amarilla con marco fucsia (como en sus capturas). Usa guantes de jugador de campo azul y violeta. NO es arquero: lleva el uniforme de jugador. En la carta lleva otro uniforme (negro de otro club, Chelsea) y en el cuerpo ropa de entrenamiento (musculosa gris, short gris): IGNORALOS, solo sirven para la cara, el pelo, los anteojos y el físico. Dorsal 3.' },
   // Alta T5 (2026-12-16): mediocampista, #21, PS, Uruguay, arquetipo MAESTRO nivel 63. Carta, cuerpo y cara recortados de
   // la captura de su perfil que Juan se mandó por WhatsApp.
   { key: 'Starkhei',         num: 21, idRefs: [...t4('Starkhei', true), path.join(SRC_DIR, 'Starkhei - cara.png')],
