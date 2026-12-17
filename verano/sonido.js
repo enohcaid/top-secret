@@ -12,7 +12,7 @@ import { cam, ORILLA, alCuadro, mar } from './mundo.js';
 const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';
 const PREF = 'verano-sonido', RECIENTES = 'verano-temas';
 export const YOUTUBE = 'https://www.youtube.com/@tacetsin/videos'; // su canal (nunca /music: no se publica)
-let ac = null, master, ambBus, ambAten, calmaBus, musBus, efxBus, ruido = null, chisporroteo = null, activo = false, escenaAct = null, capas = [];
+let ac = null, master, ambBus, ambAten, calmaBus, musBus, efxBus, ruido = null, activo = false, escenaAct = null, capas = [];
 let tema = null, catalogo = null, alCambiarTema = null;
 
 // Nivel general del ambiente (2026-12-17, Juan: "sigue alto y un poco perturbador"): −5 dB sobre lo medido el 16/12.
@@ -38,11 +38,11 @@ export function audio() {
       b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .11; b6 = w * .115926;
     }
   }
-  ruido = b;
-  // chisporroteo: chasquidos sueltos y finos (la espuma que se retira por la arena)
-  const c = ac.createBuffer(2, n, ac.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const d = c.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { y = y * .82 + (Math.random() < .012 ? (Math.random() * 2 - 1) * Math.random() : 0); d[i] = y * .9; } }
-  chisporroteo = c;
+  // Empalme sin corte: el último medio segundo se funde con el principio, así el bucle no hace clic al volver.
+  const X = ac.sampleRate / 2 | 0;
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < X; i++) { const k = i / X; d[i] = d[i] * k + d[n - X + i] * (1 - k); } }
+  ruido = b.length > X ? (() => { const c = ac.createBuffer(2, n - X, ac.sampleRate); for (let ch = 0; ch < 2; ch++) c.getChannelData(ch).set(b.getChannelData(ch).subarray(0, n - X)); return c; })() : b;
+  // (2026-12-17: se quitó el "chisporroteo" de chasquidos al azar para la espuma: en auriculares sonaba a interferencia.)
   setInterval(atenuar, 300);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (activo) ac.resume(); });
   return ac;
@@ -64,8 +64,12 @@ function rel(x, z) {
   const dx = x - cam.x, dz = z - cam.z, d = Math.hypot(dx, dz) || .001, s = Math.sin(cam.yaw), co = Math.cos(cam.yaw);
   return { d, pan: Math.max(-1, Math.min(1, (dx * co - dz * s) / d)), frente: (dx * s + dz * co) / d };
 }
-const fuente = (loop = true) => { const s = ac.createBufferSource(); s.buffer = ruido; s.loop = loop; s.loopStart = Math.random() * 6; s.playbackRate.value = .94 + Math.random() * .12; return s; };
-const chispa = () => { const s = ac.createBufferSource(); s.buffer = chisporroteo; s.loop = true; return s; };
+// El bucle va entero (sin loopStart al azar, que hacía un salto audible al volver); la variedad sale de arrancar en un
+// punto al azar del buffer y de la velocidad.
+const fuente = (loop = true) => {
+  const s = ac.createBufferSource(); s.buffer = ruido; s.loop = loop; s.playbackRate.value = .94 + Math.random() * .12;
+  const st = s.start.bind(s); s.start = (t = 0, off) => st(t, off ?? Math.random() * (ruido.duration - .5)); return s;
+};
 // Mientras hay un diálogo, la lista de temas o un jueguito (el HUD se esconde), el ambiente baja: lo que importa es eso.
 function atenuar() {
   if (!ac) return;
@@ -108,7 +112,7 @@ function capaAvion() {
 // Mar. Tres partes, todas ubicadas (más fuerte cerca de la orilla y mirando al agua; de espaldas, apagado y lejano):
 // - lecho: el rumor de fondo, bajo, que crece cuando llega la ola y queda en un valle tranquilo entre olas;
 // - rompiente: la ola que rompe en el momento exacto del dibujo (mar.alRomper), con ataque suave, no un golpe;
-// - espuma que se retira: el chisporroteo fino del agua volviendo por la arena (fase .2–.8 del dibujo).
+// - espuma que se retira: un siseo suave del agua volviendo por la arena (fase .2–.8 del dibujo), sin chasquidos.
 // Las envolventes se programan en el tiempo del audio al romper, así no quedan colgadas si el dibujo se detiene.
 function capaMar() {
   const g = ac.createGain(); g.gain.value = 0; suave(g.gain, 1, 1.2);
@@ -118,9 +122,9 @@ function capaMar() {
   hp.type = 'highpass'; hp.frequency.value = 130; valle.type = 'peaking'; valle.frequency.value = 280; valle.Q.value = .8; valle.gain.value = -5;
   lp.type = 'lowpass'; lp.frequency.value = 900; env.gain.value = .4;
   s1.connect(hp).connect(valle).connect(lp).connect(env).connect(pos);
-  // espuma
-  const s2 = chispa(), bp = ac.createBiquadFilter(), esp = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = 2800; bp.Q.value = .6; esp.gain.value = 0;
-  s2.connect(bp).connect(esp).connect(pos);
+  // espuma: un siseo suave y continuo (ruido filtrado), sin chasquidos
+  const s2 = fuente(), bp = ac.createBiquadFilter(), lpE = ac.createBiquadFilter(), esp = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = .5; lpE.type = 'lowpass'; lpE.frequency.value = 4200; esp.gain.value = 0;
+  s2.connect(bp).connect(lpE).connect(esp).connect(pos);
   pos.connect(g).connect(pan).connect(ambBus); s1.start(); s2.start();
   let lejos = 1;
   const upd = () => {
@@ -137,8 +141,8 @@ function capaMar() {
     env.gain.cancelScheduledValues(z); env.gain.setTargetAtTime(.55 + .45 * F, z, .18);
     env.gain.setTargetAtTime(.28, z + 1.3, 1.3); env.gain.setTargetAtTime(.45, z + 5.6, .7);   // valle y la próxima que se arma
     esp.gain.cancelScheduledValues(z); esp.gain.setValueAtTime(esp.gain.value, z);
-    esp.gain.setTargetAtTime(.28 * F, z + 1.4, .55); esp.gain.setTargetAtTime(0, z + 4.4, .7);
-    bp.frequency.cancelScheduledValues(z); bp.frequency.setValueAtTime(3400, z + 1.4); bp.frequency.exponentialRampToValueAtTime(1900, z + 5.5);
+    esp.gain.setTargetAtTime(.4 * F, z + 1.4, .6); esp.gain.setTargetAtTime(0, z + 4.4, .7);
+    bp.frequency.cancelScheduledValues(z); bp.frequency.setValueAtTime(2800, z + 1.4); bp.frequency.exponentialRampToValueAtTime(1600, z + 5.5);
     ola(F, lejos);
   };
   mar.alRomper.push(rompe);
