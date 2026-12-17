@@ -21,6 +21,7 @@
 5. **Verano**: his sheets (`propuestas/verano/generar.mjs`: sentado, penal, libre, busto, lugar, entrenar, cabina, cameo, anime busto/cuerpo), a place and a small story in playa/predio (figurita + brillante), publish. See `docs/conocimiento/project_verano.md`.
 6. **Anime skin**: `Renders/<gt>/Anime.webp` + `AnimeCuerpo.webp` (`scripts/anime-skin.mjs`), `CON_ANIME` + bump `ANIME_V` in `anime.js`.
 7. **Video del plantel**: pose `Gesto4` (`scripts/video-plantel/poses.mjs`) and, when Canva has AI quota, his clip / `AnimeGesto`.
+   **Overlay clips** come for free: the hourly task "TopSecret - Clips overlay" (`scripts/stream/lote-clips.mjs`) picks him up from `ROSTER_T5` and builds ~14 Canva clips from `fuentes/stream/clips/<gt>/base-entero.png` (made once from his Frente4). **If his renders are redone**, both caches keep the old image: delete `fuentes/stream/clips/<gt>/` (+ `node scripts/stream/lote-clips.mjs --indice`) and `fuentes/video-plantel/Gesto4/<gt>.png` + `frames/<gt>/`, then rerun `prep.mjs <gt>`.
 8. Check the pages that read the roster (plantilla, convocatoria `?vista`, estadísticas, nosotros) show him with his photo.
 
 **Player leaves the club**
