@@ -116,8 +116,18 @@ const DUOS = [
     who: 'Huber236 (#11, piel clara, pelo negro abundante peinado hacia arriba, barba negra completa y prolija, cejas marcadas) y Starkhei (#21, mediocampista: piel blanca, pelo castaño oscuro corto con los costados más cortos, barba oscura completa, cejas gruesas, muñequeras negras). Son amigos de toda la vida',
     kit: `${KIT1}`,
     scene: 'Los dos amigos hombro con hombro, Starkhei con el brazo apoyado sobre el hombro de Huber236 y Huber236 con la pelota bajo el brazo, los dos girados tres cuartos hacia cámara con una sonrisa cómplice y relajada.' },
+  // 2026-12-17: alta de Nahuel-Perez-1 (#3, defensa central). Túnel con los 14 (tres hojas de referencia) y dupla con su amigo BlackPanther-CG (Pantera, que lo trajo).
+  { slug: 'manada-t5-v6', players: ['Juan_Martinez4', 'Guiidow', 'gualichoo', 'BlackPanther-CG', 'Daniel Osvaldo9', 'RS32-DaniStone', 'fedeavv9', 'Huber236', 'Starkhei', 'Cabers14', 'Nahuel-Perez-1', 'rivarola90', 'menardi__14', 'Ivan_Cabj_La12'],
+    hoja: true, refs: [1, 2, 3].map(n => path.resolve(`_tmp/wa/hoja-plantel-${n}.png`)),
+    who: 'los 14 de las tres hojas adjuntas: cada render tiene debajo su gamertag y su número. Copiá a cada uno tal cual (cara, pelo, barba, piel, tatuajes, guantes, mangas, anteojos, muñequeras) y con SU número: Juan_Martinez4 #6, Guiidow #20, gualichoo #19 (afro enorme rubio platinado), BlackPanther-CG #7, Daniel Osvaldo9 #10 (anteojos espejados rojos, manga azul), RS32-DaniStone #8 (pelo fucsia), fedeavv9 #9, Huber236 #11, Starkhei #21 (piel blanca, pelo castaño oscuro corto, barba oscura completa, muñequeras negras), Cabers14 #5, Nahuel-Perez-1 #3 (pelo negro casi rapado, sin barba, anteojos deportivos envolventes espejados rojo-naranja con marco fucsia, guantes azul y violeta), rivarola90 #2 (barba blanca, rastas), menardi__14 #4 (manga larga) e Ivan_Cabj_La12 #12 ARQUERO',
+    kit: `los trece jugadores de campo llevan ${KIT1} Ivan_Cabj_La12 lleva el kit de ARQUERO de su render (naranja con ondas amarillas, short y medias rojas, escudo BLANCO, guantes).`,
+    horizontal: true,
+    scene: 'Los catorce caminan saliendo de un túnel de estadio oscuro hacia la cancha, con luces cálidas al fondo y un poco de humo en el piso. Formación SUELTA y natural, en grupitos a distintas profundidades, NADA de fila ni de soldados: Juan_Martinez4 (capitán, con la cinta) y Guiidow adelante, el resto escalonado detrás; Huber236 y Starkhei caminan juntos, uno al lado del otro; BlackPanther-CG y su amigo Nahuel-Perez-1 caminan juntos, uno al lado del otro. Mirada al frente, paso firme. Cuerpo entero. Son EXACTAMENTE CATORCE personas (trece de negro y el arquero de naranja): contalas antes de terminar, nadie repetido, nadie de relleno al fondo.' },
+  { slug: 'duo-t5-amigos-pantera', players: ['BlackPanther-CG', 'Nahuel-Perez-1'],
+    who: 'BlackPanther-CG, "Pantera" (#7, extremo izquierdo: piel oscura, pelo rizado corto teñido de rubio dorado arriba y costados cortos, barba corta, tatuaje grande de colores en el antebrazo izquierdo, guantes azules de jugador de campo) y Nahuel-Perez-1 (#3, defensa central: piel trigueña clara, pelo negro casi rapado, sin barba, mandíbula marcada, SIEMPRE con anteojos deportivos envolventes de lente espejada rojo-naranja y marco fucsia, guantes de jugador de campo azul y violeta). Son amigos: Pantera lo trajo al club. Copiá las caras EXACTAS de sus renders adjuntos',
+    kit: `${KIT1}`,
+    scene: 'Los dos amigos lado a lado, Pantera con el brazo sobre el hombro de Nahuel-Perez-1 y una sonrisa grande, Nahuel serio con los brazos cruzados y los anteojos espejados puestos, apenas sonriendo de costado; girados tres cuartos hacia cámara. Cuerpo entero.' },
 ];
-
 function prompt(d) {
   return `Sos fotógrafo de campañas de moda deportiva. Necesito una foto de campaña de Top Secret FC (club argentino de EA Sports FC Clubs Pro) para la portada de la web de la Temporada 5.
 

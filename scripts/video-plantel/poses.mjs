@@ -40,6 +40,7 @@ export const GESTOS = {
   'BlackPanther-CG': 'levanta los dos pulgares hacia arriba con los brazos al frente, sonrisa grande mostrando los dientes.',
   'Daniel Osvaldo9': 'hace el saludo militar llevándose la mano derecha recta a la frente, cuerpo firme, media sonrisa (es el refuerzo recién reclutado).',
   gualichoo:        'con las dos manos se acomoda el afro rubio hacia atrás, codos bien abiertos, sonrisa confiada (es el refuerzo nuevo).',
+  'Nahuel-Perez-1': 'con dos dedos se baja apenas los anteojos deportivos espejados por el puente de la nariz y mira a cámara por encima, serio y desafiante, la otra mano en la cintura (es el central nuevo).',
 };
 
 const FORMAT_BLOCK = 'Cuerpo entero de pies a cabeza, con margen de aire arriba y abajo, cámara frontal, encuadre de estudio tipo ficha de videojuego (tarjeta de jugador), formato vertical 1024x1536. Fondo PNG con canal alfa real, completamente transparente — cero viñeta, resplandor, aura de color o degradado. Iluminación de estudio limpia y uniforme. Nada de texto, títulos, marcos ni marcas de agua.';

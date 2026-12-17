@@ -18,7 +18,7 @@ export function armarDia2({ m, P, nene, PROP, hablar, meta, figurita, fin }) {
   const tengo = () => estado.mochila.some(o => o.id === PELOTA.id);
   const avanzar = p => { m.p2 = p; guardar(); mostrarPaso(); };
 
-  const IMG_PELOTA = Object.assign(new Image(), { src: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-463f13b265/v-pelota-firmada.webp' });
+  const IMG_PELOTA = Object.assign(new Image(), { src: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-1d1a8a2afc/v-pelota-firmada.webp' });
   // La pelota, flotando al lado de la boya hasta que la rescatan.
   const flotante = poner({
     x: 9.2, z: 26.4, alto: .6, ancho: 1, sobre: -.06, sinSombra: true, alcance: 200, brilla: true, oculto: m.p2 >= 2, nombre: 'Pelota firmada', verDesde: 40,

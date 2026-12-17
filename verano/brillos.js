@@ -17,6 +17,7 @@ export const BRILLOS = {
   'Daniel Osvaldo9': 'Metiste 5 pases al hueco en el predio.',
   'gualichoo': 'Hiciste el desborde completo sin perder ninguna pelota.',
   'Starkhei': 'Le metiste cinco pases al hueco a Huber236 en el predio.',
+  'Nahuel-Perez-1': 'Le cortaste ocho pases al 10 rival en el predio.',
 };
 
 // Desbloquea la tarjeta brillante (y la figurita común, si faltaba) y la muestra.
