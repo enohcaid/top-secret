@@ -279,3 +279,5 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 - **Baile:** `baile` en predio.js (x −11.2, z 2.8) aparece con el moonwalk (`bailar()`); si jugás con Starkhei, baila en su lugar. `charlaMJ` sigue con `charlaBaile`.
 - Cabina: zonas nuevas Huber236 x 24–32.5, Starkhei 32.5–39.5, fedeavv9 39.5–45.5. El entrenamiento salió con la camiseta negra del partido: se pide explícito "remera AZUL NOCHE, no negra".
 - Skin animé: `Renders/Starkhei/Anime.webp` y `AnimeCuerpo.webp` (magenta sacado con `quitarMagenta`), `CON_ANIME` + `ANIME_V = '8'`. Sin `AnimeGesto` ni clip de video (Canva sin cupo de IA hasta el 2 de enero): en el video animé entra con la hoja normal.
+
+- **Atajada en penales/tiros libres (2026-12-16)**: `tiro.js` decide "atajó" mirando si la pelota toca píxeles con cuerpo del cuadro del arquero que se ve (máscara alfa por canvas; las imágenes de /media tienen CORS `*`). La estirada llega hasta el palo y no más (antes en celular el arquero se salía del arco). No volver a una cuenta por distancias: daba al revés de lo que se veía.
