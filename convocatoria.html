@@ -2150,7 +2150,7 @@ async function buildShareCanvas(FW, FH, _FOOTER, S, withPhotos) {
     let img = null, esAnime = false;
     if (withPhotos) {
       // Modo animé (anime.js): primero el arte animé del jugador, igual que las fichas en pantalla
-      const ani = window.tsAnime && tsAnime.activo() ? tsAnime.url(frente4Web(player)) : null;
+      const ani = window.tsAnime && tsAnime.activo() ? tsAnime.url(player.campo && s.key !== 'GK' ? frente4Campo(player)[0] : frente4Web(player)) : null;
       for (const src of [...(ani ? [ani] : []), ...(player.campo && s.key !== 'GK' ? frente4Campo(player) : []), frente4Web(player), frente4Path(player), frente3Path(player), brazos4Path(player)]) { img = await loadImg(src); if (img) { esAnime = src === ani; break; } }
     }
     return () => {
@@ -2491,6 +2491,6 @@ if (!EDIT_MODE) {
 <script src="video-equipo.js?v=11"></script>
 <script src="calendario-share.js?v=6"></script>
 <script src="convocatoria-convocar.js?v=2"></script>
-<script src="layout.js?v=45"></script>
+<script src="layout.js?v=46"></script>
 </body>
 </html>

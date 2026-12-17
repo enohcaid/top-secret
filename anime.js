@@ -8,7 +8,7 @@
   if (window.__tsAnime) return;
   window.__tsAnime = true;
 
-  const ANIME_V = '11';
+  const ANIME_V = '12';
   const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
   // Carpetas de Renders/ con arte anime (los del plantel que viajan a Río).
   const CON_ANIME = new Set(['Juan_Martinez4', 'Ivan_Cabj_La12', 'RS32-DaniStone', 'rivarola90', 'Cabers14', 'Huber236',
@@ -142,7 +142,9 @@
     if (foto) return MEDIA + 'logos/anime/' + foto + '.webp?v=' + ANIME_V;
     try { m = RE.exec(decodeURIComponent(src || '')); } catch (e) { return null; }
     if (!m || !CON_ANIME.has(m[1])) return null;
-    const archivo = m[3] && m[3].toLowerCase() === '-cerca' ? 'Anime' : 'AnimeCuerpo';
+    const suf = (m[3] || '').toLowerCase();
+    // -campo: arquero con la camiseta de jugador (Iván en la cancha de la convocatoria cuando no ataja)
+    const archivo = suf === '-cerca' ? 'Anime' : suf === '-campo' ? 'AnimeCuerpo-campo' : 'AnimeCuerpo';
     return MEDIA + 'Renders/' + encodeURIComponent(m[1]) + '/' + archivo + '.webp?v=' + ANIME_V;
   }
   function cambiar(img) {
