@@ -12,9 +12,16 @@
 2. Add id → `{t, i}` to `NOTICIAS_OG` in `top-secret-worker.js`.
 3. Redeploy the Worker. Commit everything.
 
-**New player joins**
-1. Create `Renders/<gamertag>/` with renders (PNG, transparent background — review each image visually before committing).
+**New player joins** — rule from Juan (2026-12-17): every new player gets ALL his content in the same job, without being asked, so he is a 100% member of the site from day one. Done = every step below (track it in `docs/conocimiento/project_t5.md`). Heavy generation one at a time (ChatGPT/Gemini via CDP; no ChatGPT 06:00–06:45).
+0. Source: the profile capture Juan sends himself (`node scripts/wa-yo-puente.mjs --horas 2 --dir _tmp/alta`); crops `carta|cuerpo|cara|avatar` in `FOTOS_DIR/T4/`.
+1. Create `Renders/<gamertag>/` with renders (PNG, transparent background — review each image visually before committing): `renders-t4-once.mjs` (Frente4/Brazos4/Pose4, entry in `PLAYERS` with `lookNote`) + `poses-t4-once.mjs` (Unica4, his own pose in `POSES`), `.webp` 560×840 (+ `Unica4-sm` 320×480), all to R2, `RENDER_V` bumped. `PLAYER_TRAITS` in `generate-image-chatgpt.mjs`.
 2. Add to the **current** roster (`ROSTER_T5` now) in `plantel-datos.js` with the gamertag verbatim (with `conv:{n,pos}` so the convocatoria lists him); if he played an earlier season his key already exists in an older array, so check inside the current array only. Bump versions in chain with `node scripts/subir-version.mjs plantel-datos.js` (also bumps roster.js and every importer), run `node scripts/control-datos.mjs`.
+3. **Home photo**: a duo with a teammate in `scripts/duos-t5-once.mjs` (+ its anime version, `scripts/anime-fotos.mjs`), listed in `index-home.js`.
+4. **Group photo**: new túnel `logos/nosotros/manada-t5-vN` with the whole squad (+ anime), in `nosotros.html`/`layout.js`.
+5. **Verano**: his sheets (`propuestas/verano/generar.mjs`: sentado, penal, libre, busto, lugar, entrenar, cabina, cameo, anime busto/cuerpo), a place and a small story in playa/predio (figurita + brillante), publish. See `docs/conocimiento/project_verano.md`.
+6. **Anime skin**: `Renders/<gt>/Anime.webp` + `AnimeCuerpo.webp` (`scripts/anime-skin.mjs`), `CON_ANIME` + bump `ANIME_V` in `anime.js`.
+7. **Video del plantel**: pose `Gesto4` (`scripts/video-plantel/poses.mjs`) and, when Canva has AI quota, his clip / `AnimeGesto`.
+8. Check the pages that read the roster (plantilla, convocatoria `?vista`, estadísticas, nosotros) show him with his photo.
 
 **Player leaves the club**
 1. Remove them from `ROSTER_T4` in `plantel-datos.js` (bump its `?v=`), from any hardcoded slot in `autoLineup()` of `convocatoria.html`, and from Firestore (`plantel/activo`, see `docs/conocimiento/feedback_baja_jugador_limpiar_firestore.md`).
