@@ -300,7 +300,7 @@ async function noche() {
   }
   const et = etapa(), p = j.problemas[et % j.problemas.length];
   // El predio 360 (predio.js): tiros libres, cameos y tarjetas brillantes; termina cuando el jugador se va a descansar.
-  await corte('Noche · Predio de entrenamiento'); limpiar(); fondo.style.backgroundImage = ''; hud('Noche ' + estado.dia + ' · Predio'); escena('predio'); abrirCuandoCargue();
+  await corte('Noche · Predio de entrenamiento'); limpiar(); fondo.style.backgroundImage = ''; hud(etapa() === 3 ? 'Predio · pase libre' : 'Noche ' + estado.dia + ' · Predio'); escena('predio'); abrirCuandoCargue();
   await predio(j);
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/predio-noche.webp');
   await dialogo(j.gt, p.noche, [['Ayudarlo']], j.cara);
@@ -310,7 +310,8 @@ async function noche() {
   await desbloqueoAnime(j);
   const m = estado.mision, hecho = ['d1', 'd2', 'd3'][et];
   if (!m.hechos.includes(hecho)) m.hechos.push(hecho);
-  estado.dia++;
+  // Después del día 3 no hay día 4: queda el pase libre (el contador se queda en 3; Juan, 2026-12-17).
+  if (m.hechos.length < 3) estado.dia++;
   if (m.hechos.length >= 3) { m.libre = true; nuevoDia(); guardar(); await paseLibre(j); return dia(); }
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/playa-dia.webp'); abrir();
   const r = await dialogo('Día ' + estado.dia, 'Mañana, otro día en Río: una misión nueva en la playa y otra tarea en el predio.', [['Jugar de nuevo', 'otra'], ['Elegir otro jugador', 'cabina']]);
@@ -369,12 +370,13 @@ else if (Q.has('predio')) { estado.jugador = conQuien(); estado.mision = null; e
 else if (Q.has('playa')) { estado.jugador = conQuien(); estado.mision = null; estado.dia = +Q.get('dia') || 1; dia(); }
 else if (g?.gt && JUGADORES.find(j => j.gt === g.gt)?.listo) {
   estado.jugador = JUGADORES.find(j => j.gt === g.gt); estado.dia = g.dia || 1; estado.mision = g.mision || null;
+  if (estado.mision?.libre) estado.dia = Math.min(estado.dia, 3);   // partidas de antes que llegaron a "día 4"
   estado.mochila = (g.mochila || []).map(id => OBJETOS.find(o => o.id === id) || { id, nombre: id === 'cargador' ? 'Cargador portátil' : id, texto: '' });
   limpiar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/playa-dia.webp'); fondo.style.filter = 'blur(6px) brightness(.5)';
   const f = g.mision?.figuritas?.length || 0;
   (async () => {
     for (;;) {
-      const r = await dialogo('Verano en Río', `Tenés una partida guardada con ${g.gt} (día ${estado.dia}${f ? ', ' + f + ' figurita' + (f > 1 ? 's' : '') : ''}).`, [['Seguir', 'seguir'], ['Empezar de nuevo', 'nueva']]);
+      const r = await dialogo('Verano en Río', `Tenés una partida guardada con ${g.gt} (${estado.mision?.libre ? 'pase libre' : 'día ' + estado.dia}${f ? ', ' + f + ' figurita' + (f > 1 ? 's' : '') : ''}).`, [['Seguir', 'seguir'], ['Empezar de nuevo', 'nueva']]);
       if (r === 'seguir') { fondo.style.filter = ''; return dia(); }
       if (await empezarDeNuevo()) return;     // si cancela, vuelve a preguntar
     }

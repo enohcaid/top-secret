@@ -229,6 +229,8 @@ export async function dia(jugador) {
   const dar = id => { const i = estado.mochila.findIndex(o => o.id === id); if (i >= 0) estado.mochila.splice(i, 1); hudMochila(); };
   // D2 = la misión del día que no es la de la cinta (día 2 o día 3); misma forma en los dos.
   const D2 = cadena === 'd2' ? armarDia2({ m, P, nene, PROP, hablar, meta, figurita, fin }) : cadena === 'd3' ? armarDia3({ m, P, hablar, meta, figurita, fin, penales }) : null;
+  // Pase libre: los del día 3 se quedan en la playa (sin misión, con lo que dicen después de los desafíos).
+  if (libre) armarDia3({ m, P, hablar, meta, figurita, fin, penales, hecho: true });
 
   async function cavar(i, o) {
     if (m.cavados.includes(i)) return cartel('Ya cavaste acá', 900);

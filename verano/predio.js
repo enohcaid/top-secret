@@ -70,7 +70,7 @@ export async function predio(jugador) {
   jug('RS32-DaniStone', -11, 15.6); jug('rivarola90', 5, 14); jug('Guiidow', -4.4, 13.2);
   jug('Huber236', 10.6, -6.4); jug('fedeavv9', 5.6, -10); jug('Cabers14', -6.8, -12, { salto: 8, ritmo: .4 });
   jug('BlackPanther-CG', 14.2, -9.4, { alto: 1.45 });
-  jug('menardi__14', 19.6, -4.2, { oculto: !n.menardi && yo.gt !== 'menardi__14' });
+  jug('menardi__14', 19.6, -4.2, { oculto: !libre && !n.menardi && yo.gt !== 'menardi__14' });   // con el pase libre ya está
   jug('Juan_Martinez4', -1.8, 1);
   jug('Daniel Osvaldo9', -12.4, -4.6);
   jug('gualichoo', 12, 13);
@@ -85,7 +85,7 @@ export async function predio(jugador) {
   // El perro del predio (lo acariciás y se hace amigo), y dos visitas famosas: el 10 mira desde la tribuna cuando terminás
   // la tarea de la noche, y el 7 practica tiros libres al lado del arco (te desafía al travesaño).
   const perro = poner({ oculto: !d3, x: 6.2, z: -2.4, alto: .75, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/u-perro.webp'], dibujo: bulto('#a0703a'), nombre: 'Perro del predio', radar: '#9fb3d9', solido: .4, alcance: 4, clic: o => charlaPerro(o) });
-  const diez = poner({ x: -18.4, z: -7.6, alto: 1.68, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/cameo-diez-${k}.webp`), cuadros: 1, dibujo: figura('#6fb6e8'), nombre: '¿Messi?', radar: '#ffcf53', solido: .6, alcance: 4, oculto: !d3 || (!n.libres && !n.diez), clic: () => charlaDiez() });
+  const diez = poner({ x: -18.4, z: -7.6, alto: 1.68, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/cameo-diez-${k}.webp`), cuadros: 1, dibujo: figura('#6fb6e8'), nombre: '¿Messi?', radar: '#ffcf53', solido: .6, alcance: 4, oculto: !d3 || (!libre && !n.libres && !n.diez), clic: () => charlaDiez() });
   const siete = poner({ x: 6.6, z: 17.4, alto: 1.87, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/cameo-siete-${k}.webp`), cuadros: 1, dibujo: figura('#c0282d'), nombre: '¿Cristiano?', radar: '#ffcf53', solido: .6, alcance: 4, oculto: !d3, clic: () => charlaSiete() });
   // Starkhei, el amigo de Huber236, se suma al baile al lado de él.
   const baile = poner({ x: -11.2, z: 2.8, alto: 1.8, frames: [1, 2, 3].map(k => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/cameo-starkhei-baile-${k}.webp`), cuadros: 3, ritmo: .65, dibujo: figura(), nombre: 'Starkhei', radar: '#9fb3d9', solido: .6, alcance: 4, oculto: true, clic: () => charlaBaile(true) });
@@ -180,7 +180,7 @@ export async function predio(jugador) {
     await espera(1500); return brillo('RS32-DaniStone');
   }
   async function porton(o, c) {
-    if (libre && (n.menardi || c > 2)) {
+    if (libre && (n.menardi || c > 2 || yo.gt !== 'menardi__14')) {
       const r = await hablar('Portón · parada del 583', 'El 583 para acá en la puerta. Con el pase libre, a la playa cuando quieras.', [['Ir a la playa', 'si'], ['Después', 'no']]);
       if (r === 'si') { sonar(180, .5, 120); destino = 'playa'; fin(); }
       return;

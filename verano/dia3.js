@@ -9,7 +9,10 @@ import { desborde } from './desborde.js';
 const CAMISETA = { id: 'camiseta-cywu', nombre: 'Camiseta de Can You With Us', texto: 'Firmada por nicovillalba: "Al que me gambeteó la defensa. Nos vemos en la AGS."' };
 const GUANTE = { id: 'guante-coco', nombre: 'Guante de Cocoymona', texto: 'Del arquero de Argendioses. Dice que con el otro todavía ataja.' };
 
-export function armarDia3({ m, P, hablar, meta, figurita, fin, penales }) {
+// hecho = pase libre: nicovillalba y Cocoymona siguen en la playa con sus charlas de después (una vez que aparecen, quedan).
+// Se usa una copia de la misión con p3 = 3 (lo de m se lee igual; nada de la cadena se vuelve a disparar).
+export function armarDia3({ m: m0, P, hablar, meta, figurita, fin, penales, hecho = false }) {
+  const m = hecho ? Object.assign(Object.create(m0), { p3: 3 }) : m0;
   m.p3 ||= 0;
   const recibir = o => { if (!estado.mochila.some(x => x.id === o.id)) estado.mochila.push(o); hudMochila(); guardar(); sonar(784, .3, 1046); cartel(o.nombre, 1500, 'var(--oro)'); };
   const avanzar = p => { m.p3 = p; guardar(); mostrarPaso(); };
@@ -91,8 +94,8 @@ export function armarDia3({ m, P, hablar, meta, figurita, fin, penales }) {
   }
 
   // Partida guardada a mitad de camino: los objetos vuelven a la mochila (la mochila se guarda solo por id).
-  for (const [o, desde] of [[CAMISETA, 2], [GUANTE, 3]]) if (m.p3 >= desde) { const i = estado.mochila.findIndex(x => x.id === o.id); if (i >= 0) estado.mochila.splice(i, 1); estado.mochila.push(o); }
-  hudMochila();
+  if (!hecho) for (const [o, desde] of [[CAMISETA, 2], [GUANTE, 3]]) if (m.p3 >= desde) { const i = estado.mochila.findIndex(x => x.id === o.id); if (i >= 0) estado.mochila.splice(i, 1); estado.mochila.push(o); }
+  if (!hecho) hudMochila();
 
   return { mostrarPaso, intro, charla: async () => false, charlaNene: async () => false, charlaJuan, enTorre: async () => false, nico, coco, charlaNico, charlaCoco };
 }
