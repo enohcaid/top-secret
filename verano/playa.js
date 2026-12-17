@@ -15,6 +15,7 @@ import { armarRivales } from './rivales.js';
 import { armarVoladores } from './voladores.js';
 import { armarDia2 } from './dia2.js';
 import { armarDia3 } from './dia3.js';
+import { alejarseDe, hallazgo } from './hallazgo.js';
 
 const L = (gt, n = 3) => Array.from({ length: n }, (_, i) => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-463f13b265/lugar-${gt}-${i + 1}.webp`);
 const U = n => [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-463f13b265/u-${n}.webp`];
@@ -230,6 +231,10 @@ export async function dia(jugador) {
 
   async function cavar(i, o) {
     if (m.cavados.includes(i)) return cartel('Ya cavaste acá', 900);
+    // Primero un paso atrás mirando la lomita (si no, la cámara queda encima del pozo y no se ve lo que sale).
+    const pausa = cam.pausa; cam.pausa = true;
+    try {
+    await alejarseDe(o);
     m.cavados.push(i); sonar(180, .15, 90); reaccionar(o); setTimeout(brillos, 50); if (m.cavados.length >= 3) RV.evento('cavar-3');
     // El termo sale en el segundo montículo vacío que se cava cerca de las sombrillas de BlackPanther-CG (o en el último que quede).
     let termo = false;
@@ -240,9 +245,12 @@ export async function dia(jugador) {
     }
     const id = termo ? 'termo' : CONTENIDO[i];
     if (!id) { globo(o, ['Arena y nada más.', 'Un caracol. Lindo, pero no.', 'Una tapita de gaseosa.'][i % 3], 1800); return; }
-    const obj = OBJETOS.find(x => x.id === id); estado.mochila.push(obj); hudMochila(); guardar();
-    sonar(784, .3, 1046); cartel(obj.nombre, 1400, 'var(--oro)');
+    const obj = OBJETOS.find(x => x.id === id); estado.mochila.push(obj); guardar();
+    sonar(784, .3, 1046);
+    const c = o.caja; await hallazgo(obj.img, obj.nombre, c ? { x: (c.x0 + c.x1) / 2, y: c.y1 - 6 } : null);
+    hudMochila();
     if (termo) { m.paso = 3; meta(P['BlackPanther-CG'], 'Llevale el termo a BlackPanther-CG'); }
+    } finally { cam.pausa = pausa; }
   }
 
   const PASOS = [

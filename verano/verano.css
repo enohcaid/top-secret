@@ -344,3 +344,9 @@ button,a,.clic,[role=button],.en-cabina,.t-carta,.ficha.brilla,.album .ficha.con
 .mo-pie{display:flex;gap:8px;justify-content:flex-end}
 @media (max-width:520px){.mo-col{grid-template-columns:repeat(2,1fr)}.mo-objetos{grid-template-columns:repeat(3,1fr)}.mo-pie button{flex:1}}
 @media (max-height:500px){.mochila{padding:8px}.mo-caja{width:min(760px,100%);padding:10px 12px;gap:6px}.mo-caja h3{display:none}.mo-caja h2{font-size:20px}.mo-obj{padding:6px 4px!important;gap:3px}.mo-c{padding:6px 6px 9px!important}.mo-c b{font-size:15px}.mo-pie button{min-height:36px;padding:4px 14px}.mo-objetos{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}.mo-obj img{width:44px;height:44px}.mo-col{grid-template-columns:repeat(6,1fr)}.mo-c{grid-template-columns:1fr;justify-items:center;text-align:center}.mo-c svg{grid-row:auto}}
+
+/* Hallazgo: el objeto sale del pozo y vuela a la mochila (2026-12-16) */
+.hallazgo{position:absolute;z-index:7;display:grid;justify-items:center;gap:6px;pointer-events:none;transform:translate(-50%,-50%) scale(.25);opacity:0}
+.hallazgo img{width:min(120px,22vh);height:min(120px,22vh);object-fit:contain;filter:drop-shadow(0 0 18px #ffcf53cc) drop-shadow(0 6px 8px #0008)}
+.hallazgo b{font:italic 900 clamp(16px,3vh,22px) 'Arial Black',Arial,sans-serif;color:var(--oro);text-shadow:0 2px 0 #0009,0 0 12px #0008;white-space:nowrap}
+.hallazgo.vuela b{opacity:0;transition:opacity .15s}
