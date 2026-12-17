@@ -12,9 +12,11 @@ import { cam, ORILLA, alCuadro, mar } from './mundo.js';
 const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';
 const PREF = 'verano-sonido', RECIENTES = 'verano-temas';
 export const YOUTUBE = 'https://www.youtube.com/@tacetsin/videos'; // su canal (nunca /music: no se publica)
-let ac = null, master, ambBus, ambAten, musBus, efxBus, ruido = null, chisporroteo = null, activo = false, escenaAct = null, capas = [];
+let ac = null, master, ambBus, ambAten, calmaBus, musBus, efxBus, ruido = null, chisporroteo = null, activo = false, escenaAct = null, capas = [];
 let tema = null, catalogo = null, alCambiarTema = null;
 
+// Nivel general del ambiente (2026-12-17, Juan: "sigue alto y un poco perturbador"): −5 dB sobre lo medido el 16/12.
+const AMB = .55;
 export function preferencia() { try { const v = localStorage.getItem(PREF); return v == null ? true : v === '1'; } catch { return true; } }
 export function audio() {
   if (ac) return ac;
@@ -22,7 +24,8 @@ export function audio() {
   master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
   // ambiente → atenuador (diálogos y jueguitos) → pasa-altos 80 Hz → master
   ambBus = ac.createGain(); ambAten = ac.createGain(); const hpAmb = ac.createBiquadFilter(); hpAmb.type = 'highpass'; hpAmb.frequency.value = 80;
-  ambBus.connect(ambAten).connect(hpAmb).connect(master);
+  ambBus.gain.value = AMB; ambBus.connect(ambAten).connect(hpAmb).connect(master);
+  calmaBus = ac.createGain(); calmaBus.connect(ambAten);              // la capa de calma: se corre del todo cuando suena un tema
   musBus = ac.createGain(); musBus.connect(master);
   efxBus = ac.createGain(); efxBus.gain.value = .9; efxBus.connect(master);
   // ruido rosado (12 s, en bucle: con 4 s se oía la repetición) que alimenta mar, viento y pasos
@@ -86,9 +89,9 @@ export function escena(tipo) {
   if (tipo === escenaAct) return;
   for (const c of capas) { suave(c.g.gain, 0, .6); setTimeout(() => c.parar(), 2500); }
   capas = []; escenaAct = tipo; pararTema();
-  if (tipo === 'playa') capas = [capaMar(), capaViento(.018, 160), capaGaviotas()];
-  if (tipo === 'predio') capas = [capaGrillos(), capaCiudad(), capaAutos(), capaTorres(), capaViento(.012, 220)];
-  if (tipo === 'avion') capas = [capaAvion()];
+  if (tipo === 'playa') capas = [capaMar(), capaViento(.012, 160), capaGaviotas(), capaCalma(CALMA.playa)];
+  if (tipo === 'predio') capas = [capaGrillos(), capaCiudad(), capaAutos(), capaTorres(), capaViento(.008, 220), capaCalma(CALMA.predio)];
+  if (tipo === 'avion') capas = [capaAvion(), capaCalma(CALMA.avion)];
 }
 // Las torres de luz del predio (predio.js pasa su lista: { x, z, on }); solo las encendidas zumban, y solo de cerca.
 let torres = [];
@@ -98,7 +101,7 @@ export function torresDeLuz(lista) { torres = lista || []; }
 function capaAvion() {
   const g = ac.createGain(); g.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
   const s = fuente(), s2 = fuente(), bp = ac.createBiquadFilter(), g2 = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = 3800; bp.Q.value = .5; g2.gain.value = .04;
-  s.connect(lp).connect(g); s2.connect(bp).connect(g2).connect(g); g.connect(ambBus); s.start(); s2.start(); suave(g.gain, .16, 1.5);
+  s.connect(lp).connect(g); s2.connect(bp).connect(g2).connect(g); g.connect(ambBus); s.start(); s2.start(); suave(g.gain, .11, 1.5);
   return { g, parar: () => { s.stop(); s2.stop(); } };
 }
 
@@ -116,14 +119,14 @@ function capaMar() {
   lp.type = 'lowpass'; lp.frequency.value = 900; env.gain.value = .4;
   s1.connect(hp).connect(valle).connect(lp).connect(env).connect(pos);
   // espuma
-  const s2 = chispa(), bp = ac.createBiquadFilter(), esp = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = 3600; bp.Q.value = .6; esp.gain.value = 0;
+  const s2 = chispa(), bp = ac.createBiquadFilter(), esp = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = 2800; bp.Q.value = .6; esp.gain.value = 0;
   s2.connect(bp).connect(esp).connect(pos);
   pos.connect(g).connect(pan).connect(ambBus); s1.start(); s2.start();
   let lejos = 1;
   const upd = () => {
     const cerca = 1 / (1 + Math.max(0, ORILLA - cam.z) / 7), r = rel(cam.x, ORILLA + 6), dir = .35 + .65 * Math.max(0, r.frente);
     lejos = cerca * dir;
-    suave(pos.gain, .11 * lejos, .3);
+    suave(pos.gain, .08 * lejos, .3);
     suave(lp.frequency, 450 + 1700 * lejos, .3);                 // de espaldas o lejos se oye opaco
     suave(pan.pan, r.pan * .7, .2);
   };
@@ -134,8 +137,8 @@ function capaMar() {
     env.gain.cancelScheduledValues(z); env.gain.setTargetAtTime(.55 + .45 * F, z, .18);
     env.gain.setTargetAtTime(.28, z + 1.3, 1.3); env.gain.setTargetAtTime(.45, z + 5.6, .7);   // valle y la próxima que se arma
     esp.gain.cancelScheduledValues(z); esp.gain.setValueAtTime(esp.gain.value, z);
-    esp.gain.setTargetAtTime(.5 * F, z + 1.4, .45); esp.gain.setTargetAtTime(0, z + 4.4, .7);
-    bp.frequency.cancelScheduledValues(z); bp.frequency.setValueAtTime(4400, z + 1.4); bp.frequency.exponentialRampToValueAtTime(2300, z + 5.5);
+    esp.gain.setTargetAtTime(.28 * F, z + 1.4, .55); esp.gain.setTargetAtTime(0, z + 4.4, .7);
+    bp.frequency.cancelScheduledValues(z); bp.frequency.setValueAtTime(3400, z + 1.4); bp.frequency.exponentialRampToValueAtTime(1900, z + 5.5);
     ola(F, lejos);
   };
   mar.alRomper.push(rompe);
@@ -146,7 +149,7 @@ function ola(fuerza, lejos) {
   const s = fuente(false), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), g = ac.createGain(), pan = ac.createStereoPanner();
   hp.type = 'highpass'; hp.frequency.value = 160;
   lp.type = 'lowpass'; lp.frequency.setValueAtTime(700 + 2200 * lejos, z); lp.frequency.exponentialRampToValueAtTime(320, z + 3);
-  const v = Math.max(.0002, .12 * fuerza * lejos);
+  const v = Math.max(.0002, .08 * fuerza * lejos);
   g.gain.setValueAtTime(.0001, z); g.gain.exponentialRampToValueAtTime(v, z + .35); g.gain.exponentialRampToValueAtTime(.0001, z + 3.4);
   pan.pan.value = r.pan * .6 + (Math.random() - .5) * .3;
   s.connect(hp).connect(lp).connect(g).connect(pan).connect(ambBus); s.start(z, Math.random() * 8); s.stop(z + 3.6);
@@ -162,13 +165,13 @@ function capaViento(vol, corte) {
 // Gaviotas: de vez en cuando, lejos, sobre el mar.
 function capaGaviotas() {
   const g = ac.createGain(); g.gain.value = 1; g.connect(ambBus);
-  let vivo = true; const otra = () => { if (!vivo) return; gaviota(cam.x + (Math.random() - .5) * 60, ORILLA + 12 + Math.random() * 30, g); setTimeout(otra, 9000 + Math.random() * 14000); };
+  let vivo = true; const otra = () => { if (!vivo) return; gaviota(cam.x + (Math.random() - .5) * 60, ORILLA + 12 + Math.random() * 30, g); setTimeout(otra, 20000 + Math.random() * 25000); };
   setTimeout(otra, 4000);
   return { g, parar: () => { vivo = false; } };
 }
 export function gaviota(x, z, destino = null) {
   if (!activo) return; audio();
-  const r = rel(x, z), vol = .05 / (1 + r.d / 20), n = 2 + (Math.random() * 3 | 0);
+  const r = rel(x, z), vol = .03 / (1 + r.d / 20), n = 2 + (Math.random() * 3 | 0);
   for (let i = 0; i < n; i++) {
     const z0 = ac.currentTime + i * (.34 + Math.random() * .12), o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), pan = ac.createStereoPanner();
     o.type = 'triangle'; const base = 1350 + Math.random() * 300;
@@ -188,12 +191,12 @@ function capaGrillos() {
   const g = ac.createGain(); g.gain.value = 0; g.connect(ambBus); suave(g.gain, 1, 1.5);
   let vivo = true;
   GRILLOS.forEach(([x, z], k) => {
-    const hz = 4000 + k * 260 + Math.random() * 100, pulsos = 2 + (k % 3), sep = .045 + k * .006;
+    const hz = 3500 + k * 170 + Math.random() * 80, pulsos = 2 + (k % 3), sep = .045 + k * .006;
     const canto = () => {
       if (!vivo) return;
       const r = rel(x, z);
       if (activo && r.d > 5) {
-        const z0 = ac.currentTime, o = ac.createOscillator(), a = ac.createGain(), pan = ac.createStereoPanner(), v = .04 / (1 + r.d / 12);
+        const z0 = ac.currentTime, o = ac.createOscillator(), a = ac.createGain(), pan = ac.createStereoPanner(), v = .018 / (1 + r.d / 12);
         o.frequency.value = hz; pan.pan.value = r.pan * .85; a.gain.value = 0;
         for (let i = 0; i < pulsos; i++) { const t = z0 + i * sep; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v, t + .01); a.gain.linearRampToValueAtTime(0, t + .032); }
         o.connect(a).connect(pan).connect(g); o.start(z0); o.stop(z0 + pulsos * sep + .05);
@@ -208,8 +211,8 @@ function capaGrillos() {
 function capaCiudad() {
   const g = ac.createGain(); g.gain.value = 0; const hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter();
   hp.type = 'highpass'; hp.frequency.value = 140; lp.type = 'lowpass'; lp.frequency.value = 700;
-  const s = fuente(); s.connect(hp).connect(lp).connect(g).connect(ambBus); s.start(); suave(g.gain, .016, 3);
-  const lfo = ac.createOscillator(), prof = ac.createGain(); lfo.frequency.value = .035; prof.gain.value = .007; lfo.connect(prof).connect(g.gain); lfo.start();
+  const s = fuente(); s.connect(hp).connect(lp).connect(g).connect(ambBus); s.start(); suave(g.gain, .011, 3);
+  const lfo = ac.createOscillator(), prof = ac.createGain(); lfo.frequency.value = .035; prof.gain.value = .005; lfo.connect(prof).connect(g.gain); lfo.start();
   return { g, parar: () => { s.stop(); lfo.stop(); } };
 }
 // Cada tanto pasa un auto por la avenida de atrás del predio: crece, cruza de un lado al otro y se va.
@@ -222,7 +225,7 @@ function capaAutos() {
       const z = ac.currentTime, dur = 6 + Math.random() * 3, lado = Math.random() < .5 ? -1 : 1;
       const s = fuente(false), bp = ac.createBiquadFilter(), a = ac.createGain(), pan = ac.createStereoPanner();
       bp.type = 'bandpass'; bp.Q.value = .9; bp.frequency.setValueAtTime(420, z); bp.frequency.linearRampToValueAtTime(560, z + dur * .5); bp.frequency.linearRampToValueAtTime(360, z + dur);
-      a.gain.setValueAtTime(.0001, z); a.gain.exponentialRampToValueAtTime(.028, z + dur * .5); a.gain.exponentialRampToValueAtTime(.0001, z + dur);
+      a.gain.setValueAtTime(.0001, z); a.gain.exponentialRampToValueAtTime(.018, z + dur * .5); a.gain.exponentialRampToValueAtTime(.0001, z + dur);
       pan.pan.setValueAtTime(-.7 * lado, z); pan.pan.linearRampToValueAtTime(.7 * lado, z + dur);
       s.connect(bp).connect(a).connect(pan).connect(g); s.start(z, Math.random() * 3); s.stop(z + dur + .1);
     }
@@ -241,11 +244,70 @@ function capaTorres() {
   let k = 0; const upd = () => {
     if (++k % 3) return;
     let mejor = null; for (const t of torres) { if (!t.on) continue; const r = rel(t.x, t.z); if (!mejor || r.d < mejor.d) mejor = r; }
-    const v = mejor ? .007 / (1 + (mejor.d / 2.5) ** 2) : 0;
+    const v = mejor ? .004 / (1 + (mejor.d / 2.5) ** 2) : 0;
     suave(g.gain, v * (.85 + Math.random() * .15), .08); if (mejor) suave(pan.pan, mejor.pan * .8, .2);
   };
   alCuadro.push(upd);
   return { g, parar: () => { o1.stop(); o2.stop(); quitarDe(alCuadro, upd); } };
+}
+
+// Calma (2026-12-17): un colchón armónico casi imperceptible y, cada tanto, una campanita lejana con eco.
+// - Acordes abiertos y consonantes (sin terceras graves ni disonancias), cada voz doble y apenas desafinada (coro), con
+//   su propia respiración lentísima (0,02–0,07 Hz): nunca hay un tono quieto como el zumbido que había en el predio.
+// - Cada ~40 s el colchón se desliza en 8 s hacia el otro acorde de la escena y vuelve: se mueve sin que se note.
+// - Pasa-bajos a 1 kHz (cálido, nada brilla) y nivel de lecho (≈ −58 dBFS, por debajo del resto del fondo, que ahora anda en −55/−59): se siente más de lo que se oye.
+// - Va por su propio bus: los diálogos lo bajan como al resto y cuando suena un tema de Tacet Sin se corre del todo.
+const CALMA = {
+  playa:  { acordes: [[174.61, 220, 261.63, 329.63, 392], [130.81, 196, 246.94, 293.66, 329.63]], vol: .0012,
+            campanas: [523.25, 587.33, 659.25, 783.99, 880], cada: [16, 30] },          // Fmaj9 ↔ Cmaj9, pentatónica de do
+  predio: { acordes: [[146.83, 220, 261.63, 329.63, 349.23], [110, 164.81, 196, 246.94, 261.63]], vol: .001,
+            campanas: [440, 523.25, 587.33, 659.25, 783.99], cada: [24, 42] },          // Rem9 ↔ Lam9, noche
+  avion:  { acordes: [[130.81, 196, 246.94, 329.63, 392], [146.83, 220, 261.63, 329.63, 440]], vol: .0009,
+            campanas: null },
+};
+function capaCalma({ acordes, vol, campanas, cada }) {
+  const g = ac.createGain(); g.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1000; lp.Q.value = .3;
+  g.connect(lp).connect(calmaBus); suave(g.gain, vol, 5);                         // entra muy despacio
+  const nodos = [], voces = [];
+  acordes[0].forEach((hz, i) => {
+    for (const lado of [-1, 1]) {
+      const o = ac.createOscillator(), a = ac.createGain(), pan = ac.createStereoPanner(), lfo = ac.createOscillator(), prof = ac.createGain();
+      o.frequency.value = hz; o.detune.value = lado * (3 + Math.random() * 2);
+      a.gain.value = .5; lfo.frequency.value = .02 + Math.random() * .05; prof.gain.value = .42; lfo.connect(prof).connect(a.gain);
+      pan.pan.value = lado * (.25 + .12 * i);
+      o.connect(a).connect(pan).connect(g); o.start(); lfo.start(); nodos.push(o, lfo); voces.push({ o, i });
+    }
+  });
+  let cual = 0, vivo = true;
+  const mover = () => {
+    if (!vivo) return; cual = 1 - cual;
+    for (const v of voces) v.o.frequency.setTargetAtTime(acordes[cual][v.i], ac.currentTime, 2.6);
+    setTimeout(mover, 34000 + Math.random() * 14000);
+  };
+  setTimeout(mover, 30000 + Math.random() * 10000);
+  // Campanitas: una nota suelta, suave, con un eco corto que se apaga; nunca dos seguidas iguales.
+  let eco = null, ultima = -1;
+  if (campanas) {
+    const d = ac.createDelay(1), fb = ac.createGain(), lpe = ac.createBiquadFilter();
+    d.delayTime.value = .41; fb.gain.value = .32; lpe.type = 'lowpass'; lpe.frequency.value = 1800;
+    d.connect(lpe).connect(fb).connect(d); lpe.connect(calmaBus); eco = d;
+    const toca = () => {
+      if (!vivo) return;
+      if (activo) {
+        let n; do n = Math.random() * campanas.length | 0; while (n === ultima && campanas.length > 1); ultima = n;
+        const z = ac.currentTime, hz = campanas[n], p = (Math.random() - .5) * .6;
+        for (const [m, v] of [[1, .004], [2.01, .0009], [3.02, .0003]]) {        // fundamental y dos parciales tenues
+          const o = ac.createOscillator(), a = ac.createGain(), pan = ac.createStereoPanner();
+          o.frequency.value = hz * m; pan.pan.value = p;
+          a.gain.setValueAtTime(.0001, z); a.gain.exponentialRampToValueAtTime(v, z + .03); a.gain.exponentialRampToValueAtTime(.0001, z + 4.5 / m);
+          o.connect(a).connect(pan); pan.connect(calmaBus); pan.connect(d); o.start(z); o.stop(z + 4.6);
+        }
+      }
+      setTimeout(toca, (cada[0] + Math.random() * (cada[1] - cada[0])) * 1000);
+    };
+    setTimeout(toca, 8000 + Math.random() * 8000);
+  }
+  return { g, parar: () => { vivo = false; for (const n of nodos) n.stop(); if (eco) eco.disconnect(); } };
 }
 
 // ── Pasos ──
@@ -303,7 +365,7 @@ export async function ponerTema(pos, { alCambiar, slug } = {}) {
 }
 export function pararTema() {
   if (!tema) return;
-  tema.el.pause(); quitarDe(alCuadro, actualizarTema); tema.g.disconnect(); tema = null; ocultarTarjeta(); suave(ambBus.gain, 1, .8);
+  tema.el.pause(); quitarDe(alCuadro, actualizarTema); tema.g.disconnect(); tema = null; ocultarTarjeta(); suave(ambBus.gain, AMB, .8); suave(calmaBus.gain, 1, 2);
 }
 export const temaSonando = () => tema?.info || null;
 function actualizarTema() {
@@ -312,7 +374,8 @@ function actualizarTema() {
   suave(tema.g.gain, .1 + .8 * cerca, .2);
   suave(tema.lp.frequency, 1400 + 16000 * cerca * (.55 + .45 * Math.max(0, r.frente)), .2);
   suave(tema.pan.pan, r.pan * (1 - cerca * .5), .15);
-  suave(ambBus.gain, 1 - .5 * cerca, .5);                                   // el ambiente se corre cuando suena el tema
+  suave(ambBus.gain, AMB * (1 - .5 * cerca), .5);
+  suave(calmaBus.gain, Math.max(0, 1 - 1.5 * cerca), .8);                   // la calma no se mezcla con la canción                                   // el ambiente se corre cuando suena el tema
   ubicarTarjeta();
   const e = document.querySelector('#tema-sonando .barra i'); if (e && tema.el.duration) e.style.width = (tema.el.currentTime / tema.el.duration * 100).toFixed(1) + '%';
 }

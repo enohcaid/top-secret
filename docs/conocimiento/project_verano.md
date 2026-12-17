@@ -291,3 +291,8 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 - Cabina: zona `[43.6, 15.5, 46.8, 50]`, de pie en el pasillo detrás de Pantera. Ficha `ficha-<gt>.webp` = recorte de arriba del Frente4 (326×220).
 - Skin animé: `Anime.webp`/`AnimeCuerpo.webp` desde las hojas `anime2-*` con `quitarMagenta` (ojo: un accesorio fucsia sale oscuro, lo come el recorte del magenta).
 - **Ojo:** `loteN` ya existía (fotos del sitio): los lotes nuevos con nombre propio (`loteNahuel`). Y en `replace(a, b)` de Node, si `b` trae `$'`/`$&` se interpreta: usar `replace(a, () => b)`.
+
+## 2026-12-17 — Sonido: más bajo y con calma
+- Juan: "el sonido sigue alto y un poco perturbador, agregale algo relajante y sutil". El ambiente bajó 5 dB (`AMB = .55` en el bus). Se suavizó lo que pinchaba: los grillos (de 4 kHz a 3,5 kHz y a la mitad del volumen), las gaviotas (más bajas, cada 20 a 45 s), la espuma (más grave y bajita), las olas, el viento, la ciudad, los autos, las torres y la cabina.
+- **Capa de calma** (`capaCalma`, `CALMA` en `sonido.js`): un colchón de acordes abiertos con voces dobles que respiran lentísimo y se deslizan cada ~40 s hacia el otro acorde (playa Fmaj9 ↔ Cmaj9, predio Rem9 ↔ Lam9, avión). En playa y predio suma campanitas pentatónicas sueltas con un eco corto. Va por su propio bus (`calmaBus`), que los diálogos bajan y que se corre del todo cuando suena un tema de Tacet Sin. Nivel ≈ −58 dBFS, por debajo del resto del fondo.
+- Prueba sin navegador: módulo con un AudioContext falso (cuenta fuentes vivas; no quedan colgadas al cambiar de escena).
