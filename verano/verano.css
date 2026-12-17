@@ -350,3 +350,16 @@ button,a,.clic,[role=button],.en-cabina,.t-carta,.ficha.brilla,.album .ficha.con
 .hallazgo img{width:min(120px,22vh);height:min(120px,22vh);object-fit:contain;filter:drop-shadow(0 0 18px #ffcf53cc) drop-shadow(0 6px 8px #0008)}
 .hallazgo b{font:italic 900 clamp(16px,3vh,22px) 'Arial Black',Arial,sans-serif;color:var(--oro);text-shadow:0 2px 0 #0009,0 0 12px #0008;white-space:nowrap}
 .hallazgo.vuela b{opacity:0;transition:opacity .15s}
+/* 2026-12-17: celular parado, textos más chicos (el diálogo tapaba un tercio de la pantalla y los carteles eran gigantes). */
+@media (max-width:520px){
+  #dialogo{padding:10px 12px;gap:8px;border-radius:10px}#dialogo p{font-size:14px;line-height:1.4;margin:2px 0 8px}#dialogo small{font-size:10.5px}#dialogo-cara{width:46px;height:46px}
+  #dialogo-botones button{padding:7px 12px;font-size:14px}
+  #cartel{font-size:clamp(24px,7.5vw,34px)}
+  .intro h1{font-size:clamp(30px,11vw,46px)}.intro p{font-size:15px}
+  #hud-quien{font-size:13px}#hud-mision{font-size:12px!important;padding:3px 8px!important}
+  .mo-caja h2{font-size:22px}.mo-vacia p,.mo-nota{font-size:13px}.mo-c b{font-size:16px}
+  .hallazgo img{width:84px;height:84px}.hallazgo b{font-size:15px}
+  .album h2{font-size:22px}.album h3{font-size:15px}.fv-elegir h2{font-size:22px}
+  .otra-vez b{font-size:20px}.otra-vez p{font-size:14px}.otra-vez .ov-pie button{min-height:42px;font-size:15px}
+  #busto{--bh:38vh;left:-4vw}
+}

@@ -4,7 +4,7 @@
 // celular); clic en la arena = caminar hasta ahí; clic en algo = interactuar (si está lejos, camina hasta ahí); WASD/flechas.
 // Mundo: z+ = mar (la orilla está en ORILLA), z- = costanera. yaw 0 = mirando al mar.
 const img = s => { const i = new Image(); i.decoding = 'async'; i.src = s; return i; };
-let cv, c, W, H, F, HOR, PANO = null, P = { linea: .62, vert: .9, giro: 0 }, corriendo = false, colorMar = '#3f8fb8';
+let cv, c, W, H, F, F0, HOR, PANO = null, P = { linea: .62, vert: .9, giro: 0 }, corriendo = false, colorMar = '#3f8fb8';
 export const ORILLA = 15;
 // Estado del mar para el sonido: fase de la ola (0 = rompe) y quién escucha cuando rompe (sonido.js).
 export const mar = { fase: 0, alRomper: [] };
@@ -18,7 +18,11 @@ const OJO = () => F * cam.alto;
 // Resolución del lienzo: en celulares 1.5x alcanza (la ilustración no gana nada más) y, si igual va lento, baja sola a 1x.
 const tactil = matchMedia('(pointer:coarse)').matches;
 let tope = tactil ? 1.5 : 2, lentos = 0, muestras = 0;
-function medir() { const d = Math.min(tope, devicePixelRatio); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); F = Math.max(W, H * 1.3) * .62; HOR = H * .46; }
+function medir() { const d = Math.min(tope, devicePixelRatio); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); F = Math.max(W, H * 1.3) * .62; HOR = H * .46;
+  // 2026-12-17: en el celular parado F salía de la altura (H*1.3) y la vista quedaba con un zoom de ~3x: todo enorme.
+  // Parado se usa el ancho (≈53° de vista horizontal) y el horizonte sube un poco para que entre más suelo.
+  if (W < H) { F = Math.max(W * 1.1, H * .45); HOR = H * .46; }
+  F0 = Math.max(W, H * 1.3) * .62; }
 
 // suelo: 'arena' (playa con mar) o 'pasto' (cancha de noche). luces: torres de iluminación [{x, z, on}] que iluminan el pasto.
 export function iniciar(canvas, { panorama, linea = .62, vert = .9, giro = 0, suelo = 'arena', luces = [] } = {}) {
@@ -69,6 +73,13 @@ function aArena(sx, sy) {
 }
 
 // ── Dibujo ──
+let tonoCache = null;
+function tonoCielo() {
+  if (tonoCache?.img === PANO) return tonoCache.k;
+  const cc = document.createElement('canvas'); cc.width = 64; cc.height = 4; const x = cc.getContext('2d'); x.drawImage(PANO, 0, 0, PANO.naturalWidth, 8, 0, 0, 64, 4);
+  const d = x.getImageData(0, 0, 64, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4;
+  tonoCache = { img: PANO, k: `${r / n | 0},${g / n | 0},${b / n | 0}` }; return tonoCache.k;
+}
 function cielo(t) {
   if (!PANO?.naturalWidth) { const g = c.createLinearGradient(0, 0, 0, HOR); g.addColorStop(0, '#6f86d6'); g.addColorStop(1, '#f6b47a'); c.fillStyle = g; c.fillRect(0, 0, W, HOR); return; }
   // El panorama cubre 360°: su ancho en pantalla = 2πF. Se usa desde arriba hasta la línea donde empieza la arena.
@@ -76,7 +87,8 @@ function cielo(t) {
   let x0 = W / 2 - ((cam.yaw + P.giro) / (2 * Math.PI)) * pw;
   x0 = ((x0 % pw) + pw) % pw - pw;
   for (let x = x0; x < W; x += pw) c.drawImage(PANO, 0, 0, PANO.naturalWidth, recorte, x, top, pw, ph);
-  if (top > 0) { const g = c.createLinearGradient(0, 0, 0, top + 1); g.addColorStop(0, '#4d63c4'); g.addColorStop(1, '#6f86d6'); c.fillStyle = g; c.fillRect(0, 0, W, top + 1); }
+  // Si el panorama no llega arriba (celular parado): el color promedio de su borde de arriba y un fundido sobre el panorama.
+  if (top > 0) { const k = tonoCielo(); c.fillStyle = `rgb(${k})`; c.fillRect(0, 0, W, top + 1); const g = c.createLinearGradient(0, top, 0, top + 60); g.addColorStop(0, `rgba(${k},1)`); g.addColorStop(1, `rgba(${k},0)`); c.fillStyle = g; c.fillRect(0, top, W, 60); }
 }
 // Fila de pantalla → recta en el mundo: para cada fila, z(x) es lineal en x. Devuelve el x de pantalla donde z = valor.
 function cruce(y, zValor) {
@@ -300,7 +312,7 @@ function figuras(t, dt) {
 // Ahora va sobre el objeto si entra; si el objeto es más alto que la pantalla, baja hasta el tercio de arriba, encima de él.
 function dibujarGlobos() {
   const ahora = performance.now();
-  const fs = Math.round(Math.max(16, Math.min(22, Math.min(W, H * 1.6) / 52))), lh = Math.round(fs * 1.3), maxAncho = Math.min(W * .78, fs * 19);
+  const fs = Math.round(Math.max(W < 520 ? 14 : 16, Math.min(22, Math.min(W, H * 1.6) / 52))), lh = Math.round(fs * 1.3), maxAncho = Math.min(W * .78, fs * 19);
   for (let i = globos.length - 1; i >= 0; i--) {
     const g = globos[i]; if (ahora > g.hasta || !g.o.caja) { if (ahora > g.hasta) globos.splice(i, 1); continue; }
     const vida = ahora - (g.hasta - (g.ms || 2800)), a = Math.min(1, (g.hasta - ahora) / 300), esc = Math.min(1, .75 + vida / 600);
@@ -388,7 +400,7 @@ export function escuchar() {
     if (!arrastre) { const h = !cam.pausa && cosas.find(o => o.caja && o.clic && e.clientX > o.caja.x0 && e.clientX < o.caja.x1 && e.clientY > o.caja.y0 && e.clientY < o.caja.y1); cv.style.cursor = h ? `var(--cur-${h.cursor || 'lupa'})` : 'var(--cur-normal)'; return; }
     if (e.pointerId !== arrastre.id) return;
     const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y; movido = Math.max(movido, Math.abs(dx), Math.abs(dy));
-    cam.yaw = arrastre.yaw - dx / F * arrastre.k;   // en el celular gira más por centímetro (la pantalla es angosta)
+    cam.yaw = arrastre.yaw - dx / F0 * arrastre.k;   // en el celular gira más por centímetro (la pantalla es angosta)
     arrastre.dy = dy;                        // mover() lo usa para caminar mientras el dedo sigue apoyado
   });
   cv.addEventListener('pointerup', e => {
