@@ -132,11 +132,12 @@ export function dialogo(quien, texto, botones = [['Seguir', null]], cara = '', b
 // Pase libre (después del día 3): botón fijo en el HUD para viajar directo entre la playa y el predio, ida y vuelta.
 // No hace nada si hay un diálogo abierto (que termine la charla primero).
 export function botonViaje(texto, alTocar) {
-  const b = $('#hud-viaje'); b.textContent = texto; b.hidden = false;
+  const b = $('#hud-viaje'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3" width="15" height="15" rx="3"/><path d="M4.5 11h15M8 18v3M16 18v3"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg><span></span>'; b.querySelector('span').textContent = texto; b.title = texto; b.setAttribute('aria-label', texto); b.hidden = false;
   b.onclick = () => { if (!$('#dialogo').hidden) return; b.hidden = true; sonar(180, .5, 120); alTocar(); };
 }
 export function hudMision(t) { const e = $('#hud-mision'); e.textContent = t; e.hidden = !t; }
-export function hudMochila() { $('#hud-mochila b').textContent = estado.mochila.length + (estado.mision?.figuritas?.length ? ' · ' + estado.mision.figuritas.length + '/' + JUGADORES.length : ''); }
+// Barra de arriba con íconos (2026-12-16): la mochila muestra en un globito cuántos objetos hay; el detalle va en el título.
+export function hudMochila() { const n = estado.mochila.length, f = estado.mision?.figuritas?.length || 0, t = 'Mochila: ' + n + (n === 1 ? ' objeto' : ' objetos') + (f ? ' · figuritas ' + f + '/' + JUGADORES.length : ''); $('#hud-mochila b').textContent = n || ''; $('#hud-mochila').title = t; $('#hud-mochila').setAttribute('aria-label', t); }
 export function cartel(txt, ms = 1300, color = '') { const c = $('#cartel'); c.textContent = txt; c.style.color = color; c.classList.add('ver'); clearTimeout(c.t); c.t = setTimeout(() => c.classList.remove('ver'), ms); }
 export async function corte(texto = '') {
   const c = $('#cortina'); c.textContent = ''; c.classList.add('cerrada'); await espera(750);
@@ -173,7 +174,7 @@ export function sonar(hz, dur = .1, fin = hz, vol = .08) {
   g.gain.setValueAtTime(vol, z); g.gain.exponentialRampToValueAtTime(.001, z + dur); o.connect(g).connect(efectos()); o.start(); o.stop(z + dur);
 }
 // El sonido arranca con el primer toque (los navegadores no dejan antes) si quedó encendido la última vez.
-const pintarSonido = () => { const b = $('#hud-sonido'); b.setAttribute('aria-pressed', estado.sonido); b.textContent = estado.sonido ? 'Sonido: sí' : 'Sonido'; };
+const pintarSonido = () => { const b = $('#hud-sonido'); b.setAttribute('aria-pressed', estado.sonido); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12.5 5.5v13l-5-4H4z"/>' + (estado.sonido ? '<path d="M16 9a4.5 4.5 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/>' : '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>') + '</svg>'; const t = estado.sonido ? 'Sonido: sí (tocá para apagar)' : 'Sonido: no (tocá para prender)'; b.title = t; b.setAttribute('aria-label', t); };
 pintarSonido();
 document.addEventListener('pointerdown', () => { if (estado.sonido) activar(true); }, { once: true, capture: true });
 function hud(momento) {
