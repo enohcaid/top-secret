@@ -12,7 +12,7 @@ import { cam, ORILLA, alCuadro, mar } from './mundo.js';
 const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';
 const PREF = 'verano-sonido', RECIENTES = 'verano-temas';
 export const YOUTUBE = 'https://www.youtube.com/@tacetsin/videos'; // su canal (nunca /music: no se publica)
-let ac = null, master, ambBus, musBus, efxBus, ruido = null, activo = false, escenaAct = null, capas = [];
+let ac = null, master, ambBus, ambAten, musBus, efxBus, ruido = null, chisporroteo = null, activo = false, escenaAct = null, capas = [];
 let tema = null, catalogo = null, alCambiarTema = null;
 
 export function preferencia() { try { const v = localStorage.getItem(PREF); return v == null ? true : v === '1'; } catch { return true; } }
@@ -20,11 +20,13 @@ export function audio() {
   if (ac) return ac;
   ac = new (window.AudioContext || window.webkitAudioContext)();
   master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
-  ambBus = ac.createGain(); ambBus.connect(master);
+  // ambiente → atenuador (diálogos y jueguitos) → pasa-altos 80 Hz → master
+  ambBus = ac.createGain(); ambAten = ac.createGain(); const hpAmb = ac.createBiquadFilter(); hpAmb.type = 'highpass'; hpAmb.frequency.value = 80;
+  ambBus.connect(ambAten).connect(hpAmb).connect(master);
   musBus = ac.createGain(); musBus.connect(master);
   efxBus = ac.createGain(); efxBus.gain.value = .9; efxBus.connect(master);
-  // ruido rosado (4 s, en bucle) que alimenta mar, viento y pasos
-  const n = ac.sampleRate * 4, b = ac.createBuffer(2, n, ac.sampleRate);
+  // ruido rosado (12 s, en bucle: con 4 s se oía la repetición) que alimenta mar, viento y pasos
+  const n = ac.sampleRate * 12, b = ac.createBuffer(2, n, ac.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
     const d = b.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
     for (let i = 0; i < n; i++) {
@@ -34,6 +36,11 @@ export function audio() {
     }
   }
   ruido = b;
+  // chisporroteo: chasquidos sueltos y finos (la espuma que se retira por la arena)
+  const c = ac.createBuffer(2, n, ac.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = c.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { y = y * .82 + (Math.random() < .012 ? (Math.random() * 2 - 1) * Math.random() : 0); d[i] = y * .9; } }
+  chisporroteo = c;
+  setInterval(atenuar, 300);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (activo) ac.resume(); });
   return ac;
 }
@@ -54,111 +61,191 @@ function rel(x, z) {
   const dx = x - cam.x, dz = z - cam.z, d = Math.hypot(dx, dz) || .001, s = Math.sin(cam.yaw), co = Math.cos(cam.yaw);
   return { d, pan: Math.max(-1, Math.min(1, (dx * co - dz * s) / d)), frente: (dx * s + dz * co) / d };
 }
-const fuente = (loop = true) => { const s = ac.createBufferSource(); s.buffer = ruido; s.loop = loop; s.loopStart = Math.random() * 2; return s; };
+const fuente = (loop = true) => { const s = ac.createBufferSource(); s.buffer = ruido; s.loop = loop; s.loopStart = Math.random() * 6; s.playbackRate.value = .94 + Math.random() * .12; return s; };
+const chispa = () => { const s = ac.createBufferSource(); s.buffer = chisporroteo; s.loop = true; return s; };
+// Mientras hay un diálogo, la lista de temas o un jueguito (el HUD se esconde), el ambiente baja: lo que importa es eso.
+function atenuar() {
+  if (!ac) return;
+  const hud = document.querySelector('#hud'), dlg = document.querySelector('#dialogo');
+  const juego = escenaAct !== 'avion' && hud && (hud.hidden || hud.style.visibility === 'hidden');
+  const charla = (dlg && !dlg.hidden) || document.querySelector('#pedir-tema, .otra-vez');
+  suave(ambAten.gain, juego ? .45 : charla ? .6 : 1, .4);
+}
 const suave = (p, v, k = .15) => p.setTargetAtTime(v, ac.currentTime, k);
 
 // ── Escenas de ambiente ──
+// 2026-12-16, rehecho con medición (Juan: "en la cancha un zumbido altísimo, en la playa el agua muy alta"). Criterio:
+// - El ambiente es un lecho, no un protagonista: va por debajo de los efectos y de Tacet Sin. Medido en el bus de
+//   ambiente: playa en el medio ≈ −50 dBFS, en la orilla mirando al mar ≈ −43 con las olas; predio ≈ −52.
+// - Nada constante ni tonal: todo respira (olas que vienen y se van, ciudad que sube y baja, grillos que se callan si
+//   te acercás). Antes el predio tenía un tono fijo de 50/100 Hz (−40 dB) y un rumor grave de ciudad (−36 dB) parejos.
+// - Pocos graves: el bus pasa por un pasa-altos de 80 Hz (los graves no se oyen en el celular y en auriculares presionan).
+// - Mientras hay un diálogo o un jueguito, el ambiente baja solo (atenuar()).
 export function escena(tipo) {
   audio();
   if (tipo === escenaAct) return;
   for (const c of capas) { suave(c.g.gain, 0, .6); setTimeout(() => c.parar(), 2500); }
   capas = []; escenaAct = tipo; pararTema();
-  if (tipo === 'playa') capas = [capaMar(), capaViento(.05), capaGaviotas()];
-  if (tipo === 'predio') capas = [capaGrillos(), capaZumbido(), capaCiudad(), capaViento(.025)];
+  if (tipo === 'playa') capas = [capaMar(), capaViento(.018, 160), capaGaviotas()];
+  if (tipo === 'predio') capas = [capaGrillos(), capaCiudad(), capaAutos(), capaTorres(), capaViento(.012, 220)];
   if (tipo === 'avion') capas = [capaAvion()];
 }
-// Cabina del avión: rumor grave de las turbinas y el aire acondicionado.
+// Las torres de luz del predio (predio.js pasa su lista: { x, z, on }); solo las encendidas zumban, y solo de cerca.
+let torres = [];
+export function torresDeLuz(lista) { torres = lista || []; }
+
+// Cabina del avión: rumor de turbinas y el aire de las rejillas, sin tono fijo.
 function capaAvion() {
-  const g = ac.createGain(); g.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320;
-  const s = fuente(), o = ac.createOscillator(), go = ac.createGain(); o.type = 'sine'; o.frequency.value = 118; go.gain.value = .05;
-  s.connect(lp).connect(g); o.connect(go).connect(g); g.connect(ambBus); s.start(); o.start(); suave(g.gain, .3, 1.5);
-  return { g, parar: () => { s.stop(); o.stop(); } };
+  const g = ac.createGain(); g.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+  const s = fuente(), s2 = fuente(), bp = ac.createBiquadFilter(), g2 = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = 3800; bp.Q.value = .5; g2.gain.value = .04;
+  s.connect(lp).connect(g); s2.connect(bp).connect(g2).connect(g); g.connect(ambBus); s.start(); s2.start(); suave(g.gain, .16, 1.5);
+  return { g, parar: () => { s.stop(); s2.stop(); } };
 }
-// Mar: rumor grave + espuma, más fuerte mirando al agua y cerca de la orilla; se "respira" con las olas.
+
+// Mar. Tres partes, todas ubicadas (más fuerte cerca de la orilla y mirando al agua; de espaldas, apagado y lejano):
+// - lecho: el rumor de fondo, bajo, que crece cuando llega la ola y queda en un valle tranquilo entre olas;
+// - rompiente: la ola que rompe en el momento exacto del dibujo (mar.alRomper), con ataque suave, no un golpe;
+// - espuma que se retira: el chisporroteo fino del agua volviendo por la arena (fase .2–.8 del dibujo).
+// Las envolventes se programan en el tiempo del audio al romper, así no quedan colgadas si el dibujo se detiene.
 function capaMar() {
-  const g = ac.createGain(); g.gain.value = 0;
-  const pan = ac.createStereoPanner(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
-  const s1 = fuente(), s2 = fuente(), hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2400;
-  const g2 = ac.createGain(); g2.gain.value = .09;
-  s1.connect(lp); s2.connect(hp).connect(g2); lp.connect(g); g2.connect(g); g.connect(pan).connect(ambBus);
-  s1.start(); s2.start();
+  const g = ac.createGain(); g.gain.value = 0; suave(g.gain, 1, 1.2);
+  const pos = ac.createGain(), pan = ac.createStereoPanner(); pos.gain.value = 0;
+  // lecho
+  const s1 = fuente(), hp = ac.createBiquadFilter(), valle = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), env = ac.createGain();
+  hp.type = 'highpass'; hp.frequency.value = 130; valle.type = 'peaking'; valle.frequency.value = 280; valle.Q.value = .8; valle.gain.value = -5;
+  lp.type = 'lowpass'; lp.frequency.value = 900; env.gain.value = .4;
+  s1.connect(hp).connect(valle).connect(lp).connect(env).connect(pos);
+  // espuma
+  const s2 = chispa(), bp = ac.createBiquadFilter(), esp = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = 3600; bp.Q.value = .6; esp.gain.value = 0;
+  s2.connect(bp).connect(esp).connect(pos);
+  pos.connect(g).connect(pan).connect(ambBus); s1.start(); s2.start();
+  let lejos = 1;
   const upd = () => {
-    const cerca = 1 / (1 + Math.max(0, ORILLA - cam.z) / 10), r = rel(cam.x, ORILLA + 6);
-    const resp = .75 + .25 * Math.sin(mar.fase * Math.PI * 2);          // sube cuando la ola llega
-    suave(g.gain, .13 * cerca * resp * (.55 + .45 * Math.max(0, r.frente)), .3);
-    suave(lp.frequency, 380 + 900 * cerca * (.5 + .5 * Math.max(0, r.frente)), .3);
+    const cerca = 1 / (1 + Math.max(0, ORILLA - cam.z) / 7), r = rel(cam.x, ORILLA + 6), dir = .35 + .65 * Math.max(0, r.frente);
+    lejos = cerca * dir;
+    suave(pos.gain, .11 * lejos, .3);
+    suave(lp.frequency, 450 + 1700 * lejos, .3);                 // de espaldas o lejos se oye opaco
     suave(pan.pan, r.pan * .7, .2);
   };
   alCuadro.push(upd);
-  const rompe = (fuerza = 1) => ola(fuerza);
+  const rompe = (fuerza = 1) => {
+    if (!activo) return;
+    const z = ac.currentTime, F = Math.min(1.25, fuerza);
+    env.gain.cancelScheduledValues(z); env.gain.setTargetAtTime(.55 + .45 * F, z, .18);
+    env.gain.setTargetAtTime(.28, z + 1.3, 1.3); env.gain.setTargetAtTime(.45, z + 5.6, .7);   // valle y la próxima que se arma
+    esp.gain.cancelScheduledValues(z); esp.gain.setValueAtTime(esp.gain.value, z);
+    esp.gain.setTargetAtTime(.5 * F, z + 1.4, .45); esp.gain.setTargetAtTime(0, z + 4.4, .7);
+    bp.frequency.cancelScheduledValues(z); bp.frequency.setValueAtTime(4400, z + 1.4); bp.frequency.exponentialRampToValueAtTime(2300, z + 5.5);
+    ola(F, lejos);
+  };
   mar.alRomper.push(rompe);
   return { g, parar: () => { s1.stop(); s2.stop(); quitarDe(alCuadro, upd); quitarDe(mar.alRomper, rompe); } };
 }
-// Una ola que rompe: golpe grave + espuma que se va apagando.
-function ola(fuerza) {
-  if (!activo) return;
-  const r = rel(cam.x, ORILLA + 1), cerca = 1 / (1 + Math.max(0, ORILLA - cam.z) / 8), z = ac.currentTime;
-  const s = fuente(false), bp = ac.createBiquadFilter(), g = ac.createGain(), pan = ac.createStereoPanner();
-  bp.type = 'lowpass'; bp.frequency.setValueAtTime(1800, z); bp.frequency.exponentialRampToValueAtTime(260, z + 2.6);
-  const v = .17 * fuerza * cerca * (.5 + .5 * Math.max(0, r.frente));
-  g.gain.setValueAtTime(.0001, z); g.gain.exponentialRampToValueAtTime(v, z + .22); g.gain.exponentialRampToValueAtTime(.0001, z + 3.2);
+function ola(fuerza, lejos) {
+  const r = rel(cam.x, ORILLA + 1), z = ac.currentTime;
+  const s = fuente(false), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), g = ac.createGain(), pan = ac.createStereoPanner();
+  hp.type = 'highpass'; hp.frequency.value = 160;
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(700 + 2200 * lejos, z); lp.frequency.exponentialRampToValueAtTime(320, z + 3);
+  const v = Math.max(.0002, .12 * fuerza * lejos);
+  g.gain.setValueAtTime(.0001, z); g.gain.exponentialRampToValueAtTime(v, z + .35); g.gain.exponentialRampToValueAtTime(.0001, z + 3.4);
   pan.pan.value = r.pan * .6 + (Math.random() - .5) * .3;
-  s.connect(bp).connect(g).connect(pan).connect(ambBus); s.start(z, Math.random() * 3); s.stop(z + 3.4);
+  s.connect(hp).connect(lp).connect(g).connect(pan).connect(ambBus); s.start(z, Math.random() * 8); s.stop(z + 3.6);
 }
-function capaViento(vol) {
+function capaViento(vol, corte) {
   const g = ac.createGain(); g.gain.value = 0; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = .6;
-  const s = fuente(); s.connect(bp).connect(g).connect(ambBus); s.start();
-  let k = 0; const upd = (t) => { if (++k % 6) return; const r = .5 + .5 * Math.sin(t * .23) * Math.sin(t * .71 + 1); suave(g.gain, vol * (.4 + .9 * r), .8); suave(bp.frequency, 380 + 420 * r, .8); };
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = corte;
+  const s = fuente(); s.connect(hp).connect(bp).connect(g).connect(ambBus); s.start();
+  let k = 0; const upd = (t) => { if (++k % 6) return; const r = .5 + .5 * Math.sin(t * .23) * Math.sin(t * .71 + 1); suave(g.gain, vol * (.3 + 1 * r), .9); suave(bp.frequency, 420 + 520 * r, .9); };
   alCuadro.push(upd);
   return { g, parar: () => { s.stop(); quitarDe(alCuadro, upd); } };
 }
-// Gaviotas: cada tanto una, desde algún lugar sobre el mar.
+// Gaviotas: de vez en cuando, lejos, sobre el mar.
 function capaGaviotas() {
   const g = ac.createGain(); g.gain.value = 1; g.connect(ambBus);
-  let vivo = true; const otra = () => { if (!vivo) return; gaviota(cam.x + (Math.random() - .5) * 50, ORILLA + 6 + Math.random() * 25, g); setTimeout(otra, 5000 + Math.random() * 11000); };
-  setTimeout(otra, 2500);
+  let vivo = true; const otra = () => { if (!vivo) return; gaviota(cam.x + (Math.random() - .5) * 60, ORILLA + 12 + Math.random() * 30, g); setTimeout(otra, 9000 + Math.random() * 14000); };
+  setTimeout(otra, 4000);
   return { g, parar: () => { vivo = false; } };
 }
 export function gaviota(x, z, destino = null) {
   if (!activo) return; audio();
-  const r = rel(x, z), vol = .09 / (1 + r.d / 25), n = 2 + (Math.random() * 3 | 0);
+  const r = rel(x, z), vol = .05 / (1 + r.d / 20), n = 2 + (Math.random() * 3 | 0);
   for (let i = 0; i < n; i++) {
-    const z0 = ac.currentTime + i * (.32 + Math.random() * .1), o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), pan = ac.createStereoPanner();
-    o.type = 'sawtooth'; const base = 1500 + Math.random() * 300;
-    o.frequency.setValueAtTime(base * .75, z0); o.frequency.linearRampToValueAtTime(base * 1.25, z0 + .06); o.frequency.exponentialRampToValueAtTime(base * .62, z0 + .26);
-    f.type = 'bandpass'; f.frequency.value = 2300; f.Q.value = 3;
-    g.gain.setValueAtTime(.0001, z0); g.gain.exponentialRampToValueAtTime(vol, z0 + .03); g.gain.exponentialRampToValueAtTime(.0001, z0 + .27);
+    const z0 = ac.currentTime + i * (.34 + Math.random() * .12), o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), pan = ac.createStereoPanner();
+    o.type = 'triangle'; const base = 1350 + Math.random() * 300;
+    o.frequency.setValueAtTime(base * .75, z0); o.frequency.linearRampToValueAtTime(base * 1.2, z0 + .07); o.frequency.exponentialRampToValueAtTime(base * .62, z0 + .28);
+    f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 2;
+    g.gain.setValueAtTime(.0001, z0); g.gain.exponentialRampToValueAtTime(vol, z0 + .04); g.gain.exponentialRampToValueAtTime(.0001, z0 + .3);
     pan.pan.value = r.pan;
-    o.connect(f).connect(g).connect(pan).connect(destino || efxBus); o.start(z0); o.stop(z0 + .3);
+    o.connect(f).connect(g).connect(pan).connect(destino || efxBus); o.start(z0); o.stop(z0 + .32);
   }
 }
-// Predio de noche: grillos a los costados, zumbido de las torres de luz, la ciudad de fondo.
+
+// Predio de noche.
+// Grillos: cinco, quietos en los bordes de la cancha, cada uno con su tono y su ritmo. Se oyen desde donde están y se
+// callan cuando te acercás (como los de verdad); de vez en cuando hacen una pausa larga.
+const GRILLOS = [[-24, -12], [24, 6], [-20, 26], [21, -27], [3, 31]];
 function capaGrillos() {
-  const g = ac.createGain(); g.gain.value = 0; g.connect(ambBus); suave(g.gain, 1, 1);
+  const g = ac.createGain(); g.gain.value = 0; g.connect(ambBus); suave(g.gain, 1, 1.5);
   let vivo = true;
-  const grillo = (lado) => {
-    if (!vivo) return;
-    if (activo) {
-      const z0 = ac.currentTime, o = ac.createOscillator(), a = ac.createGain(), pan = ac.createStereoPanner(); o.frequency.value = 4300 + lado * 250 + Math.random() * 120;
-      pan.pan.value = lado * .8; a.gain.value = 0;
-      for (let i = 0; i < 3; i++) { const t = z0 + i * .055; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(.022, t + .012); a.gain.linearRampToValueAtTime(0, t + .04); }
-      o.connect(a).connect(pan).connect(g); o.start(z0); o.stop(z0 + .2);
-    }
-    setTimeout(() => grillo(lado), 650 + Math.random() * 900);
-  };
-  grillo(-1); setTimeout(() => grillo(1), 400);
+  GRILLOS.forEach(([x, z], k) => {
+    const hz = 4000 + k * 260 + Math.random() * 100, pulsos = 2 + (k % 3), sep = .045 + k * .006;
+    const canto = () => {
+      if (!vivo) return;
+      const r = rel(x, z);
+      if (activo && r.d > 5) {
+        const z0 = ac.currentTime, o = ac.createOscillator(), a = ac.createGain(), pan = ac.createStereoPanner(), v = .04 / (1 + r.d / 12);
+        o.frequency.value = hz; pan.pan.value = r.pan * .85; a.gain.value = 0;
+        for (let i = 0; i < pulsos; i++) { const t = z0 + i * sep; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v, t + .01); a.gain.linearRampToValueAtTime(0, t + .032); }
+        o.connect(a).connect(pan).connect(g); o.start(z0); o.stop(z0 + pulsos * sep + .05);
+      }
+      setTimeout(canto, Math.random() < .08 ? 3000 + Math.random() * 4000 : 700 + Math.random() * 1100);
+    };
+    setTimeout(canto, 300 + k * 450);
+  });
   return { g, parar: () => { vivo = false; } };
 }
-function capaZumbido() {
-  const g = ac.createGain(); g.gain.value = 0; const o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter();
-  o.type = 'sawtooth'; o.frequency.value = 100; o2.type = 'sine'; o2.frequency.value = 50; lp.type = 'lowpass'; lp.frequency.value = 420;
-  o.connect(lp); o2.connect(lp); lp.connect(g).connect(ambBus); o.start(); o2.start(); suave(g.gain, .012, 1.5);
-  return { g, parar: () => { o.stop(); o2.stop(); } };
-}
+// La ciudad, lejos: un rumor medio (sin graves) que sube y baja muy despacio.
 function capaCiudad() {
-  const g = ac.createGain(); g.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220;
-  const s = fuente(); s.connect(lp).connect(g).connect(ambBus); s.start(); suave(g.gain, .16, 2);
-  return { g, parar: () => s.stop() };
+  const g = ac.createGain(); g.gain.value = 0; const hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter();
+  hp.type = 'highpass'; hp.frequency.value = 140; lp.type = 'lowpass'; lp.frequency.value = 700;
+  const s = fuente(); s.connect(hp).connect(lp).connect(g).connect(ambBus); s.start(); suave(g.gain, .016, 3);
+  const lfo = ac.createOscillator(), prof = ac.createGain(); lfo.frequency.value = .035; prof.gain.value = .007; lfo.connect(prof).connect(g.gain); lfo.start();
+  return { g, parar: () => { s.stop(); lfo.stop(); } };
+}
+// Cada tanto pasa un auto por la avenida de atrás del predio: crece, cruza de un lado al otro y se va.
+function capaAutos() {
+  const g = ac.createGain(); g.gain.value = 1; g.connect(ambBus);
+  let vivo = true;
+  const pasa = () => {
+    if (!vivo) return;
+    if (activo) {
+      const z = ac.currentTime, dur = 6 + Math.random() * 3, lado = Math.random() < .5 ? -1 : 1;
+      const s = fuente(false), bp = ac.createBiquadFilter(), a = ac.createGain(), pan = ac.createStereoPanner();
+      bp.type = 'bandpass'; bp.Q.value = .9; bp.frequency.setValueAtTime(420, z); bp.frequency.linearRampToValueAtTime(560, z + dur * .5); bp.frequency.linearRampToValueAtTime(360, z + dur);
+      a.gain.setValueAtTime(.0001, z); a.gain.exponentialRampToValueAtTime(.028, z + dur * .5); a.gain.exponentialRampToValueAtTime(.0001, z + dur);
+      pan.pan.setValueAtTime(-.7 * lado, z); pan.pan.linearRampToValueAtTime(.7 * lado, z + dur);
+      s.connect(bp).connect(a).connect(pan).connect(g); s.start(z, Math.random() * 3); s.stop(z + dur + .1);
+    }
+    setTimeout(pasa, 16000 + Math.random() * 26000);
+  };
+  setTimeout(pasa, 6000 + Math.random() * 8000);
+  return { g, parar: () => { vivo = false; } };
+}
+// Torres de luz encendidas: un zumbido eléctrico suave que solo se oye parado al lado de una (cae muy rápido con la
+// distancia) y tiembla apenas, como un foco con bichitos. Lejos no suena nada.
+function capaTorres() {
+  const g = ac.createGain(); g.gain.value = 0; const bp = ac.createBiquadFilter(), pan = ac.createStereoPanner();
+  bp.type = 'bandpass'; bp.frequency.value = 240; bp.Q.value = 1.2;
+  const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain(); o1.frequency.value = 120; o2.type = 'triangle'; o2.frequency.value = 240; g2.gain.value = .35;
+  o1.connect(bp); o2.connect(g2).connect(bp); bp.connect(g).connect(pan).connect(ambBus); o1.start(); o2.start();
+  let k = 0; const upd = () => {
+    if (++k % 3) return;
+    let mejor = null; for (const t of torres) { if (!t.on) continue; const r = rel(t.x, t.z); if (!mejor || r.d < mejor.d) mejor = r; }
+    const v = mejor ? .007 / (1 + (mejor.d / 2.5) ** 2) : 0;
+    suave(g.gain, v * (.85 + Math.random() * .15), .08); if (mejor) suave(pan.pan, mejor.pan * .8, .2);
+  };
+  alCuadro.push(upd);
+  return { g, parar: () => { o1.stop(); o2.stop(); quitarDe(alCuadro, upd); } };
 }
 
 // ── Pasos ──
@@ -251,6 +338,8 @@ function ubicarTarjeta() {
 }
 function ocultarTarjeta() { const c = document.querySelector('#tema-sonando'); if (c) c.hidden = true; }
 
+// Prueba (?prueba): acceso a los buses y capas para medir.
+if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('prueba')) window.__sonido = { capas: () => capas, buses: () => ({ ac, master, ambBus, ambAten, musBus, efxBus }) };
 function quitarDe(arr, f) { const i = arr.indexOf(f); if (i >= 0) arr.splice(i, 1); }
 
 // ── Cosas que vuelan y flotan (voladores.js): efectos ubicados en el lugar del objeto ──

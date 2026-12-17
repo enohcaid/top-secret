@@ -1,7 +1,7 @@
 // La noche en el predio: cancha 360 con el plantel entrenando, tiros libres, cameos y cinco tarjetas brillantes.
 import { iniciar, detener, poner, vaciar, cam, setObjetivo, mirarA, reaccionar, globo } from './mundo.js';
 import { dialogo, cartel, sonar, estado, guardar, hudMision, hudMochila, prenderSonido, etapa, botonViaje } from './verano.js';
-import { ponerTema, pedirTema, YOUTUBE } from './sonido.js';
+import { ponerTema, pedirTema, YOUTUBE, torresDeLuz } from './sonido.js';
 import { JUGADORES } from './datos.js';
 import { tiro } from './tiro.js';
 import { jueguito } from './jueguito.js';
@@ -38,7 +38,7 @@ const SOLIDO = { vitrina: .7, bici: .7, pesas: .6, 'arco-n': 1.4, banco: 1.4, pu
 export async function predio(jugador) {
   const m = estado.mision ||= { paso: 0, figuritas: [], cavados: [], colectivo: false };
   const n = m.noche ||= { libres: false, toques: {}, yerba: false, botin: false, luz: false, mj: false, menardi: false };
-  LUCES[3].on = n.luz;
+  LUCES[3].on = n.luz; torresDeLuz(LUCES);
   // La tarea de la pizarra cambia según la noche, en un ciclo de tres: tiros libres con barrera, táctica (pases al hueco)
   // y definición (travesaño). n.libres = "la tarea de esta noche ya está hecha" (el nombre quedó de cuando solo había tiros libres).
   // Una sola vez cada una (etapa() en verano.js): noche 1 tiros libres, 2 táctica, 3 travesaño y lo nuevo del día 3
