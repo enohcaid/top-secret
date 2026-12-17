@@ -7,9 +7,9 @@ import { dibujarPelota } from './pelota.js';
 import { otraVez } from './reintento.js';
 
 const AW = 1000, AH = 560, CARRIL = [372, 440, 508], X = 250, VIDAS = 3;
-const FRAMES = [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/lugar-gualichoo-${n}.webp`);
+const FRAMES = [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-463f13b265/lugar-gualichoo-${n}.webp`);
 const img = s => Object.assign(new Image(), { src: s });
-const DEF = ['m-def-1', 'm-def-2', 'm-def-barrida'].map(n => img(`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-9a0e7c6cf0/${n}.webp`));
+const DEF = ['m-def-1', 'm-def-2', 'm-def-barrida'].map(n => img(`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-463f13b265/${n}.webp`));
 
 export function desborde({ titulo = 'Desborde', meta = 8, record = null } = {}) {
   return new Promise(res => {

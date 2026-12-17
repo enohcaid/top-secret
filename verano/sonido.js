@@ -68,7 +68,7 @@ function atenuar() {
   if (!ac) return;
   const hud = document.querySelector('#hud'), dlg = document.querySelector('#dialogo');
   const juego = escenaAct !== 'avion' && hud && (hud.hidden || hud.style.visibility === 'hidden');
-  const charla = (dlg && !dlg.hidden) || document.querySelector('#pedir-tema, .otra-vez');
+  const charla = (dlg && !dlg.hidden) || document.querySelector('#pedir-tema, .otra-vez, .mochila, .album');
   suave(ambAten.gain, juego ? .45 : charla ? .6 : 1, .4);
 }
 const suave = (p, v, k = .15) => p.setTargetAtTime(v, ac.currentTime, k);
