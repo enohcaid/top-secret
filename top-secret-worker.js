@@ -335,6 +335,10 @@ export default {
         const key = decodeURIComponent(url.pathname.slice('/media/'.length));
         // `_fuentes/` guarda originales de trabajo (capturas, láminas de kits): no se publican.
         if (key.startsWith('_fuentes/')) return new Response('Not found', { status: 404, headers: CORS_HEADERS });
+        // Pruebas (videos/pruebas/): mismo link para cada versión nueva, así que nada de caché larga:
+        // el navegador revalida con el etag y no pasan por la caché del borde.
+        const fijo = key.startsWith('videos/pruebas/');
+        const CC = fijo ? 'no-cache' : 'public, max-age=31536000, immutable';
         // Pedidos parciales (videos de /music): sin esto no se puede adelantar y Safari no reproduce. No pasan por la caché.
         if (request.headers.has('Range')) {
           const parte = await env.MEDIA_BUCKET.get(key, { range: request.headers });
@@ -343,7 +347,7 @@ export default {
           parte.writeHttpMetadata(headers);
           headers.set('etag', parte.httpEtag);
           headers.set('Accept-Ranges', 'bytes');
-          headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+          headers.set('Cache-Control', CC);
           const { offset = 0, length = parte.size - offset } = parte.range || {};
           headers.set('Content-Range', `bytes ${offset}-${offset + length - 1}/${parte.size}`);
           headers.set('Content-Length', String(length));
@@ -354,7 +358,7 @@ export default {
         // el ?v=, así que versionar una URL sigue sirviendo la imagen nueva al instante.
         const cache = caches.default;
         const cacheKey = new Request(url.toString(), { method: 'GET' });
-        const hit = await cache.match(cacheKey);
+        const hit = fijo ? null : await cache.match(cacheKey);
         if (hit) {
           const h = new Response(hit.body, hit);
           h.headers.set('X-Media-Cache', 'HIT');
@@ -365,12 +369,12 @@ export default {
         const headers = new Headers(CORS_HEADERS);
         obj.writeHttpMetadata(headers);
         headers.set('etag', obj.httpEtag);
-        headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+        headers.set('Cache-Control', CC);
         headers.set('Accept-Ranges', 'bytes');
         const dl = url.searchParams.get('dl');
         if (dl) headers.set('Content-Disposition', `attachment; filename="${dl.replace(/"/g, '')}"`);
         const res = new Response(obj.body, { headers });
-        if (ctx) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+        if (ctx && !fijo) ctx.waitUntil(cache.put(cacheKey, res.clone()));
         res.headers.set('X-Media-Cache', 'MISS');
         return res;
       }

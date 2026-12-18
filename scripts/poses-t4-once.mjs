@@ -39,6 +39,7 @@ const POSES = {
   'gualichoo':        'encarando en velocidad con la pelota pegada al pie derecho, cuerpo inclinado hacia adelante, el afro rubio ENORME y voluminoso igual al del render (mismo tamaño), la misma cara madura del render, y la mirada clavada al frente; piernas anatómicamente correctas',
   // Alta T5 (2026-12-16): el 21, mediocampista, arquetipo MAESTRO.
   'Starkhei':         'terminando un pase largo: pie de apoyo firme, la pierna derecha extendida hacia adelante después de pegarle a la pelota, brazos abiertos para el equilibrio y la mirada siguiendo el pase a lo lejos; piernas anatómicamente correctas',
+  'TP-MADLIONSYT':    'saltando a cabecear en defensa: en el aire, el cuerpo arqueado hacia atrás y el cuello tenso, los brazos abiertos para impulsarse, la melena de rulos sacudiéndose, mirada fija en la pelota, la cara descubierta',
   'Nahuel-Perez-1':   'cerrando como último hombre: barrida de costado limpia, la pierna izquierda estirada llegando a la pelota antes que el rival, el cuerpo bajo y apoyado sobre la cadera, una mano en el pasto para equilibrar, la cara descubierta SIN anteojos y la mirada fija en la pelota; piernas anatómicamente correctas',
   // Alta T5 (2026-12-15): el 10, mediocentro y extremo, arquetipo MAESTRO.
   'Daniel Osvaldo9':  'con la pelota dominada bajo la suela, cuerpo de tres cuartos, cabeza levantada y un brazo extendido señalando hacia adelante, como el 10 que ordena el juego; piernas anatómicamente correctas',

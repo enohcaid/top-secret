@@ -368,6 +368,7 @@ const PLAYER_TRAITS = {
   'BlackPanther-CG':  { dorsal: 7,  desc: 'piel oscura, pelo rizado corto teñido de rubio dorado arriba y costados cortos, barba corta, tatuaje en el antebrazo izquierdo con una flor naranja' },
   'gualichoo':        { dorsal: 19, desc: 'piel negra, afro enorme de rulos rubio platinado que le tapa parte de la frente, cara madura y seria, guantes de jugador de campo de colores (alta 2026-12-15, extremo derecho)' },
   'Starkhei':         { dorsal: 21, desc: 'piel blanca, pelo castaño oscuro corto con los costados más cortos, barba completa oscura y prolija, cejas gruesas, muñequera negra (alta 2026-12-16, mediocampista)' },
+  'TP-MADLIONSYT':    { dorsal: 16, desc: 'piel trigueña clara, pelo castaño oscuro muy enrulado en una melena redonda de rulos apretados, sin barba, cara joven, ojos marrones, sin anteojos ni accesorios (alta 2026-12-18, defensa central, BOSS)' },
   'Nahuel-Perez-1':   { dorsal: 3,  desc: 'piel trigueña clara, pelo negro muy corto casi rapado, sin barba, mandíbula marcada, ojos marrones, leve sonrisa, cara descubierta SIN anteojos y SIN guantes (alta 2026-12-17, defensa central, amigo de BlackPanther-CG, que lo trajo al club)' },
   'RS32-DaniStone':   { dorsal: 8,  desc: 'piel clara, pelo fucsia/magenta de rulos apretados, sin barba, cara joven (look T5)' },
   'Ciprimancini32':     { dorsal: 14, desc: 'piel trigueña, pelo castaño con rulos por encima de los hombros, anteojos deportivos rojos, manga térmica azul con estampado rojo en el brazo derecho y manga azul en el izquierdo' },

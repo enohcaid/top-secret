@@ -52,6 +52,10 @@ const PLAYERS = [
   // recortados de la captura de su perfil que Juan se mandó por WhatsApp.
   { key: 'Nahuel-Perez-1',   num: 3,  idRefs: [...t4('Nahuel-Perez-1', true), path.join(SRC_DIR, 'Nahuel-Perez-1 - cara.png')],
     lookNote: 'Piel trigueña clara, pelo negro MUY corto (casi rapado, apenas más largo arriba), sin barba, mandíbula marcada, cara joven y seria, contextura atlética. Cara descubierta, SIN anteojos (los anteojos de sol y los guantes del avatar de cuerpo entero son de su versión informal: NO van), ojos marrones, leve sonrisa, como en la CARTA. Manos sin guantes. NO es arquero: lleva el uniforme de jugador. En la carta lleva otro uniforme (negro de otro club, Chelsea) y en el cuerpo ropa de entrenamiento (musculosa gris, short gris): IGNORALOS. La cara sale de la carta; el cuerpo, solo para el físico. Dorsal 3.' },
+  // Alta T5 (2026-12-18): defensa central, #16, PS, Argentina, arquetipo BOSS (Jefe) nivel 53. Carta, cuerpo y cara
+  // recortados de la captura de su perfil que Juan se mandó por WhatsApp. Gamertag en mayúsculas, así figura en EA.
+  { key: 'TP-MADLIONSYT',    num: 16, idRefs: [...t4('TP-MADLIONSYT', true), path.join(SRC_DIR, 'TP-MADLIONSYT - cara.png')],
+    lookNote: 'Piel trigueña clara, pelo CASTAÑO OSCURO muy ENRULADO, rulos apretados y voluminosos que forman una melena redonda hasta las orejas y la nuca, sin barba, cara joven, cejas finas, ojos marrones, expresión seria y tranquila, contextura atlética y alta. Cara descubierta, sin anteojos ni accesorios, como en la CARTA. Manos sin guantes. NO es arquero: lleva el uniforme de jugador. En la carta lleva otro uniforme (negro de otro club, Chelsea) y en el cuerpo ropa informal (remera gris, pantalón jogging gris): IGNORALOS. La cara sale de la carta; el cuerpo, solo para el físico. Dorsal 16.' },
   // Alta T5 (2026-12-16): mediocampista, #21, PS, Uruguay, arquetipo MAESTRO nivel 63. Carta, cuerpo y cara recortados de
   // la captura de su perfil que Juan se mandó por WhatsApp.
   { key: 'Starkhei',         num: 21, idRefs: [...t4('Starkhei', true), path.join(SRC_DIR, 'Starkhei - cara.png')],
