@@ -6,10 +6,15 @@ import sharp from 'sharp';
 export const FONDO_MAGENTA = 'FONDO: color MAGENTA puro liso (#FF00FF) en toda la imagen, sin degradé, sin sombras en el piso, sin piso ni escenario. Ningún elemento del jugador puede ser magenta ni rosa fuerte.';
 
 // Un pedido en un chat nuevo de Gemini; devuelve el Buffer de la imagen generada (~832x1248).
-export async function generarConGeminiWeb(page, adjuntos, texto, { log = console.log } = {}) {
-  // GEMINI_CUENTA=1 usa la segunda cuenta de Google del Chrome (/u/1/), p. ej. cuando la primera llegó al límite.
-  const cuenta = process.env.GEMINI_CUENTA ? `u/${process.env.GEMINI_CUENTA}/` : '';
-  await page.goto(`https://gemini.google.com/${cuenta}app?hl=es-419`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+// DESACTIVADO 2026-12-18: Google marcó la cuenta fctopsecret@gmail.com por "eludir las protecciones contra el abuso"
+// (uso automatizado de la app web + cambio de cuenta al llegar al límite). No reactivar: si hace falta Gemini, usar la
+// API oficial con clave. quitarMagenta/encuadrarRender siguen sirviendo (son locales).
+export async function generarConGeminiWeb() {
+  throw new Error('Gemini web automatizado está desactivado (cuenta marcada por Google 2026-12-18). Usar ChatGPT o la API oficial de Gemini.');
+}
+
+async function _generarConGeminiWebViejo(page, adjuntos, texto, { log = console.log } = {}) {
+  await page.goto('https://gemini.google.com/app?hl=es-419', { waitUntil: 'domcontentloaded', timeout: 60000 });
   const ed = page.locator('div.ql-editor[contenteditable="true"]').first();
   await ed.waitFor({ timeout: 60000 });
   if (adjuntos.length) {
