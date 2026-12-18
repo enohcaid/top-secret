@@ -305,3 +305,8 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 - Regla: un personaje que ya apareció no desaparece en los días siguientes ni en el pase libre.
 
 - 2026-12-17: Juan pidió que en el juego se llamen **nico99** y **coco** (antes nicovillalba y Cocoymona). Los prompts de imágenes de `generar.mjs` conservan los nombres viejos (no se ven en el juego).
+
+## 2026-12-17 — Todo pasa una sola vez
+- Juan: "las cosas enterradas vuelven a aparecer una y otra vez; cada misión se hace una vez y las cosas pasan una vez".
+- `nuevoDia()` ya no borra: los pozos cavados (`cavados`), los toques, lo que ya se sabe (`colectivo`, `alfajores`, `pantera`, `ivanGuante`), `recordDesborde`, la noche del predio (`noche`, salvo `libres`, que es la tarea de la pizarra de cada noche) ni la mochila.
+- Los recuerdos y los objetos del predio entraron a `OBJETOS` (datos.js), para que una partida guardada los recupere con su nombre.

@@ -27,11 +27,16 @@ export function guardar() { if (PRUEBA) return; try { localStorage.setItem(CLAVE
 addEventListener('pagehide', () => { if (estado.jugador) guardar(); });
 // La colección (figuritas, brillos, leyendas, cartas, rivales, secretos, récords) se conserva entre días y jugadores;
 // lo del día (paso de la misión, lomitas cavadas, la noche en el predio) arranca de nuevo.
-const COLECCION = ['hechos', 'libre', 'figuritas', 'brillos', 'figusLeyenda', 'cartas', 'leyendas', 'rivales', 'rivalesVistos', 'secretos', 'recordJueguito', 'recordFutvoley', 'ayudaVista'];
+// Todo lo que pasa una sola vez queda (Juan, 2026-12-17: "cada misión se hace una vez y las cosas pasan una vez"): pozos
+// cavados, lo que ya se sabe (colectivo, alfajores, Pantera, el guante de Iván), lo de la noche del predio y la mochila.
+const COLECCION = ['hechos', 'libre', 'figuritas', 'brillos', 'figusLeyenda', 'cartas', 'leyendas', 'rivales', 'rivalesVistos', 'secretos', 'recordJueguito', 'recordFutvoley', 'ayudaVista',
+  'cavados', 'toques', 'colectivo', 'alfajores', 'pantera', 'ivanGuante', 'recordDesborde', 'noche'];
 function nuevoDia() {
   const m = estado.mision || {};
   estado.mision = { paso: 0, figuritas: [], cavados: [], colectivo: false, ...Object.fromEntries(COLECCION.filter(k => m[k] != null).map(k => [k, m[k]])) };
-  estado.mochila = [];
+  // De la noche solo se renueva la tarea de la pizarra (cada noche es otra); lo demás ya pasó y no se repite.
+  if (estado.mision.noche) estado.mision.noche = { ...estado.mision.noche, libres: false };
+  // La mochila ya no se vacía: lo encontrado sigue con vos (los objetos de misión se entregan y salen solos).
 }
 // "Empezar de nuevo": pide confirmación y avisa qué se pierde. La skin animé del sitio, si ya se desbloqueó, queda.
 async function empezarDeNuevo() {

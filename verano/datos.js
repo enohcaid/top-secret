@@ -56,4 +56,12 @@ export const OBJETOS = [
   { id: 'celular', nombre: 'Celular mojado', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/objeto-celular.webp', texto: 'El de RS32-DaniStone, con la alarma de la noche.' },
   { id: 'guante', nombre: 'Guante izquierdo', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/objeto-guante.webp', texto: 'De Ivan_Cabj_La12. Le falta el par.' },
   { id: 'vincha', nombre: 'Vincha negra', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/objeto-vincha.webp', texto: 'rivarola90 dice que una gaviota se la llevó.' },
+  // Recuerdos y objetos de otros lugares: acá para que una partida guardada los recupere con su nombre (la mochila se guarda por id).
+  { id: 'cargador', nombre: 'Cargador portátil', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/objeto-cargador.webp', texto: 'De BlackPanther-CG, para la cámara de Dani.' },
+  { id: 'pelota-firmada', nombre: 'Pelota firmada', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/v-pelota-firmada.webp', texto: 'Firmada por el plantel para el nene del castillo. Rescatada del mar.' },
+  { id: 'camiseta-cywu', nombre: 'Camiseta de Can You With Us', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/objeto-camiseta.webp', texto: 'Firmada por nico99: "Al que me gambeteó la defensa. Nos vemos en la AGS."' },
+  { id: 'guante-coco', nombre: 'Guante de coco', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/objeto-guante-coco.webp', texto: 'Del arquero de Argendioses. Dice que con el otro todavía ataja.' },
+  { id: 'pelota-10', nombre: 'Pelota firmada por el 10', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/objeto-pelota-10.webp', texto: 'Te la firmó en el predio, de noche, sin que nadie lo vea. Nadie te lo va a creer.' },
+  { id: 'botin', nombre: 'Botín izquierdo', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/objeto-botin.webp', texto: 'Estaba adentro de la torre de luz. ¿De Cabers14?' },
+  { id: 'yerba', nombre: 'Paquete de yerba', img: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/objeto-yerba.webp', texto: 'Del vestuario, para BlackPanther-CG.' },
 ];
