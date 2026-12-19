@@ -17,13 +17,13 @@ import { armarDia2 } from './dia2.js';
 import { armarDia3 } from './dia3.js';
 import { alejarseDe, hallazgo } from './hallazgo.js';
 
-const L = (gt, n = 3) => Array.from({ length: n }, (_, i) => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/lugar-${gt}-${i + 1}.webp`);
-const U = n => [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/u-${n}.webp`];
+const L = (gt, n = 3) => Array.from({ length: n }, (_, i) => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/lugar-${gt}-${i + 1}.webp`);
+const U = n => [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/u-${n}.webp`];
 const J = gt => JUGADORES.find(j => j.gt === gt);
 const JUAN = 'Juan_Martinez4', TIAO = 'Tião';
 const espera = ms => new Promise(r => setTimeout(r, ms));
 let armado = false;
-const PANO = { panorama: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/panorama-360.webp', linea: 1, vert: .85, giro: 1.6621 }; // ver armar-panorama.mjs
+const PANO = { panorama: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/panorama-360.webp', linea: 1, vert: .85, giro: 1.6621 }; // ver armar-panorama.mjs
 
 // Si todavía no está la ilustración: silueta con el número (para poder probar el mundo antes de tener todo).
 const silueta = (num, color = '#0d1a30') => (c, p, t, w, h, y0) => {
@@ -73,7 +73,7 @@ export async function dia(jugador) {
   // Gente que pasa (NPC): caminan de punta a punta.
   const GENTE = [['vendedor', 2, 1.75, .9], ['surfista', 12.5, 1.8, 1.2], ['senora', -16, 1.6, .6], ['chica', 8, 1.7, 1.6], ['senor', -2, 1.75, .7]];
   GENTE.forEach(([g, z, alto, vel], i) => poner({
-    x: -30 + i * 13, z, alto, frames: [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/g-${g}.webp`], dibujo: silueta(null, '#5a4a6a'), salto: 7, dir: i % 2 ? 1 : -1,
+    x: -30 + i * 13, z, alto, frames: [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/g-${g}.webp`], dibujo: silueta(null, '#5a4a6a'), salto: 7, dir: i % 2 ? 1 : -1,
     mover: (o, t, dt) => { o.x += o.dir * vel * dt; if (Math.abs(o.x) > 32) o.dir *= -1; o.espejo = o.dir < 0; },
     clic: () => { RV.evento('hablo-' + g); return hablar(g === 'vendedor' ? 'Vendedor' : 'Bañista', CHARLA_GENTE[g]); },
   }));
@@ -81,9 +81,9 @@ export async function dia(jugador) {
   // ── El plantel en su lugar ──
   const P = {};
   const jug = (gt, x, z, extra = {}) => P[gt] = poner({ x, z, alto: 1.8, frames: L(gt), dibujo: silueta(J(gt)?.num), nombre: gt, radar: '#9fb3d9', solido: .6, alcance: 4, clic: () => charla(gt), ...extra });
-  jug('Ivan_Cabj_La12', 10, 9.6, { frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/arquero-playa-1.webp'], cuadros: 1 });
+  jug('Ivan_Cabj_La12', 10, 9.6, { frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/arquero-playa-1.webp'], cuadros: 1 });
   jug('RS32-DaniStone', -9, 13.6);
-  jug('Guiidow', -17.8, 4.2); jug('rivarola90', -14.2, 4.2, { t0: .6, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/lugar-rivarola90-2.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/lugar-rivarola90-3.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/lugar-rivarola90-3.webp'] });
+  jug('Guiidow', -17.8, 4.2); jug('rivarola90', -14.2, 4.2, { t0: .6, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/lugar-rivarola90-2.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/lugar-rivarola90-3.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/lugar-rivarola90-3.webp'] });
   jug('fedeavv9', 16, .2);
   jug('BlackPanther-CG', 6, -4.2, { alto: 1.45 });
   jug('Huber236', -6.4, -9.8);
@@ -94,13 +94,13 @@ export async function dia(jugador) {
   jug('menardi__14', 12, -18.2);
   jug('Daniel Osvaldo9', .5, -15.5);
   jug('gualichoo', -24, -16, { cuadros: 2, ritmo: .35 }); // corre de perfil con la pelota (cuadros 1 y 2); el 3 es el festejo
-  const nene = poner({ x: 19, z: 9, alto: 1.15, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/g-nene.webp'], dibujo: silueta(null, '#7a5a3a'), nombre: 'Nene del castillo', radar: '#9fb3d9', alcance: 4, clic: () => charlaNene() });
+  const nene = poner({ x: 19, z: 9, alto: 1.15, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/g-nene.webp'], dibujo: silueta(null, '#7a5a3a'), nombre: 'Nene del castillo', radar: '#9fb3d9', alcance: 4, clic: () => charlaNene() });
   jug(JUAN, -2.2, 5.6, { clic: () => charlaJuan() });
   // El elegido está en su lugar de siempre, marcado en dorado.
   Object.assign(P[yo.gt], { radar: '#ffcf53' });
   // Si se juega con Iván, en el arco de los penales ataja Tião, el arquero de la playa.
   const esIvan = yo.gt === 'Ivan_Cabj_La12';
-  const tiao = esIvan ? poner({ x: 12.2, z: 9.2, alto: 1.8, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/arquero2-playa-1.webp'], cuadros: 1, dibujo: silueta(null, '#3a6a2a'), nombre: 'Tião · arquero de la playa', radar: '#9fb3d9', solido: .6, alcance: 4, clic: () => charla(TIAO) }) : null;
+  const tiao = esIvan ? poner({ x: 12.2, z: 9.2, alto: 1.8, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/arquero2-playa-1.webp'], cuadros: 1, dibujo: silueta(null, '#3a6a2a'), nombre: 'Tião · arquero de la playa', radar: '#9fb3d9', solido: .6, alcance: 4, clic: () => charla(TIAO) }) : null;
   const ARQ = esIvan ? TIAO : 'Ivan_Cabj_La12';
   P[TIAO] = tiao;
 
@@ -123,7 +123,7 @@ export async function dia(jugador) {
 
   // ── Leyendas: ex jugadores de vacaciones, escondidos hasta que algo los hace aparecer ──
   const LEY = {};
-  const leyenda = (gt, x, z, extra = {}) => LEY[gt] = poner({ x, z, alto: 1.8, frames: [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/ex-${gt}-${n}.webp`), dibujo: silueta(null, '#3a2a5a'), nombre: gt + ' · leyenda', radar: '#c58bff', solido: .6, alcance: 4, oculto: !m.leyendas.includes(gt), clic: () => charlaLeyenda(gt), ...extra });
+  const leyenda = (gt, x, z, extra = {}) => LEY[gt] = poner({ x, z, alto: 1.8, frames: [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/ex-${gt}-${n}.webp`), dibujo: silueta(null, '#3a2a5a'), nombre: gt + ' · leyenda', radar: '#c58bff', solido: .6, alcance: 4, oculto: !m.leyendas.includes(gt), clic: () => charlaLeyenda(gt), ...extra });
   leyenda('Lautavester7', 24.6, 11.8);
   leyenda('cansitrGd22_', 18.6, 1.6, { salto: 6, ritmo: .5 });
   leyenda('zPibu__', -11.8, -8.6);
@@ -200,12 +200,12 @@ export async function dia(jugador) {
   };
   async function charlaLeyenda(gt) {
     const o = LEY[gt]; o.fijo = 2; cam.pausa = true; await mirarA(o, 450);
-    const b = [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/ex-${gt}-3.webp`];
+    const b = [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/ex-${gt}-3.webp`];
     // La historia del ascenso, la primera vez; después, directo al desafío por la carta secreta.
     if (!(m.figusLeyenda ||= []).includes(gt)) {
       for (const [k, t] of HISTORIA[gt].entries()) { cam.pausa = true; await dialogo(gt + ' · leyenda del club', t, [[k < HISTORIA[gt].length - 1 ? 'Seguí' : 'Un abrazo']], '', b); }
       m.figusLeyenda.push(gt); guardar(); hudMochila();
-      await mostrarFigurita(gt, { tipo: 'leyenda', img: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/ex-${gt}-1.webp`, sub: 'Leyenda del club' });
+      await mostrarFigurita(gt, { tipo: 'leyenda', img: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/ex-${gt}-1.webp`, sub: 'Leyenda del club' });
     }
     cam.pausa = true; await RV.retoLeyenda(gt, '', b);
     cam.pausa = false; o.fijo = null;
@@ -222,7 +222,7 @@ export async function dia(jugador) {
   if (libre) botonViaje('Ir al predio', () => { destino = 'predio'; fin(); });
   const cara = gt => J(gt)?.ficha || '';
   // Bustos que mueven la boca (lote B); mientras tanto, el cuadro 1 de su lugar, quieto.
-  const busto = gt => J(gt)?.busto || (gt === 'Ivan_Cabj_La12' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/arquero-playa-1.webp'] : gt === TIAO ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/arquero2-playa-1.webp'] : [(P[gt]?.frames || L(gt))[2]]);
+  const busto = gt => J(gt)?.busto || (gt === 'Ivan_Cabj_La12' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/arquero-playa-1.webp'] : gt === TIAO ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/arquero2-playa-1.webp'] : [(P[gt]?.frames || L(gt))[2]]);
   async function hablar(quien, texto, botones, gt, b) { cam.pausa = true; const r = await dialogo(quien, texto, botones, gt ? cara(gt) : '', gt ? busto(gt) : b || null); cam.pausa = false; return r; }
   const meta = (o, txt) => { setObjetivo(o); hudMision(txt); };
   const figurita = gt => { RV.evento('fig-' + gt); if (m.figuritas.includes(gt)) return; m.figuritas.push(gt); hudMochila(); guardar(); return mostrarFigurita(gt); };
@@ -434,7 +434,7 @@ export async function dia(jugador) {
   }
   async function penales({ meta = 3, dia = 0, arquero = null } = {}) {
     cam.pausa = true; detener();
-    const ok = await tiro({ modo: 'penal', jugador: yo, fondo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/playa-dia.webp', arquero: arquero || (esIvan ? 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/arquero2-playa' : 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/arquero-playa'), meta, dia: estado.dia + dia + (m.ivanGuante ? 1 : 0) });
+    const ok = await tiro({ modo: 'penal', jugador: yo, fondo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/playa-dia.webp', arquero: arquero || (esIvan ? 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/arquero2-playa' : 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/arquero-playa'), meta, dia: estado.dia + dia + (m.ivanGuante ? 1 : 0) });
     document.querySelector('#capa').replaceChildren(); document.querySelector('#fondo').style.backgroundImage = '';
     iniciar(cv, PANO); cam.pausa = false;
     if (ultimaSerie.goles === 5 && !arquero) await brillo('Ivan_Cabj_La12');

@@ -58,7 +58,7 @@ function pendientes() {
   for (const s of SECRETOS) if (!sec.includes(s.id) && (d3 || !['diez', 'siete', 'ags', 'perro'].includes(s.id))) l.push({ que: `Un secreto (${s.lugar === 'playa' ? 'en la playa' : 'en el predio'})`, vaga: s.vaga, clara: s.clara });
   for (const gt of Object.keys(LEYENDAS)) {
     if (!ley.includes(gt)) continue; // las que no aparecieron ya están como secretos
-    if (!car.includes(gt)) l.push({ que: `Carta secreta de ${gt}`, vaga: `${gt} está de vacaciones en la playa y tiene una carta guardada.`, clara: `Hablá con ${gt} en la playa, escuchá su historia y aceptale el desafío.` });
+    if (!car.includes(gt)) l.push({ que: `Carta secreta de ${gt}`, vaga: LEYENDAS[gt].lugar === 'predio' ? `${gt} se esconde en el predio y tiene una carta guardada.` : `${gt} está de vacaciones en la playa y tiene una carta guardada.`, clara: `Hablá con ${gt} ${LEYENDAS[gt].lugar === 'predio' ? 'en el predio' : 'en la playa'}, escuchá su historia y aceptale el desafío.` });
   }
   for (const r of RIVALES) if (!riv.includes(r.id)) l.push({ que: `Figurita de ${r.nombre} (${r.club})`, vaga: vis.includes(r.id) ? `${r.nombre} te espera en la playa con un desafío.` : 'Hay figuras de otros clubes que aparecen cuando pasa algo en la playa.', clara: vis.includes(r.id) ? `Buscá a ${r.nombre} en la playa (punto verde agua en el radar) y ganale el desafío.` : evento(r.evento) });
   return l;

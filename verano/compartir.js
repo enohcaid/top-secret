@@ -10,7 +10,7 @@ const cargar = src => new Promise(r => { const i = new Image(); i.crossOrigin = 
 async function imagen({ juego, n, unidad, puesto, nombre }) {
   const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d');
-  const [fondo, escudo] = await Promise.all([cargar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/playa-dia.webp'), cargar(ESCUDO)]);
+  const [fondo, escudo] = await Promise.all([cargar('https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/playa-dia.webp'), cargar(ESCUDO)]);
   c.fillStyle = '#0d1a30'; c.fillRect(0, 0, W, H);
   if (fondo) { const k = Math.max(W / fondo.width, H / fondo.height), w = fondo.width * k, h = fondo.height * k; c.drawImage(fondo, (W - w) / 2, (H - h) / 2, w, h); }
   const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(7,10,24,.55)'); g.addColorStop(.35, 'rgba(7,10,24,.82)'); g.addColorStop(.75, 'rgba(7,10,24,.88)'); g.addColorStop(1, 'rgba(7,10,24,.6)');

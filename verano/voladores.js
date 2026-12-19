@@ -1,7 +1,7 @@
 // Cosas que vuelan y flotan en la playa: todas se pueden tocar (desde lejos, sin caminar hasta el agua).
 // Gaviotas que se espantan, un barrilete, una avioneta con cartel, un velero, una boya, una pelota inflable,
 // un flotador y una botella con un mensaje. La avioneta y la botella esconden secretos.
-// Todo es ilustración animé (https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/v-*.webp) pintada en dibujo(c, p, t, w, h, y0) de mundo.js; se mueve con mover(o, t, dt).
+// Todo es ilustración animé (https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/v-*.webp) pintada en dibujo(c, p, t, w, h, y0) de mundo.js; se mueve con mover(o, t, dt).
 import { poner, cam, mar, globo, reaccionar, ORILLA } from './mundo.js';
 import { sonidoEn, gaviota } from './sonido.js';
 
@@ -15,7 +15,7 @@ const vaiven = (o, t, amp = .12) => Math.sin(t * 1.4 + o.x * .35 + o.z * .2) * a
 
 // Imágenes: se cargan una sola vez.
 const IMG = {};
-const img = n => IMG[n] ||= Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/${n}.webp` });
+const img = n => IMG[n] ||= Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/${n}.webp` });
 ['v-gaviota-1', 'v-gaviota-2', 'v-gaviota-3', 'v-barrilete', 'v-avioneta', 'v-cartel', 'v-velero', 'v-boya', 'v-pelota-inflable', 'v-flotador', 'v-botella'].forEach(img);
 // Pinta la imagen n centrada en (x, y) con un ancho o alto en px (el otro sale de la proporción).
 // lado -1 la espeja; rot gira alrededor del centro. Devuelve [ancho, alto] pintados.

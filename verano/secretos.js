@@ -23,7 +23,7 @@ export const SECRETOS = [
   { id: 'siete', lugar: 'predio', vaga: 'Alguien con la 7 está practicando tiros libres… y un festejo famoso.', clara: 'Ganale al de la 7 el desafío del travesaño (tres seguidos). Está al lado del arco de los tiros libres.' },
   { id: 'ags', lugar: 'predio', vaga: 'En la pared del vestuario hay un afiche que todos los gamers conocen.', clara: 'Tocá el afiche de la AGS al lado de la puerta del vestuario.' },
   { id: 'perro', lugar: 'predio', vaga: 'El predio tiene un guardián de cuatro patas. Hacete amigo.', clara: 'Acariciá al perro del predio tres veces.' },
-  { id: 'eli', lugar: 'predio', vaga: 'Alguien con un pañuelo celeste mira entrenar al 16 sin que lo vean.', clara: 'Conseguí la brillante de TP-MADLIONSYT en el predio y buscá a su amigo escondido al costado del arco.' },
+  { id: 'ley-Eli_No-SKILL', lugar: 'predio', vaga: 'Detrás de una de las torres de luz se asoma algo celeste.', clara: 'Tocá dos veces la torre de luz que está al lado del arco del Cristo, del lado de la tribuna.' },
 ];
 export const TOTAL = SECRETOS.length;
 
