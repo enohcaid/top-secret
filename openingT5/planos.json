@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-19T10:43:14.748Z",
- "listos": 8,
+ "actualizado": "2026-12-19T10:48:21.106Z",
+ "listos": 11,
  "total": 59,
  "planos": [
   {
@@ -81,7 +81,8 @@
    "tiempo": "0:20–0:21",
    "cam": "PM",
    "desc": "Cabers14 de noche, la pierna armada frente a una pared",
-   "mov": "Patea, la pelota rebota en la pared"
+   "mov": "Patea, la pelota rebota en la pared",
+   "img": "opening-t5/planos/g11-5e4df55b.webp"
   },
   {
    "id": "g12",
@@ -89,7 +90,8 @@
    "tiempo": "0:21–0:22",
    "cam": "Contra",
    "desc": "Cabers14 en el aire cabeceando la pelota · crédito",
-   "mov": "Cabeceo, la pelota sale disparada"
+   "mov": "Cabeceo, la pelota sale disparada",
+   "img": "opening-t5/planos/g12-9ca8d3ba.webp"
   },
   {
    "id": "g13",
@@ -97,7 +99,8 @@
    "tiempo": "0:22–0:24",
    "cam": "Rasante",
    "desc": "Huber236 corriendo por la banda bajo la lluvia",
-   "mov": "Carrera, el agua salta en cada pisada, la cámara lo acompaña"
+   "mov": "Carrera, el agua salta en cada pisada, la cámara lo acompaña",
+   "img": "opening-t5/planos/g13-ffb9542b.webp"
   },
   {
    "id": "g14",
