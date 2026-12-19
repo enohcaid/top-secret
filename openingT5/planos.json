@@ -1,0 +1,483 @@
+{
+ "actualizado": "2026-12-19T10:37:59.501Z",
+ "listos": 4,
+ "total": 59,
+ "planos": [
+  {
+   "id": "g02",
+   "n": "02",
+   "tiempo": "0:03–0:06",
+   "cam": "Cenital",
+   "desc": "Fila de casilleros abiertos y vacíos, perchas sin camisetas",
+   "mov": "Las puertas se mueven con el viento, perchas que se balancean",
+   "img": "opening-t5/planos/g02-11cc7c2d.webp"
+  },
+  {
+   "id": "g03",
+   "n": "03",
+   "tiempo": "0:06–0:09",
+   "cam": "Rasante",
+   "desc": "Pasillo inundado, pies de siluetas que se alejan con bolsos",
+   "mov": "Pasos que se alejan salpicando, cámara quieta",
+   "img": "opening-t5/planos/g03-b6e3f37e.webp"
+  },
+  {
+   "id": "g05",
+   "n": "05",
+   "tiempo": "0:12–0:14",
+   "cam": "PG",
+   "desc": "Juan_Martinez4 corriendo bajo la lluvia hacia la sede a oscuras",
+   "mov": "Corre hacia la puerta, la cámara lo sigue",
+   "img": "opening-t5/planos/g05-9c5eeadc.webp"
+  },
+  {
+   "id": "g06",
+   "n": "06",
+   "tiempo": "0:14–0:16",
+   "cam": "PP",
+   "desc": "Juan empuja la puerta con el hombro, la luz de adentro en su cara mojada · crédito",
+   "mov": "La puerta se abre, la luz crece sobre su cara",
+   "img": "opening-t5/planos/g06-687e7840.webp"
+  },
+  {
+   "id": "g07",
+   "n": "07",
+   "tiempo": "0:16–0:17",
+   "cam": "PG desde atrás",
+   "desc": "Ivan_Cabj_La12 con el bolso al hombro en el pasillo, frenado",
+   "mov": "Se da vuelta despacio"
+  },
+  {
+   "id": "g08",
+   "n": "08",
+   "tiempo": "0:17–0:18",
+   "cam": "Contra",
+   "desc": "Iván calzándose los guantes · crédito",
+   "mov": "Tira de los guantes y aprieta los puños"
+  },
+  {
+   "id": "g09",
+   "n": "09",
+   "tiempo": "0:18–0:19",
+   "cam": "PD",
+   "desc": "Manos de rivarola90 ajustando el cordón",
+   "mov": "Tirón seco del cordón"
+  },
+  {
+   "id": "g10",
+   "n": "10",
+   "tiempo": "0:19–0:20",
+   "cam": "PG desde atrás",
+   "desc": "rivarola90 caminando hacia la luz de la cancha · crédito",
+   "mov": "Camina alejándose hacia la luz"
+  },
+  {
+   "id": "g11",
+   "n": "11",
+   "tiempo": "0:20–0:21",
+   "cam": "PM",
+   "desc": "Cabers14 de noche, la pierna armada frente a una pared",
+   "mov": "Patea, la pelota rebota en la pared"
+  },
+  {
+   "id": "g12",
+   "n": "12",
+   "tiempo": "0:21–0:22",
+   "cam": "Contra",
+   "desc": "Cabers14 en el aire cabeceando la pelota · crédito",
+   "mov": "Cabeceo, la pelota sale disparada"
+  },
+  {
+   "id": "g13",
+   "n": "13",
+   "tiempo": "0:22–0:24",
+   "cam": "Rasante",
+   "desc": "Huber236 corriendo por la banda bajo la lluvia",
+   "mov": "Carrera, el agua salta en cada pisada, la cámara lo acompaña"
+  },
+  {
+   "id": "g14",
+   "n": "14",
+   "tiempo": "0:24–0:25",
+   "cam": "PP de perfil",
+   "desc": "Huber236 corriendo, mirada al frente · crédito",
+   "mov": "Pelo y gotas que vuelan"
+  },
+  {
+   "id": "g15",
+   "n": "15",
+   "tiempo": "0:25–0:26",
+   "cam": "PD",
+   "desc": "La mano de Guiidow sobre la palanca de un tablero eléctrico",
+   "mov": "Baja la palanca"
+  },
+  {
+   "id": "g17",
+   "n": "17",
+   "tiempo": "0:29–0:30",
+   "cam": "Contra",
+   "desc": "RS32-DaniStone con la pelota en el aire, recortado contra las luces",
+   "mov": "Hace jueguito y la levanta"
+  },
+  {
+   "id": "g18",
+   "n": "18",
+   "tiempo": "0:30–0:32",
+   "cam": "PM",
+   "desc": "DaniStone pegándole de volea · crédito",
+   "mov": "Volea, la pelota sale con fuerza"
+  },
+  {
+   "id": "g19",
+   "n": "19",
+   "tiempo": "0:32–0:36",
+   "cam": "Rasante",
+   "desc": "Los 7 llegando corriendo al círculo central al amanecer, cada uno desde un lado, a distintas distancias",
+   "mov": "Llegan y frenan, la cámara gira despacio alrededor"
+  },
+  {
+   "id": "g21",
+   "n": "21",
+   "tiempo": "0:39–0:41",
+   "cam": "PM",
+   "desc": "Los 7 mirando la pizarra medio vacía, en silencio",
+   "mov": "Acercamiento lento; quietos, la boca cerrada"
+  },
+  {
+   "id": "g22",
+   "n": "22",
+   "tiempo": "0:41–0:44",
+   "cam": "PD",
+   "desc": "Una mano agarrando una ficha en el aire, frente a la pizarra",
+   "mov": "La pega de un golpe en la pizarra"
+  },
+  {
+   "id": "g23",
+   "n": "23",
+   "tiempo": "0:44–0:47",
+   "cam": "PG",
+   "desc": "La puerta de la sede entreabierta, la luz detrás",
+   "mov": "La puerta se abre de par en par, entra la luz, papeles que vuelan; flash en el golpe"
+  },
+  {
+   "id": "g25",
+   "n": "25",
+   "tiempo": "0:51–0:52",
+   "cam": "Rasante",
+   "desc": "Los 7 corriendo hacia cámara a contraluz dorado",
+   "mov": "Corren hacia cámara"
+  },
+  {
+   "id": "g26",
+   "n": "26",
+   "tiempo": "0:52–0:54",
+   "cam": "PD",
+   "desc": "Botín pisando un charco",
+   "mov": "Cámara lenta, el agua sale en corona"
+  },
+  {
+   "id": "g27",
+   "n": "27",
+   "tiempo": "0:54–0:55",
+   "cam": "PD",
+   "desc": "Pie de Juan_Martinez4 tocando la pelota de primera",
+   "mov": "Toque, la pelota sale"
+  },
+  {
+   "id": "g28",
+   "n": "28",
+   "tiempo": "0:55–0:57",
+   "cam": "PM",
+   "desc": "RS32-DaniStone devolviéndola de taco",
+   "mov": "Taco, la pelota cruza"
+  },
+  {
+   "id": "g29",
+   "n": "29",
+   "tiempo": "0:57–0:58",
+   "cam": "Subjetiva",
+   "desc": "El arco desde el delantero, Ivan_Cabj_La12 achicando",
+   "mov": "Iván avanza hacia cámara"
+  },
+  {
+   "id": "g30",
+   "n": "30",
+   "tiempo": "0:58–1:00",
+   "cam": "Contra",
+   "desc": "Iván volando estirado, la pelota en la punta de los guantes",
+   "mov": "Desvía la pelota; cuadro de impacto"
+  },
+  {
+   "id": "g31",
+   "n": "31",
+   "tiempo": "1:00–1:02",
+   "cam": "PG desde la tribuna",
+   "desc": "Juan_Martinez4 solo en el círculo central, la pelota bajo la suela, tribunas vacías",
+   "mov": "Alejamiento lento; el viento le mueve el pelo"
+  },
+  {
+   "id": "g34",
+   "n": "34",
+   "tiempo": "1:06–1:08",
+   "cam": "Hombro",
+   "desc": "Una mano descolgando la camiseta 9 de su percha",
+   "mov": "Descuelga la camiseta"
+  },
+  {
+   "id": "g35",
+   "n": "35",
+   "tiempo": "1:08–1:10",
+   "cam": "PM",
+   "desc": "fedeavv9 terminando de ponerse la 9, sonriendo · crédito",
+   "mov": "Baja la camiseta, sonríe"
+  },
+  {
+   "id": "g36",
+   "n": "36",
+   "tiempo": "1:10–1:11",
+   "cam": "PM",
+   "desc": "BlackPanther-CG entrando riendo por una puerta abierta, Nahuel-Perez-1 atrás",
+   "mov": "Pantera tira la pelota hacia cámara"
+  },
+  {
+   "id": "g37",
+   "n": "37",
+   "tiempo": "1:11–1:13",
+   "cam": "Contra",
+   "desc": "Nahuel parando la pelota con el pecho · créditos de los dos",
+   "mov": "Para la pelota, cae a sus pies"
+  },
+  {
+   "id": "g38",
+   "n": "38",
+   "tiempo": "1:13–1:15",
+   "cam": "Contra",
+   "desc": "Avión despegando de noche",
+   "mov": "Cruza el cielo, luces de la pista"
+  },
+  {
+   "id": "g39",
+   "n": "39",
+   "tiempo": "1:15–1:17",
+   "cam": "PM",
+   "desc": "Daniel Osvaldo9 saliendo por la puerta de arribos con el bolso y la capucha puesta · crédito",
+   "mov": "Camina hacia cámara y se baja la capucha"
+  },
+  {
+   "id": "g40",
+   "n": "40",
+   "tiempo": "1:17–1:18",
+   "cam": "PG",
+   "desc": "Ferry llegando al muelle al amanecer",
+   "mov": "Se acerca, agua que brilla"
+  },
+  {
+   "id": "g41",
+   "n": "41",
+   "tiempo": "1:18–1:20",
+   "cam": "PM",
+   "desc": "Starkhei saltando de la rampa al muelle, el bolso en el aire · crédito",
+   "mov": "Aterriza y sigue caminando"
+  },
+  {
+   "id": "g42",
+   "n": "42",
+   "tiempo": "1:20–1:22",
+   "cam": "PM",
+   "desc": "menardi__14 y gualichoo poniéndose las camisetas nuevas",
+   "mov": "Bajan las camisetas y se acomodan"
+  },
+  {
+   "id": "g43",
+   "n": "43",
+   "tiempo": "1:22–1:24",
+   "cam": "PG desde atrás",
+   "desc": "Los dos de espaldas: 4 y 19 · créditos",
+   "mov": "Giran la cabeza hacia cámara"
+  },
+  {
+   "id": "g44",
+   "n": "44",
+   "tiempo": "1:24–1:26",
+   "cam": "PM",
+   "desc": "Ivan_Cabj_La12 abre la puerta del vestuario y se encuentra con TP-MADLIONSYT: jugaron juntos hace dos años. Apretón que termina en medio abrazo · crédito (16)",
+   "mov": "El apretón y el abrazo; la luz del pasillo detrás"
+  },
+  {
+   "id": "g45",
+   "n": "45",
+   "tiempo": "1:26–1:31",
+   "cam": "Contra",
+   "desc": "Los 8 nuevos en la puerta del vestuario, a contraluz",
+   "mov": "Caminan hacia cámara"
+  },
+  {
+   "id": "g46",
+   "n": "46",
+   "tiempo": "1:31–1:34",
+   "cam": "PG",
+   "desc": "Los 7 que se quedaron, sentados en el banco, levantando la vista",
+   "mov": "Se paran a la vez"
+  },
+  {
+   "id": "g48",
+   "n": "48",
+   "tiempo": "1:38–1:41",
+   "cam": "Cenital",
+   "desc": "Los 15 en ronda haciendo un rondo, la pelota en el medio",
+   "mov": "La pelota va de pie en pie"
+  },
+  {
+   "id": "g49",
+   "n": "49",
+   "tiempo": "1:41–1:42",
+   "cam": "Rasante",
+   "desc": "BlackPanther-CG arrancando por la izquierda",
+   "mov": "Pique hacia adelante"
+  },
+  {
+   "id": "g50",
+   "n": "50",
+   "tiempo": "1:42–1:43",
+   "cam": "Rasante",
+   "desc": "gualichoo arrancando por la derecha (en espejo)",
+   "mov": "Pique hacia adelante"
+  },
+  {
+   "id": "g51",
+   "n": "51",
+   "tiempo": "1:43–1:45",
+   "cam": "Contra",
+   "desc": "fedeavv9 en el aire de chilena, Ivan_Cabj_La12 estirado al fondo",
+   "mov": "Termina la chilena, la pelota sale"
+  },
+  {
+   "id": "g52",
+   "n": "52",
+   "tiempo": "1:45–1:48",
+   "cam": "Picado",
+   "desc": "Daniel Osvaldo9 y Starkhei haciendo una pared",
+   "mov": "Pase y devolución rápida"
+  },
+  {
+   "id": "g53",
+   "n": "53",
+   "tiempo": "1:48–1:51",
+   "cam": "Rasante",
+   "desc": "Nahuel-Perez-1, Cabers14 y rivarola90 barriéndose desde tres ángulos, y TP-MADLIONSYT arriba despejando de cabeza",
+   "mov": "Se deslizan hacia la pelota; pasto que vuela; el 16 salta y la saca"
+  },
+  {
+   "id": "g54",
+   "n": "54",
+   "tiempo": "1:51–1:54",
+   "cam": "PM",
+   "desc": "Huber236, Guiidow y menardi__14 chocando los puños en el vestuario",
+   "mov": "Choque de puños y risas"
+  },
+  {
+   "id": "g55",
+   "n": "55",
+   "tiempo": "1:54–1:59",
+   "cam": "Hombro",
+   "desc": "Juan_Martinez4 de noche frente a la pizarra con la formación de 15, marcador en mano",
+   "mov": "Dibuja una flecha"
+  },
+  {
+   "id": "g58",
+   "n": "58",
+   "tiempo": "2:11–2:16",
+   "cam": "PG desde atrás",
+   "desc": "Los 15 de espaldas frente a la boca del túnel, la luz al fondo",
+   "mov": "Caminan hacia la luz, que crece hasta encandilar"
+  },
+  {
+   "id": "g59",
+   "n": "59",
+   "tiempo": "2:16–2:18",
+   "cam": "Contra",
+   "desc": "Los 15 saliendo del túnel en grupo, papelitos",
+   "mov": "Caminan hacia cámara"
+  },
+  {
+   "id": "g62",
+   "n": "62",
+   "tiempo": "2:20–2:22",
+   "cam": "Rasante",
+   "desc": "Pie sobre la pelota en el círculo central",
+   "mov": "Toca la pelota, el pasto vuela"
+  },
+  {
+   "id": "g63",
+   "n": "63",
+   "tiempo": "2:22–2:24",
+   "cam": "Hombro",
+   "desc": "Guiidow con la pierna armada para el pase largo",
+   "mov": "Pase largo, la pelota se eleva"
+  },
+  {
+   "id": "g65",
+   "n": "65",
+   "tiempo": "2:25–2:27",
+   "cam": "PM",
+   "desc": "gualichoo amagando, el rival cayéndose",
+   "mov": "Amague y salida"
+  },
+  {
+   "id": "g66",
+   "n": "66",
+   "tiempo": "2:27–2:28",
+   "cam": "PD",
+   "desc": "El botín de gualichoo tirando el centro",
+   "mov": "El centro sale"
+  },
+  {
+   "id": "g67",
+   "n": "67",
+   "tiempo": "2:28–2:30",
+   "cam": "Contra",
+   "desc": "fedeavv9 en el aire cabeceando",
+   "mov": "Cabezazo; cuadro de impacto"
+  },
+  {
+   "id": "g68",
+   "n": "68",
+   "tiempo": "2:30–2:32",
+   "cam": "Desde adentro del arco",
+   "desc": "La red y la pelota viniendo hacia cámara",
+   "mov": "La red se infla en cámara lenta; flash y temblor"
+  },
+  {
+   "id": "g69",
+   "n": "69",
+   "tiempo": "2:32–2:34",
+   "cam": "PM",
+   "desc": "fedeavv9 corriendo con los brazos abiertos",
+   "mov": "Corre festejando hacia cámara"
+  },
+  {
+   "id": "g70",
+   "n": "70",
+   "tiempo": "2:34–2:36",
+   "cam": "Picado",
+   "desc": "Los 15 abrazados en un montón, papelitos",
+   "mov": "Saltan y se abrazan"
+  },
+  {
+   "id": "g72",
+   "n": "72",
+   "tiempo": "2:41–2:47",
+   "cam": "PG desde atrás",
+   "desc": "Los 15 caminando por la cancha vacía al atardecer, uno con el brazo en el hombro de otro",
+   "mov": "Caminan alejándose, sombras largas"
+  },
+  {
+   "id": "g73",
+   "n": "73",
+   "tiempo": "2:47–2:52",
+   "cam": "Rasante",
+   "desc": "Una pelota rodando sobre el pasto hacia el sol",
+   "mov": "La pelota rueda, el sol se esconde"
+  }
+ ]
+}
