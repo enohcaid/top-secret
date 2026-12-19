@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-19T10:37:59.501Z",
- "listos": 4,
+ "actualizado": "2026-12-19T10:43:14.748Z",
+ "listos": 8,
  "total": 59,
  "planos": [
   {
@@ -45,7 +45,8 @@
    "tiempo": "0:16–0:17",
    "cam": "PG desde atrás",
    "desc": "Ivan_Cabj_La12 con el bolso al hombro en el pasillo, frenado",
-   "mov": "Se da vuelta despacio"
+   "mov": "Se da vuelta despacio",
+   "img": "opening-t5/planos/g07-037a8e93.webp"
   },
   {
    "id": "g08",
@@ -53,7 +54,8 @@
    "tiempo": "0:17–0:18",
    "cam": "Contra",
    "desc": "Iván calzándose los guantes · crédito",
-   "mov": "Tira de los guantes y aprieta los puños"
+   "mov": "Tira de los guantes y aprieta los puños",
+   "img": "opening-t5/planos/g08-085cbdd0.webp"
   },
   {
    "id": "g09",
@@ -61,7 +63,8 @@
    "tiempo": "0:18–0:19",
    "cam": "PD",
    "desc": "Manos de rivarola90 ajustando el cordón",
-   "mov": "Tirón seco del cordón"
+   "mov": "Tirón seco del cordón",
+   "img": "opening-t5/planos/g09-6b5cd248.webp"
   },
   {
    "id": "g10",
@@ -69,7 +72,8 @@
    "tiempo": "0:19–0:20",
    "cam": "PG desde atrás",
    "desc": "rivarola90 caminando hacia la luz de la cancha · crédito",
-   "mov": "Camina alejándose hacia la luz"
+   "mov": "Camina alejándose hacia la luz",
+   "img": "opening-t5/planos/g10-42ce49d1.webp"
   },
   {
    "id": "g11",
