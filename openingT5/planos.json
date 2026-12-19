@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-19T10:48:21.106Z",
- "listos": 11,
+ "actualizado": "2026-12-19T10:53:26.460Z",
+ "listos": 13,
  "total": 59,
  "planos": [
   {
@@ -116,7 +116,8 @@
    "tiempo": "0:25–0:26",
    "cam": "PD",
    "desc": "La mano de Guiidow sobre la palanca de un tablero eléctrico",
-   "mov": "Baja la palanca"
+   "mov": "Baja la palanca",
+   "img": "opening-t5/planos/g15-4234b280.webp"
   },
   {
    "id": "g17",
@@ -124,7 +125,8 @@
    "tiempo": "0:29–0:30",
    "cam": "Contra",
    "desc": "RS32-DaniStone con la pelota en el aire, recortado contra las luces",
-   "mov": "Hace jueguito y la levanta"
+   "mov": "Hace jueguito y la levanta",
+   "img": "opening-t5/planos/g17-be9cf10f.webp"
   },
   {
    "id": "g18",
