@@ -20,3 +20,10 @@ CSS variables defined inline per page; `layout.js` overrides them per theme. Bas
 `--bg`, `--card`, `--gold` (accent — silver/blue/gold depending on theme), `--vpn` `#f5c518`, `--vpug` `#3ecf8e`, `--e11` `#4a9eff`, `--win`/`--draw`/`--loss`. **`--verde`/`--verde-dim`** (T5, 2026-12-09): subtle green accent only (dots on eyebrow badges, active-nav dot, section-line fade, text selection); gold stays the club color; never use it for results (`--win`) or VPUG.
 
 Fonts: Barlow + Barlow Condensed (body/headings), Bebas Neue (brand). Loaded from Google Fonts.
+
+## R2 y fotos de referencia (movido de CLAUDE.md, 2026-12-19)
+
+- **R2** (all site images + working originals): `node scripts/r2.mjs ls|put|get|sync-up|sync-down` (lib: `scripts/lib/r2.mjs`). Keys mirror repo paths (`logos/…`, `Renders/…`).
+- Reference photos (game captures, player cards, kit sheets) are in `_fuentes/fotos/` — scripts find them through `FOTOS_DIR` (drygan's `Documents/TOP SECRET/Fotos` if present, else `fuentes/fotos/` pulled from R2).
+- `/media/` is cached a year: new version = new URL or `RENDER_V`.
+- Group photos come from ChatGPT, not collage; keep all of them.

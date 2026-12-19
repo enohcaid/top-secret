@@ -36,3 +36,8 @@ Single source of truth for historical match data. ES module exporting `SEED_MATC
 ```
 
 **When a match is played, append it to `SEED_MATCHES`.** Match reports arrive as images in `reportes/` (read them directly — see workflow memories). Walkover wins: `match_result:'1-0'`, `notes:'W.O.'`, `players:[]`.
+
+## Cortes de temporada (movido de CLAUDE.md, 2026-12-19)
+
+- **T4 starts 2026-09-28** (`T4_CUTOFF`; the preseason 29/9–19/10 counts as T4, public name "pretemporada"); official competition since 2026-10-20.
+- **T5 (provisional cutoff 2026-12-08, `T5_CUTOFF`)**: `ROSTER_T5` is the current squad (convocatoria, home); `ROSTER_T4` stays as T4 history. Update every `T5_CUTOFF`/`T5_DESDE` when the real start date is known — see `docs/conocimiento/project_t5.md`.

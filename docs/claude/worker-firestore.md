@@ -25,3 +25,8 @@ Source lives in this repo; **edits require redeploying**: `node scripts/deploy-w
 - `/notify-reclu`, `/reclutamiento-activo`, `/convocatoria-status`, `/img-proxy`, `/ea`, `/kv`, `/log-event`
 - Admin endpoints (publish/discard/edit draft, regen) require `env.ADMIN_PIN` — a Worker **secret** with no default in code (the old public `8189` fallback was removed 2026-07-13; the user types the PIN in the noticias UI). The client-side gates in calendario/reclutamiento are cosmetic and separate.
 - **Cron Trigger** (`scheduled()` handler, `* * * * *` — every minute): `dailyConvocatoriaReset()` keeps `convocatoria/state` correct server-side (clears expired `dailyOverrides`/`availability`, advances `resetDate`) independent of any browser tab's clock. The same cron also runs `purgarAmistososPasados()`: friendlies (`league:'Amistoso'` in `calendario/estado.custom`) are deleted once their day has passed (user rule — friendlies never get a result), re-indexing the `c<N>` keys of results/edits/suspended. Authenticates via anonymous Firebase sign-in (see Security Rules note above). Registering/changing the schedule is a separate Cloudflare API call from deploying the script — `PUT .../workers/scripts/top-secret-proxy/schedules` with a JSON **array** body like `[{"cron":"* * * * *"}]` (not `{"crons":[...]}`, that 400s).
+
+## Arquitectura (movido de CLAUDE.md, 2026-12-19)
+
+- Static site (this repo → GitHub Pages) + Firestore `top-secret-fc` (live overrides; every page has a local fallback) + Cloudflare Worker (`top-secret-worker.js` → `https://top-secret-proxy.juan-c-m-1985.workers.dev`; edits need `node scripts/deploy-worker.mjs`).
+- A brand-new Firestore collection needs its own rules block.
