@@ -19,6 +19,7 @@ const FIGURITA = {
   'gualichoo': ['El 19 vive pegado a la raya.', 'Jugá el desborde de gualichoo en la playa y llegá al centro.'],
   'Starkhei': ['El amigo de Huber236 quiere saber qué pasó con los alfajores.', 'Hablá con Huber236 en la playa (después de su figurita) y contale a Starkhei cuántos alfajores quedan.'],
   'Nahuel-Perez-1': ['El amigo de Pantera le cuida la reposera y pide contraseña.', 'Hablá con BlackPanther-CG en la playa (cuando no esté buscando el termo) y decile a Nahuel-Perez-1 cómo le dicen a su amigo.'],
+  'TP-MADLIONSYT': ['El 16 quiere saber si su viejo compañero se acuerda de él.', 'Hablá con Ivan_Cabj_La12 en la playa y después contale a TP-MADLIONSYT de qué se acuerda: el cabezazo en la línea.'],
   'Huber236': ['El de los alfajores sabe todo lo que pasa en la playa.', 'Hablá con Huber236 en la playa: te cuenta lo del colectivo y te da su figurita.'],
   'menardi__14': ['Alguien siempre se toma el colectivo equivocado.', 'Leé el cartel de la parada y después decile a menardi__14 que el que va al predio es el 583.'],
 };
@@ -38,6 +39,7 @@ const BRILLA = {
   'gualichoo': ['El desborde perfecto no pierde ninguna pelota.', 'Hacé el desborde de gualichoo sin perder ninguna pelota.'],
   'Starkhei': ['Starkhei no cree que su amigo corra en el predio.', 'Meté 5 pases al hueco para Huber236 con Starkhei en el predio.'],
   'Nahuel-Perez-1': ['El 3 dice que el 10 rival avisa adónde va a tirar.', 'Cortale 8 pases al 10 rival con Nahuel-Perez-1 en el predio: mirá la línea roja y llegá antes que la pelota.'],
+  'TP-MADLIONSYT': ['En el predio los centros llegan altos.', 'Despejá 6 centros de cabeza con TP-MADLIONSYT en el predio: la sombra de la pelota marca dónde cae.'],
 };
 // Qué hace aparecer a cada figura rival (rivales.js: evento).
 const EVENTO = {

@@ -8,11 +8,11 @@
   if (window.__tsAnime) return;
   window.__tsAnime = true;
 
-  const ANIME_V = '12';
+  const ANIME_V = '13';
   const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
   // Carpetas de Renders/ con arte anime (los del plantel que viajan a Río).
   const CON_ANIME = new Set(['Juan_Martinez4', 'Ivan_Cabj_La12', 'RS32-DaniStone', 'rivarola90', 'Cabers14', 'Huber236',
-    'Guiidow', 'menardi__14', 'fedeavv9', 'BlackPanther-CG', 'Daniel Osvaldo9', 'gualichoo', 'Starkhei', 'Nahuel-Perez-1']);
+    'Guiidow', 'menardi__14', 'fedeavv9', 'BlackPanther-CG', 'Daniel Osvaldo9', 'gualichoo', 'Starkhei', 'Nahuel-Perez-1', 'TP-MADLIONSYT']);
   const html = document.documentElement;
   const activo = () => html.classList.contains('anime-mode');
 
@@ -130,7 +130,7 @@
     'logos/duos/duo-t5-k2-defensa': 'duo-t5-k2-defensa', 'logos/duos/duo-t5-k2-defensa-v2': 'duo-t5-k2-defensa-v2',
     'logos/duos/duo-t5-extremos': 'duo-t5-extremos', 'logos/duos/duo-t5-lateral-medio': 'duo-t5-lateral-medio',
     'logos/duos/duo-t5-medio-ataque-v3': 'duo-t5-medio-ataque-v3', 'logos/duos/duo-t5-arco-lateral-v3': 'duo-t5-arco-lateral-v3', 'logos/duos/solo-juanchyroman-k2-v3': 'solo-reclutamiento',
-    'logos/nosotros/manada-t5-v3': 'manada-t5-v3', 'logos/nosotros/manada-t5-v4': 'manada-t5-v4', 'logos/nosotros/manada-t5-v5': 'manada-t5-v5', 'logos/duos/duo-t5-amigos': 'duo-t5-amigos', 'logos/nosotros/manada-t5-v6': 'manada-t5-v6', 'logos/duos/duo-t5-amigos-pantera': 'duo-t5-amigos-pantera', 'logos/nosotros/manada-k1': 'manada-t5-v3', 'logos/nosotros/vestuario-kits': 'vestuario-kits',
+    'logos/nosotros/manada-t5-v3': 'manada-t5-v3', 'logos/nosotros/manada-t5-v4': 'manada-t5-v4', 'logos/nosotros/manada-t5-v5': 'manada-t5-v5', 'logos/duos/duo-t5-amigos': 'duo-t5-amigos', 'logos/nosotros/manada-t5-v6': 'manada-t5-v6', 'logos/duos/duo-t5-amigos-pantera': 'duo-t5-amigos-pantera', 'logos/nosotros/manada-t5-v7': 'manada-t5-v7', 'logos/duos/duo-t5-reencuentro': 'duo-t5-reencuentro', 'logos/nosotros/manada-k1': 'manada-t5-v3', 'logos/nosotros/vestuario-kits': 'vestuario-kits',
     'logos/nosotros/detalle-k1': 'detalle-k1', 'logos/nosotros/detalle-k2-v3': 'detalle-k2-v3', 'logos/nosotros/detalle-gk': 'detalle-gk',
     'logos/rebrand/badge-metal': 'escudo',
   };

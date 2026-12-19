@@ -41,6 +41,7 @@ export const GESTOS = {
   'Daniel Osvaldo9': 'hace el saludo militar llevándose la mano derecha recta a la frente, cuerpo firme, media sonrisa (es el refuerzo recién reclutado).',
   gualichoo:        'con las dos manos se acomoda el afro rubio hacia atrás, codos bien abiertos, sonrisa confiada (es el refuerzo nuevo).',
   'Nahuel-Perez-1': 'con la palma abierta hacia cámara hace el gesto de "alto, por acá no", serio y firme, la otra mano en la cintura (es el central nuevo).',
+  'TP-MADLIONSYT': 'se señala la sien con dos dedos y sonríe de costado, como diciendo "de cabeza, todas mías"; la otra mano relajada al costado (es el central nuevo, el 16).',
 };
 
 const FORMAT_BLOCK = 'Cuerpo entero de pies a cabeza, con margen de aire arriba y abajo, cámara frontal, encuadre de estudio tipo ficha de videojuego (tarjeta de jugador), formato vertical 1024x1536. Fondo PNG con canal alfa real, completamente transparente — cero viñeta, resplandor, aura de color o degradado. Iluminación de estudio limpia y uniforme. Nada de texto, títulos, marcos ni marcas de agua.';

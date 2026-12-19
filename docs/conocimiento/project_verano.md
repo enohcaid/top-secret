@@ -310,3 +310,11 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 - Juan: "las cosas enterradas vuelven a aparecer una y otra vez; cada misión se hace una vez y las cosas pasan una vez".
 - `nuevoDia()` ya no borra: los pozos cavados (`cavados`), los toques, lo que ya se sabe (`colectivo`, `alfajores`, `pantera`, `ivanGuante`), `recordDesborde`, la noche del predio (`noche`, salvo `libres`, que es la tarea de la pizarra de cada noche) ni la mochila.
 - Los recuerdos y los objetos del predio entraron a `OBJETOS` (datos.js), para que una partida guardada los recupere con su nombre.
+
+## 2026-12-18 — TP-MADLIONSYT (#16) y el cameo secreto de Eli_No-SKILL
+- Alta en el juego con todas sus hojas (`generar.mjs loteTP`: sentado, penal, libre, busto, lugar, entrenar, `anime2-busto/cuerpo`, `cameo-eli`, `cabina-plantel-t9`). Defensa central argentino, rulos castaños en melena redonda, cara de la carta. Jugó con Ivan_Cabj_La12 hace dos años y es amigo de Eli_No-SKILL (ex 10 del club).
+- **Cabina:** `cabina-plantel-t9` = t8 con TP detrás de Iván, la mano en su hombro (el resto quedó igual, las zonas viejas sirven). Zona `[36, 31, 45.5, 46]`; va último en `JUGADORES`, así su zona queda encima de la de Iván (las zonas se apilan en orden del DOM).
+- **Playa (figurita):** está cerca del arco de Iván (x 6.6, z 11.6) y pregunta si Iván se acuerda de él. Iván (fuera del paso 6 de los penales) cuenta una sola vez lo del "cabezazo en la línea" (`m.reencuentro`). Responder "Del cabezazo en la línea" con esa bandera (o jugando con Iván) da la figurita.
+- **Predio (brillante):** jueguito nuevo `cabezazo.js` ("Cabezazos del 16"): los extremos 7 y 11 tiran centros, la sombra con aro dorado marca dónde cae y hay que llegar antes que el 9 rival. 6 despejes, 3 vidas. `window.__cabezazo` con `?prueba`.
+- **Cameo secreto de Eli:** aparece con la brillante de TP, escondido al costado del arco (x −7.6, z 20.4), con buzo negro, pañuelo celeste y el 10. Su charla suma el secreto `eli` (predio; ahora son 17) y `n.eli`. Hoja `cameo-eli` sacada de `Renders/Eli_No-SKILL/Frente3.png` (no tiene Frente4).
+- Skin animé: `Anime.webp` (alto 680) y `AnimeCuerpo.webp` (alto 900) desde `anime2-*` con `quitarMagenta`; `CON_ANIME` + `ANIME_V` 13. Fotos animé del sitio: `manada-t5-v7` y `duo-t5-reencuentro`.

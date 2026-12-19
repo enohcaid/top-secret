@@ -5,7 +5,7 @@ import { sonar, cartel, estado } from './verano.js';
 import { dibujarPelota } from './pelota.js';
 import { otraVez } from './reintento.js';
 
-const FONDO = Object.assign(new Image(), { src: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c6891d9083/predio-noche.webp' });
+const FONDO = Object.assign(new Image(), { src: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-70128c0615/predio-noche.webp' });
 
 export function travesano({ titulo = 'Travesaño', meta = 3, record = null } = {}) {
   return new Promise(res => {
