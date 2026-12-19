@@ -289,6 +289,7 @@ if (!reduced && typeof gsap !== 'undefined') {
     ['logos/duos/duo-t5-arco-lateral-v3.webp',    'Ivan_Cabj_La12 · Huber236'],
     ['logos/duos/duo-t5-amigos.webp',             'Huber236 · Starkhei'],
     ['logos/duos/duo-t5-amigos-pantera.webp',     'BlackPanther-CG · Nahuel-Perez-1'],
+    ['logos/duos/duo-t5-reencuentro.webp',       'Ivan_Cabj_La12 · TP-MADLIONSYT'],
     ['logos/duos/duo-t5-k2-defensa-v2.webp','rivarola90 · Huber236 · Kit 2'],
   ].map(([p, cap]) => ({ src: mediaUrl(p), cap }));
   const imgs = [$('hero-a'), $('hero-b')], cap = $('hero-cap');
