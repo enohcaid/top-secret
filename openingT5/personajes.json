@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:59:46.498Z",
- "listas": 44,
+ "actualizado": "2026-12-21T19:02:38.577Z",
+ "listas": 45,
  "total": 45,
  "jugadores": [
   {
@@ -413,6 +413,13 @@
      "img": "opening-t5/personajes/gualichoo-kit2-d007993d.webp",
      "png": "opening-t5/personajes/gualichoo-kit2-d007993d.png",
      "archivo": "gualichoo-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/gualichoo-informal-8020a500.webp",
+     "png": "opening-t5/personajes/gualichoo-informal-8020a500.png",
+     "archivo": "gualichoo-informal.png"
     }
    ]
   }
