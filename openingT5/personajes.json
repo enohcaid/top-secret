@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:36:07.154Z",
- "listas": 31,
+ "actualizado": "2026-12-21T18:37:59.076Z",
+ "listas": 32,
  "total": 45,
  "jugadores": [
   {
@@ -294,6 +294,13 @@
      "img": "opening-t5/personajes/Daniel_Osvaldo9-kit-bc307461.webp",
      "png": "opening-t5/personajes/Daniel_Osvaldo9-kit-bc307461.png",
      "archivo": "Daniel Osvaldo9-kit.png"
+    },
+    {
+     "ropa": "kit2",
+     "nombre": "Kit 2",
+     "img": "opening-t5/personajes/Daniel_Osvaldo9-kit2-36f8a390.webp",
+     "png": "opening-t5/personajes/Daniel_Osvaldo9-kit2-36f8a390.png",
+     "archivo": "Daniel Osvaldo9-kit2.png"
     }
    ]
   },
