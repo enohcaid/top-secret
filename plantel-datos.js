@@ -56,21 +56,21 @@ const ROSTER_T4 = [
 // 2026-12-17 alta de Nahuel-Perez-1: defensa central, #3, PS, Argentina, BOSS (Jefe) nivel 37.
 // BlackPanther-CG (T3) vuelve el 2026-12-10: delantero, #11, renders *4 nuevos desde la captura de su perfil.
 const ROSTER_T5 = [
-  {key:'Ivan_Cabj_La12',   pos:'POR', posn:'Portero',         num:'12', nvl:'70', arq:'Paragoles', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:1, pos:'POR', campo:true}},
-  {key:'rivarola90',       pos:'DEF', posn:'Defensa central', num:'2',  nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:2, pos:'DFC'}},
-  {key:'Cabers14',         pos:'DEF', posn:'Defensa central', num:'5',  nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, photo:true, plataforma:'xbox', conv:{n:3, pos:'DFC'}},
-  {key:'Nahuel-Perez-1',   pos:'DEF', posn:'Defensa central', num:'3',  nvl:'37', arq:'Jefe', build:'—', stats:[], total:0, nat:'ar', plataforma:'ps', conv:{n:4, pos:'DFC'}},
-  {key:'TP-MADLIONSYT',    pos:'DEF', posn:'Defensa central', num:'16', nvl:'53', arq:'Jefe', build:'—', stats:[], total:0, nat:'ar', plataforma:'ps', conv:{n:5, pos:'DFC'}},
-  {key:'Huber236',         pos:'LAT', posn:'Lateral',         num:'11', nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:6, pos:'LD'}},
-  {key:'Guiidow',          pos:'LAT', posn:'Lateral',         num:'20', nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:7, pos:'LD'}},
-  {key:'menardi__14',      pos:'LAT', posn:'Lateral',         num:'4',  nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:8, pos:'LD'}},
-  {key:'Juan_Martinez4',   pos:'MED', posn:'Mediocampista',   num:'6',  nvl:'70', arq:'Maestro', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:9, pos:'MCD'}},
-  {key:'RS32-DaniStone',   pos:'MED', posn:'Mediocampista',   num:'8',  nvl:'70', arq:'Reciclador', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:10, pos:'MCI'}},
-  {key:'Daniel Osvaldo9',  pos:'MED', posn:'Mediocampista · Extremo', num:'10', nvl:'56', arq:'Maestro', build:'—', stats:[], total:0, nat:'mz', plataforma:'ps', conv:{n:11, pos:'MCI'}},
-  {key:'Starkhei',         pos:'MED', posn:'Mediocampista',   num:'21', nvl:'63', arq:'Maestro', build:'—', stats:[], total:0, nat:'uy', plataforma:'ps', conv:{n:12, pos:'MCD'}},
-  {key:'fedeavv9',         pos:'DEL', posn:'Delantero',       num:'9',  nvl:'70', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:13, pos:'DC'}},
-  {key:'BlackPanther-CG',  pos:'DEL', posn:'Extremo izquierdo', num:'7',  nvl:'70', arq:'Objetivo · Runner 57', build:'—', stats:[], total:0, nat:'uy', plataforma:'ps', conv:{n:14, pos:'EI'}},
-  {key:'gualichoo',        pos:'DEL', posn:'Extremo derecho', num:'19', nvl:'68', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:15, pos:'ED'}},
+  {key:'Ivan_Cabj_La12', nombre:'Iván',   pos:'POR', posn:'Portero',         num:'12', nvl:'70', arq:'Paragoles', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:1, pos:'POR', campo:true}},
+  {key:'rivarola90', nombre:'Riva',       pos:'DEF', posn:'Defensa central', num:'2',  nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:2, pos:'DFC'}},
+  {key:'Cabers14', nombre:'Cabers',         pos:'DEF', posn:'Defensa central', num:'5',  nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, photo:true, plataforma:'xbox', conv:{n:3, pos:'DFC'}},
+  {key:'Nahuel-Perez-1', nombre:'Nahue',   pos:'DEF', posn:'Defensa central', num:'3',  nvl:'37', arq:'Jefe', build:'—', stats:[], total:0, nat:'ar', plataforma:'ps', conv:{n:4, pos:'DFC'}},
+  {key:'TP-MADLIONSYT', nombre:'Mati',    pos:'DEF', posn:'Defensa central', num:'16', nvl:'53', arq:'Jefe', build:'—', stats:[], total:0, nat:'ar', plataforma:'ps', conv:{n:5, pos:'DFC'}},
+  {key:'Huber236', nombre:'Huber',         pos:'LAT', posn:'Lateral',         num:'11', nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:6, pos:'LD'}},
+  {key:'Guiidow', nombre:'Guido',          pos:'LAT', posn:'Lateral',         num:'20', nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:7, pos:'LD'}},
+  {key:'menardi__14', nombre:'Menardi',      pos:'LAT', posn:'Lateral',         num:'4',  nvl:'70', arq:'Jefe', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:8, pos:'LD'}},
+  {key:'Juan_Martinez4', nombre:'Juan',   pos:'MED', posn:'Mediocampista',   num:'6',  nvl:'70', arq:'Maestro', build:'—', stats:[], total:0, photo:true, plataforma:'ps', conv:{n:9, pos:'MCD'}},
+  {key:'RS32-DaniStone', nombre:'Dani',   pos:'MED', posn:'Mediocampista',   num:'8',  nvl:'70', arq:'Reciclador', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:10, pos:'MCI'}},
+  {key:'Daniel Osvaldo9', nombre:'Gonza',  pos:'MED', posn:'Mediocampista · Extremo', num:'10', nvl:'56', arq:'Maestro', build:'—', stats:[], total:0, nat:'mz', plataforma:'ps', conv:{n:11, pos:'MCI'}},
+  {key:'Starkhei', nombre:'Starkhei',         pos:'MED', posn:'Mediocampista',   num:'21', nvl:'63', arq:'Maestro', build:'—', stats:[], total:0, nat:'uy', plataforma:'ps', conv:{n:12, pos:'MCD'}},
+  {key:'fedeavv9', nombre:'Fede',         pos:'DEL', posn:'Delantero',       num:'9',  nvl:'70', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:13, pos:'DC'}},
+  {key:'BlackPanther-CG', nombre:'Pantera',  pos:'DEL', posn:'Extremo izquierdo', num:'7',  nvl:'70', arq:'Objetivo · Runner 57', build:'—', stats:[], total:0, nat:'uy', plataforma:'ps', conv:{n:14, pos:'EI'}},
+  {key:'gualichoo', nombre:'Gualicho',        pos:'DEL', posn:'Extremo derecho', num:'19', nvl:'68', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:15, pos:'ED'}},
 ];
 
 const paraConvocatoria = () => ROSTER_T5.filter(p => p.conv).sort((a, b) => a.conv.n - b.conv.n)
