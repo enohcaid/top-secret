@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:13:39.511Z",
- "listas": 19,
+ "actualizado": "2026-12-21T18:15:27.652Z",
+ "listas": 20,
  "total": 45,
  "jugadores": [
   {
@@ -154,6 +154,13 @@
      "img": "opening-t5/personajes/Huber236-kit-0ecf64d4.webp",
      "png": "opening-t5/personajes/Huber236-kit-0ecf64d4.png",
      "archivo": "Huber236-kit.png"
+    },
+    {
+     "ropa": "kit2",
+     "nombre": "Kit 2",
+     "img": "opening-t5/personajes/Huber236-kit2-9e88b84e.webp",
+     "png": "opening-t5/personajes/Huber236-kit2-9e88b84e.png",
+     "archivo": "Huber236-kit2.png"
     }
    ]
   },
