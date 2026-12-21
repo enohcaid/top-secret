@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:21:09.285Z",
- "listas": 23,
+ "actualizado": "2026-12-21T18:22:56.093Z",
+ "listas": 24,
  "total": 45,
  "jugadores": [
   {
@@ -189,6 +189,13 @@
      "img": "opening-t5/personajes/Guiidow-kit2-127f56e8.webp",
      "png": "opening-t5/personajes/Guiidow-kit2-127f56e8.png",
      "archivo": "Guiidow-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/Guiidow-informal-2e0ae48d.webp",
+     "png": "opening-t5/personajes/Guiidow-informal-2e0ae48d.png",
+     "archivo": "Guiidow-informal.png"
     }
    ]
   },
