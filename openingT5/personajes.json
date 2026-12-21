@@ -1,0 +1,141 @@
+{
+ "actualizado": "2026-12-21T17:48:02.871Z",
+ "listas": 6,
+ "total": 45,
+ "jugadores": [
+  {
+   "gt": "Ivan_Cabj_La12",
+   "num": "12",
+   "pos": "Portero",
+   "hojas": []
+  },
+  {
+   "gt": "rivarola90",
+   "num": "2",
+   "pos": "Defensa central",
+   "hojas": []
+  },
+  {
+   "gt": "Cabers14",
+   "num": "5",
+   "pos": "Defensa central",
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/Cabers14-kit-54140aef.webp",
+     "png": "opening-t5/personajes/Cabers14-kit-54140aef.png",
+     "archivo": "Cabers14-kit.png"
+    },
+    {
+     "ropa": "kit2",
+     "nombre": "Kit 2",
+     "img": "opening-t5/personajes/Cabers14-kit2-86189555.webp",
+     "png": "opening-t5/personajes/Cabers14-kit2-86189555.png",
+     "archivo": "Cabers14-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/Cabers14-informal-bf457664.webp",
+     "png": "opening-t5/personajes/Cabers14-informal-bf457664.png",
+     "archivo": "Cabers14-informal.png"
+    }
+   ]
+  },
+  {
+   "gt": "Nahuel-Perez-1",
+   "num": "3",
+   "pos": "Defensa central",
+   "hojas": []
+  },
+  {
+   "gt": "TP-MADLIONSYT",
+   "num": "16",
+   "pos": "Defensa central",
+   "hojas": []
+  },
+  {
+   "gt": "Huber236",
+   "num": "11",
+   "pos": "Lateral",
+   "hojas": []
+  },
+  {
+   "gt": "Guiidow",
+   "num": "20",
+   "pos": "Lateral",
+   "hojas": []
+  },
+  {
+   "gt": "menardi__14",
+   "num": "4",
+   "pos": "Lateral",
+   "hojas": []
+  },
+  {
+   "gt": "Juan_Martinez4",
+   "num": "6",
+   "pos": "Mediocampista",
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/Juan_Martinez4-kit-22f43512.webp",
+     "png": "opening-t5/personajes/Juan_Martinez4-kit-22f43512.png",
+     "archivo": "Juan_Martinez4-kit.png"
+    },
+    {
+     "ropa": "kit2",
+     "nombre": "Kit 2",
+     "img": "opening-t5/personajes/Juan_Martinez4-kit2-badc4ce2.webp",
+     "png": "opening-t5/personajes/Juan_Martinez4-kit2-badc4ce2.png",
+     "archivo": "Juan_Martinez4-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/Juan_Martinez4-informal-6d8e2c6d.webp",
+     "png": "opening-t5/personajes/Juan_Martinez4-informal-6d8e2c6d.png",
+     "archivo": "Juan_Martinez4-informal.png"
+    }
+   ]
+  },
+  {
+   "gt": "RS32-DaniStone",
+   "num": "8",
+   "pos": "Mediocampista",
+   "hojas": []
+  },
+  {
+   "gt": "Daniel Osvaldo9",
+   "num": "10",
+   "pos": "Mediocampista · Extremo",
+   "hojas": []
+  },
+  {
+   "gt": "Starkhei",
+   "num": "21",
+   "pos": "Mediocampista",
+   "hojas": []
+  },
+  {
+   "gt": "fedeavv9",
+   "num": "9",
+   "pos": "Delantero",
+   "hojas": []
+  },
+  {
+   "gt": "BlackPanther-CG",
+   "num": "7",
+   "pos": "Extremo izquierdo",
+   "hojas": []
+  },
+  {
+   "gt": "gualichoo",
+   "num": "19",
+   "pos": "Extremo derecho",
+   "hojas": []
+  }
+ ]
+}
