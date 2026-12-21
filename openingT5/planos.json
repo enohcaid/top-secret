@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T23:39:47.225Z",
- "listos": 20,
+ "actualizado": "2026-12-21T23:44:54.649Z",
+ "listos": 23,
  "total": 64,
  "planos": [
   {
@@ -28,7 +28,8 @@
    "tiempo": "0:12–0:13",
    "cam": "PD",
    "desc": "Una zapatilla blanca de Juan_Martinez4 pisa fuerte el mismo charco de la vereda de la sede, que se rompe en corona",
-   "mov": "El agua salta hacia la cámara"
+   "mov": "El agua salta hacia la cámara",
+   "img": "opening-t5/planos/g05-ba7d7c87.webp"
   },
   {
    "id": "g06",
@@ -109,7 +110,8 @@
    "tiempo": "0:22–0:23",
    "cam": "Contra",
    "desc": "Cabers14 pasando por debajo de la persiana con la pelota bajo el brazo, hacia la lluvia · crédito",
-   "mov": "Se agacha y sale corriendo hacia la derecha"
+   "mov": "Se agacha y sale corriendo hacia la derecha",
+   "img": "opening-t5/planos/g14-62049bdd.webp"
   },
   {
    "id": "g15",
@@ -117,7 +119,8 @@
    "tiempo": "0:23–0:24",
    "cam": "PM",
    "desc": "Huber236 bajo el techito de un kiosco cerrado, con auriculares, leyendo el celular; la lluvia cae delante",
-   "mov": "Se saca un auricular y levanta la vista"
+   "mov": "Se saca un auricular y levanta la vista",
+   "img": "opening-t5/planos/g15-7bf0cc2e.webp"
   },
   {
    "id": "g16",
