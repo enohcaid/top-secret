@@ -4,7 +4,7 @@ import { sonar, cartel } from './verano.js';
 import { dibujarPelota } from './pelota.js';
 import { otraVez } from './reintento.js';
 // Cancha nocturna y jugadorcitos animé (vista de arriba, chibi).
-const IMG = {}; const img = n => IMG[n] ||= Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/${n}.webp` });
+const IMG = {}; const img = n => IMG[n] ||= Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-968fc069c7/${n}.webp` });
 ['fondo-pase', 'm-ts-der', 'm-ts-izq', 'm-ts-pase', 'm-rival-marca', 'm-rival-der', 'm-rival-izq'].forEach(img);
 
 export function pase({ titulo = 'Pase al hueco', meta = 5, vidas = 3, pasador = 10, receptor = 9, rival = '', record = null } = {}) {

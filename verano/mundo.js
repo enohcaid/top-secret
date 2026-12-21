@@ -335,7 +335,7 @@ function dibujarGlobos() {
   }
 }
 // Gaviotas y barriletes lejanos (giran con la vista): las mismas ilustraciones animé de voladores.js, chiquitas.
-const LEJANOS = { gav: [1, 2, 3].map(n => Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/v-gaviota-${n}.webp` })), bar: Object.assign(new Image(), { src: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-3921bfda20/v-barrilete.webp' }) };
+const LEJANOS = { gav: [1, 2, 3].map(n => Object.assign(new Image(), { src: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-968fc069c7/v-gaviota-${n}.webp` })), bar: Object.assign(new Image(), { src: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-968fc069c7/v-barrilete.webp' }) };
 function cieloVivo(t) {
   for (let i = 0; i < 12; i++) {
     const a = i * .53 + t * .025 * (i % 2 ? 1 : -1), rel = ((a - cam.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
