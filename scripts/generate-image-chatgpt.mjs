@@ -1095,7 +1095,7 @@ async function ensureWindowVisible(page) {
   }
 }
 
-async function sendPromptInProject(page, prompt, { freshChat = true, attachments = [] } = {}) {
+async function sendPromptInProject(page, prompt, { freshChat = true, attachments = [], verificarAdjuntos = false } = {}) {
   await ensureWindowVisible(page);
   if (freshChat) {
     await gotoProjectComposer(page);
@@ -1182,6 +1182,24 @@ async function sendPromptInProject(page, prompt, { freshChat = true, attachments
     }
   };
 
+  // verificarAdjuntos (opt-in, 2026-12-21): el opening T5 se generó sin referencias y nadie lo notó. Antes de
+  // enviar se exige ver una miniatura por adjunto en el composer; después, que el mensaje enviado las tenga.
+  // 2026-12-21: el botón Enviar ya NO se deshabilita mientras suben los adjuntos; con 3 s fijos se enviaba con
+  // una subida en curso y el mensaje llegaba SIN imágenes. Siempre que haya adjuntos se espera a que no quede
+  // ningún spinner de subida en el composer (máx. 90 s).
+  if (attachments.length > 0) {
+    const subiendo = () => page.evaluate(() => (document.querySelector('form') || document.body).querySelectorAll('[role=progressbar], .animate-spin').length);
+    const t0 = Date.now();
+    while ((await subiendo()) > 0 && Date.now() - t0 < 90000) await page.waitForTimeout(1000);
+    await page.waitForTimeout(1000);
+  }
+  const nAdj = verificarAdjuntos ? attachments.filter(f => fs.existsSync(f)).length : 0;
+  if (nAdj) {
+    // Cada adjunto listo tiene su botón "Quitar <archivo>" en el composer.
+    const listos = await page.evaluate(() => (document.querySelector('form') || document.body).querySelectorAll('button[aria-label^="Quitar "], button[aria-label^="Remove "]').length);
+    if (listos < nAdj) throw new Error(`Adjuntos: en el composer hay ${listos} de ${nAdj} imágenes; no se envía sin referencias.`);
+  }
+
   await clickSend();
 
   // El click a veces no registra en la UI de ChatGPT: el texto y los adjuntos
@@ -1204,9 +1222,23 @@ async function sendPromptInProject(page, prompt, { freshChat = true, attachments
       await clickSend().catch(() => {});
     }
   }
+
+  if (nAdj) {
+    // Las miniaturas del mensaje enviado: dentro del turno del usuario (el contenedor del artículo, no solo el texto).
+    const enMensaje = () => page.evaluate(() => {
+      // DOM 2026-12: [data-transcript-key^="user-message"]; antes [data-message-author-role="user"].
+      const u = [...document.querySelectorAll('[data-transcript-key^="user-message"], [data-message-author-role="user"]')].pop();
+      const turno = u?.closest('article, [data-testid^="conversation-turn"]') || u;
+      return turno ? turno.querySelectorAll('img').length : -1;
+    });
+    const t0 = Date.now(); let hay = await enMensaje();
+    while (hay < nAdj && Date.now() - t0 < 30000) { await page.waitForTimeout(1000); hay = await enMensaje(); }
+    if (hay < nAdj) throw new Error(`Adjuntos: el mensaje enviado tiene ${hay} de ${nAdj} imágenes.`);
+    console.log(`  Adjuntos confirmados en el mensaje: ${hay}/${nAdj}`);
+  }
 }
 
-async function generateImage(page, draft, format, prompt, { freshChat, excludeSrcs, attachments = [], excludeSizes = [] }) {
+async function generateImage(page, draft, format, prompt, { freshChat, excludeSrcs, attachments = [], excludeSizes = [], verificarAdjuntos = false }) {
   const now      = new Date();
   const dateStr  = draft.date || now.toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
   // Usar draft.id (único por artículo) en vez de solo la fecha — dos noticias
@@ -1221,7 +1253,7 @@ async function generateImage(page, draft, format, prompt, { freshChat, excludeSr
 
   console.log(`\nGenerando imagen ${format.toUpperCase()}...`);
 
-  await sendPromptInProject(page, prompt, { freshChat, attachments });
+  await sendPromptInProject(page, prompt, { freshChat, attachments, verificarAdjuntos });
   const imgUrl = await waitForGeneratedImage(page, excludeSrcs, excludeSizes);
   await downloadImage(page, imgUrl, outputPath);
 
