@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T23:29:34.646Z",
- "listos": 25,
+ "actualizado": "2026-12-21T23:34:41.540Z",
+ "listos": 28,
  "total": 64,
  "planos": [
   {
@@ -238,7 +238,8 @@
    "tiempo": "0:54–0:55",
    "cam": "PD",
    "desc": "El pie de Juan_Martinez4 tocando la pelota de primera",
-   "mov": "Toque, la pelota sale hacia la derecha"
+   "mov": "Toque, la pelota sale hacia la derecha",
+   "img": "opening-t5/planos/g30-9d28f0ab.webp"
   },
   {
    "id": "g31",
@@ -246,7 +247,8 @@
    "tiempo": "0:55–0:57",
    "cam": "PM",
    "desc": "RS32-DaniStone devolviéndola de taco",
-   "mov": "Taco, la pelota cruza"
+   "mov": "Taco, la pelota cruza",
+   "img": "opening-t5/planos/g31-1718f7b3.webp"
   },
   {
    "id": "g32",
@@ -254,7 +256,8 @@
    "tiempo": "0:57–0:58",
    "cam": "Subjetiva",
    "desc": "El arco desde el delantero: Ivan_Cabj_La12 achicando",
-   "mov": "Iván avanza hacia cámara"
+   "mov": "Iván avanza hacia cámara",
+   "img": "opening-t5/planos/g32-f8c1e74d.webp"
   },
   {
    "id": "g33",
