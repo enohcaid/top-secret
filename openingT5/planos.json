@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T23:34:41.540Z",
- "listos": 28,
+ "actualizado": "2026-12-21T23:39:47.225Z",
+ "listos": 20,
  "total": 64,
  "planos": [
   {
@@ -20,8 +20,7 @@
    "cam": "Rasante",
    "desc": "Un charco en la vereda de la sede: en el agua se reflejan, invertidas, las siluetas que se alejan con bolsos hacia la izquierda",
    "mov": "Gotas que caen y rompen el reflejo",
-   "img": "opening-t5/planos/g03-edb34e0b.webp",
-   "video": "opening-t5/clips/g03-24e3589c.mp4"
+   "img": "opening-t5/planos/g03-f81ccacf.webp"
   },
   {
    "id": "g05",
@@ -29,9 +28,7 @@
    "tiempo": "0:12–0:13",
    "cam": "PD",
    "desc": "Una zapatilla blanca de Juan_Martinez4 pisa fuerte el mismo charco de la vereda de la sede, que se rompe en corona",
-   "mov": "El agua salta hacia la cámara",
-   "img": "opening-t5/planos/g05-7eea7371.webp",
-   "video": "opening-t5/clips/g05-ac1d7db1.mp4"
+   "mov": "El agua salta hacia la cámara"
   },
   {
    "id": "g06",
@@ -112,8 +109,7 @@
    "tiempo": "0:22–0:23",
    "cam": "Contra",
    "desc": "Cabers14 pasando por debajo de la persiana con la pelota bajo el brazo, hacia la lluvia · crédito",
-   "mov": "Se agacha y sale corriendo hacia la derecha",
-   "img": "opening-t5/planos/g14-2602545e.webp"
+   "mov": "Se agacha y sale corriendo hacia la derecha"
   },
   {
    "id": "g15",
@@ -121,8 +117,7 @@
    "tiempo": "0:23–0:24",
    "cam": "PM",
    "desc": "Huber236 bajo el techito de un kiosco cerrado, con auriculares, leyendo el celular; la lluvia cae delante",
-   "mov": "Se saca un auricular y levanta la vista",
-   "img": "opening-t5/planos/g15-cb59f84c.webp"
+   "mov": "Se saca un auricular y levanta la vista"
   },
   {
    "id": "g16",
@@ -139,8 +134,7 @@
    "tiempo": "0:25–0:26",
    "cam": "PM",
    "desc": "Guiidow en la cocina de su casa, de noche, el celular iluminado sobre la mesa al lado de un mate",
-   "mov": "Lee y se para de golpe",
-   "img": "opening-t5/planos/g17-0332d27b.webp"
+   "mov": "Lee y se para de golpe"
   },
   {
    "id": "g18",
@@ -175,8 +169,7 @@
    "tiempo": "0:31–0:36",
    "cam": "PG",
    "desc": "Frente a la sede, bajo la lluvia: Juan_Martinez4 en la puerta iluminada; los otros 6 llegan corriendo desde distintas calles, a distintas distancias, todos con ropa de calle, mojados",
-   "mov": "Llegan y frenan frente a la puerta; la luz los recorta",
-   "img": "opening-t5/planos/g21-a24bbc11.webp"
+   "mov": "Llegan y frenan frente a la puerta; la luz los recorta"
   },
   {
    "id": "g23",
@@ -184,8 +177,7 @@
    "tiempo": "0:39–0:41",
    "cam": "PM",
    "desc": "Los 7 parados frente a la pizarra medio vacía, mojados, en silencio: adelante Juan_Martinez4, Ivan_Cabj_La12 y RS32-DaniStone",
-   "mov": "Acercamiento lento; quietos, boca cerrada",
-   "img": "opening-t5/planos/g23-ee9d6025.webp"
+   "mov": "Acercamiento lento; quietos, boca cerrada"
   },
   {
    "id": "g24",
@@ -193,8 +185,7 @@
    "tiempo": "0:41–0:44",
    "cam": "PD",
    "desc": "La mano de Juan_Martinez4 agarra en el aire la última ficha que caía, frente a la pizarra",
-   "mov": "La pega de un golpe en el centro de la pizarra",
-   "img": "opening-t5/planos/g24-2b437f41.webp"
+   "mov": "La pega de un golpe en el centro de la pizarra"
   },
   {
    "id": "g25",
@@ -220,8 +211,7 @@
    "tiempo": "0:52–0:53",
    "cam": "Rasante",
    "desc": "Los 7 saliendo corriendo a la cancha mojada con el kit azul, a contraluz de las torres; adelante Juan_Martinez4, Cabers14 y Huber236",
-   "mov": "Corren hacia cámara; la última gota de lluvia",
-   "img": "opening-t5/planos/g28-8ec4c925.webp"
+   "mov": "Corren hacia cámara; la última gota de lluvia"
   },
   {
    "id": "g29",
@@ -229,8 +219,7 @@
    "tiempo": "0:53–0:54",
    "cam": "PD",
    "desc": "Un botín pisa un charco del pasto y la pelota sale",
-   "mov": "Cámara lenta, el agua en corona",
-   "img": "opening-t5/planos/g29-c8b91f77.webp"
+   "mov": "Cámara lenta, el agua en corona"
   },
   {
    "id": "g30",
@@ -265,7 +254,8 @@
    "tiempo": "0:58–1:00",
    "cam": "Contra",
    "desc": "Ivan_Cabj_La12 volando estirado, la pelota en la punta de los guantes, las torres de luz detrás",
-   "mov": "Desvía la pelota; cuadro de impacto"
+   "mov": "Desvía la pelota; cuadro de impacto",
+   "img": "opening-t5/planos/g33-ec5ec9a4.webp"
   },
   {
    "id": "g34",
