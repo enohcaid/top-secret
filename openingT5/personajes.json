@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:48:44.335Z",
- "listas": 38,
+ "actualizado": "2026-12-21T18:50:35.203Z",
+ "listas": 39,
  "total": 45,
  "jugadores": [
   {
@@ -357,6 +357,13 @@
      "img": "opening-t5/personajes/fedeavv9-kit2-ccd1cdb0.webp",
      "png": "opening-t5/personajes/fedeavv9-kit2-ccd1cdb0.png",
      "archivo": "fedeavv9-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/fedeavv9-informal-0a2204ba.webp",
+     "png": "opening-t5/personajes/fedeavv9-informal-0a2204ba.png",
+     "archivo": "fedeavv9-informal.png"
     }
    ]
   },
