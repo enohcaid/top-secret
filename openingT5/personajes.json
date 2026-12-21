@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:45:06.960Z",
- "listas": 36,
+ "actualizado": "2026-12-21T18:46:55.400Z",
+ "listas": 37,
  "total": 45,
  "jugadores": [
   {
@@ -343,7 +343,15 @@
    "gt": "fedeavv9",
    "num": "9",
    "pos": "Delantero",
-   "hojas": []
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/fedeavv9-kit-49175e25.webp",
+     "png": "opening-t5/personajes/fedeavv9-kit-49175e25.png",
+     "archivo": "fedeavv9-kit.png"
+    }
+   ]
   },
   {
    "gt": "BlackPanther-CG",
