@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T17:58:24.227Z",
- "listas": 11,
+ "actualizado": "2026-12-21T18:00:17.555Z",
+ "listas": 12,
  "total": 45,
  "jugadores": [
   {
@@ -49,6 +49,13 @@
      "img": "opening-t5/personajes/rivarola90-kit2-da0f7adf.webp",
      "png": "opening-t5/personajes/rivarola90-kit2-da0f7adf.png",
      "archivo": "rivarola90-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/rivarola90-informal-3ed72c57.webp",
+     "png": "opening-t5/personajes/rivarola90-informal-3ed72c57.png",
+     "archivo": "rivarola90-informal.png"
     }
    ]
   },
