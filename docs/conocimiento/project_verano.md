@@ -46,7 +46,7 @@ Pedido de Juan: experiencia interactiva de verano, página aparte (no reemplaza 
   - Los otros 9 jugadores.
   - Más problemas por jugador.
   - Pasar a `/verano` en el repo, con imágenes en R2 y su og:image.
-  - **Racing (pedido de Juan, 2026-12-21):** el equipo de Racing Club va a ser lo que hoy es Hacha eSports. Sumarlo a Verano con su capitán, **"Rodri"** (gamertag `rodriakd`), como rival con figurita y desafío, igual que los rivales de `rivales.js`. Al hacerlo, preguntar si ya hay que cambiar el nombre de Hacha en el fixture y los escudos (`torneos-datos.js`): los nombres de rival tienen que coincidir exactos.
+  - **Racing (pedido de Juan, 2026-12-21):** el equipo de Racing Club va a ser lo que hoy es Hacha eSports. Sumarlo a Verano con su capitán, **"Rodri"** (gamertag `Rodriiakd22`, VPN 272971: 141 partidos en Hacha, T5–T11 en Primera, 22 figura, 25 vallas), como rival con figurita y desafío, igual que los rivales de `rivales.js`. Al hacerlo, preguntar si ya hay que cambiar el nombre de Hacha en el fixture y los escudos (`torneos-datos.js`): los nombres de rival tienen que coincidir exactos.
 
 ## Versión 2: la playa como mundo 360 (2026-12-14)
 Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco desafiante… necesito una playa 360, llena de vida, objetos, que estén todos los jugadores interactuando… sé ambicioso".
