@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:43:18.753Z",
- "listas": 35,
+ "actualizado": "2026-12-21T18:45:06.960Z",
+ "listas": 36,
  "total": 45,
  "jugadores": [
   {
@@ -329,6 +329,13 @@
      "img": "opening-t5/personajes/Starkhei-kit2-dbad6f35.webp",
      "png": "opening-t5/personajes/Starkhei-kit2-dbad6f35.png",
      "archivo": "Starkhei-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/Starkhei-informal-275d2c62.webp",
+     "png": "opening-t5/personajes/Starkhei-informal-275d2c62.png",
+     "archivo": "Starkhei-informal.png"
     }
    ]
   },
