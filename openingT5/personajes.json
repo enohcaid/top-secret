@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:30:29.731Z",
- "listas": 28,
+ "actualizado": "2026-12-21T18:32:25.055Z",
+ "listas": 29,
  "total": 45,
  "jugadores": [
   {
@@ -266,6 +266,13 @@
      "img": "opening-t5/personajes/RS32-DaniStone-kit-f2d2a77b.webp",
      "png": "opening-t5/personajes/RS32-DaniStone-kit-f2d2a77b.png",
      "archivo": "RS32-DaniStone-kit.png"
+    },
+    {
+     "ropa": "kit2",
+     "nombre": "Kit 2",
+     "img": "opening-t5/personajes/RS32-DaniStone-kit2-91c5ad41.webp",
+     "png": "opening-t5/personajes/RS32-DaniStone-kit2-91c5ad41.png",
+     "archivo": "RS32-DaniStone-kit2.png"
     }
    ]
   },
