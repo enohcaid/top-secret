@@ -54,8 +54,9 @@
 <body>
 <main>
   <h1>Opening <em>T5</em> · en producción</h1>
-  <p class="bajada">"Too Far In" de Tacet Sin. Arriba, la prueba de los primeros 18 segundos; abajo, cada plano del guion a medida que se dibuja (se actualiza solo).</p>
-  <video controls playsinline preload="metadata" src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/videos/pruebas/opening-t5-estribillo-v2.mp4?v=historia"></video>
+  <p class="bajada">"Too Far In" de Tacet Sin. Arriba, los clips de video ya hechos, en orden; abajo, cada plano del guion a medida que se dibuja (se actualiza solo).</p>
+  <video id="rep" controls playsinline preload="metadata" src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/videos/pruebas/opening-t5-estribillo-v2.mp4?v=historia"></video>
+  <p class="bajada" id="repTxt">Prueba de los primeros 18 segundos.</p>
   <div class="estado"><h2>Personajes</h2><div class="barra"><i id="barraP"></i></div><span class="cuenta" id="cuentaP">…</span></div>
   <div id="personajes"></div>
   <div class="estado"><h2>Planos</h2><div class="barra"><i id="barra"></i></div><span class="cuenta" id="cuenta">…</span></div>
@@ -75,7 +76,25 @@
     grilla.innerHTML = d.planos.map(p => `<article class="plano${p.img ? '' : ' pendiente'}">
       <div class="img">${p.video ? `<video src="${MEDIA + p.video}" poster="${MEDIA + p.img}" muted loop playsinline autoplay preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block"></video>` : p.img ? `<img loading="lazy" src="${MEDIA + p.img}" alt="Plano ${esc(p.n)}">` : 'Dibujándose…'}</div>
       <div class="txt"><div class="meta">${esc(p.n)} · ${esc(p.tiempo)} · ${esc(p.cam)}${p.video ? ' · <b style="color:#f5c542">video</b>' : ''}</div><p>${esc(p.desc)}</p><p class="mov">${esc(p.mov)}</p></div></article>`).join('');
+    const antes = clips.map(c => c.video).join();
+    clips = d.planos.filter(p => p.video);
+    if (clips.length && antes !== clips.map(c => c.video).join() && (rep.paused || !rep.src.includes('/clips/'))) poner(0, false);
   }
+  // Reproductor de arriba: pasa los clips listos en orden, uno tras otro. Tocar un clip de la grilla lo abre arriba.
+  const rep = document.getElementById('rep'), repTxt = document.getElementById('repTxt');
+  let clips = [], actual = 0;
+  function poner(i, play = true) {
+    actual = i; const p = clips[i];
+    rep.src = MEDIA + p.video; rep.poster = MEDIA + p.img;
+    repTxt.textContent = `Plano ${p.n} · ${p.tiempo} — clip ${i + 1} de ${clips.length}${clips.length > 1 ? ' (siguen en orden)' : ''}`;
+    if (play) rep.play().catch(() => {});
+  }
+  rep.addEventListener('ended', () => { if (clips.length && rep.src.includes('/clips/')) poner((actual + 1) % clips.length); });
+  grilla.addEventListener('click', e => {
+    const v = e.target.closest('article')?.querySelector('video'); if (!v) return;
+    const i = clips.findIndex(c => v.src.endsWith(c.video)); if (i < 0) return;
+    poner(i); rep.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
   const personajes = document.getElementById('personajes');
   let firmaP = '';
   async function cargarPersonajes() {
