@@ -54,7 +54,7 @@ export const RIVALES = [
   { id: 'rama', nombre: 'Rama', club: 'Riestra', eq: 27742, x: 8.6, z: -16.4, evento: 'fig-menardi__14', dato: '55 asistencias y 27 veces figura', reto: { tipo: 'trivia', preguntas: TS }, pide: 'Si sabés tanto de colectivos, a ver de Top Secret. Tres de tres.' },
   { id: 'copernico', nombre: 'Copérnico', club: 'Comunicaciones', eq: 26218, x: 3.6, z: 3, evento: 'sec-heladerita', dato: '22 asistencias', reto: { tipo: 'guardavidas', meta: 10 }, pide: 'El del alfajor fuiste vos, ¿no? Pagámelo rescatando a 10 bañistas.' },
   // Racing = lo que hoy es Hacha eSports (sin oficializar, 2026-12-21): escudo real de Racing Club. Rodri = Rodriiakd22 (VPN 272971).
-  { id: 'rodri', nombre: 'Rodri', club: 'Racing', eq: 'racing', x: -6.4, z: -9.6, evento: 'fig-Juan_Martinez4', dato: '141 partidos con el mismo club, 7 temporadas seguidas en Primera y 22 veces figura', intro: 'Soy Rodri, el capitán de Racing. Llevo 141 partidos con la misma camiseta y siete temporadas seguidas en Primera. Así que ustedes son Top Secret…', reto: { tipo: 'penales', meta: 4, dia: 3 }, pide: 'Así que tenés la figurita del capitán. Yo también llevo la cinta: meteme 4 de 5 y te doy la mía.' },
+  { id: 'rodri', nombre: 'Rodri', club: 'Racing', eq: 'racing', x: -6.4, z: -9.6, evento: ['carrito-2', 'hablo-senora', 'hablo-vendedor', 'hablo-chica', 'hablo-senor'], dato: '141 partidos con el mismo club, 7 temporadas seguidas en Primera y 22 veces figura', intro: 'Soy Rodri, el capitán de Racing. Llevo 141 partidos con la misma camiseta y siete temporadas seguidas en Primera. Así que ustedes son Top Secret…', reto: { tipo: 'penales', meta: 4, dia: 3 }, pide: 'Yo también llevo la cinta, como Juan. Meteme 4 de 5 penales y te doy mi figurita.' },
   { id: 'guille', nombre: 'Guille', club: 'Comunicaciones', eq: 26218, x: -4.8, z: 3.6, evento: 'hablo-juan', dato: 'amigo de Juan_Martinez4 desde hace años', reto: { tipo: 'trivia', preguntas: JUAN }, pide: '¿Vos sos el que ayuda a Juan? A ver si lo conocés: tres preguntas sobre él.' },
 ];
 
@@ -119,7 +119,12 @@ export function armarRivales({ m, penales }) {
     cartel(`${r.nombre} · ${r.club}`, 1800, '#7fe0c0');
   }
   // Algo pasó en la playa: si destapa a alguien, aparece.
-  function evento(nombre) { for (const r of RIVALES) if (r.evento === nombre && !m.rivalesVistos.includes(r.id)) aparecer(r); }
+  // De a uno por vez (2026-12-21): si un evento destapa a varios, sale el primero que falta; los de lista de eventos (Rodri) van primero.
+  function evento(nombre) {
+    const toca = r => (Array.isArray(r.evento) ? r.evento.includes(nombre) : r.evento === nombre) && !m.rivalesVistos.includes(r.id);
+    const r = RIVALES.find(r => Array.isArray(r.evento) && toca(r)) || RIVALES.find(toca);
+    if (r) aparecer(r);
+  }
 
   async function charlaRival(r) {
     const o = R[r.id]; o.fijo = 2; cam.pausa = true; await mirarA(o, 450);

@@ -46,7 +46,7 @@ const EVENTO = {
   'hablo-juan': 'Hablá con Juan_Martinez4 en la playa.', 'hablo-fedeavv9': 'Hablá con fedeavv9 en la playa.', 'hablo-surfista': 'Hablá con el surfista de la orilla.',
   'hablo-senora': 'Hablá con la señora que camina por la playa.', 'cavar-3': 'Cavá tres lomitas.', 'carrito-2': 'Tocá dos veces el carrito del vendedor.',
 };
-const evento = e => EVENTO[e] || (e.startsWith('fig-') ? `Conseguí la figurita de ${e.slice(4)}.` : e.startsWith('sec-') ? `Descubrí el secreto de la playa: ${SECRETOS.find(s => s.id === e.slice(4))?.clara || e.slice(4)}` : 'Recorré la playa.');
+const evento = e => Array.isArray(e) ? 'Charlá con la gente que pasa por la orilla, o volvé dos veces al carrito de comida.' : EVENTO[e] || (e.startsWith('fig-') ? `Conseguí la figurita de ${e.slice(4)}.` : e.startsWith('sec-') ? `Descubrí el secreto de la playa: ${SECRETOS.find(s => s.id === e.slice(4))?.clara || e.slice(4)}` : 'Recorré la playa.');
 
 function pendientes() {
   const m = estado.mision || {}, fig = m.figuritas || [], bri = m.brillos || [], sec = m.secretos || [], ley = m.leyendas || [], car = m.cartas || [], riv = m.rivales || [], vis = m.rivalesVistos || [];
