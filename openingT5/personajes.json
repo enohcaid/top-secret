@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:24:51.716Z",
- "listas": 25,
+ "actualizado": "2026-12-21T18:26:42.943Z",
+ "listas": 26,
  "total": 45,
  "jugadores": [
   {
@@ -210,6 +210,13 @@
      "img": "opening-t5/personajes/menardi__14-kit-1b58cdf8.webp",
      "png": "opening-t5/personajes/menardi__14-kit-1b58cdf8.png",
      "archivo": "menardi__14-kit.png"
+    },
+    {
+     "ropa": "kit2",
+     "nombre": "Kit 2",
+     "img": "opening-t5/personajes/menardi__14-kit2-de2edf18.webp",
+     "png": "opening-t5/personajes/menardi__14-kit2-de2edf18.png",
+     "archivo": "menardi__14-kit2.png"
     }
    ]
   },
