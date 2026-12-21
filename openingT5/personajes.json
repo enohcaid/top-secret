@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:32:25.055Z",
- "listas": 29,
+ "actualizado": "2026-12-21T18:34:13.199Z",
+ "listas": 30,
  "total": 45,
  "jugadores": [
   {
@@ -273,6 +273,13 @@
      "img": "opening-t5/personajes/RS32-DaniStone-kit2-91c5ad41.webp",
      "png": "opening-t5/personajes/RS32-DaniStone-kit2-91c5ad41.png",
      "archivo": "RS32-DaniStone-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/RS32-DaniStone-informal-2e94bb0a.webp",
+     "png": "opening-t5/personajes/RS32-DaniStone-informal-2e94bb0a.png",
+     "archivo": "RS32-DaniStone-informal.png"
     }
    ]
   },
