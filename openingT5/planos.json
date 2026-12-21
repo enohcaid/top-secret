@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T22:58:12.752Z",
- "listos": 11,
+ "actualizado": "2026-12-21T23:03:00.705Z",
+ "listos": 13,
  "total": 64,
  "planos": [
   {
@@ -10,7 +10,8 @@
    "cam": "Desde adentro de un casillero",
    "desc": "Por la puerta abierta de un casillero vacío se ve el vestuario a oscuras; al fondo, siluetas de espaldas que se van con bolsos hacia la izquierda",
    "mov": "Las siluetas salen; la puerta del casillero se cierra hacia la cámara",
-   "img": "opening-t5/planos/g02-38edb0b5.webp"
+   "img": "opening-t5/planos/g02-38edb0b5.webp",
+   "video": "opening-t5/clips/g02-e62fa088.mp4"
   },
   {
    "id": "g03",
@@ -108,7 +109,8 @@
    "tiempo": "0:22–0:23",
    "cam": "Contra",
    "desc": "Cabers14 pasando por debajo de la persiana con la pelota bajo el brazo, hacia la lluvia · crédito",
-   "mov": "Se agacha y sale corriendo hacia la derecha"
+   "mov": "Se agacha y sale corriendo hacia la derecha",
+   "img": "opening-t5/planos/g14-2602545e.webp"
   },
   {
    "id": "g15",
@@ -116,7 +118,8 @@
    "tiempo": "0:23–0:24",
    "cam": "PM",
    "desc": "Huber236 bajo el techito de un kiosco cerrado, con auriculares, leyendo el celular; la lluvia cae delante",
-   "mov": "Se saca un auricular y levanta la vista"
+   "mov": "Se saca un auricular y levanta la vista",
+   "img": "opening-t5/planos/g15-cb59f84c.webp"
   },
   {
    "id": "g16",
