@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T23:13:54.783Z",
- "listos": 18,
+ "actualizado": "2026-12-21T23:19:10.380Z",
+ "listos": 20,
  "total": 64,
  "planos": [
   {
@@ -30,7 +30,8 @@
    "cam": "PD",
    "desc": "Una zapatilla blanca de Juan_Martinez4 pisa fuerte el mismo charco de la vereda de la sede, que se rompe en corona",
    "mov": "El agua salta hacia la cámara",
-   "img": "opening-t5/planos/g05-7eea7371.webp"
+   "img": "opening-t5/planos/g05-7eea7371.webp",
+   "video": "opening-t5/clips/g05-ac1d7db1.mp4"
   },
   {
    "id": "g06",
@@ -173,7 +174,8 @@
    "tiempo": "0:31–0:36",
    "cam": "PG",
    "desc": "Frente a la sede, bajo la lluvia: Juan_Martinez4 en la puerta iluminada; los otros 6 llegan corriendo desde distintas calles, a distintas distancias, todos con ropa de calle, mojados",
-   "mov": "Llegan y frenan frente a la puerta; la luz los recorta"
+   "mov": "Llegan y frenan frente a la puerta; la luz los recorta",
+   "img": "opening-t5/planos/g21-a24bbc11.webp"
   },
   {
    "id": "g23",
@@ -181,7 +183,8 @@
    "tiempo": "0:39–0:41",
    "cam": "PM",
    "desc": "Los 7 parados frente a la pizarra medio vacía, mojados, en silencio: adelante Juan_Martinez4, Ivan_Cabj_La12 y RS32-DaniStone",
-   "mov": "Acercamiento lento; quietos, boca cerrada"
+   "mov": "Acercamiento lento; quietos, boca cerrada",
+   "img": "opening-t5/planos/g23-ee9d6025.webp"
   },
   {
    "id": "g24",
