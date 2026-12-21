@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:52:26.100Z",
- "listas": 40,
+ "actualizado": "2026-12-21T18:54:19.661Z",
+ "listas": 41,
  "total": 45,
  "jugadores": [
   {
@@ -378,6 +378,13 @@
      "img": "opening-t5/personajes/BlackPanther-CG-kit-65135131.webp",
      "png": "opening-t5/personajes/BlackPanther-CG-kit-65135131.png",
      "archivo": "BlackPanther-CG-kit.png"
+    },
+    {
+     "ropa": "kit2",
+     "nombre": "Kit 2",
+     "img": "opening-t5/personajes/BlackPanther-CG-kit2-cd646ce7.webp",
+     "png": "opening-t5/personajes/BlackPanther-CG-kit2-cd646ce7.png",
+     "archivo": "BlackPanther-CG-kit2.png"
     }
    ]
   },
