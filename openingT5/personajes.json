@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:11:49.970Z",
- "listas": 18,
+ "actualizado": "2026-12-21T18:13:39.511Z",
+ "listas": 19,
  "total": 45,
  "jugadores": [
   {
@@ -147,7 +147,15 @@
    "gt": "Huber236",
    "num": "11",
    "pos": "Lateral",
-   "hojas": []
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/Huber236-kit-0ecf64d4.webp",
+     "png": "opening-t5/personajes/Huber236-kit-0ecf64d4.png",
+     "archivo": "Huber236-kit.png"
+    }
+   ]
   },
   {
    "gt": "Guiidow",
