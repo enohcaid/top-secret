@@ -1,13 +1,21 @@
 {
- "actualizado": "2026-12-21T17:48:02.871Z",
- "listas": 6,
+ "actualizado": "2026-12-21T17:50:32.132Z",
+ "listas": 7,
  "total": 45,
  "jugadores": [
   {
    "gt": "Ivan_Cabj_La12",
    "num": "12",
    "pos": "Portero",
-   "hojas": []
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/Ivan_Cabj_La12-kit-13985832.webp",
+     "png": "opening-t5/personajes/Ivan_Cabj_La12-kit-13985832.png",
+     "archivo": "Ivan_Cabj_La12-kit.png"
+    }
+   ]
   },
   {
    "gt": "rivarola90",
