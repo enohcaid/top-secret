@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:17:20.214Z",
- "listas": 21,
+ "actualizado": "2026-12-21T18:19:13.756Z",
+ "listas": 22,
  "total": 45,
  "jugadores": [
   {
@@ -175,7 +175,15 @@
    "gt": "Guiidow",
    "num": "20",
    "pos": "Lateral",
-   "hojas": []
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/Guiidow-kit-f3e3b52d.webp",
+     "png": "opening-t5/personajes/Guiidow-kit-f3e3b52d.png",
+     "archivo": "Guiidow-kit.png"
+    }
+   ]
   },
   {
    "gt": "menardi__14",
