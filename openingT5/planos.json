@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T23:08:42.897Z",
- "listos": 16,
+ "actualizado": "2026-12-21T23:13:54.783Z",
+ "listos": 18,
  "total": 64,
  "planos": [
   {
@@ -155,7 +155,8 @@
    "tiempo": "0:27–0:29",
    "cam": "Contra",
    "desc": "RS32-DaniStone en una plaza de noche, bajo un farol, haciendo jueguito con la lluvia; el celular le suena en el bolsillo",
-   "mov": "La pelota sube; él mira el bolsillo"
+   "mov": "La pelota sube; él mira el bolsillo",
+   "img": "opening-t5/planos/g19-78224689.webp"
   },
   {
    "id": "g20",
@@ -163,7 +164,8 @@
    "tiempo": "0:29–0:31",
    "cam": "PM",
    "desc": "RS32-DaniStone atrapa la pelota en el aire, la pone bajo el brazo y arranca hacia la derecha · crédito",
-   "mov": "Atrapa y corre"
+   "mov": "Atrapa y corre",
+   "img": "opening-t5/planos/g20-2a97429b.webp"
   },
   {
    "id": "g21",
