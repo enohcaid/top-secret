@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:50:35.203Z",
- "listas": 39,
+ "actualizado": "2026-12-21T18:52:26.100Z",
+ "listas": 40,
  "total": 45,
  "jugadores": [
   {
@@ -371,7 +371,15 @@
    "gt": "BlackPanther-CG",
    "num": "7",
    "pos": "Extremo izquierdo",
-   "hojas": []
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/BlackPanther-CG-kit-65135131.webp",
+     "png": "opening-t5/personajes/BlackPanther-CG-kit-65135131.png",
+     "archivo": "BlackPanther-CG-kit.png"
+    }
+   ]
   },
   {
    "gt": "gualichoo",
