@@ -73,8 +73,8 @@
     document.getElementById('cuenta').textContent = `${d.listos} de ${d.total}`;
     document.getElementById('barra').style.width = (100 * d.listos / d.total) + '%';
     grilla.innerHTML = d.planos.map(p => `<article class="plano${p.img ? '' : ' pendiente'}">
-      <div class="img">${p.img ? `<img loading="lazy" src="${MEDIA + p.img}" alt="Plano ${esc(p.n)}">` : 'Dibujándose…'}</div>
-      <div class="txt"><div class="meta">${esc(p.n)} · ${esc(p.tiempo)} · ${esc(p.cam)}</div><p>${esc(p.desc)}</p><p class="mov">${esc(p.mov)}</p></div></article>`).join('');
+      <div class="img">${p.video ? `<video src="${MEDIA + p.video}" poster="${MEDIA + p.img}" muted loop playsinline autoplay preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block"></video>` : p.img ? `<img loading="lazy" src="${MEDIA + p.img}" alt="Plano ${esc(p.n)}">` : 'Dibujándose…'}</div>
+      <div class="txt"><div class="meta">${esc(p.n)} · ${esc(p.tiempo)} · ${esc(p.cam)}${p.video ? ' · <b style="color:#f5c542">video</b>' : ''}</div><p>${esc(p.desc)}</p><p class="mov">${esc(p.mov)}</p></div></article>`).join('');
   }
   const personajes = document.getElementById('personajes');
   let firmaP = '';
