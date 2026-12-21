@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:09:55.311Z",
- "listas": 17,
+ "actualizado": "2026-12-21T18:11:49.970Z",
+ "listas": 18,
  "total": 45,
  "jugadores": [
   {
@@ -133,6 +133,13 @@
      "img": "opening-t5/personajes/TP-MADLIONSYT-kit2-b27f61f6.webp",
      "png": "opening-t5/personajes/TP-MADLIONSYT-kit2-b27f61f6.png",
      "archivo": "TP-MADLIONSYT-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/TP-MADLIONSYT-informal-1449acc7.webp",
+     "png": "opening-t5/personajes/TP-MADLIONSYT-informal-1449acc7.png",
+     "archivo": "TP-MADLIONSYT-informal.png"
     }
    ]
   },
