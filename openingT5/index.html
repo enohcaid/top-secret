@@ -38,6 +38,17 @@
   .zoom { position: fixed; inset: 0; background: #000e; display: none; place-items: center; padding: 20px; cursor: zoom-out; }
   .zoom.ver { display: grid; }
   .zoom img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+  .jugador { margin: 0 0 22px; }
+  .jugador h3 { margin: 0 0 8px; font-size: 18px; }
+  .jugador h3 span { color: var(--muted); font-weight: 400; font-size: 14px; margin-left: 6px; }
+  .hojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .hoja { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .hoja .img { aspect-ratio: 16 / 9; background: #fff; }
+  .hoja img { width: 100%; height: 100%; object-fit: contain; display: block; cursor: zoom-in; }
+  .hoja .pie { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; gap: 8px; }
+  .hoja .pie b { color: var(--gold); font-size: 14px; }
+  .bajar { background: var(--gold); color: #0B0A07; border: 0; border-radius: 6px; padding: 6px 12px; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+  .bajar:disabled { opacity: .6; cursor: wait; }
 </style>
 </head>
 <body>
@@ -45,6 +56,8 @@
   <h1>Opening <em>T5</em> · en producción</h1>
   <p class="bajada">"Too Far In" de Tacet Sin. Arriba, la prueba de los primeros 18 segundos; abajo, cada plano del guion a medida que se dibuja (se actualiza solo).</p>
   <video controls playsinline preload="metadata" src="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/videos/pruebas/opening-t5-estribillo-v2.mp4?v=historia"></video>
+  <div class="estado"><h2>Personajes</h2><div class="barra"><i id="barraP"></i></div><span class="cuenta" id="cuentaP">…</span></div>
+  <div id="personajes"></div>
   <div class="estado"><h2>Planos</h2><div class="barra"><i id="barra"></i></div><span class="cuenta" id="cuenta">…</span></div>
   <div class="grilla" id="grilla"></div>
 </main>
@@ -63,6 +76,31 @@
       <div class="img">${p.img ? `<img loading="lazy" src="${MEDIA + p.img}" alt="Plano ${esc(p.n)}">` : 'Dibujándose…'}</div>
       <div class="txt"><div class="meta">${esc(p.n)} · ${esc(p.tiempo)} · ${esc(p.cam)}</div><p>${esc(p.desc)}</p><p class="mov">${esc(p.mov)}</p></div></article>`).join('');
   }
+  const personajes = document.getElementById('personajes');
+  let firmaP = '';
+  async function cargarPersonajes() {
+    let d; try { d = await (await fetch('personajes.json?t=' + Date.now(), { cache: 'no-store' })).json(); } catch { return; }
+    if (d.actualizado === firmaP) return; firmaP = d.actualizado;
+    document.getElementById('cuentaP').textContent = `${d.listas} de ${d.total}`;
+    document.getElementById('barraP').style.width = (100 * d.listas / d.total) + '%';
+    personajes.innerHTML = d.jugadores.filter(j => j.hojas.length).map(j => `<section class="jugador"><h3>${esc(j.gt)}<span>#${esc(j.num)} · ${esc(j.pos)}</span></h3><div class="hojas">${
+      j.hojas.map(h => `<article class="hoja"><div class="img"><img loading="lazy" src="${MEDIA + h.img}" alt="${esc(j.gt)} · ${esc(h.nombre)}"></div>
+      <div class="pie"><b>${esc(h.nombre)}</b><button class="bajar" data-png="${esc(h.png)}" data-nombre="${esc(h.archivo)}">Descargar</button></div></article>`).join('')}</div></section>`).join('');
+  }
+  // Descarga el PNG original (otro dominio: el atributo download solo no alcanza)
+  personajes.addEventListener('click', async e => {
+    if (e.target.tagName === 'IMG') { zoom.querySelector('img').src = e.target.src; zoom.classList.add('ver'); return; }
+    const b = e.target.closest('.bajar'); if (!b) return;
+    b.disabled = true; b.textContent = 'Bajando…';
+    try {
+      const blob = await (await fetch(MEDIA + b.dataset.png)).blob();
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: b.dataset.nombre });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      b.textContent = 'Descargar';
+    } catch { b.textContent = 'Reintentar'; }
+    b.disabled = false;
+  });
+  cargarPersonajes(); setInterval(cargarPersonajes, 120000);
   grilla.addEventListener('click', e => { if (e.target.tagName === 'IMG') { zoom.querySelector('img').src = e.target.src; zoom.classList.add('ver'); } });
   zoom.addEventListener('click', () => zoom.classList.remove('ver'));
   cargar(); setInterval(cargar, 120000);
