@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T22:52:39.625Z",
- "listos": 8,
+ "actualizado": "2026-12-21T22:58:12.752Z",
+ "listos": 11,
  "total": 64,
  "planos": [
   {
@@ -81,7 +81,8 @@
    "tiempo": "0:19–0:20",
    "cam": "PD",
    "desc": "En un colectivo de noche, la mano de rivarola90 con el celular iluminado; la ventanilla con gotas y luces de la calle",
-   "mov": "El celular vibra; la mano lo aprieta"
+   "mov": "El celular vibra; la mano lo aprieta",
+   "img": "opening-t5/planos/g11-d1f736ab.webp"
   },
   {
    "id": "g12",
@@ -89,7 +90,8 @@
    "tiempo": "0:20–0:21",
    "cam": "PM",
    "desc": "rivarola90 bajando de un salto del colectivo a la vereda mojada, hacia la derecha · crédito",
-   "mov": "Cae y arranca a correr"
+   "mov": "Cae y arranca a correr",
+   "img": "opening-t5/planos/g12-24e76eea.webp"
   },
   {
    "id": "g13",
@@ -97,7 +99,8 @@
    "tiempo": "0:21–0:22",
    "cam": "PM",
    "desc": "Cabers14 en un garaje con la persiana a medio abrir, de noche, pateando una pelota contra la pared; en el piso, su celular se ilumina",
-   "mov": "La pelota vuelve y él la frena con la suela, mirando el celular"
+   "mov": "La pelota vuelve y él la frena con la suela, mirando el celular",
+   "img": "opening-t5/planos/g13-0d5d1010.webp"
   },
   {
    "id": "g14",
