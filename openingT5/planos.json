@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T23:44:54.649Z",
- "listos": 23,
+ "actualizado": "2026-12-21T23:49:59.864Z",
+ "listos": 24,
  "total": 64,
  "planos": [
   {
@@ -137,7 +137,8 @@
    "tiempo": "0:25–0:26",
    "cam": "PM",
    "desc": "Guiidow en la cocina de su casa, de noche, el celular iluminado sobre la mesa al lado de un mate",
-   "mov": "Lee y se para de golpe"
+   "mov": "Lee y se para de golpe",
+   "img": "opening-t5/planos/g17-a8ac8474.webp"
   },
   {
    "id": "g18",
