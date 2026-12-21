@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:34:13.199Z",
- "listas": 30,
+ "actualizado": "2026-12-21T18:36:07.154Z",
+ "listas": 31,
  "total": 45,
  "jugadores": [
   {
@@ -287,7 +287,15 @@
    "gt": "Daniel Osvaldo9",
    "num": "10",
    "pos": "Mediocampista · Extremo",
-   "hojas": []
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/Daniel_Osvaldo9-kit-bc307461.webp",
+     "png": "opening-t5/personajes/Daniel_Osvaldo9-kit-bc307461.png",
+     "archivo": "Daniel Osvaldo9-kit.png"
+    }
+   ]
   },
   {
    "gt": "Starkhei",
