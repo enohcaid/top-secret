@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:39:45.667Z",
- "listas": 33,
+ "actualizado": "2026-12-21T18:41:37.601Z",
+ "listas": 34,
  "total": 45,
  "jugadores": [
   {
@@ -315,7 +315,15 @@
    "gt": "Starkhei",
    "num": "21",
    "pos": "Mediocampista",
-   "hojas": []
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/Starkhei-kit-012874cb.webp",
+     "png": "opening-t5/personajes/Starkhei-kit-012874cb.png",
+     "archivo": "Starkhei-kit.png"
+    }
+   ]
   },
   {
    "gt": "fedeavv9",
