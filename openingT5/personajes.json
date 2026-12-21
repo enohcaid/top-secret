@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T17:54:18.104Z",
- "listas": 9,
+ "actualizado": "2026-12-21T17:56:18.448Z",
+ "listas": 10,
  "total": 45,
  "jugadores": [
   {
@@ -35,7 +35,15 @@
    "gt": "rivarola90",
    "num": "2",
    "pos": "Defensa central",
-   "hojas": []
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/rivarola90-kit-ee46c159.webp",
+     "png": "opening-t5/personajes/rivarola90-kit-ee46c159.png",
+     "archivo": "rivarola90-kit.png"
+    }
+   ]
   },
   {
    "gt": "Cabers14",
