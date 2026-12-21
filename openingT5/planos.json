@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T23:49:59.864Z",
- "listos": 24,
+ "actualizado": "2026-12-21T23:55:13.799Z",
+ "listos": 26,
  "total": 64,
  "planos": [
   {
@@ -20,7 +20,8 @@
    "cam": "Rasante",
    "desc": "Un charco en la vereda de la sede: en el agua se reflejan, invertidas, las siluetas que se alejan con bolsos hacia la izquierda",
    "mov": "Gotas que caen y rompen el reflejo",
-   "img": "opening-t5/planos/g03-f81ccacf.webp"
+   "img": "opening-t5/planos/g03-f81ccacf.webp",
+   "video": "opening-t5/clips/g03-d8c2808d.mp4"
   },
   {
    "id": "g05",
@@ -173,7 +174,8 @@
    "tiempo": "0:31–0:36",
    "cam": "PG",
    "desc": "Frente a la sede, bajo la lluvia: Juan_Martinez4 en la puerta iluminada; los otros 6 llegan corriendo desde distintas calles, a distintas distancias, todos con ropa de calle, mojados",
-   "mov": "Llegan y frenan frente a la puerta; la luz los recorta"
+   "mov": "Llegan y frenan frente a la puerta; la luz los recorta",
+   "img": "opening-t5/planos/g21-414325ff.webp"
   },
   {
    "id": "g23",
@@ -181,7 +183,8 @@
    "tiempo": "0:39–0:41",
    "cam": "PM",
    "desc": "Los 7 parados frente a la pizarra medio vacía, mojados, en silencio: adelante Juan_Martinez4, Ivan_Cabj_La12 y RS32-DaniStone",
-   "mov": "Acercamiento lento; quietos, boca cerrada"
+   "mov": "Acercamiento lento; quietos, boca cerrada",
+   "img": "opening-t5/planos/g23-b4089e80.webp"
   },
   {
    "id": "g24",
