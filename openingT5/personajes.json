@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:41:37.601Z",
- "listas": 34,
+ "actualizado": "2026-12-21T18:43:18.753Z",
+ "listas": 35,
  "total": 45,
  "jugadores": [
   {
@@ -322,6 +322,13 @@
      "img": "opening-t5/personajes/Starkhei-kit-012874cb.webp",
      "png": "opening-t5/personajes/Starkhei-kit-012874cb.png",
      "archivo": "Starkhei-kit.png"
+    },
+    {
+     "ropa": "kit2",
+     "nombre": "Kit 2",
+     "img": "opening-t5/personajes/Starkhei-kit2-dbad6f35.webp",
+     "png": "opening-t5/personajes/Starkhei-kit2-dbad6f35.png",
+     "archivo": "Starkhei-kit2.png"
     }
    ]
   },
