@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T17:52:30.935Z",
- "listas": 8,
+ "actualizado": "2026-12-21T17:54:18.104Z",
+ "listas": 9,
  "total": 45,
  "jugadores": [
   {
@@ -21,6 +21,13 @@
      "img": "opening-t5/personajes/Ivan_Cabj_La12-kit2-fc2568a1.webp",
      "png": "opening-t5/personajes/Ivan_Cabj_La12-kit2-fc2568a1.png",
      "archivo": "Ivan_Cabj_La12-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/Ivan_Cabj_La12-informal-fc7eca79.webp",
+     "png": "opening-t5/personajes/Ivan_Cabj_La12-informal-fc7eca79.png",
+     "archivo": "Ivan_Cabj_La12-informal.png"
     }
    ]
   },
