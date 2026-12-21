@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:46:55.400Z",
- "listas": 37,
+ "actualizado": "2026-12-21T18:48:44.335Z",
+ "listas": 38,
  "total": 45,
  "jugadores": [
   {
@@ -350,6 +350,13 @@
      "img": "opening-t5/personajes/fedeavv9-kit-49175e25.webp",
      "png": "opening-t5/personajes/fedeavv9-kit-49175e25.png",
      "archivo": "fedeavv9-kit.png"
+    },
+    {
+     "ropa": "kit2",
+     "nombre": "Kit 2",
+     "img": "opening-t5/personajes/fedeavv9-kit2-ccd1cdb0.webp",
+     "png": "opening-t5/personajes/fedeavv9-kit2-ccd1cdb0.png",
+     "archivo": "fedeavv9-kit2.png"
     }
    ]
   },
