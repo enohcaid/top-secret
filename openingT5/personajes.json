@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:56:03.518Z",
- "listas": 42,
+ "actualizado": "2026-12-21T18:57:52.893Z",
+ "listas": 43,
  "total": 45,
  "jugadores": [
   {
@@ -399,7 +399,15 @@
    "gt": "gualichoo",
    "num": "19",
    "pos": "Extremo derecho",
-   "hojas": []
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/gualichoo-kit-3f0d728d.webp",
+     "png": "opening-t5/personajes/gualichoo-kit-3f0d728d.png",
+     "archivo": "gualichoo-kit.png"
+    }
+   ]
   }
  ]
 }
