@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T18:15:27.652Z",
- "listas": 20,
+ "actualizado": "2026-12-21T18:17:20.214Z",
+ "listas": 21,
  "total": 45,
  "jugadores": [
   {
@@ -161,6 +161,13 @@
      "img": "opening-t5/personajes/Huber236-kit2-9e88b84e.webp",
      "png": "opening-t5/personajes/Huber236-kit2-9e88b84e.png",
      "archivo": "Huber236-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/Huber236-informal-11a411bc.webp",
+     "png": "opening-t5/personajes/Huber236-informal-11a411bc.png",
+     "archivo": "Huber236-informal.png"
     }
    ]
   },
