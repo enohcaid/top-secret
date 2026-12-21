@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T19:02:38.577Z",
+ "actualizado": "2026-12-21T19:11:57.190Z",
  "listas": 45,
  "total": 45,
  "jugadores": [
@@ -81,8 +81,8 @@
     {
      "ropa": "informal",
      "nombre": "Informal",
-     "img": "opening-t5/personajes/Cabers14-informal-bf457664.webp",
-     "png": "opening-t5/personajes/Cabers14-informal-bf457664.png",
+     "img": "opening-t5/personajes/Cabers14-informal-f13d3ab6.webp",
+     "png": "opening-t5/personajes/Cabers14-informal-f13d3ab6.png",
      "archivo": "Cabers14-informal.png"
     }
    ]
@@ -109,8 +109,8 @@
     {
      "ropa": "informal",
      "nombre": "Informal",
-     "img": "opening-t5/personajes/Nahuel-Perez-1-informal-42f71304.webp",
-     "png": "opening-t5/personajes/Nahuel-Perez-1-informal-42f71304.png",
+     "img": "opening-t5/personajes/Nahuel-Perez-1-informal-9daf3866.webp",
+     "png": "opening-t5/personajes/Nahuel-Perez-1-informal-9daf3866.png",
      "archivo": "Nahuel-Perez-1-informal.png"
     }
    ]
@@ -137,8 +137,8 @@
     {
      "ropa": "informal",
      "nombre": "Informal",
-     "img": "opening-t5/personajes/TP-MADLIONSYT-informal-1449acc7.webp",
-     "png": "opening-t5/personajes/TP-MADLIONSYT-informal-1449acc7.png",
+     "img": "opening-t5/personajes/TP-MADLIONSYT-informal-213643b3.webp",
+     "png": "opening-t5/personajes/TP-MADLIONSYT-informal-213643b3.png",
      "archivo": "TP-MADLIONSYT-informal.png"
     }
    ]
@@ -249,8 +249,8 @@
     {
      "ropa": "informal",
      "nombre": "Informal",
-     "img": "opening-t5/personajes/Juan_Martinez4-informal-6d8e2c6d.webp",
-     "png": "opening-t5/personajes/Juan_Martinez4-informal-6d8e2c6d.png",
+     "img": "opening-t5/personajes/Juan_Martinez4-informal-1c1f48cf.webp",
+     "png": "opening-t5/personajes/Juan_Martinez4-informal-1c1f48cf.png",
      "archivo": "Juan_Martinez4-informal.png"
     }
    ]
