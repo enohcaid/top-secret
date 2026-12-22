@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T16:22:09.785Z",
+ "actualizado": "2026-12-22T16:27:20.483Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -179,7 +179,8 @@
    "cam": "PM",
    "desc": "RS32-DaniStone atrapa la pelota en el aire, la pone bajo el brazo y arranca hacia la derecha · crédito",
    "mov": "Atrapa y corre",
-   "img": "opening-t5/planos/g20-2a97429b.webp"
+   "img": "opening-t5/planos/g20-2a97429b.webp",
+   "video": "opening-t5/clips/g20-9cb48c3f.mp4"
   },
   {
    "id": "g21",
