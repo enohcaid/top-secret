@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T17:30:08.305Z",
+ "actualizado": "2026-12-22T19:44:28.822Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -295,7 +295,8 @@
    "cam": "PG desde la tribuna",
    "desc": "Amanece: Juan_Martinez4 solo en el círculo central con la pelota bajo la suela, los otros 6 sentados en el pasto, agotados, tribunas vacías",
    "mov": "Alejamiento lento; el cielo se pone naranja",
-   "img": "opening-t5/planos/g34-d78ea4a1.webp"
+   "img": "opening-t5/planos/g34-d78ea4a1.webp",
+   "video": "opening-t5/clips/g34-fdc409bf.mp4"
   },
   {
    "id": "g36",
@@ -590,7 +591,7 @@
    "cam": "PG desde atrás",
    "desc": "Los 15 caminando por la cancha de la sede al atardecer, de espaldas, uno con el brazo en el hombro de otro; se leen los números 6, 12 y 16",
    "mov": "Caminan alejándose, sombras largas",
-   "img": "opening-t5/planos/g74-908de586.webp"
+   "img": "opening-t5/planos/g74-90f93498.webp"
   },
   {
    "id": "g75",
