@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T00:05:41.266Z",
- "listos": 31,
+ "actualizado": "2026-12-22T00:11:04.959Z",
+ "listos": 33,
  "total": 64,
  "planos": [
   {
@@ -50,7 +50,8 @@
    "cam": "Hombro",
    "desc": "Por encima del hombro de Juan_Martinez4: abrió la puerta y prendió la luz; adelante, la fila de casilleros abiertos y vacíos, perchas sin camisetas · crédito",
    "mov": "La luz parpadea y se queda prendida; él no se mueve",
-   "img": "opening-t5/planos/g07-ff00b26e.webp"
+   "img": "opening-t5/planos/g07-ff00b26e.webp",
+   "video": "opening-t5/clips/g07-2a08adb2.mp4"
   },
   {
    "id": "g08",
@@ -300,7 +301,8 @@
    "tiempo": "1:08–1:10",
    "cam": "PM",
    "desc": "BlackPanther-CG entrando riendo por la puerta de la sede, con Nahuel-Perez-1 atrás, los dos con bolsos",
-   "mov": "Pantera tira una pelota hacia cámara"
+   "mov": "Pantera tira una pelota hacia cámara",
+   "img": "opening-t5/planos/g38-ee6277f2.webp"
   },
   {
    "id": "g39",
@@ -308,7 +310,8 @@
    "tiempo": "1:10–1:12",
    "cam": "Contra",
    "desc": "Nahuel-Perez-1 en la entrada parando la pelota con el pecho · créditos de los dos",
-   "mov": "Para la pelota, cae a sus pies"
+   "mov": "Para la pelota, cae a sus pies",
+   "img": "opening-t5/planos/g39-428e3b4a.webp"
   },
   {
    "id": "g40",
