@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T16:06:46.067Z",
+ "actualizado": "2026-12-22T16:11:56.253Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -159,7 +159,8 @@
    "cam": "PD",
    "desc": "La mano de Guiidow descolgando de un gancho un llavero con una llave grande que dice \"LUCES\" en una etiqueta de cartón · crédito",
    "mov": "Cierra el puño sobre la llave",
-   "img": "opening-t5/planos/g18-2a565c2a.webp"
+   "img": "opening-t5/planos/g18-2a565c2a.webp",
+   "video": "opening-t5/clips/g18-2c848645.mp4"
   },
   {
    "id": "g19",
