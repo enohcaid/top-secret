@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T15:25:47.717Z",
- "listos": 58,
+ "actualizado": "2026-12-22T15:30:59.239Z",
+ "listos": 60,
  "total": 64,
  "planos": [
   {
@@ -543,7 +543,8 @@
    "tiempo": "2:27–2:29",
    "cam": "Contra",
    "desc": "fedeavv9 en el aire cabeceando, un defensor de blanco sin llegar",
-   "mov": "Cabezazo; cuadro de impacto"
+   "mov": "Cabezazo; cuadro de impacto",
+   "img": "opening-t5/planos/g69-5ea9ba6f.webp"
   },
   {
    "id": "g70",
@@ -551,7 +552,8 @@
    "tiempo": "2:29–2:31",
    "cam": "Desde adentro del arco",
    "desc": "La red y la pelota viniendo hacia cámara",
-   "mov": "La red se infla en cámara lenta; flash y temblor"
+   "mov": "La red se infla en cámara lenta; flash y temblor",
+   "img": "opening-t5/planos/g70-cb796581.webp"
   },
   {
    "id": "g71",
