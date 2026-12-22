@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T00:21:37.278Z",
+ "actualizado": "2026-12-22T00:31:54.497Z",
  "listos": 35,
  "total": 64,
  "planos": [
@@ -70,7 +70,8 @@
    "cam": "PM",
    "desc": "Ivan_Cabj_La12 sentado en la cama de su cuarto a oscuras, con los guantes de arquero en las manos; a su lado el celular se ilumina y le alumbra la cara",
    "mov": "Gira la cabeza hacia el celular",
-   "img": "opening-t5/planos/g09-165968fa.webp"
+   "img": "opening-t5/planos/g09-165968fa.webp",
+   "video": "opening-t5/clips/g09-b077d33a.mp4"
   },
   {
    "id": "g10",
