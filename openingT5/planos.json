@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T15:10:12.403Z",
- "listos": 52,
+ "actualizado": "2026-12-22T15:15:32.638Z",
+ "listos": 54,
  "total": 64,
  "planos": [
   {
@@ -489,7 +489,8 @@
    "tiempo": "2:11–2:16",
    "cam": "PG desde atrás",
    "desc": "Día del partido: los 15 de espaldas con el kit negro frente a la boca del túnel, la luz al fondo; se leen los números 6, 5 y 9",
-   "mov": "Caminan hacia la luz, que crece hasta encandilar"
+   "mov": "Caminan hacia la luz, que crece hasta encandilar",
+   "img": "opening-t5/planos/g61-8fca239e.webp"
   },
   {
    "id": "g62",
@@ -497,7 +498,8 @@
    "tiempo": "2:16–2:18",
    "cam": "Contra",
    "desc": "Los 15 saliendo del túnel en grupo, papelitos: adelante Juan_Martinez4, Ivan_Cabj_La12, fedeavv9 y Cabers14",
-   "mov": "Caminan hacia cámara"
+   "mov": "Caminan hacia cámara",
+   "img": "opening-t5/planos/g62-64342bd7.webp"
   },
   {
    "id": "g64",
