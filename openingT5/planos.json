@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T00:11:04.959Z",
- "listos": 33,
+ "actualizado": "2026-12-22T00:16:24.095Z",
+ "listos": 34,
  "total": 64,
  "planos": [
   {
@@ -221,8 +221,7 @@
    "tiempo": "0:52–0:53",
    "cam": "Rasante",
    "desc": "Los 7 saliendo corriendo a la cancha mojada con el kit azul, a contraluz de las torres; adelante Juan_Martinez4, Cabers14 y Huber236",
-   "mov": "Corren hacia cámara; la última gota de lluvia",
-   "img": "opening-t5/planos/g28-4a230d32.webp"
+   "mov": "Corren hacia cámara; la última gota de lluvia"
   },
   {
    "id": "g29",
@@ -319,7 +318,8 @@
    "tiempo": "1:12–1:14",
    "cam": "PM",
    "desc": "Daniel Osvaldo9 bajando de un taxi frente a la sede, con una valija con etiqueta de avión y la capucha puesta · crédito",
-   "mov": "Cierra la puerta del taxi y se baja la capucha"
+   "mov": "Cierra la puerta del taxi y se baja la capucha",
+   "img": "opening-t5/planos/g40-43c5686a.webp"
   },
   {
    "id": "g41",
@@ -327,7 +327,8 @@
    "tiempo": "1:14–1:16",
    "cam": "PM",
    "desc": "Huber236 abre la puerta de la sede y del otro lado está Starkhei con el bolso: se reconocen",
-   "mov": "Huber sonríe y lo hace pasar con la cabeza"
+   "mov": "Huber sonríe y lo hace pasar con la cabeza",
+   "img": "opening-t5/planos/g41-ef672d28.webp"
   },
   {
    "id": "g42",
