@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T17:23:39.098Z",
+ "actualizado": "2026-12-22T17:30:08.305Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -285,7 +285,8 @@
    "cam": "Contra",
    "desc": "Ivan_Cabj_La12 volando estirado, la pelota en la punta de los guantes, las torres de luz detrás",
    "mov": "Desvía la pelota; cuadro de impacto",
-   "img": "opening-t5/planos/g33-ec5ec9a4.webp"
+   "img": "opening-t5/planos/g33-ec5ec9a4.webp",
+   "video": "opening-t5/clips/g33-3f1556ad.mp4"
   },
   {
    "id": "g34",
