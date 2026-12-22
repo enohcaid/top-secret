@@ -13,44 +13,51 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root { --bg: #0B0A07; --gold: #C8A84B; --line: #2a2516; --text: #f2ede0; --muted: #a39a82; }
+  :root { --bg: #0B0A07; --card: #16130B; --gold: #C8A84B; --line: #2a2516; --text: #f2ede0; --muted: #a39a82; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
-  header { max-width: 900px; margin: 0 auto; padding: 28px 16px 12px; }
+  header { max-width: 1500px; margin: 0 auto; padding: 28px 16px 8px; }
   h1 { font-size: clamp(26px, 5vw, 40px); margin: 0 0 4px; }
   h1 em { color: var(--gold); font-style: normal; }
   .bajada { color: var(--muted); margin: 0; }
-  .tabs { display: flex; gap: 8px; margin-top: 14px; }
-  .tabs button { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 6px 16px; font: 600 14px system-ui, sans-serif; cursor: pointer; }
-  .tabs button.on { background: var(--gold); border-color: var(--gold); color: var(--bg); }
-  main { max-width: 900px; margin: 0 auto; padding: 8px 0 64px; }
-  main img { display: block; width: 100%; height: auto; background: #fff; margin: 0 0 10px; }
+  .cols { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .cols div, .fila { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 10px; }
+  .cols b { display: block; text-align: center; color: var(--gold); padding: 10px 0; font-size: 15px; letter-spacing: .5px; }
+  main { padding: 8px 0 64px; }
+  .n { max-width: 1500px; margin: 18px auto 6px; padding: 0 10px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+  .fila img { display: block; width: 100%; height: auto; background: #fff; cursor: zoom-in; border-radius: 2px; }
+  .falta { display: grid; place-items: center; min-height: 240px; border: 1px dashed var(--line); border-radius: 6px; color: var(--muted); font-size: 14px; text-align: center; padding: 12px; }
+  .zoom { position: fixed; inset: 0; background: #000e; display: none; place-items: center; padding: 12px; cursor: zoom-out; z-index: 5; overflow: auto; }
+  .zoom.ver { display: grid; }
+  .zoom img { max-width: 100%; max-height: 100%; }
   .fin { text-align: center; color: var(--muted); padding: 24px 16px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Manga del <em>opening T5</em></h1>
-  <p class="bajada">"Too Far In" de Tacet Sin. El storyboard completo, página por página: cada viñeta es un plano del opening.</p>
-  <div class="tabs" id="tabs"></div>
+  <p class="bajada">"Too Far In" de Tacet Sin. El storyboard completo, página por página, en dos versiones lado a lado: cada viñeta es un plano del opening. Tocá una página para verla grande.</p>
 </header>
+<div class="cols"><div id="cabecera"></div></div>
 <main id="paginas"></main>
+<div class="zoom" id="zoom"><img alt=""></div>
 <script>
   const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
-  const main = document.getElementById('paginas'), tabs = document.getElementById('tabs');
-  let datos;
-  function mostrar(id) {
-    const v = datos.versiones.find(x => x.id === id) || datos.versiones[0];
-    [...tabs.children].forEach(b => b.classList.toggle('on', b.dataset.id === v.id));
-    main.innerHTML = v.paginas.map((k, i) => `<img src="${MEDIA}${k}" alt="Página ${i + 1}" loading="${i < 2 ? 'eager' : 'lazy'}">`).join('') + '<p class="fin">Fin</p>';
-    history.replaceState(null, '', datos.versiones.length > 1 ? '#' + v.id : location.pathname);
-  }
+  const main = document.getElementById('paginas'), zoom = document.getElementById('zoom');
   fetch('paginas.json?t=' + Date.now()).then(r => r.json()).then(j => {
-    datos = j;
-    if (j.versiones.length > 1) tabs.innerHTML = j.versiones.map(v => `<button data-id="${v.id}">${v.nombre}</button>`).join('');
-    tabs.onclick = e => { if (e.target.dataset.id) { mostrar(e.target.dataset.id); scrollTo(0, 0); } };
-    mostrar(location.hash.slice(1));
+    const vs = j.versiones, total = j.total || Math.max(...vs.map(v => v.paginas.length));
+    document.getElementById('cabecera').innerHTML = vs.map(v => `<b>${v.nombre}</b>`).join('');
+    let html = '';
+    for (let i = 0; i < total; i++) {
+      html += `<p class="n">Página ${i + 1}</p><div class="fila">` + vs.map(v => {
+        const k = v.paginas[i];
+        return k ? `<img src="${MEDIA}${k}" alt="${v.nombre}, página ${i + 1}" loading="${i < 2 ? 'eager' : 'lazy'}">` : `<div class="falta">${v.nombre}: en revisión</div>`;
+      }).join('') + '</div>';
+    }
+    main.innerHTML = html + '<p class="fin">Fin</p>';
   });
+  main.addEventListener('click', e => { if (e.target.tagName === 'IMG') { zoom.querySelector('img').src = e.target.src; zoom.classList.add('ver'); } });
+  zoom.addEventListener('click', () => zoom.classList.remove('ver'));
 </script>
 </body>
 </html>
