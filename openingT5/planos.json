@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-21T23:55:13.799Z",
- "listos": 26,
+ "actualizado": "2026-12-22T00:00:23.531Z",
+ "listos": 28,
  "total": 64,
  "planos": [
   {
@@ -192,7 +192,8 @@
    "tiempo": "0:41–0:44",
    "cam": "PD",
    "desc": "La mano de Juan_Martinez4 agarra en el aire la última ficha que caía, frente a la pizarra",
-   "mov": "La pega de un golpe en el centro de la pizarra"
+   "mov": "La pega de un golpe en el centro de la pizarra",
+   "img": "opening-t5/planos/g24-68368f40.webp"
   },
   {
    "id": "g25",
@@ -218,7 +219,8 @@
    "tiempo": "0:52–0:53",
    "cam": "Rasante",
    "desc": "Los 7 saliendo corriendo a la cancha mojada con el kit azul, a contraluz de las torres; adelante Juan_Martinez4, Cabers14 y Huber236",
-   "mov": "Corren hacia cámara; la última gota de lluvia"
+   "mov": "Corren hacia cámara; la última gota de lluvia",
+   "img": "opening-t5/planos/g28-4a230d32.webp"
   },
   {
    "id": "g29",
