@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T01:08:00.227Z",
- "listos": 35,
+ "actualizado": "2026-12-22T14:25:58.629Z",
+ "listos": 37,
  "total": 64,
  "planos": [
   {
@@ -281,7 +281,8 @@
    "tiempo": "1:00–1:02",
    "cam": "PG desde la tribuna",
    "desc": "Amanece: Juan_Martinez4 solo en el círculo central con la pelota bajo la suela, los otros 6 sentados en el pasto, agotados, tribunas vacías",
-   "mov": "Alejamiento lento; el cielo se pone naranja"
+   "mov": "Alejamiento lento; el cielo se pone naranja",
+   "img": "opening-t5/planos/g34-03f16973.webp"
   },
   {
    "id": "g36",
@@ -343,7 +344,8 @@
    "tiempo": "1:16–1:18",
    "cam": "PP",
    "desc": "Starkhei cruzando la puerta, la luz del sol detrás · crédito",
-   "mov": "Entra y mira el vestuario"
+   "mov": "Entra y mira el vestuario",
+   "img": "opening-t5/planos/g42-65623d7b.webp"
   },
   {
    "id": "g43",
