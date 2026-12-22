@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T00:16:24.095Z",
- "listos": 34,
+ "actualizado": "2026-12-22T00:21:37.278Z",
+ "listos": 35,
  "total": 64,
  "planos": [
   {
@@ -60,7 +60,8 @@
    "cam": "PD",
    "desc": "Las manos de Juan_Martinez4, sentado en el banco del vestuario, escribiendo en el celular; la pantalla ilumina sus dedos (sin texto legible)",
    "mov": "Toca \"enviar\"; la pantalla destella",
-   "img": "opening-t5/planos/g08-03f61401.webp"
+   "img": "opening-t5/planos/g08-03f61401.webp",
+   "video": "opening-t5/clips/g08-4e8b276f.mp4"
   },
   {
    "id": "g09",
@@ -221,7 +222,8 @@
    "tiempo": "0:52–0:53",
    "cam": "Rasante",
    "desc": "Los 7 saliendo corriendo a la cancha mojada con el kit azul, a contraluz de las torres; adelante Juan_Martinez4, Cabers14 y Huber236",
-   "mov": "Corren hacia cámara; la última gota de lluvia"
+   "mov": "Corren hacia cámara; la última gota de lluvia",
+   "img": "opening-t5/planos/g28-a755006a.webp"
   },
   {
    "id": "g29",
