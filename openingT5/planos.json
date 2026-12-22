@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T15:05:04.772Z",
- "listos": 49,
+ "actualizado": "2026-12-22T15:10:12.403Z",
+ "listos": 52,
  "total": 64,
  "planos": [
   {
@@ -462,7 +462,8 @@
    "tiempo": "1:49–1:51",
    "cam": "Rasante",
    "desc": "Nahuel-Perez-1, Cabers14 y rivarola90 barriéndose desde tres ángulos, y TP-MADLIONSYT arriba despejando de cabeza",
-   "mov": "Se deslizan; pasto que vuela; el 16 salta y la saca"
+   "mov": "Se deslizan; pasto que vuela; el 16 salta y la saca",
+   "img": "opening-t5/planos/g56-40a2a496.webp"
   },
   {
    "id": "g57",
@@ -470,7 +471,8 @@
    "tiempo": "1:51–1:54",
    "cam": "PM",
    "desc": "Huber236, Guiidow y menardi__14 chocando los puños al costado de la cancha",
-   "mov": "Choque de puños y risas"
+   "mov": "Choque de puños y risas",
+   "img": "opening-t5/planos/g57-68a09db1.webp"
   },
   {
    "id": "g58",
@@ -478,7 +480,8 @@
    "tiempo": "1:54–1:59",
    "cam": "Hombro",
    "desc": "Juan_Martinez4 de noche frente a la pizarra completa, marcador en mano",
-   "mov": "Dibuja una flecha larga"
+   "mov": "Dibuja una flecha larga",
+   "img": "opening-t5/planos/g58-ca1fd85c.webp"
   },
   {
    "id": "g61",
