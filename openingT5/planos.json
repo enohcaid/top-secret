@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T16:27:20.483Z",
+ "actualizado": "2026-12-22T16:37:36.139Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -189,7 +189,8 @@
    "cam": "PG",
    "desc": "Frente a la sede, bajo la lluvia: Juan_Martinez4 en la puerta iluminada; los otros 6 llegan corriendo desde distintas calles, a distintas distancias, todos con ropa de calle, mojados",
    "mov": "Llegan y frenan frente a la puerta; la luz los recorta",
-   "img": "opening-t5/planos/g21-414325ff.webp"
+   "img": "opening-t5/planos/g21-414325ff.webp",
+   "video": "opening-t5/clips/g21-4f5f1b86.mp4"
   },
   {
    "id": "g23",
