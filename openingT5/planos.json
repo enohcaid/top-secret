@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T16:42:44.224Z",
+ "actualizado": "2026-12-22T16:52:56.111Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -218,7 +218,8 @@
    "cam": "PD",
    "desc": "En la sala técnica, la mano de Guiidow con la llave de \"LUCES\" puesta, bajando la palanca del tablero",
    "mov": "Baja la palanca; chispas; flash en el golpe",
-   "img": "opening-t5/planos/g25-2bc82f1d.webp"
+   "img": "opening-t5/planos/g25-2bc82f1d.webp",
+   "video": "opening-t5/clips/g25-bc54eee6.mp4"
   },
   {
    "id": "g27",
