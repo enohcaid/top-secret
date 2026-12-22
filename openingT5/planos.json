@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T16:11:56.253Z",
+ "actualizado": "2026-12-22T16:22:09.785Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -169,7 +169,8 @@
    "cam": "Contra",
    "desc": "RS32-DaniStone en una plaza de noche, bajo un farol, haciendo jueguito con la lluvia; el celular le suena en el bolsillo",
    "mov": "La pelota sube; él mira el bolsillo",
-   "img": "opening-t5/planos/g19-78224689.webp"
+   "img": "opening-t5/planos/g19-78224689.webp",
+   "video": "opening-t5/clips/g19-29a352eb.mp4"
   },
   {
    "id": "g20",
