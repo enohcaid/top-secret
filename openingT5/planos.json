@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T19:44:28.822Z",
- "listos": 62,
+ "actualizado": "2026-12-22T20:19:57.423Z",
+ "listos": 64,
  "total": 64,
  "planos": [
   {
@@ -305,7 +305,8 @@
    "cam": "Hombro",
    "desc": "Por encima del hombro de fedeavv9, que entra al vestuario con el bolso: en la pared, la percha con la camiseta 9 esperándolo",
    "mov": "Avanza hacia la percha",
-   "img": "opening-t5/planos/g36-6777d3ff.webp"
+   "img": "opening-t5/planos/g36-6777d3ff.webp",
+   "video": "opening-t5/clips/g36-dcc101cd.mp4"
   },
   {
    "id": "g37",
@@ -574,7 +575,8 @@
    "tiempo": "2:31–2:33",
    "cam": "PM",
    "desc": "fedeavv9 corriendo con los brazos abiertos",
-   "mov": "Corre festejando hacia cámara"
+   "mov": "Corre festejando hacia cámara",
+   "img": "opening-t5/planos/g71-6d7ccd0b.webp"
   },
   {
    "id": "g72",
@@ -582,7 +584,8 @@
    "tiempo": "2:33–2:36",
    "cam": "Picado",
    "desc": "Los 15 abrazados en un montón, papelitos: se ven fedeavv9, gualichoo, Guiidow y Juan_Martinez4",
-   "mov": "Saltan y se abrazan"
+   "mov": "Saltan y se abrazan",
+   "img": "opening-t5/planos/g72-203a4a78.webp"
   },
   {
    "id": "g74",
