@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T14:53:45.035Z",
- "listos": 47,
+ "actualizado": "2026-12-22T14:59:57.338Z",
+ "listos": 48,
  "total": 64,
  "planos": [
   {
@@ -444,7 +444,8 @@
    "tiempo": "1:45–1:47",
    "cam": "Contra",
    "desc": "fedeavv9 en el aire de chilena, Ivan_Cabj_La12 estirado al fondo",
-   "mov": "Termina la chilena, la pelota sale"
+   "mov": "Termina la chilena, la pelota sale",
+   "img": "opening-t5/planos/g54-c9df2348.webp"
   },
   {
    "id": "g55",
