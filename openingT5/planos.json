@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T14:25:58.629Z",
- "listos": 37,
+ "actualizado": "2026-12-22T14:31:11.828Z",
+ "listos": 39,
  "total": 64,
  "planos": [
   {
@@ -353,7 +353,8 @@
    "tiempo": "1:18–1:21",
    "cam": "PM",
    "desc": "menardi__14 y gualichoo sentados en el banco del vestuario, dejando los bolsos y atándose los cordones",
-   "mov": "Terminan de atarse y se miran"
+   "mov": "Terminan de atarse y se miran",
+   "img": "opening-t5/planos/g43-613a96d3.webp"
   },
   {
    "id": "g44",
@@ -361,7 +362,8 @@
    "tiempo": "1:21–1:24",
    "cam": "PG desde atrás",
    "desc": "menardi__14 y gualichoo de espaldas, parados frente a sus casilleros nuevos · créditos",
-   "mov": "Giran la cabeza hacia cámara"
+   "mov": "Giran la cabeza hacia cámara",
+   "img": "opening-t5/planos/g44-be7a0ea8.webp"
   },
   {
    "id": "g45",
