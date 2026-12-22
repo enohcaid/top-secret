@@ -1,26 +1,7 @@
 {
- "actualizado": "2026-12-22T04:25:25.297Z",
+ "actualizado": "2026-12-22T04:35:07.161Z",
  "total": 13,
  "versiones": [
-  {
-   "id": "gemini",
-   "nombre": "Gemini",
-   "paginas": [
-    "opening-t5/manga/gemini-01-9811e90f.webp",
-    "opening-t5/manga/gemini-02-7aee095d.webp",
-    null,
-    "opening-t5/manga/gemini-04-8bb97750.webp",
-    "opening-t5/manga/gemini-05-f759b710.webp",
-    "opening-t5/manga/gemini-06-e71d80a2.webp",
-    "opening-t5/manga/gemini-07-5bc478f5.webp",
-    "opening-t5/manga/gemini-08-e5f099b5.webp",
-    null,
-    null,
-    "opening-t5/manga/gemini-11-0745157e.webp",
-    null,
-    "opening-t5/manga/gemini-13-bcb28278.webp"
-   ]
-  },
   {
    "id": "chatgpt",
    "nombre": "ChatGPT",
