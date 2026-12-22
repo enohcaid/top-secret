@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T14:41:36.716Z",
- "listos": 43,
+ "actualizado": "2026-12-22T14:46:44.628Z",
+ "listos": 46,
  "total": 64,
  "planos": [
   {
@@ -408,7 +408,8 @@
    "tiempo": "1:40–1:41",
    "cam": "PM",
    "desc": "Juan_Martinez4 terminando de bajarse la camiseta negra y ajustándose la cinta de capitán",
-   "mov": "Tira de la cinta y levanta la vista"
+   "mov": "Tira de la cinta y levanta la vista",
+   "img": "opening-t5/planos/g50-8c236cd4.webp"
   },
   {
    "id": "g51",
@@ -416,7 +417,8 @@
    "tiempo": "1:41–1:43",
    "cam": "Cenital",
    "desc": "Los 15 en ronda en la cancha haciendo un rondo con el kit negro, la pelota en el medio",
-   "mov": "La pelota va de pie en pie"
+   "mov": "La pelota va de pie en pie",
+   "img": "opening-t5/planos/g51-db906c19.webp"
   },
   {
    "id": "g52",
@@ -424,7 +426,8 @@
    "tiempo": "1:43–1:44",
    "cam": "Rasante",
    "desc": "BlackPanther-CG arrancando por la izquierda",
-   "mov": "Pique hacia adelante"
+   "mov": "Pique hacia adelante",
+   "img": "opening-t5/planos/g52-c2fb8ad2.webp"
   },
   {
    "id": "g53",
