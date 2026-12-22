@@ -1817,6 +1817,7 @@ export {
   fetchFeaturedHistory,
   saveFeaturedHistory,
   generateImage,
+  sendPromptInProject,
   evaluateImage,
   stampCrest,
   pickCrestSpot,
