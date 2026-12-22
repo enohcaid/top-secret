@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T17:13:23.131Z",
+ "actualizado": "2026-12-22T17:23:39.098Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -275,7 +275,8 @@
    "cam": "Subjetiva",
    "desc": "El arco desde el delantero: Ivan_Cabj_La12 achicando",
    "mov": "Iván avanza hacia cámara",
-   "img": "opening-t5/planos/g32-f8c1e74d.webp"
+   "img": "opening-t5/planos/g32-f8c1e74d.webp",
+   "video": "opening-t5/clips/g32-16b73c16.mp4"
   },
   {
    "id": "g33",
