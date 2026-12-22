@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T15:30:59.239Z",
- "listos": 60,
+ "actualizado": "2026-12-22T15:36:07.230Z",
+ "listos": 62,
  "total": 64,
  "planos": [
   {
@@ -577,7 +577,8 @@
    "tiempo": "2:41–2:47",
    "cam": "PG desde atrás",
    "desc": "Los 15 caminando por la cancha de la sede al atardecer, de espaldas, uno con el brazo en el hombro de otro; se leen los números 6, 12 y 16",
-   "mov": "Caminan alejándose, sombras largas"
+   "mov": "Caminan alejándose, sombras largas",
+   "img": "opening-t5/planos/g74-970f875b.webp"
   },
   {
    "id": "g75",
@@ -585,7 +586,8 @@
    "tiempo": "2:47–2:52",
    "cam": "Rasante",
    "desc": "Una pelota rodando sobre el pasto hacia el sol",
-   "mov": "La pelota rueda, el sol se esconde"
+   "mov": "La pelota rueda, el sol se esconde",
+   "img": "opening-t5/planos/g75-1f939fe8.webp"
   }
  ]
 }
