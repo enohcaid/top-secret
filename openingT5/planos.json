@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T17:03:09.455Z",
+ "actualizado": "2026-12-22T17:13:23.131Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -256,7 +256,8 @@
    "cam": "PD",
    "desc": "El pie de Juan_Martinez4 tocando la pelota de primera",
    "mov": "Toque, la pelota sale hacia la derecha",
-   "img": "opening-t5/planos/g30-9d28f0ab.webp"
+   "img": "opening-t5/planos/g30-9d28f0ab.webp",
+   "video": "opening-t5/clips/g30-b0b67b98.mp4"
   },
   {
    "id": "g31",
