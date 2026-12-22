@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T15:15:32.638Z",
- "listos": 54,
+ "actualizado": "2026-12-22T15:20:41.302Z",
+ "listos": 56,
  "total": 64,
  "planos": [
   {
@@ -507,7 +507,8 @@
    "tiempo": "2:19–2:20",
    "cam": "Rasante",
    "desc": "El pie de Juan_Martinez4 sobre la pelota en el círculo central",
-   "mov": "Toca la pelota hacia la derecha"
+   "mov": "Toca la pelota hacia la derecha",
+   "img": "opening-t5/planos/g64-3a894e92.webp"
   },
   {
    "id": "g65",
@@ -515,7 +516,8 @@
    "tiempo": "2:20–2:22",
    "cam": "Hombro",
    "desc": "Guiidow con la pierna armada para el pase largo",
-   "mov": "Pase largo, la pelota se eleva hacia la derecha"
+   "mov": "Pase largo, la pelota se eleva hacia la derecha",
+   "img": "opening-t5/planos/g65-bab71924.webp"
   },
   {
    "id": "g67",
