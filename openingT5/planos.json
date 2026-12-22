@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T14:36:22.702Z",
- "listos": 41,
+ "actualizado": "2026-12-22T14:41:36.716Z",
+ "listos": 43,
  "total": 64,
  "planos": [
   {
@@ -129,7 +129,8 @@
    "cam": "PM",
    "desc": "Huber236 bajo el techito de un kiosco cerrado, con auriculares, leyendo el celular; la lluvia cae delante",
    "mov": "Se saca un auricular y levanta la vista",
-   "img": "opening-t5/planos/g15-7bf0cc2e.webp"
+   "img": "opening-t5/planos/g15-7bf0cc2e.webp",
+   "video": "opening-t5/clips/g15-6fc95e6a.mp4"
   },
   {
    "id": "g16",
@@ -389,7 +390,8 @@
    "tiempo": "1:31–1:34",
    "cam": "PG",
    "desc": "Los 7 que se quedaron, sentados en el banco, levantando la vista hacia la puerta: Juan_Martinez4, Cabers14, Guiidow y rivarola90 adelante",
-   "mov": "Se paran a la vez"
+   "mov": "Se paran a la vez",
+   "img": "opening-t5/planos/g47-b2682332.webp"
   },
   {
    "id": "g49",
@@ -397,7 +399,8 @@
    "tiempo": "1:38–1:40",
    "cam": "PD",
    "desc": "Las 15 camisetas negras con detalles dorados colgadas en sus perchas, la del 6 adelante con una cinta de capitán",
-   "mov": "Una mano descuelga la 6"
+   "mov": "Una mano descuelga la 6",
+   "img": "opening-t5/planos/g49-7388b58f.webp"
   },
   {
    "id": "g50",
