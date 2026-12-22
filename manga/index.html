@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Manga del opening T5 · Top Secret FC</title>
+<meta property="og:title" content="Manga del opening T5">
+<meta property="og:description" content="El storyboard en manga del opening animé de la temporada 5, para leer de corrido.">
+<meta property="og:url" content="https://topsecret.ar/manga/">
+<meta property="og:image" content="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/og/og-manga.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg: #0B0A07; --gold: #C8A84B; --line: #2a2516; --text: #f2ede0; --muted: #a39a82; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  header { max-width: 900px; margin: 0 auto; padding: 28px 16px 12px; }
+  h1 { font-size: clamp(26px, 5vw, 40px); margin: 0 0 4px; }
+  h1 em { color: var(--gold); font-style: normal; }
+  .bajada { color: var(--muted); margin: 0; }
+  .tabs { display: flex; gap: 8px; margin-top: 14px; }
+  .tabs button { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 6px 16px; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+  .tabs button.on { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+  main { max-width: 900px; margin: 0 auto; padding: 8px 0 64px; }
+  main img { display: block; width: 100%; height: auto; background: #fff; margin: 0 0 10px; }
+  .fin { text-align: center; color: var(--muted); padding: 24px 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Manga del <em>opening T5</em></h1>
+  <p class="bajada">"Too Far In" de Tacet Sin. El storyboard completo, página por página: cada viñeta es un plano del opening.</p>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main id="paginas"></main>
+<script>
+  const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
+  const main = document.getElementById('paginas'), tabs = document.getElementById('tabs');
+  let datos;
+  function mostrar(id) {
+    const v = datos.versiones.find(x => x.id === id) || datos.versiones[0];
+    [...tabs.children].forEach(b => b.classList.toggle('on', b.dataset.id === v.id));
+    main.innerHTML = v.paginas.map((k, i) => `<img src="${MEDIA}${k}" alt="Página ${i + 1}" loading="${i < 2 ? 'eager' : 'lazy'}">`).join('') + '<p class="fin">Fin</p>';
+    history.replaceState(null, '', datos.versiones.length > 1 ? '#' + v.id : location.pathname);
+  }
+  fetch('paginas.json?t=' + Date.now()).then(r => r.json()).then(j => {
+    datos = j;
+    if (j.versiones.length > 1) tabs.innerHTML = j.versiones.map(v => `<button data-id="${v.id}">${v.nombre}</button>`).join('');
+    tabs.onclick = e => { if (e.target.dataset.id) { mostrar(e.target.dataset.id); scrollTo(0, 0); } };
+    mostrar(location.hash.slice(1));
+  });
+</script>
+</body>
+</html>
