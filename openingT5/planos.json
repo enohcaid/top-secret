@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T16:52:56.111Z",
+ "actualizado": "2026-12-22T17:03:09.455Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -228,7 +228,8 @@
    "cam": "Contra",
    "desc": "Las torres de luz encendiéndose; abajo, de espaldas, Guiidow mirándolas",
    "mov": "Las luces se prenden de a una",
-   "img": "opening-t5/planos/g27-a2d80641.webp"
+   "img": "opening-t5/planos/g27-a2d80641.webp",
+   "video": "opening-t5/clips/g27-3f8eeadd.mp4"
   },
   {
    "id": "g28",
