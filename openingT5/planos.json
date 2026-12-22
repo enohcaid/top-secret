@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T22:18:58.345Z",
+ "actualizado": "2026-12-22T23:21:19.993Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -335,7 +335,8 @@
    "cam": "Contra",
    "desc": "Nahuel-Perez-1 en la entrada parando la pelota con el pecho · créditos de los dos",
    "mov": "Para la pelota, cae a sus pies",
-   "img": "opening-t5/planos/g39-428e3b4a.webp"
+   "img": "opening-t5/planos/g39-428e3b4a.webp",
+   "video": "opening-t5/clips/g39-e2b5c7bc.mp4"
   },
   {
    "id": "g40",
