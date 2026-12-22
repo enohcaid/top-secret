@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T20:19:57.423Z",
+ "actualizado": "2026-12-22T21:17:34.761Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -315,7 +315,8 @@
    "cam": "PM",
    "desc": "fedeavv9 con la camiseta 9 en la mano, sonriendo · crédito",
    "mov": "Levanta la camiseta y sonríe",
-   "img": "opening-t5/planos/g37-b80964ac.webp"
+   "img": "opening-t5/planos/g37-b80964ac.webp",
+   "video": "opening-t5/clips/g37-6d1f4379.mp4"
   },
   {
    "id": "g38",
