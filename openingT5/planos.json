@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T15:56:29.265Z",
+ "actualizado": "2026-12-22T16:06:46.067Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -149,7 +149,8 @@
    "cam": "PM",
    "desc": "Guiidow en la cocina de su casa, de noche, el celular iluminado sobre la mesa al lado de un mate",
    "mov": "Lee y se para de golpe",
-   "img": "opening-t5/planos/g17-a8ac8474.webp"
+   "img": "opening-t5/planos/g17-a8ac8474.webp",
+   "video": "opening-t5/clips/g17-80acd232.mp4"
   },
   {
    "id": "g18",
@@ -284,7 +285,7 @@
    "cam": "PG desde la tribuna",
    "desc": "Amanece: Juan_Martinez4 solo en el círculo central con la pelota bajo la suela, los otros 6 sentados en el pasto, agotados, tribunas vacías",
    "mov": "Alejamiento lento; el cielo se pone naranja",
-   "img": "opening-t5/planos/g34-009c019b.webp"
+   "img": "opening-t5/planos/g34-d78ea4a1.webp"
   },
   {
    "id": "g36",
@@ -536,7 +537,7 @@
    "cam": "PD",
    "desc": "El botín de gualichoo tirando el centro",
    "mov": "El centro sale",
-   "img": "opening-t5/planos/g68-e82c6c80.webp"
+   "img": "opening-t5/planos/g68-00ea0da7.webp"
   },
   {
    "id": "g69",
@@ -554,7 +555,7 @@
    "cam": "Desde adentro del arco",
    "desc": "La red y la pelota viniendo hacia cámara",
    "mov": "La red se infla en cámara lenta; flash y temblor",
-   "img": "opening-t5/planos/g70-cb796581.webp"
+   "img": "opening-t5/planos/g70-c967ad19.webp"
   },
   {
    "id": "g71",
@@ -579,7 +580,7 @@
    "cam": "PG desde atrás",
    "desc": "Los 15 caminando por la cancha de la sede al atardecer, de espaldas, uno con el brazo en el hombro de otro; se leen los números 6, 12 y 16",
    "mov": "Caminan alejándose, sombras largas",
-   "img": "opening-t5/planos/g74-970f875b.webp"
+   "img": "opening-t5/planos/g74-908de586.webp"
   },
   {
    "id": "g75",
