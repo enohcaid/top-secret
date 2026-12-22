@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T00:31:54.497Z",
+ "actualizado": "2026-12-22T00:42:10.874Z",
  "listos": 35,
  "total": 64,
  "planos": [
@@ -80,7 +80,8 @@
    "cam": "PG desde atrás",
    "desc": "Ivan_Cabj_La12 sale por la puerta de su casa a la lluvia, el bolso al hombro y los guantes en la mano, caminando hacia la derecha · crédito",
    "mov": "Sale y se pone la capucha",
-   "img": "opening-t5/planos/g10-1fb72096.webp"
+   "img": "opening-t5/planos/g10-1fb72096.webp",
+   "video": "opening-t5/clips/g10-55b83e13.mp4"
   },
   {
    "id": "g11",
