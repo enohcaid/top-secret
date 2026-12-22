@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-22T15:20:41.302Z",
- "listos": 56,
+ "actualizado": "2026-12-22T15:25:47.717Z",
+ "listos": 58,
  "total": 64,
  "planos": [
   {
@@ -525,7 +525,8 @@
    "tiempo": "2:24–2:26",
    "cam": "PM",
    "desc": "gualichoo la baja con el pecho y amaga; el rival de blanco cayéndose",
-   "mov": "Amague y salida"
+   "mov": "Amague y salida",
+   "img": "opening-t5/planos/g67-7802c5ef.webp"
   },
   {
    "id": "g68",
@@ -533,7 +534,8 @@
    "tiempo": "2:26–2:27",
    "cam": "PD",
    "desc": "El botín de gualichoo tirando el centro",
-   "mov": "El centro sale"
+   "mov": "El centro sale",
+   "img": "opening-t5/planos/g68-e82c6c80.webp"
   },
   {
    "id": "g69",
