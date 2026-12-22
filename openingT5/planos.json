@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T16:37:36.139Z",
+ "actualizado": "2026-12-22T16:42:44.224Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -208,7 +208,8 @@
    "cam": "PD",
    "desc": "La mano de Juan_Martinez4 agarra en el aire la última ficha que caía, frente a la pizarra",
    "mov": "La pega de un golpe en el centro de la pizarra",
-   "img": "opening-t5/planos/g24-68368f40.webp"
+   "img": "opening-t5/planos/g24-68368f40.webp",
+   "video": "opening-t5/clips/g24-a69c59fd.mp4"
   },
   {
    "id": "g25",
