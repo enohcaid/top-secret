@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T00:57:46.442Z",
+ "actualizado": "2026-12-22T01:08:00.227Z",
  "listos": 35,
  "total": 64,
  "planos": [
@@ -119,7 +119,8 @@
    "cam": "Contra",
    "desc": "Cabers14 pasando por debajo de la persiana con la pelota bajo el brazo, hacia la lluvia · crédito",
    "mov": "Se agacha y sale corriendo hacia la derecha",
-   "img": "opening-t5/planos/g14-62049bdd.webp"
+   "img": "opening-t5/planos/g14-62049bdd.webp",
+   "video": "opening-t5/clips/g14-6ff9f363.mp4"
   },
   {
    "id": "g15",
