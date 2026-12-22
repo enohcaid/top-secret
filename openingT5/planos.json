@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T15:36:07.230Z",
+ "actualizado": "2026-12-22T15:51:18.483Z",
  "listos": 62,
  "total": 64,
  "planos": [
@@ -283,7 +283,7 @@
    "cam": "PG desde la tribuna",
    "desc": "Amanece: Juan_Martinez4 solo en el círculo central con la pelota bajo la suela, los otros 6 sentados en el pasto, agotados, tribunas vacías",
    "mov": "Alejamiento lento; el cielo se pone naranja",
-   "img": "opening-t5/planos/g34-03f16973.webp"
+   "img": "opening-t5/planos/g34-009c019b.webp"
   },
   {
    "id": "g36",
@@ -382,7 +382,7 @@
    "cam": "Contra",
    "desc": "Los 8 nuevos en la puerta del vestuario, a contraluz del sol: adelante TP-MADLIONSYT, BlackPanther-CG, fedeavv9 y Starkhei",
    "mov": "Caminan hacia cámara",
-   "img": "opening-t5/planos/g46-b7f8443c.webp"
+   "img": "opening-t5/planos/g46-adf8a9dd.webp"
   },
   {
    "id": "g47",
@@ -391,7 +391,7 @@
    "cam": "PG",
    "desc": "Los 7 que se quedaron, sentados en el banco, levantando la vista hacia la puerta: Juan_Martinez4, Cabers14, Guiidow y rivarola90 adelante",
    "mov": "Se paran a la vez",
-   "img": "opening-t5/planos/g47-b2682332.webp"
+   "img": "opening-t5/planos/g47-ae27c760.webp"
   },
   {
    "id": "g49",
@@ -436,7 +436,7 @@
    "cam": "Rasante",
    "desc": "gualichoo arrancando por la derecha (en espejo)",
    "mov": "Pique hacia adelante",
-   "img": "opening-t5/planos/g53-03d7ad99.webp"
+   "img": "opening-t5/planos/g53-e14308bb.webp"
   },
   {
    "id": "g54",
