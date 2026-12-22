@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T00:47:32.160Z",
+ "actualizado": "2026-12-22T00:57:46.442Z",
  "listos": 35,
  "total": 64,
  "planos": [
@@ -109,7 +109,8 @@
    "cam": "PM",
    "desc": "Cabers14 en un garaje con la persiana a medio abrir, de noche, pateando una pelota contra la pared; en el piso, su celular se ilumina",
    "mov": "La pelota vuelve y él la frena con la suela, mirando el celular",
-   "img": "opening-t5/planos/g13-0d5d1010.webp"
+   "img": "opening-t5/planos/g13-0d5d1010.webp",
+   "video": "opening-t5/clips/g13-ad0eaa2f.mp4"
   },
   {
    "id": "g14",
