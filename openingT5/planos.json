@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T00:42:10.874Z",
+ "actualizado": "2026-12-22T00:47:32.160Z",
  "listos": 35,
  "total": 64,
  "planos": [
@@ -90,7 +90,8 @@
    "cam": "PD",
    "desc": "En un colectivo de noche, la mano de rivarola90 con el celular iluminado; la ventanilla con gotas y luces de la calle",
    "mov": "El celular vibra; la mano lo aprieta",
-   "img": "opening-t5/planos/g11-d1f736ab.webp"
+   "img": "opening-t5/planos/g11-d1f736ab.webp",
+   "video": "opening-t5/clips/g11-6bf06fc7.mp4"
   },
   {
    "id": "g12",
