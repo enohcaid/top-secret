@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T02:56:42.458Z",
+ "actualizado": "2026-12-23T03:58:40.503Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -575,7 +575,8 @@
    "cam": "PD",
    "desc": "El botín de gualichoo tirando el centro",
    "mov": "El centro sale",
-   "img": "opening-t5/planos/g68-00ea0da7.webp"
+   "img": "opening-t5/planos/g68-00ea0da7.webp",
+   "video": "opening-t5/clips/g68-8d0569dc.mp4"
   },
   {
    "id": "g69",
