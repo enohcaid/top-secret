@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T01:37:21.988Z",
+ "actualizado": "2026-12-23T01:43:53.930Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -515,7 +515,8 @@
    "cam": "Hombro",
    "desc": "Juan_Martinez4 de noche frente a la pizarra completa, marcador en mano",
    "mov": "Dibuja una flecha larga",
-   "img": "opening-t5/planos/g58-ca1fd85c.webp"
+   "img": "opening-t5/planos/g58-ca1fd85c.webp",
+   "video": "opening-t5/clips/g58-c83daf60.mp4"
   },
   {
    "id": "g61",
