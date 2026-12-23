@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T00:02:44.179Z",
+ "actualizado": "2026-12-23T00:09:47.411Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -355,7 +355,8 @@
    "cam": "PM",
    "desc": "Huber236 abre la puerta de la sede y del otro lado está Starkhei con el bolso: se reconocen",
    "mov": "Huber sonríe y lo hace pasar con la cabeza",
-   "img": "opening-t5/planos/g41-ef672d28.webp"
+   "img": "opening-t5/planos/g41-ef672d28.webp",
+   "video": "opening-t5/clips/g41-94124511.mp4"
   },
   {
    "id": "g42",
