@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T00:29:25.857Z",
+ "actualizado": "2026-12-23T00:35:03.902Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -395,7 +395,8 @@
    "cam": "PM",
    "desc": "En la puerta de la sede, Ivan_Cabj_La12 se encuentra con TP-MADLIONSYT: jugaron juntos hace dos años. Apretón que termina en medio abrazo · crédito (16)",
    "mov": "El apretón y el abrazo; el sol detrás",
-   "img": "opening-t5/planos/g45-47944360.webp"
+   "img": "opening-t5/planos/g45-47944360.webp",
+   "video": "opening-t5/clips/g45-b55c6521.mp4"
   },
   {
    "id": "g46",
