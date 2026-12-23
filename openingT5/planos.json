@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T16:00:49.434Z",
+ "actualizado": "2026-12-23T17:02:39.378Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -250,7 +250,8 @@
    "cam": "PD",
    "desc": "Un botín pisa un charco del pasto y la pelota sale",
    "mov": "Cámara lenta, el agua en corona",
-   "img": "opening-t5/planos/g29-c24c1879.webp"
+   "img": "opening-t5/planos/g29-c24c1879.webp",
+   "video": "opening-t5/clips/g29-8627cb5e.mp4"
   },
   {
    "id": "g30",
