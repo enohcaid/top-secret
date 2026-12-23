@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T01:20:44.671Z",
+ "actualizado": "2026-12-23T01:26:29.770Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -485,7 +485,8 @@
    "cam": "Picado",
    "desc": "Daniel Osvaldo9 y Starkhei haciendo una pared",
    "mov": "Pase y devolución rápida",
-   "img": "opening-t5/planos/g55-9184cc87.webp"
+   "img": "opening-t5/planos/g55-9184cc87.webp",
+   "video": "opening-t5/clips/g55-a03e3abc.mp4"
   },
   {
    "id": "g56",
