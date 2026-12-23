@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T01:31:35.513Z",
+ "actualizado": "2026-12-23T01:37:21.988Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -505,7 +505,8 @@
    "cam": "PM",
    "desc": "Huber236, Guiidow y menardi__14 chocando los puños al costado de la cancha",
    "mov": "Choque de puños y risas",
-   "img": "opening-t5/planos/g57-68a09db1.webp"
+   "img": "opening-t5/planos/g57-68a09db1.webp",
+   "video": "opening-t5/clips/g57-eb7a261f.mp4"
   },
   {
    "id": "g58",
