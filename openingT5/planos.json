@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T23:21:19.993Z",
+ "actualizado": "2026-12-23T00:02:44.179Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -345,7 +345,8 @@
    "cam": "PM",
    "desc": "Daniel Osvaldo9 bajando de un taxi frente a la sede, con una valija con etiqueta de avión y la capucha puesta · crédito",
    "mov": "Cierra la puerta del taxi y se baja la capucha",
-   "img": "opening-t5/planos/g40-43c5686a.webp"
+   "img": "opening-t5/planos/g40-43c5686a.webp",
+   "video": "opening-t5/clips/g40-24dc3d70.mp4"
   },
   {
    "id": "g41",
