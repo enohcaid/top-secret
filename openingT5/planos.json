@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T17:02:39.378Z",
+ "actualizado": "2026-12-23T18:05:14.322Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -270,7 +270,8 @@
    "cam": "PM",
    "desc": "RS32-DaniStone devolviéndola de taco",
    "mov": "Taco, la pelota cruza",
-   "img": "opening-t5/planos/g31-1718f7b3.webp"
+   "img": "opening-t5/planos/g31-1718f7b3.webp",
+   "video": "opening-t5/clips/g31-df2bf31c.mp4"
   },
   {
    "id": "g32",
