@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T01:03:10.332Z",
+ "actualizado": "2026-12-23T01:09:38.157Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -455,7 +455,8 @@
    "cam": "Rasante",
    "desc": "BlackPanther-CG arrancando por la izquierda",
    "mov": "Pique hacia adelante",
-   "img": "opening-t5/planos/g52-c2fb8ad2.webp"
+   "img": "opening-t5/planos/g52-c2fb8ad2.webp",
+   "video": "opening-t5/clips/g52-3487ed16.mp4"
   },
   {
    "id": "g53",
