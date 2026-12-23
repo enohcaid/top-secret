@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T00:09:47.411Z",
+ "actualizado": "2026-12-23T00:16:29.610Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -365,7 +365,8 @@
    "cam": "PP",
    "desc": "Starkhei cruzando la puerta, la luz del sol detrás · crédito",
    "mov": "Entra y mira el vestuario",
-   "img": "opening-t5/planos/g42-65623d7b.webp"
+   "img": "opening-t5/planos/g42-65623d7b.webp",
+   "video": "opening-t5/clips/g42-c75aadca.mp4"
   },
   {
    "id": "g43",
