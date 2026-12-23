@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T01:49:08.715Z",
+ "actualizado": "2026-12-23T01:54:33.059Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -535,7 +535,8 @@
    "cam": "Contra",
    "desc": "Los 15 saliendo del túnel en grupo, papelitos: adelante Juan_Martinez4, Ivan_Cabj_La12, fedeavv9 y Cabers14",
    "mov": "Caminan hacia cámara",
-   "img": "opening-t5/planos/g62-64342bd7.webp"
+   "img": "opening-t5/planos/g62-64342bd7.webp",
+   "video": "opening-t5/clips/g62-6619462e.mp4"
   },
   {
    "id": "g64",
