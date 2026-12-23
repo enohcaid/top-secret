@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T13:56:34.354Z",
+ "actualizado": "2026-12-23T14:58:58.388Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -200,7 +200,8 @@
    "cam": "PM",
    "desc": "Los 7 parados frente a la pizarra medio vacía, mojados, en silencio: adelante Juan_Martinez4, Ivan_Cabj_La12 y RS32-DaniStone",
    "mov": "Acercamiento lento; quietos, boca cerrada",
-   "img": "opening-t5/planos/g23-b4089e80.webp"
+   "img": "opening-t5/planos/g23-b4089e80.webp",
+   "video": "opening-t5/clips/g23-06056ed1.mp4"
   },
   {
    "id": "g24",
