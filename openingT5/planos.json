@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T02:04:27.378Z",
+ "actualizado": "2026-12-23T02:22:32.313Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -555,7 +555,8 @@
    "cam": "Hombro",
    "desc": "Guiidow con la pierna armada para el pase largo",
    "mov": "Pase largo, la pelota se eleva hacia la derecha",
-   "img": "opening-t5/planos/g65-bab71924.webp"
+   "img": "opening-t5/planos/g65-bab71924.webp",
+   "video": "opening-t5/clips/g65-d986e7c6.mp4"
   },
   {
    "id": "g67",
