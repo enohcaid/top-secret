@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T00:16:29.610Z",
+ "actualizado": "2026-12-23T00:23:13.663Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -375,7 +375,8 @@
    "cam": "PM",
    "desc": "menardi__14 y gualichoo sentados en el banco del vestuario, dejando los bolsos y atándose los cordones",
    "mov": "Terminan de atarse y se miran",
-   "img": "opening-t5/planos/g43-613a96d3.webp"
+   "img": "opening-t5/planos/g43-613a96d3.webp",
+   "video": "opening-t5/clips/g43-abd63a73.mp4"
   },
   {
    "id": "g44",
