@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T02:22:32.313Z",
+ "actualizado": "2026-12-23T02:56:42.458Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -565,7 +565,8 @@
    "cam": "PM",
    "desc": "gualichoo la baja con el pecho y amaga; el rival de blanco cayéndose",
    "mov": "Amague y salida",
-   "img": "opening-t5/planos/g67-7802c5ef.webp"
+   "img": "opening-t5/planos/g67-7802c5ef.webp",
+   "video": "opening-t5/clips/g67-5ba480eb.mp4"
   },
   {
    "id": "g68",
