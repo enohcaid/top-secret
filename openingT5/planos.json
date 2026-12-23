@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T10:10:57.659Z",
+ "actualizado": "2026-12-23T13:56:34.354Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -100,7 +100,8 @@
    "cam": "PM",
    "desc": "rivarola90 bajando de un salto del colectivo a la vereda mojada, hacia la derecha · crédito",
    "mov": "Cae y arranca a correr",
-   "img": "opening-t5/planos/g12-24e76eea.webp"
+   "img": "opening-t5/planos/g12-24e76eea.webp",
+   "video": "opening-t5/clips/g12-3de85177.mp4"
   },
   {
    "id": "g13",
