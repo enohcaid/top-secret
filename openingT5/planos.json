@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T01:09:38.157Z",
+ "actualizado": "2026-12-23T01:15:09.171Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -465,7 +465,8 @@
    "cam": "Rasante",
    "desc": "gualichoo arrancando por la derecha (en espejo)",
    "mov": "Pique hacia adelante",
-   "img": "opening-t5/planos/g53-e14308bb.webp"
+   "img": "opening-t5/planos/g53-e14308bb.webp",
+   "video": "opening-t5/clips/g53-d21f4862.mp4"
   },
   {
    "id": "g54",
