@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T14:58:58.388Z",
+ "actualizado": "2026-12-23T16:00:49.434Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -240,7 +240,8 @@
    "cam": "Rasante",
    "desc": "Los 7 saliendo corriendo a la cancha mojada con el kit azul, a contraluz de las torres; adelante Juan_Martinez4, Cabers14 y Huber236",
    "mov": "Corren hacia cámara; la última gota de lluvia",
-   "img": "opening-t5/planos/g28-a755006a.webp"
+   "img": "opening-t5/planos/g28-a755006a.webp",
+   "video": "opening-t5/clips/g28-bd4fee52.mp4"
   },
   {
    "id": "g29",
