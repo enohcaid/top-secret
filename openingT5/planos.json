@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T00:52:19.192Z",
+ "actualizado": "2026-12-23T00:57:53.630Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -435,7 +435,8 @@
    "cam": "PM",
    "desc": "Juan_Martinez4 terminando de bajarse la camiseta negra y ajustándose la cinta de capitán",
    "mov": "Tira de la cinta y levanta la vista",
-   "img": "opening-t5/planos/g50-8c236cd4.webp"
+   "img": "opening-t5/planos/g50-8c236cd4.webp",
+   "video": "opening-t5/clips/g50-4a697f1a.mp4"
   },
   {
    "id": "g51",
