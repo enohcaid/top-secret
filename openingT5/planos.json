@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T00:57:53.630Z",
+ "actualizado": "2026-12-23T01:03:10.332Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -445,7 +445,8 @@
    "cam": "Cenital",
    "desc": "Los 15 en ronda en la cancha haciendo un rondo con el kit negro, la pelota en el medio",
    "mov": "La pelota va de pie en pie",
-   "img": "opening-t5/planos/g51-db906c19.webp"
+   "img": "opening-t5/planos/g51-db906c19.webp",
+   "video": "opening-t5/clips/g51-56aeafd6.mp4"
   },
   {
    "id": "g52",
