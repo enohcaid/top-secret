@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T08:06:42.764Z",
+ "actualizado": "2026-12-23T09:08:52.229Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -625,7 +625,8 @@
    "cam": "PG desde atrás",
    "desc": "Los 15 caminando por la cancha de la sede al atardecer, de espaldas, uno con el brazo en el hombro de otro; se leen los números 6, 12 y 16",
    "mov": "Caminan alejándose, sombras largas",
-   "img": "opening-t5/planos/g74-90f93498.webp"
+   "img": "opening-t5/planos/g74-90f93498.webp",
+   "video": "opening-t5/clips/g74-0a85a3f6.mp4"
   },
   {
    "id": "g75",
