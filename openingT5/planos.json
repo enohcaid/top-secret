@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T00:35:03.902Z",
+ "actualizado": "2026-12-23T00:41:29.253Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -405,7 +405,8 @@
    "cam": "Contra",
    "desc": "Los 8 nuevos en la puerta del vestuario, a contraluz del sol: adelante TP-MADLIONSYT, BlackPanther-CG, fedeavv9 y Starkhei",
    "mov": "Caminan hacia cámara",
-   "img": "opening-t5/planos/g46-adf8a9dd.webp"
+   "img": "opening-t5/planos/g46-adf8a9dd.webp",
+   "video": "opening-t5/clips/g46-d992cbc9.mp4"
   },
   {
    "id": "g47",
