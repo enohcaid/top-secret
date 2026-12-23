@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T01:26:29.770Z",
+ "actualizado": "2026-12-23T01:31:35.513Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -495,7 +495,8 @@
    "cam": "Rasante",
    "desc": "Nahuel-Perez-1, Cabers14 y rivarola90 barriéndose desde tres ángulos, y TP-MADLIONSYT arriba despejando de cabeza",
    "mov": "Se deslizan; pasto que vuela; el 16 salta y la saca",
-   "img": "opening-t5/planos/g56-40a2a496.webp"
+   "img": "opening-t5/planos/g56-40a2a496.webp",
+   "video": "opening-t5/clips/g56-b82d068f.mp4"
   },
   {
    "id": "g57",
