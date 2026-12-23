@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T09:08:52.229Z",
+ "actualizado": "2026-12-23T10:10:57.659Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -635,7 +635,8 @@
    "cam": "Rasante",
    "desc": "Una pelota rodando sobre el pasto hacia el sol",
    "mov": "La pelota rueda, el sol se esconde",
-   "img": "opening-t5/planos/g75-1f939fe8.webp"
+   "img": "opening-t5/planos/g75-1f939fe8.webp",
+   "video": "opening-t5/clips/g75-7dc02da0.mp4"
   }
  ]
 }
