@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T03:58:40.503Z",
+ "actualizado": "2026-12-23T05:00:29.024Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -585,7 +585,8 @@
    "cam": "Contra",
    "desc": "fedeavv9 en el aire cabeceando, un defensor de blanco sin llegar",
    "mov": "Cabezazo; cuadro de impacto",
-   "img": "opening-t5/planos/g69-5ea9ba6f.webp"
+   "img": "opening-t5/planos/g69-5ea9ba6f.webp",
+   "video": "opening-t5/clips/g69-1632ccbb.mp4"
   },
   {
    "id": "g70",
