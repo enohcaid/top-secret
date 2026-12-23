@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T01:43:53.930Z",
+ "actualizado": "2026-12-23T01:49:08.715Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -525,7 +525,8 @@
    "cam": "PG desde atrás",
    "desc": "Día del partido: los 15 de espaldas con el kit negro frente a la boca del túnel, la luz al fondo; se leen los números 6, 5 y 9",
    "mov": "Caminan hacia la luz, que crece hasta encandilar",
-   "img": "opening-t5/planos/g61-8fca239e.webp"
+   "img": "opening-t5/planos/g61-8fca239e.webp",
+   "video": "opening-t5/clips/g61-cc62d0c0.mp4"
   },
   {
    "id": "g62",
