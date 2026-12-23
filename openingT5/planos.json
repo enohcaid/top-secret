@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T00:46:25.262Z",
+ "actualizado": "2026-12-23T00:52:19.192Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -425,7 +425,8 @@
    "cam": "PD",
    "desc": "Las 15 camisetas negras con detalles dorados colgadas en sus perchas, la del 6 adelante con una cinta de capitán",
    "mov": "Una mano descuelga la 6",
-   "img": "opening-t5/planos/g49-7388b58f.webp"
+   "img": "opening-t5/planos/g49-7388b58f.webp",
+   "video": "opening-t5/clips/g49-1591140d.mp4"
   },
   {
    "id": "g50",
