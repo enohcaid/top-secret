@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T06:02:37.835Z",
+ "actualizado": "2026-12-23T07:04:34.591Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -605,7 +605,8 @@
    "cam": "PM",
    "desc": "fedeavv9 corriendo con los brazos abiertos",
    "mov": "Corre festejando hacia cámara",
-   "img": "opening-t5/planos/g71-6d7ccd0b.webp"
+   "img": "opening-t5/planos/g71-6d7ccd0b.webp",
+   "video": "opening-t5/clips/g71-da09ae47.mp4"
   },
   {
    "id": "g72",
