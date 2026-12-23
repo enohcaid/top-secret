@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T01:54:33.059Z",
+ "actualizado": "2026-12-23T02:04:27.378Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -545,7 +545,8 @@
    "cam": "Rasante",
    "desc": "El pie de Juan_Martinez4 sobre la pelota en el círculo central",
    "mov": "Toca la pelota hacia la derecha",
-   "img": "opening-t5/planos/g64-3a894e92.webp"
+   "img": "opening-t5/planos/g64-3a894e92.webp",
+   "video": "opening-t5/clips/g64-135a04dc.mp4"
   },
   {
    "id": "g65",
