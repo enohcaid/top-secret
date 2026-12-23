@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T00:23:13.663Z",
+ "actualizado": "2026-12-23T00:29:25.857Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -385,7 +385,8 @@
    "cam": "PG desde atrás",
    "desc": "menardi__14 y gualichoo de espaldas, parados frente a sus casilleros nuevos · créditos",
    "mov": "Giran la cabeza hacia cámara",
-   "img": "opening-t5/planos/g44-be7a0ea8.webp"
+   "img": "opening-t5/planos/g44-be7a0ea8.webp",
+   "video": "opening-t5/clips/g44-92ffa2d7.mp4"
   },
   {
    "id": "g45",
