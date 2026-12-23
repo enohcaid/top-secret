@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T05:00:29.024Z",
+ "actualizado": "2026-12-23T06:02:37.835Z",
  "listos": 64,
  "total": 64,
  "planos": [
@@ -595,7 +595,8 @@
    "cam": "Desde adentro del arco",
    "desc": "La red y la pelota viniendo hacia cámara",
    "mov": "La red se infla en cámara lenta; flash y temblor",
-   "img": "opening-t5/planos/g70-c967ad19.webp"
+   "img": "opening-t5/planos/g70-c967ad19.webp",
+   "video": "opening-t5/clips/g70-274a6c6f.mp4"
   },
   {
    "id": "g71",
