@@ -6,7 +6,7 @@ import { JUGADORES } from './datos.js';
 import { tiro } from './tiro.js';
 import { jueguito } from './jueguito.js';
 import { brillo, mostrarFigurita } from './brillos.js';
-import { LEYENDAS, cartaSecreta } from './rivales.js';
+import { LEYENDAS, cartaSecreta, retoDeLeyenda } from './rivales.js';
 import { pase } from './pase.js';
 import { abrirCompetencia } from './competencia.js';
 import { secreto } from './secretos.js';
@@ -79,9 +79,16 @@ export async function predio(jugador) {
   jug('Starkhei', 13, -4.2); // al lado de su amigo Huber236
   jug('Nahuel-Perez-1', 16.6, -11); // al lado de su amigo BlackPanther-CG (Pantera)
   jug('TP-MADLIONSYT', 2.6, 16.2); // delante del arco de Ivan_Cabj_La12, su compañero de hace dos años
-  jug('zPibu__', -7.6, 8.4); // el 30, que volvió: entrena definición en el área
+  // zPibu__ (pedido de Juan, 2026-12-24): sigue siendo la leyenda de la playa; recién cuando lo desbloqueás ahí aparece acá,
+  // con el kit de Top Secret, cuenta que volvió y ya no está más en la playa (m.pibuVolvio).
+  const PIBU = 'zPibu__', pibuAca = yo.gt === PIBU || (m.leyendas || []).includes(PIBU);
+  jug(PIBU, -7.6, 8.4, { oculto: !pibuAca }); // el 30, que volvió: entrena definición en el área
   // El elegido entrena en su lugar de siempre, marcado en dorado; su clic lleva a ir a descansar.
   Object.assign(P[yo.gt], { radar: '#ffcf53', clic: () => charlaYo() });
+  if (pibuAca && yo.gt !== PIBU && !m.pibuVolvio) {
+    m.pibuVolvio = true; guardar();
+    setTimeout(async () => { cartel('¡zPibu__ volvió al plantel!', 2000, 'var(--oro)'); cam.pausa = true; await mirarA(P[PIBU], 800); cam.pausa = false; globo(P[PIBU], '¡Sorpresa! Volví: el 30 es mío. Se terminó el truco en la playa.', 3200); }, 1800);
+  }
   // Cameos.
   const tacet = poner({ x: -17.4, z: 2.8, alto: 1.8, frames: ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/cameo-tacet-sin-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/cameo-tacet-sin-3.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/cameo-tacet-sin-2.webp'], dibujo: figura('#000'), nombre: 'Tacet Sin', radar: '#ffcf53', solido: .6, alcance: 4, clic: () => charlaTacet() });
   const mante = poner({ x: 14.4, z: -19.6, alto: 1.75, frames: n.luz ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/cameo-mantenimiento-3.webp'] : ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/cameo-mantenimiento-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/cameo-mantenimiento-1.webp', 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/cameo-mantenimiento-2.webp'], cuadros: 3, ritmo: .9, dibujo: figura('#3a5a2a'), nombre: 'Mantenimiento', radar: '#9fb3d9', solido: .6, alcance: 4, clic: () => charlaMante() });
@@ -340,8 +347,16 @@ export async function predio(jugador) {
           return await hablar(gt, 'Ah, y si ves algo celeste atrás de un poste de luz, no digas nada. Es mi amigo Eli: antes la 10 del club era suya.', [['Shhh']], gt);
         }
         case 'zPibu__': {
-          if ((m.brillos || []).includes(gt)) return await hablar(gt, 'Tres adentro. Cuando era coordinador anotaba los goles de los demás; ahora los anoto míos.', [['Jaja']], gt);
-          const r = await hablar(gt, 'Volví para meterla, no para hacer listas. El 9 de área define de una, sin pensar. Meteme tres penales en el arco de Iván y te doy algo que brilla.', [['Jugar', 'si'], ['Después', 'no']], gt);
+          if (!m.pibuConto) { m.pibuConto = true; guardar(); await hablar(gt, 'Me viste en la playa con el truco, ¿no? Era la excusa. Volví al plantel, ahora con el 30: dejé las listas de coordinador y vengo a meterla.', [['¡Bienvenido!']], gt);
+            if (!(m.figusLeyenda ||= []).includes(gt)) { m.figusLeyenda.push(gt); guardar(); hudMochila(); await mostrarFigurita(gt, { tipo: 'leyenda', img: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/ex-${gt}-1.webp`, sub: 'Leyenda del club' }); } }
+          const cartaPend = !(m.cartas || []).includes(gt);
+          if ((m.brillos || []).includes(gt)) {
+            const r2 = await hablar(gt, 'Tres adentro. Cuando era coordinador anotaba los goles de los demás; ahora los anoto míos.', cartaPend ? [['Un truco por la carta', 'truco'], ['Jaja']] : [['Jaja']], gt);
+            if (r2 === 'truco') { cam.pausa = true; await retoDeLeyenda({ m }, gt, '', [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/ex-${gt}-3.webp`]); cam.pausa = false; }
+            return;
+          }
+          const r = await hablar(gt, 'Volví para meterla, no para hacer listas. El 9 de área define de una, sin pensar. Meteme tres penales en el arco de Iván y te doy algo que brilla.', [['Jugar', 'si'], ...(cartaPend ? [['Un truco por la carta', 'truco']] : []), ['Después', 'no']], gt);
+          if (r === 'truco') { cam.pausa = true; await retoDeLeyenda({ m }, gt, '', [`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/ex-${gt}-3.webp`]); cam.pausa = false; return; }
           if (r !== 'si') return;
           cam.pausa = true; detener();
           const ok = await tiro({ modo: 'penal', jugador: J(gt), fondo: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/predio-noche.webp', arquero: ARQ, meta: 3, dia: estado.dia });

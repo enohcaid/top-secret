@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surf Top Secret</title>
+<meta name="description" content="Elegí un jugador de Top Secret FC y surfeá la ola de Copacabana: giros, tubos y trucos en el aire.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://topsecret.ar/verano/surf/">
+<meta property="og:title" content="Surf en Copacabana · Verano Top Secret FC">
+<meta property="og:description" content="Elegí un jugador de Top Secret FC y surfeá la ola de Copacabana: giros, tubos y trucos en el aire.">
+<meta property="og:image" content="https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/og/og-verano.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+      <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23062a3a'/><path d='M4 23c6 0 7-13 16-13 5 0 8 4 7 7-2-3-7-3-8 1-1 3 2 5 9 5z' fill='%2325d0b8'/></svg>">
+  <script type="module" crossorigin src="./assets/jeu.Dc8V5JtI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/jeu.BFGq2shR.css">
+<script>
+(() => {
+  const JUGADORES = [{"gt":"Ivan_Cabj_La12","cara":"jugadores/Ivan-Cabj-La12.webp","piel":[0.377,0.303,0.27],"pelo":[0.013,0.045,0.3],"sinPelo":false},{"gt":"rivarola90","cara":"jugadores/rivarola90.webp","piel":[0.632,0.584,0.568],"pelo":[0.155,0.09,0.045],"sinPelo":false},{"gt":"Cabers14","cara":"jugadores/Cabers14.webp","piel":[0.3,0.23,0.2],"pelo":[0.4,0.4,0.43],"sinPelo":false},{"gt":"Nahuel-Perez-1","cara":"jugadores/Nahuel-Perez-1.webp","piel":[0.975,0.94,0.925],"pelo":[0.02,0.018,0.016],"sinPelo":false},{"gt":"TP-MADLIONSYT","cara":"jugadores/TP-MADLIONSYT.webp","piel":[1.05,1,0.97],"pelo":[0.19,0.07,0.02],"sinPelo":false},{"gt":"Huber236","cara":"jugadores/Huber236.webp","piel":[0.85,0.84,0.85],"pelo":[0.03,0.02,0.016],"sinPelo":false},{"gt":"Guiidow","cara":"jugadores/Guiidow.webp","piel":[0.716,0.692,0.694],"pelo":null,"sinPelo":true},{"gt":"menardi__14","cara":"jugadores/menardi-14.webp","piel":[0.73,0.71,0.715],"pelo":[0.02,0.018,0.016],"sinPelo":false},{"gt":"Juan_Martinez4","cara":"jugadores/Juan-Martinez4.webp","piel":[1.05,1,0.97],"pelo":[0.43,0.3,0.13],"sinPelo":false},{"gt":"RS32-DaniStone","cara":"jugadores/RS32-DaniStone.webp","piel":[1.05,1,0.97],"pelo":[0.58,0.007,0.16],"sinPelo":false},{"gt":"Daniel Osvaldo9","cara":"jugadores/Daniel-Osvaldo9.webp","piel":[0.3,0.23,0.2],"pelo":null,"sinPelo":true},{"gt":"Starkhei","cara":"jugadores/Starkhei.webp","piel":[1.05,1,0.97],"pelo":[0.06,0.03,0.016],"sinPelo":false},{"gt":"fedeavv9","cara":"jugadores/fedeavv9.webp","piel":[0.66,0.62,0.61],"pelo":[0.75,0.68,0.51],"sinPelo":false},{"gt":"BlackPanther-CG","cara":"jugadores/BlackPanther-CG.webp","piel":[0.454,0.377,0.34],"pelo":[0.51,0.35,0.1],"sinPelo":false},{"gt":"gualichoo","cara":"jugadores/gualichoo.webp","piel":[0.366,0.293,0.26],"pelo":[0.46,0.38,0.22],"sinPelo":false},{"gt":"zPibu__","cara":"jugadores/zPibu-.webp","piel":[0.366,0.293,0.26],"pelo":[0.62,0.62,0.64],"sinPelo":false}];
+  const q = new URLSearchParams(location.search);
+  let gt = q.get('jugador');
+  if (!gt) try { gt = localStorage.getItem('tssurf.jugador'); } catch {}
+  const yo = JUGADORES.find(j => j.gt === gt) ?? JUGADORES[0];
+  window.TS_LOOK = { piel: yo.piel, pelo: yo.pelo, sinPelo: yo.sinPelo, gt: yo.gt };
+  addEventListener('DOMContentLoaded', () => {
+    const go = document.querySelector('#title .go');
+    if (!go) return;
+    const caja = document.createElement('div');
+    caja.id = 'ts-look';
+    const tit = document.createElement('b');
+    tit.textContent = 'Elegí tu jugador';
+    const fila = document.createElement('div');
+    for (const j of JUGADORES) {
+      const bt = document.createElement('button');
+      bt.type = 'button';
+      if (j === yo) { bt.className = 'si'; bt.setAttribute('aria-pressed', 'true'); }
+      const img = new Image(); img.src = j.cara; img.alt = '';
+      const nom = document.createElement('span'); nom.textContent = j.gt;
+      bt.append(img, nom);
+      bt.addEventListener('click', e => {
+        e.stopPropagation();
+        if (j === yo) return;
+        try { localStorage.setItem('tssurf.jugador', j.gt); } catch {}
+        const u = new URL(location.href); u.searchParams.delete('jugador'); location.replace(u);
+      });
+      fila.append(bt);
+    }
+    caja.append(tit, fila);
+    go.after(caja);
+    requestAnimationFrame(() => fila.querySelector('.si')?.scrollIntoView({ block: 'nearest', inline: 'center' }));
+  });
+})();
+</script>
+<style>.ranks,#versus,#b-more,#make,#board{display:none!important}
+#ts-look{margin:.3em 0 .7em;max-width:min(92vw,640px);color:#fff;text-shadow:0 1px 3px #0008}
+#ts-look>b{display:block;font-size:.85em;font-weight:600;margin-bottom:.35em}
+#ts-look>div{display:flex;gap:.5em;overflow-x:auto;padding:.2em .1em .5em;scroll-snap-type:x proximity}
+#ts-look button{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:.25em;width:5.6em;padding:.35em .2em;border-radius:.7em;border:2px solid #fff3;background:#0006;color:#fff;font:inherit;font-size:.72em;cursor:pointer}
+#ts-look button img{width:3.4em;height:3.4em;border-radius:50%;object-fit:cover;background:#333}
+#ts-look button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ts-look button.si{border-color:#d4a537;background:#d4a53733;box-shadow:0 0 0 2px #d4a53766}
+#ts-look button:focus-visible{outline:2px solid #fff;outline-offset:2px}</style>
+<style>#ts-volver{margin:0 0 .6em}#ts-volver a{color:#ffcf53;text-decoration:none;font-weight:600;text-shadow:0 1px 3px #0008}</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-board" viewBox="0 0 60 196"><path d="M30 3C45 24 55 62 55 106c0 42-9 70-17 86H22C14 176 5 148 5 106 5 62 15 24 30 3Z"/></symbol></svg>
+  <canvas id="game" aria-label="Surf Top Secret, juego de surf"></canvas>
+  <img id="still" alt="">
+  <script>{ let id = new URLSearchParams(location.search).get('spot'); if (!id) try { id = localStorage.getItem('deferlante.spot'); } catch {} document.getElementById('still').src = `spots/${/^[a-z]+$/.test(id ?? '') ? id : 'tahiti'}.webp`; }</script>
+  <div id="load" aria-hidden="true"></div>
+  <section id="wait" aria-live="polite"><h2 id="w-name"></h2><div id="w-bar" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100"></div><p>Tu ola está llegando <b id="w-percent">0 %</b></p><p id="w-tip"></p><button id="w-back" class="plain">Volver</button></section>
+  <main id="title">
+    <p id="ts-volver"><a href="../">← Volver a Verano</a></p>
+    <header><h1>Surf Top Secret</h1><p>Dos minutos, figuras variadas y una ola gigante para cerrar.</p></header>
+    <p id="s-place"></p>
+    <h2 id="s-name"></h2>
+    <p id="s-line"></p>
+    <p class="go"><button id="start"><svg aria-hidden="true" viewBox="0 0 20 40"><use href="#i-board" width="20" height="40"/></svg>Surfear<i></i></button> <button id="versus"><svg aria-hidden="true" viewBox="0 0 44 40"><use href="#i-board" width="20" height="40" x="-1"/><use href="#i-board" width="20" height="40" x="12"/><use href="#i-board" width="20" height="40" x="25"/></svg>La Serie<small id="g-count" hidden><b></b><span> en el agua</span></small></button> <button class="plain ranks">Rankings</button> <button id="help" class="plain" aria-expanded="false">Controles</button> <span id="record"></span></p>
+    <div id="spots" role="radiogroup" aria-label="Elegir un spot"></div>
+    <dl class="keys">
+      <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Cambiar de spot, girar, rotar</dd></div>
+      <div><dt><kbd>↑</kbd></dt><dd>Bombear, mortal adelante</dd></div>
+      <div><dt><kbd>↓</kbd></dt><dd>Frenar, mortal atrás</dd></div>
+      <div><dt><kbd>Espacio</kbd></dt><dd>Saltar, kickflip</dd></div>
+      <div><dt><kbd>Shift</kbd></dt><dd>Grab</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Boost, monster trick</dd></div>
+    </dl>
+    <dl class="fingers">
+      <div><dt><kbd>Pulgar izquierdo</kbd></dt><dd>Girar, rotar en el aire</dd></div>
+      <div><dt><kbd>Empujar</kbd></dt><dd>Acelerar, mortal adelante</dd></div>
+      <div><dt><kbd>Tirar</kbd></dt><dd>Frenar, mortal atrás</dd></div>
+      <div><dt><kbd>Salto</kbd></dt><dd>Saltar y después kickflip en el aire</dd></div>
+      <div><dt><kbd>Grab</kbd></dt><dd>Agarrar la tabla</dd></div>
+      <div><dt><kbd>Deslizar desde Salto</kbd></dt><dd>Boost, monster trick en el aire</dd></div>
+    </dl>
+    <p class="turn">Girá el teléfono para ver la ola en grande.</p>
+  </main>
+  <section id="hud" aria-live="off">
+    <p class="score"><output id="score">0</output><i id="combo"></i></p>
+    <p class="speed"><output id="speed">0</output> km/h</p>
+    <div id="mana" role="meter" aria-label="Mana" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><svg viewBox="0 0 196 60" aria-hidden="true"><defs><clipPath id="m-cut"><path transform="rotate(90) translate(0 -196)" d="M30 3C45 24 55 62 55 106c0 42-9 70-17 86H22C14 176 5 148 5 106 5 62 15 24 30 3Z"/></clipPath></defs><g clip-path="url(#m-cut)"><rect class="well" width="196" height="60"/><rect class="fill" width="196" height="60"/><path class="shine" d="M0 14h196v9H0Z"/><path class="cuts" d="M67 0v60M129 0v60"/></g><path class="rim" transform="rotate(90) translate(0 -196)" d="M30 3C45 24 55 62 55 106c0 42-9 70-17 86H22C14 176 5 148 5 106 5 62 15 24 30 3Z"/></svg><span>Mana</span></div>
+    <div id="feat"><b></b><span></span></div>
+    <p id="tube">Tubo <span></span></p>
+    <p id="clock" role="timer">2:00</p>
+    <div id="trick"><b></b><span></span></div>
+    <div id="names"></div>
+    <ol id="heat" role="list" aria-label="Puntajes de la serie"></ol>
+    <p id="count" aria-live="assertive"></p>
+  </section>
+  <section id="reel">
+    <p>Tu mejor figura</p>
+    <b></b><span></span>
+    <button>Saltear</button>
+  </section>
+  <section id="over" aria-live="polite">
+    <p id="verdict"></p>
+    <p id="final"></p>
+    <p class="go"><button id="again">Jugar de nuevo</button> <button class="plain ranks">Ranking</button> <button id="make" class="plain" hidden>Crear el video</button> <button id="elsewhere" class="plain">Cambiar de spot</button></p>
+    <dl>
+      <div><dt>Mejor figura</dt><dd id="r-best"></dd></div>
+      <div><dt>Tubo más largo</dt><dd id="r-tube"></dd></div>
+      <div><dt>Caídas</dt><dd id="r-falls"></dd></div>
+    </dl>
+  </section>
+  <section id="series" aria-labelledby="g-title">
+    <header><h2 id="g-title">La Serie</h2><p id="g-where"></p></header>
+    <div id="g-doors">
+      <button id="g-quick"><svg viewBox="0 0 160 96" aria-hidden="true"><path d="M0 74q40-14 80-6t80-4v32H0Z" fill="#ecd3a0"/><g><use href="#i-board" x="24" y="8" width="26" height="78" fill="#f0402f" transform="rotate(-5 37 80)"/><use href="#i-board" x="52" y="2" width="26" height="78" fill="#ffd02e" transform="rotate(2 65 78)"/><use href="#i-board" x="82" y="4" width="26" height="78" fill="#fff" transform="rotate(-2 95 78)"/><use href="#i-board" x="110" y="8" width="26" height="78" fill="#4b84ff" transform="rotate(5 123 80)"/></g><path d="M0 82q40-12 80-5t80-3v22H0Z" fill="#dcbb80"/></svg><b>Partida rápida</b><span>Con los surfistas que ya están</span></button>
+      <button id="g-friends"><svg viewBox="0 0 160 96" aria-hidden="true"><path d="M0 60q20-9 40 0t40 0 40 0 40 0v36H0Z" fill="#1aa893"/><g transform="rotate(-24 80 52)"><path d="M40 38h56c9 0 12 5 20 7h12v14h-12c-8 2-11 7-20 7H40c-8 0-12-6-12-14s4-14 12-14Z" fill="#c9f3ea" fill-opacity=".85" stroke="#fff" stroke-width="2"/><path d="M128 44h10v16h-10Z" fill="#b97a45"/><path d="M42 45h44v14H42Z" fill="#fff6df"/><path d="M47 49h32M47 54h22" stroke="#f0402f" stroke-width="2"/></g><path d="M0 72q20-10 40 0t40 0 40 0 40 0v24H0Z" fill="#25d0b8"/></svg><b>Entre amigos</b><span>Un link para mandarles</span></button>
+    </div>
+    <ol id="g-boards" role="list" hidden></ol>
+    <footer><p id="g-line" role="status"></p>
+      <p id="g-actions" class="go" hidden><button id="g-ready">Estoy listo</button> <button id="g-invite" class="plain">Invitar</button> <button id="g-solo">Surfear mientras tanto</button> <button id="g-pseudo" class="plain">Elegir mi apodo</button></p></footer>
+    <button id="g-close" class="plain">Salir</button>
+  </section>
+  <button id="beacon" class="plain" hidden></button>
+  <section id="board" aria-labelledby="b-title">
+    <div id="b-here">
+      <h2 id="b-title" tabindex="-1">Ranking</h2>
+      <p id="b-seasons" role="group" aria-label="Temporada"><button value="2" aria-pressed="true">Temporada 2</button><button value="1" aria-pressed="false">Temporada 1</button></p>
+      <p id="b-past" hidden>Temporada terminada, de antes de los monster tricks.</p>
+      <p class="away">El ranking y La Serie se juegan en <a href="https://deferland.freudix.studio" target="_blank" rel="noopener">deferland.freudix.studio</a></p>
+      <ol id="b-list" role="list"></ol>
+      <p id="b-empty" hidden>Todavía no hay nadie acá. El primer puesto está libre.</p>
+      <p id="b-note" role="status"></p>
+      <form id="b-form"><label id="b-ask" for="b-name">Tu apodo para entrar</label>
+        <p><input id="b-name" maxlength="16" required autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="b-note b-seen"> <button id="b-ok">Confirmar</button> <button id="b-cancel" type="button" class="plain" hidden>Cancelar</button></p>
+        <small id="b-seen">Lo ven todos los jugadores.</small></form>
+      <p id="b-as" hidden>Tu apodo: <b id="b-me"></b> <button id="b-edit" class="link">Cambiar</button></p>
+      <p><button id="b-more" class="link">Ver todos los rankings</button></p>
+    </div>
+    <div id="b-others"></div>
+    <button id="b-close" class="plain">Cerrar</button>
+  </section>
+  <section id="studio" aria-live="polite">
+    <div class="wait"><canvas id="proof"></canvas><p>Creando el video, <span id="percent">0 %</span></p><progress max="1" value="0"></progress><button id="v-stop" class="plain">Cancelar</button></div>
+    <div class="done"><video playsinline loop controls></video>
+      <p><button id="v-share">Compartir</button> <a id="v-save" class="button">Descargar</a> <button id="v-turn" class="plain">Rehacer en vertical</button> <button id="v-close" class="plain">Cerrar</button></p>
+      <p id="v-site" class="note" hidden>Acá el video solo se mira. Para guardarlo, jugá en <a href="https://deferland.freudix.studio" target="_blank" rel="noopener">deferland.freudix.studio</a></p></div>
+  </section>
+  <section id="touch">
+    <div id="stick"><div id="ring"><i></i></div></div>
+    <div id="t-power"></div>
+    <button id="t-grab">Grab</button>
+    <button id="t-jump">Salto</button>
+    <button id="t-pause" aria-label="Pause"></button>
+  </section>
+  <p id="credit">Juego original de <a href="https://freudix.games/" target="_blank" rel="noopener">freudix.games</a> <span aria-hidden="true">🌊</span></p>
+  <section id="pause"><h2>Pausa</h2><button id="resume">Seguir</button><button id="leave" class="plain">Cambiar de spot</button>
+    <div class="fingers"><button id="t-restart">Reiniciar</button><button id="t-sound">Silenciar</button></div>
+    <p>En el aire, <span class="keys"><kbd>Espacio</kbd></span><b class="fingers">Flip</b> hace un kickflip. Con una dirección: shove-it, superman o varial.<br>Andá derecho hacia la cresta para pasar detrás de la ola.</p>
+    <p>Tus figuras llenan el maná. <span class="keys"><kbd>F</kbd></span><b class="fingers">Deslizar desde Salto</b> lo gasta: un punto de boost en el agua, o un monster trick en el aire cuando está lleno. Mantené para sumar más y soltá antes de caer.</p>
+    <p class="keys"><kbd>R</kbd> reiniciar&ensp; <kbd>C</kbd> cámara lenta&ensp; <kbd>H</kbd> ocultar la interfaz&ensp; <kbd>M</kbd> sonido</p></section>
+  <p id="toast" role="status"></p>
+</body>
+</html>

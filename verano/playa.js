@@ -25,7 +25,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 let armado = false;
 // Juegos de la surfista de la orilla (opciones que pidió Juan, 2026-12-23).
 const SURF = [
-  ['¡Sí! Me encanta', 'https://claude.ai/artifact/CYuBuz93wGWtVSjJyJ2Qj1'],
+  ['¡Sí! Me encanta', 'surf/'], // nuestro surf (verano/surf/), con el jugador que estás usando
   ['Prefiero los shooters', 'https://wakefire.vercel.app/?c=fumetto'],
   ['Odio la playa', 'https://claude.ai/artifact/RcbnU7bwzvEfy3DLerYxSz'],
   ['Odio caminar', 'https://wingsuit-simulator.vercel.app/'],
@@ -95,7 +95,9 @@ export async function dia(jugador) {
     if (!s.armada || cam.z < ORILLA - .8 || cam.pausa || !document.querySelector('#dialogo').hidden) return;
     s.armada = false;
     hablar('Surfista', '¿Te gusta surfear?', SURF.map(([t]) => [t]), null, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/g-surfista.webp']).then(r => {
-      const url = SURF.find(([t]) => t === r)?.[1]; if (url) window.open(url, '_blank', 'noopener');
+      let url = SURF.find(([t]) => t === r)?.[1]; if (!url) return;
+      if (url === 'surf/') url += '?jugador=' + encodeURIComponent(yo.gt);
+      window.open(url, '_blank', 'noopener');
     });
   }); }
 
@@ -149,7 +151,7 @@ export async function dia(jugador) {
   const leyenda = (gt, x, z, extra = {}) => LEY[gt] = poner({ x, z, alto: 1.8, frames: [1, 2, 3].map(n => `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/ex-${gt}-${n}.webp`), dibujo: silueta(null, '#3a2a5a'), nombre: gt + ' · leyenda', radar: '#c58bff', solido: .6, alcance: 4, oculto: !m.leyendas.includes(gt), clic: () => charlaLeyenda(gt), ...extra });
   leyenda('Lautavester7', 24.6, 11.8);
   leyenda('cansitrGd22_', 18.6, 1.6, { salto: 6, ritmo: .5 });
-  leyenda('zPibu__', -11.8, -8.6);
+  leyenda('zPibu__', -11.8, -8.6, m.pibuVolvio ? { oculto: true } : {}); // pedido de Juan (2026-12-24): una vez que lo ves en el predio, de la playa se va
   leyenda('Zurdo-_CABJ12', -24, 10.8, { sobre: 1.75, alto: 1.7 });
   // Figuras de otros clubes de Primera de VPN: aparecen cuando pasa algo en la playa (ver rivales.js).
   const RV = armarRivales({ m, penales });
@@ -184,6 +186,7 @@ export async function dia(jugador) {
           if (c >= 2 && !m.leyendas.includes('zPibu__')) { m.leyendas.push('zPibu__'); secreto('ley-zPibu__'); }
           return globo(o, 'Tu mesa de truco. El mazo sigue ahí, esperando a alguien que se anime.');
         }
+        if (m.pibuVolvio) return globo(o, 'La mesa de truco quedó vacía. zPibu__ volvió al plantel: ahora está en el predio.');
         if (c === 1) return globo(o, 'Una mesa con un mazo de truco a medio jugar. Falta un jugador.');
         return aparecer('zPibu__', '¡Ese truco es mío! No toques las cartas.');
       case 'torre':

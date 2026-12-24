@@ -157,15 +157,19 @@ export function armarRivales({ m, penales }) {
   }
 
   // Desafío de una leyenda (después de su historia).
-  async function retoLeyenda(gt, cara, busto) {
-    const L = LEYENDAS[gt];
-    if (m.cartas.includes(gt)) { const r = await dialogo(gt + ' · leyenda del club', 'Esa carta la tenés que cuidar, eh.', [['Ver la carta', 'ver'], ['Chau']], cara, busto); if (r === 'ver') await cartaSecreta(gt); return; }
-    const q = await dialogo(gt + ' · leyenda del club', estado.jugador?.gt === 'Ivan_Cabj_La12' ? L.desafio.replace('Iván ya te conoce los penales. Si le metés', 'Hoy el arquero es Tião, el de la playa. Si le metés') : L.desafio, [['Acepto', 'si'], ['Después', 'no']], cara, busto);
-    if (q !== 'si') return;
-    const gane = await jugar(L.reto, { penales, nombre: gt, cara: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/ex-${gt}-1.webp` });
-    if (!gane) return dialogo(gt + ' · leyenda del club', 'No alcanzó. Acá voy a estar, de vacaciones. Probá de nuevo.', [['Dale']], cara, busto);
-    m.cartas.push(gt); guardar(); hudMochila();
-    await cartaSecreta(gt);
-  }
+  const retoLeyenda = (gt, cara, busto) => retoDeLeyenda({ m, penales }, gt, cara, busto);
   return { evento, R, retoLeyenda };
+}
+
+// El desafío por la carta secreta de una leyenda. Exportado para el predio (zPibu__ cuando vuelve al plantel).
+export async function retoDeLeyenda({ m, penales }, gt, cara, busto) {
+  m.cartas ||= [];
+  const L = LEYENDAS[gt];
+  if (m.cartas.includes(gt)) { const r = await dialogo(gt + ' · leyenda del club', 'Esa carta la tenés que cuidar, eh.', [['Ver la carta', 'ver'], ['Chau']], cara, busto); if (r === 'ver') await cartaSecreta(gt); return; }
+  const q = await dialogo(gt + ' · leyenda del club', estado.jugador?.gt === 'Ivan_Cabj_La12' ? L.desafio.replace('Iván ya te conoce los penales. Si le metés', 'Hoy el arquero es Tião, el de la playa. Si le metés') : L.desafio, [['Acepto', 'si'], ['Después', 'no']], cara, busto);
+  if (q !== 'si') return;
+  const gane = await jugar(L.reto, { penales, nombre: gt, cara: `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/ex-${gt}-1.webp` });
+  if (!gane) return dialogo(gt + ' · leyenda del club', 'No alcanzó. Acá voy a estar, de vacaciones. Probá de nuevo.', [['Dale']], cara, busto);
+  m.cartas.push(gt); guardar(); hudMochila();
+  await cartaSecreta(gt);
 }
