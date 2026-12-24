@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-24T02:32:10.790Z",
+ "actualizado": "2026-12-24T04:00:58.797Z",
  "listos": 65,
  "total": 65,
  "planos": [
@@ -650,7 +650,8 @@
    "cam": "PG",
    "desc": "El vestuario a oscuras con los 15 casilleros cerrados; la puerta del fondo se abre y entra una franja de luz dorada: zPibu__ llega tarde con el bolso al hombro y cuelga una camiseta negra con el 30 dorado en el casillero 16, el único que quedaba abierto y vacío",
    "mov": "La puerta se abre y la luz corta la oscuridad; cuelga la camiseta, gira hacia cámara con media sonrisa y se lleva el índice a los labios (secreto)",
-   "img": "opening-t5/planos/g78-762cba21.webp"
+   "img": "opening-t5/planos/g78-762cba21.webp",
+   "video": "opening-t5/clips/g78-6fb90da9.mp4"
   }
  ]
 }
