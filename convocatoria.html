@@ -337,6 +337,13 @@ html body .pitch .stoken.empty{width:var(--tok-w) !important;height:var(--tok-h)
 .rpb-save-btn.ok:hover{background:rgba(62,207,142,.25);}
 .rpb-save-btn.cancel{background:rgba(255,255,255,.04);color:#8b92aa;border:1px solid #252a38;}
 #recruitPickerList{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;margin:12px 0;}
+.pruebas-foto{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1);}
+.pruebas-foto-tit{font-size:.7rem;letter-spacing:.04em;color:#c9a54a;font-weight:700;}
+.prueba-foto-btn{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;border-radius:10px;border:1px solid rgba(201,165,74,.45);background:rgba(201,165,74,.1);color:#fff;cursor:pointer;text-align:left;font:inherit;}
+.prueba-foto-btn:hover{background:rgba(201,165,74,.22);}
+.prueba-foto-btn img{width:44px;height:58px;object-fit:cover;object-position:50% 0;border-radius:6px;background:#111;}
+.prueba-foto-btn span{display:flex;flex-direction:column;line-height:1.2;}
+.prueba-foto-btn small{color:#8b92aa;font-size:.72rem;}
 .mbtns{display:flex;gap:8px;margin-top:4px;}
 .mbtn{font-family:'Barlow Condensed',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:10px;border-radius:8px;border:1px solid #252a38;cursor:pointer;flex:1;transition:color .15s, background-color .15s, border-color .15s;}
 .mbtn-cancel{background:transparent;color:#8b92aa;}
@@ -602,6 +609,15 @@ function setGuestSlotName(slotKey, name) {
 }
 function getGuestSlotName(slotKey) {
   return guestSlotNames[slotKey] || 'Prueba';
+}
+/* Jugadores de prueba CON renders propios (Renders/<gt>/Frente4 + arte animé): al elegirlos para el invitado,
+   la ficha muestra sus fotos en vez de la silueta. `puestos`: etiquetas de slot donde se ofrecen. */
+const PRUEBAS_CON_FOTO = [
+  { gt: 'cocoymona', puestos: ['POR'], nota: 'Arquero · Octopus 70' },
+];
+function pruebaDe(slotKey) {
+  const g = PRUEBAS_CON_FOTO.find(x => x.gt === getGuestSlotName(slotKey));
+  return g ? { name: g.gt, folder: g.gt, pos: 'POR', num: '', isPrueba: true } : null;
 }
 
 /* ─── FORMATIONS ─── */
@@ -1405,7 +1421,8 @@ function renderPitch() {
 
   slots.forEach(s => {
     const assigned = lineup.slots[s.key];
-    const player = assigned ? PLAYERS.find(p => p.name === assigned) : null;
+    let player = assigned ? PLAYERS.find(p => p.name === assigned) : null;
+    if (player?.isGuest) player = pruebaDe(s.key) || player;   // invitado elegido entre los de prueba con fotos
     const el = document.createElement('div'); el.className = 'slot';
     el.style.left = s.x + '%'; el.style.top = s.y + '%';
 
@@ -1752,20 +1769,46 @@ const POS_OPTIONS = ['GK','DFC','LAT','MCD','MC','EXT','DC'];
 const _esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 let _currentPickerSlotKey = '';
 
+function _pruebasConFoto(slot) {
+  const opciones = PRUEBAS_CON_FOTO.filter(x => slot && x.puestos.includes(slot.l));
+  if (!opciones.length) return null;
+  const box = document.createElement('div');
+  box.className = 'pruebas-foto';
+  box.innerHTML = '<div class="pruebas-foto-tit">De prueba, con fotos</div>';
+  opciones.forEach(x => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'prueba-foto-btn';
+    const im = document.createElement('img'); im.alt = ''; im.src = mediaUrl(`Renders/${x.gt}/Frente4.webp`);
+    im.onerror = () => { im.onerror = null; im.src = mediaUrl(`Renders/${x.gt}/Frente4.png`); };
+    const tx = document.createElement('span'); tx.innerHTML = `<b>${_esc(x.gt)}</b><small>${_esc(x.nota)}</small>`;
+    b.append(im, tx);
+    b.addEventListener('click', () => selectRecruitForSlot(_currentPickerSlotKey, x.gt));
+    box.appendChild(b);
+  });
+  return box;
+}
+
 function openRecruitPicker(slotKey) {
-  if (!RECLU_COL) return;
   _currentPickerSlotKey = slotKey;
   const formation = FORMATIONS[lineup.formation];
   const slot = formation?.find(s => s.key === slotKey);
   const mapped = slot ? (SLOT_TO_RECLU_POS[slot.l] || []) : [];
+  const conFoto = _pruebasConFoto(slot);
+  if (!RECLU_COL && !conFoto) return;
 
   setGuestSlotName(slotKey, '');
 
   const title = document.getElementById('recruitPickerTitle');
   const list  = document.getElementById('recruitPickerList');
   title.textContent = slot ? ('Recluta para ' + slot.l) : 'Seleccioná un recluta';
-  list.innerHTML = '<p style="color:#8b92aa;font-size:.8rem;text-align:center;padding:8px 0">Cargando...</p>';
+  list.innerHTML = '';
+  if (conFoto) list.appendChild(conFoto);
+  const reclus = document.createElement('div');
+  reclus.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+  reclus.innerHTML = RECLU_COL ? '<p style="color:#8b92aa;font-size:.8rem;text-align:center;padding:8px 0">Cargando...</p>' : '';
+  list.appendChild(reclus);
   document.getElementById('recruitPickerOverlay').classList.add('open');
+  if (!RECLU_COL) return;
 
   RECLU_COL.where('estado', 'in', ['pendiente', 'en_revision']).get()
     .then(snap => {
@@ -1775,14 +1818,14 @@ function openRecruitPicker(slotKey) {
           (d.posiciones || []).some(p => mapped.includes(p)))
         .sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
       if (!docs.length) {
-        list.innerHTML = '<p style="color:#8b92aa;font-size:.8rem;text-align:center;padding:8px 0">No hay reclutas para esta posición</p>';
+        reclus.innerHTML = '<p style="color:#8b92aa;font-size:.8rem;text-align:center;padding:8px 0">No hay reclutas para esta posición</p>';
         return;
       }
-      list.innerHTML = '';
-      docs.forEach(d => list.appendChild(_buildRecruitCard(d)));
+      reclus.innerHTML = '';
+      docs.forEach(d => reclus.appendChild(_buildRecruitCard(d)));
     })
     .catch(() => {
-      list.innerHTML = '<p style="color:#e8502e;font-size:.8rem;text-align:center;padding:8px 0">Error al cargar</p>';
+      reclus.innerHTML = '<p style="color:#e8502e;font-size:.8rem;text-align:center;padding:8px 0">Error al cargar</p>';
     });
 }
 
@@ -2138,7 +2181,8 @@ async function buildShareCanvas(FW, FH, _FOOTER, S, withPhotos) {
     const cx = s.x / 100 * FW, cy = s.y / 100 * FH;
     const tx = Math.round(cx - tokW / 2), ty = Math.round(cy - tokH / 2);
     const assigned = lineup.slots[s.key];
-    const player = assigned ? PLAYERS.find(p => p.name === assigned) : null;
+    let player = assigned ? PLAYERS.find(p => p.name === assigned) : null;
+    if (player?.isGuest) player = pruebaDe(s.key) || player;
     if (!player) return () => drawEmpty(cx, cy, s.l);
     if (player.isGuest) return () => {
       tokenBase(tx, ty);
@@ -2491,6 +2535,6 @@ if (!EDIT_MODE) {
 <script src="video-equipo.js?v=11"></script>
 <script src="calendario-share.js?v=6"></script>
 <script src="convocatoria-convocar.js?v=2"></script>
-<script src="layout.js?v=47"></script>
+<script src="layout.js?v=48"></script>
 </body>
 </html>
