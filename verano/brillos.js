@@ -19,6 +19,7 @@ export const BRILLOS = {
   'Starkhei': 'Le metiste cinco pases al hueco a Huber236 en el predio.',
   'Nahuel-Perez-1': 'Le cortaste ocho pases al 10 rival en el predio.',
   'TP-MADLIONSYT': 'Despejaste seis centros de cabeza en el predio.',
+  'zPibu__': 'Le metiste tres penales a Iván en el predio.',
 };
 
 // Desbloquea la tarjeta brillante (y la figurita común, si faltaba) y la muestra.
