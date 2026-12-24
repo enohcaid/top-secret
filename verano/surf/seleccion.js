@@ -8,7 +8,17 @@
   const J = window.TS_JUGADORES || [];
   if (!J.length) return;
   const CLAVE = 'tssurf.jugador', RECIEN = 'tssurf.recien';
-  const yo = J.find(j => j.gt === window.TS_LOOK?.gt) ?? J[0];
+  let yo = J.find(j => j.gt === window.TS_LOOK?.gt) ?? J[0];
+  // cambia piel y pelo del surfista ya cargado (materiales que guarda el motor en window.TS_MATS); false si todavía no cargó
+  function aplicarLook(j) {
+    window.TS_LOOK = { piel: j.piel, pelo: j.pelo, sinPelo: j.sinPelo, gt: j.gt };
+    const M = window.TS_MATS; if (!M?.length) return false;
+    for (const { u, l, c, o } of M) {
+      if (u === 'Peau') l.color.setRGB(...j.piel);
+      else if (u === 'Cheveux') { c.visible = !j.sinPelo; if (j.pelo) l.color.setRGB(...j.pelo); else l.color.copy(o); }
+    }
+    return true;
+  }
   let idx = J.indexOf(yo), abierta = false, confirmando = false;
   const pre = new Map();
   const cargar = j => { if (pre.has(j.gt)) return pre.get(j.gt); const p = Promise.all(j.cuadros.map(src => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(i); i.src = src; }))); pre.set(j.gt, p); return p; };
@@ -40,7 +50,7 @@
   };
   const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media', PREF_M = 'tssurf.musica', SIGUE = 'tssurf.tema';
   let musicaOn = true; try { musicaOn = localStorage.getItem(PREF_M) !== '0'; } catch {}
-  const mus = new Audio(); mus.preload = 'none'; mus.volume = .4;
+  const mus = window.TS_MUSICA = new Audio(); mus.preload = 'none'; mus.volume = .4;
   let temas = null, nTema = -1, botonM = null;
   async function lista() {
     if (temas) return temas;
@@ -81,13 +91,16 @@
     if (sig?.t) mus.addEventListener('loadedmetadata', () => { try { mus.currentTime = sig.t; } catch {} }, { once: true });
     pintarM();
   })();
+  // Cuentan como permiso: pointerup/touchend/click/keydown (un pointerdown táctil NO cuenta y el play() se rechazaba).
+  // Se reintenta en cada toque hasta que de verdad suene.
+  const EV_TOQUE = ['pointerup', 'touchend', 'click', 'keydown'];
+  const soltar = () => EV_TOQUE.forEach(ev => removeEventListener(ev, primerToque, true));
   const primerToque = () => {
-    removeEventListener('pointerdown', primerToque, true); removeEventListener('keydown', primerToque, true);
     audio();
-    if (!musicaOn || !mus.paused) return;
-    if (mus.src) mus.play().catch(() => {}); else ponerTema();
+    if (!musicaOn || !mus.paused) return soltar();
+    if (mus.src) mus.play().then(soltar, () => {}); else ponerTema();
   };
-  addEventListener('pointerdown', primerToque, true); addEventListener('keydown', primerToque, true);
+  EV_TOQUE.forEach(ev => addEventListener(ev, primerToque, true));
   // en la ola la música baja para que se oiga el mar y la tabla
   setInterval(() => { mus.volume = document.body.classList.contains('playing') ? .22 : .4; }, 500);
   // ── Pizarra de récords de Verano (Juan 2026-12-24): al terminar la ola, si el puntaje entra en el top 10 de la
@@ -192,11 +205,15 @@
     tiempos.forEach((t, k) => setTimeout(() => { img.src = j.cuadros[Math.min(k, j.cuadros.length - 1)]; if (k === tiempos.length - 1) { R.classList.add('impacto'); SFX.impacto(); } }, t));
     await espera(1900);
     try { localStorage.setItem(CLAVE, j.gt); sessionStorage.setItem(RECIEN, '1'); } catch {}
-    if (j.gt === yo.gt) { cerrar(); confirmando = false; R.classList.remove('elige', 'impacto'); return; }
-    try { if (!mus.paused && temas?.[nTema]) sessionStorage.setItem(SIGUE, JSON.stringify({ slug: temas[nTema].slug, t: mus.currentTime })); } catch {}
-    R.classList.add('sale');
-    await espera(350);
-    const u = new URL(location.href); u.searchParams.delete('jugador'); location.replace(u);
+    // sin recargar (la recarga cortaba la música): se le cambia la piel y el pelo al surfista en el momento
+    if (j.gt !== yo.gt && !aplicarLook(j)) {
+      try { if (!mus.paused && temas?.[nTema]) sessionStorage.setItem(SIGUE, JSON.stringify({ slug: temas[nTema].slug, t: mus.currentTime })); } catch {}
+      R.classList.add('sale'); await espera(350);
+      const u = new URL(location.href); u.searchParams.delete('jugador'); location.replace(u); return;
+    }
+    yo = j; try { sessionStorage.removeItem(RECIEN); } catch {}
+    const bc = document.querySelector('#ts-cambiar'); if (bc) { bc.querySelector('img').src = j.cara; bc.querySelector('span').textContent = j.gt; }
+    cerrar(); confirmando = false; R.classList.remove('elige', 'impacto');
   }
   // mientras está abierta, las teclas son de la selección (no cambian de spot ni arrancan el juego)
   addEventListener('keydown', e => {
