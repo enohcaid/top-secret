@@ -1,6 +1,7 @@
 // La competencia: la pizarra de récords con todos los juegos y "Jugar por el récord" (modo récord = sin final,
 // hasta quedarte sin vidas). Al terminar, si entra en el top 10, te anotás. La abren fedeavv9 (playa y predio).
 import { cam } from './mundo.js';
+import { estado } from './verano.js';
 import { verPizarra } from './records.js';
 import { jueguito } from './jueguito.js';
 import { travesano } from './travesano.js';
@@ -18,6 +19,8 @@ const JUGAR = {
   pase: () => pase({ titulo: 'Pase al hueco · por el récord', meta: SIN_FIN, vidas: 3, record: 'pase' }),
   guardavidas: () => guardavidas({ titulo: 'Guardavidas · por el récord', meta: SIN_FIN, vidas: 3, record: 'guardavidas' }),
   simon: () => simon({ titulo: 'Memoria musical · por el récord', meta: SIN_FIN, record: 'simon' }),
+  // el surf es otra página (verano/surf/): se abre en otra pestaña con el jugador que estás usando y anota solo
+  surf: () => { window.open('surf/?jugador=' + encodeURIComponent(estado.jugador?.gt || ''), '_blank', 'noopener'); },
 };
 
 export async function abrirCompetencia(juego = 'jueguito') {

@@ -52,6 +52,8 @@ const UTILERIA = [
   ['mesa', -10.5, -9.5, .95], ['sombrilla', 24, 3, 2.4], ['sombrilla-verde', -26, 0, 2.4], ['toalla', 23, 4, .75], ['reposera', -27, .8, 1],
   ['sombrilla', 30, -8, 2.4], ['sombrilla-verde', -30, -10, 2.4], ['tabla', 26, 12.5, 2.1],
 ];
+// Agregados después de las palmeras (sus índices quedan guardados en m.toques: no se corren).
+const EXTRA = [['pizarra', 14.9, 2.7, 1.7]]; // la pizarra de récords de la competencia, al lado de fedeavv9 (2026-12-24)
 const PALMERAS = [-32, -21, -9, 4, 18, 30].map(x => ['palmera', x, -24 + Math.sin(x) * 1.5, 7.5]);
 const COLOR = { sombrilla: '#28396e', 'sombrilla-verde': '#2f8f5a', toalla: '#ff6a4d', heladerita: '#3d6fd9', arco: '#ffffff', red: '#e9e2cf', barraca: '#9a6a3c', carrito: '#d9d4c3', torre: '#e9e2cf', castillo: '#e7b36f', parada: '#6a7a94', cartel: '#9a6a3c', tabla: '#ffcf53', cocos: '#5d9a3c', parlante: '#1c2140', mesa: '#f2f2f2', reposera: '#28396e', palmera: '#3d7a3c' };
 
@@ -75,7 +77,7 @@ export async function dia(jugador) {
   vaciar(); cam.x = 0; cam.z = 0; cam.yaw = 0; cam.pausa = false;
 
   const PROP = {};
-  [...UTILERIA, ...PALMERAS].forEach(([n, x, z, alto], k) => { const o = poner({ x, z, alto, frames: U(n), dibujo: bulto(COLOR[n] || '#888'), ancho: n === 'palmera' ? .5 : 1, sinSombra: n === 'toalla', solido: SOLIDO[n] ?? (alto > 1.5 ? .8 : 0), alcance: n === 'palmera' ? 7 : 5, clic: o => tocar(n, o, k) }); (PROP[n] ||= []).push(o); });
+  [...UTILERIA, ...PALMERAS, ...EXTRA].forEach(([n, x, z, alto], k) => { const o = poner({ x, z, alto, frames: U(n), dibujo: bulto(COLOR[n] || '#888'), ancho: n === 'palmera' ? .5 : 1, sinSombra: n === 'toalla', solido: SOLIDO[n] ?? (alto > 1.5 ? .8 : 0), alcance: n === 'palmera' ? 7 : 5, clic: o => tocar(n, o, k) }); (PROP[n] ||= []).push(o); });
   const yo = jugador;
 
   // Gente que pasa (NPC): caminan de punta a punta.
@@ -214,6 +216,7 @@ export async function dia(jugador) {
         }
         if (secreto('parada')) return globo(o, 'Cartel de la parada: "Línea 583 — Predio de entrenamiento". El colectivo de menardi__14.');
         return globo(o, 'Línea 583 — Predio.');
+      case 'pizarra': return abrirCompetencia('surf');
       case 'cartel':
         if (secreto('cartel')) return globo(o, '"Prohibido jugar a la pelota". Alguien tachó "Prohibido" y escribió "Obligatorio".');
         return globo(o, '"Obligatorio jugar a la pelota."');

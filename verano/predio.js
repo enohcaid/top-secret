@@ -33,6 +33,9 @@ const UTILERIA = [
   ['torre-luz', -16, -21, 9], ['torre-luz', -16, 21, 9], ['torre-luz', 16, 21, 9], ['torre-luz', 16, -21, 9],
   ['lanzapelotas', 8.6, 6, 1.3], ['pelotas', 10, 7.4, .9], ['conos', -6, -9.6, .5], ['dj', -16.4, 4.6, 1.5], ['porton', 21.5, -3, 2.6],
 ];
+// Agregados al final (los índices de los de arriba no se corren): la pizarra de récords de la competencia, junto al
+// edificio (2026-12-24); la otra pizarra es la del cuerpo técnico.
+const EXTRA = [['pizarra', -3, -20.6, 1.7]];
 // 2026-12-16: más cosas para tocar (secretos y recompensas en el predio). Son del día 3: antes no están (pedido de Juan).
 const UTILERIA_D3 = [['ags', -2.6, -23.1, 1.5], ['camiseta-cuadro', 2.4, -23.1, 1.2], ['vitrina', -13.6, -21.4, 1.5], ['bici', 9.4, -16.2, 1.2], ['pesas', 12, -14.6, .7]];
 const COLOR = { ags: '#7a3fd0', 'camiseta-cuadro': '#5a3a1c', vitrina: '#9fd3ff', bici: '#222', pesas: '#333', 'arco-n': '#ffffff', barrera: '#ffcf53', pizarra: '#f2f2f2', banco: '#2a3550', puerta: '#151515', cartelera: '#9a6a3c', dispensador: '#3d6fd9', 'torre-luz': '#8892a8', lanzapelotas: '#3a3a3a', pelotas: '#f2f2f2', conos: '#ff7a2a', dj: '#1c2140', porton: '#111' };
@@ -58,7 +61,7 @@ export async function predio(jugador) {
   const yo = jugador;
 
   const PROP = {};
-  (d3 ? [...UTILERIA, ...UTILERIA_D3] : UTILERIA).forEach(([nom, x, z, alto], k) => { const o = poner({ x, z, alto, frames: nom === 'barrera' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/barrera-1.webp'] : U(nom), dibujo: bulto(COLOR[nom] || '#777'), ancho: nom === 'torre-luz' ? .25 : .9, solido: SOLIDO[nom] ?? 0, alcance: nom === 'torre-luz' ? 8 : 5, clic: o => tocar(nom, o, k) }); (PROP[nom] ||= []).push(o); });
+  [...(d3 ? [...UTILERIA, ...UTILERIA_D3] : UTILERIA), ...EXTRA].forEach(([nom, x, z, alto], k) => { const o = poner({ x, z, alto, frames: nom === 'barrera' ? ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/barrera-1.webp'] : U(nom), dibujo: bulto(COLOR[nom] || '#777'), ancho: nom === 'torre-luz' ? .25 : .9, solido: SOLIDO[nom] ?? 0, alcance: nom === 'torre-luz' ? 8 : 5, clic: o => tocar(nom, o, k) }); (PROP[nom] ||= []).push(o); });
   // Las torres encendidas tiran luz desde arriba.
   PROP['torre-luz'].forEach((o, i) => { o.foco = LUCES[i].on; });
 
@@ -128,7 +131,7 @@ export async function predio(jugador) {
     reaccionar(o); sonar(300 + Math.random() * 200, .05);
     const c = cuenta(nom + k);
     switch (nom) {
-      case 'pizarra': return pizarra();
+      case 'pizarra': return o === PROP.pizarra[0] ? pizarra() : abrirCompetencia('surf');
       case 'arco-n': return globo(o, k === 0 ? (TAREA.id === 'pases' ? 'Hoy el arco descansa: es noche de táctica.' : TAREA.id === 'travesano' ? 'Hoy el travesaño es el protagonista. Ya tiene marcas de pelotazos.' : esIvan ? 'El arco de los tiros libres. Hoy ataja el suplente.' : 'El arco de los tiros libres. Iván ya está adentro.') : 'El otro arco. La red tiene un agujero que nadie arregla.');
       case 'barrera': return globo(o, azar(['La barrera de maniquíes. No se queja nunca.', 'Si la tocás, salta. Como la de verdad.']));
       case 'banco': return globo(o, azar(['El banco de suplentes. Todavía está tibio.', 'Alguien se olvidó una campera con el 11.']));

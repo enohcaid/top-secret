@@ -90,6 +90,55 @@
   addEventListener('pointerdown', primerToque, true); addEventListener('keydown', primerToque, true);
   // en la ola la música baja para que se oiga el mar y la tabla
   setInterval(() => { mus.volume = document.body.classList.contains('playing') ? .22 : .4; }, 500);
+  // ── Pizarra de récords de Verano (Juan 2026-12-24): al terminar la ola, si el puntaje entra en el top 10 de la
+  // pizarra "Surf" (Worker /verano-records, la misma de la competencia de Verano), se anota con el nombre de Verano.
+  const URL_R = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/verano-records', NOMBRE = 'verano-nombre';
+  const fmt = n => Number(n).toLocaleString('es-AR');
+  const escH = x => String(x).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  let pizAbierta = false;
+  async function tablaSurf() { try { return (await (await fetch(URL_R + '?juego=surf', { cache: 'no-store' })).json()).tabla || []; } catch { return null; } }
+  function capaPiz(html) {
+    const p = document.createElement('div'); p.id = 'ts-piz'; p.setAttribute('role', 'dialog'); p.innerHTML = '<div class="pz-caja">' + html + '</div>';
+    p.addEventListener('click', e => e.stopPropagation()); p.addEventListener('pointerdown', e => e.stopPropagation());
+    document.body.append(p); pizAbierta = true; return p;
+  }
+  const cerrarPiz = p => { p.remove(); pizAbierta = false; };
+  const filasPiz = (t, yoF) => '<ol class="pz-lista">' + t.map((f, i) => `<li class="${yoF && f.nombre === yoF.nombre && f.toques === yoF.toques ? 'yo' : ''}"><span>${i + 1}</span><b>${escH(f.nombre)}</b><em>${fmt(f.toques)}</em></li>`).join('') + '</ol>';
+  async function verPiz(t, yoF) {
+    const p = capaPiz(`<small>PIZARRA DE RÉCORDS · VERANO</small><b class="pz-tit">Surf</b>${t?.length ? filasPiz(t, yoF) : '<p>Todavía nadie se anotó. ¡Sé el primero!</p>'}<div class="pz-pie"><button type="button" class="pz-ok">Listo</button></div>`);
+    await new Promise(r => { const b = p.querySelector('.pz-ok'); b.onclick = r; b.focus(); });
+    cerrarPiz(p);
+  }
+  addEventListener('ts-surf-fin', async e => {
+    const { puntos, justo } = e.detail || {};
+    const n = Math.floor(puntos || 0); if (!justo || n < 1) return;
+    const t = await tablaSurf(); if (!t || !(t.length < 10 || n > t[t.length - 1].toques)) return;
+    await espera(2600); // primero se ve el resultado del juego
+    const puesto = t.filter(f => f.toques >= n).length + 1;
+    let previo = ''; try { previo = localStorage.getItem(NOMBRE) || ''; } catch {}
+    const p = capaPiz(`<small>¡ENTRASTE AL TOP 10 DE VERANO · SURF!</small><b class="pz-tit">${fmt(n)} puntos · puesto ${puesto}</b><p>Anotate en la pizarra de récords: la ven todos los que juegan Verano.</p>`
+      + `<label class="pz-nombre">Tu nombre<input type="text" maxlength="20" autocomplete="nickname" value="${escH(previo)}" placeholder="Como quieras que figure"></label><p class="pz-error" hidden></p>`
+      + '<div class="pz-pie"><button type="button" class="pz-no">No, gracias</button><button type="button" class="pz-si">Anotarme</button></div>');
+    SFX.impacto();
+    const inp = p.querySelector('input'), err = p.querySelector('.pz-error'); inp.focus(); inp.select();
+    const res = await new Promise(r => {
+      p.querySelector('.pz-no').onclick = () => r(null);
+      const enviar = async () => {
+        const nombre = inp.value.trim(); if (nombre.length < 2) { err.hidden = false; err.textContent = 'Poné un nombre de al menos 2 letras.'; return; }
+        p.querySelector('.pz-si').disabled = true;
+        try {
+          const rr = await fetch(URL_R, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ juego: 'surf', nombre, toques: n }) });
+          const j = await rr.json();
+          if (!rr.ok) { err.hidden = false; err.textContent = j.error === 'esperá un momento' ? 'Esperá un minuto y probá de nuevo.' : 'No se pudo anotar.'; p.querySelector('.pz-si').disabled = false; return; }
+          try { localStorage.setItem(NOMBRE, nombre); } catch {}
+          r({ tabla: j.tabla, yo: j.entra ? { nombre: nombre.replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 20), toques: n } : null });
+        } catch { err.hidden = false; err.textContent = 'Sin conexión: no se pudo anotar.'; p.querySelector('.pz-si').disabled = false; }
+      };
+      p.querySelector('.pz-si').onclick = enviar; inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === 'Enter') enviar(); };
+    });
+    cerrarPiz(p);
+    if (res) await verPiz(res.tabla, res.yo);
+  });
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
   function armar() {
@@ -151,6 +200,7 @@
   }
   // mientras está abierta, las teclas son de la selección (no cambian de spot ni arrancan el juego)
   addEventListener('keydown', e => {
+    if (pizAbierta) { if (e.key !== 'Tab') e.stopImmediatePropagation(); return; }
     if (!abierta) return;
     e.stopImmediatePropagation();
     if (confirmando) return e.preventDefault();
@@ -172,6 +222,9 @@
       b.append(im, el('span', '', yo.gt));
       b.addEventListener('click', e => { e.stopPropagation(); SFX.abrir(); abrir(); });
       go.append(' ', b);
+      const bp = el('button', 'plain', 'Pizarra'); bp.id = 'ts-pizarra'; bp.type = 'button';
+      bp.addEventListener('click', async e => { e.stopPropagation(); await verPiz(await tablaSurf(), null); });
+      go.append(' ', bp);
     }
     // botón de la música, siempre a mano (en la selección y en la ola)
     botonM = el('button'); botonM.id = 'ts-musica'; botonM.type = 'button';

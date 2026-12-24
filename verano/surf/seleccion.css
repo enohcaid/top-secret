@@ -104,3 +104,22 @@ body.ts-sel-abierta #title,body.ts-sel-abierta #ts-volver{visibility:hidden}
 #ts-musica.no b{text-decoration:line-through}
 body.ts-sel-abierta #ts-musica{left:auto;bottom:auto;right:clamp(1rem,4vw,3rem);top:calc(clamp(.8rem,3vh,1.6rem) + 2.9rem)}
 .bare #ts-musica{opacity:0;pointer-events:none}
+
+/* pizarra de récords de Verano dentro del surf */
+#ts-piz{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#0009;color:#fff}
+#ts-piz .pz-caja{width:min(92vw,420px);max-height:86vh;overflow:auto;background:#0b1730;border:2px solid #ffcf53;border-radius:14px;padding:1.1rem 1.2rem;box-shadow:0 10px 40px #000a}
+#ts-piz small{display:block;color:#ffcf53;font-weight:800;letter-spacing:.06em;font-size:.75rem}
+#ts-piz .pz-tit{display:block;font-size:1.5rem;font-weight:900;font-style:italic;margin:.15rem 0 .5rem}
+#ts-piz p{font-size:.92rem;opacity:.9;margin:.3rem 0 .6rem}
+#ts-piz .pz-lista{list-style:none;margin:.3rem 0 .8rem;padding:0}
+#ts-piz .pz-lista li{display:flex;gap:.6rem;align-items:baseline;padding:.35rem .4rem;border-bottom:1px solid #ffffff14}
+#ts-piz .pz-lista li span{width:1.6em;color:#ffcf53;font-weight:800}
+#ts-piz .pz-lista li b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ts-piz .pz-lista li em{font-style:normal;font-weight:800}
+#ts-piz .pz-lista li.yo{background:#ffcf5326;border-radius:6px}
+#ts-piz .pz-nombre{display:flex;flex-direction:column;gap:.3rem;font-size:.85rem;font-weight:700}
+#ts-piz input{height:auto!important;min-height:0!important;width:100%;box-sizing:border-box;line-height:1.3;font:inherit;font-size:1rem;padding:.5em .7em;border-radius:8px;border:1px solid #ffffff40;background:#ffffff12;color:#fff}
+#ts-piz .pz-error{color:#ff8a7a}
+#ts-piz .pz-pie{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.6rem}
+#ts-piz button{font:inherit;font-weight:800;padding:.5em 1.1em;border-radius:2em;border:0;cursor:pointer;background:#ffffff1f;color:#fff}
+#ts-piz .pz-si,#ts-piz .pz-ok{background:linear-gradient(180deg,#ffe08a,#d4a537);color:#000}

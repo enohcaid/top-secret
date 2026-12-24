@@ -13,6 +13,7 @@ export const JUEGOS = {
   pase: { nombre: 'Pase al hueco', uno: 'asistencia', varios: 'asistencias', como: 'Pases al hueco hasta que te corten tres.' },
   guardavidas: { nombre: 'Guardavidas', uno: 'rescate', varios: 'rescates', como: 'Bañistas rescatados hasta que se te escapen tres.' },
   simon: { nombre: 'Memoria musical', uno: 'nota', varios: 'notas', como: 'La secuencia más larga que repetiste sin errar.' },
+  surf: { nombre: 'Surf', uno: 'punto', varios: 'puntos', como: 'Puntaje de una ola de dos minutos en Copacabana (sin cámara lenta).' },
 };
 const unidad = (j, n) => n === 1 ? JUEGOS[j].uno : JUEGOS[j].varios;
 
@@ -25,7 +26,7 @@ function capa(html) {
   const p = document.createElement('div'); p.id = 'records'; p.setAttribute('role', 'dialog'); p.innerHTML = `<div class="rc-caja">${html}</div>`;
   document.querySelector('#escena').appendChild(p); return p;
 }
-const filas = (t, resaltar) => '<ol class="rc-lista">' + t.map((f, i) => `<li class="${resaltar && f.nombre === resaltar.nombre && f.toques === resaltar.toques ? 'yo' : ''}"><span class="rc-pos">${i + 1}</span><b>${esc(f.nombre)}</b><em>${f.toques}</em></li>`).join('') + '</ol>';
+const filas = (t, resaltar) => '<ol class="rc-lista">' + t.map((f, i) => `<li class="${resaltar && f.nombre === resaltar.nombre && f.toques === resaltar.toques ? 'yo' : ''}"><span class="rc-pos">${i + 1}</span><b>${esc(f.nombre)}</b><em>${Number(f.toques).toLocaleString('es-AR')}</em></li>`).join('') + '</ol>';
 
 // Muestra la pizarra. Con solapas (todos los juegos) salvo que se pida uno solo.
 // jugar: si es true, cada pizarra tiene "Jugar por el récord"; devuelve el id del juego elegido (o null si cierra).

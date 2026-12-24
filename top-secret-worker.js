@@ -1104,6 +1104,8 @@ export default {
           guardavidas: { max: 300, semilla: [['Ivan_Cabj_La12', 41], ['Guiidow', 33], ['Juan_Martinez4', 30], ['Huber236', 27], ['Cabers14', 24], ['RS32-DaniStone', 21], ['menardi__14', 19], ['rivarola90', 17], ['gualichoo', 15], ['fedeavv9', 12]] },
           desborde: { max: 400, semilla: [['gualichoo', 38], ['BlackPanther-CG', 31], ['Daniel Osvaldo9', 27], ['fedeavv9', 24], ['Guiidow', 20], ['menardi__14', 18], ['Juan_Martinez4', 16], ['rivarola90', 14], ['Cabers14', 12], ['Huber236', 10]] },
           pase: { max: 200, semilla: [['Daniel Osvaldo9', 22], ['Juan_Martinez4', 19], ['RS32-DaniStone', 17], ['Guiidow', 14], ['fedeavv9', 12], ['gualichoo', 11], ['Huber236', 10], ['menardi__14', 9], ['rivarola90', 8], ['Ivan_Cabj_La12', 6]] },
+          // surf (verano/surf/, 2026-12-24): puntaje de una ola; arranca vacía (no hay puntajes del plantel todavía)
+          surf: { max: 50000000, semilla: [] },
           travesano: { max: 100, semilla: [['fedeavv9', 9], ['Juan_Martinez4', 7], ['BlackPanther-CG', 6], ['gualichoo', 5], ['Daniel Osvaldo9', 5], ['RS32-DaniStone', 4], ['Guiidow', 4], ['rivarola90', 3], ['Cabers14', 3], ['Ivan_Cabj_La12', 2]] },
         };
         let b = {};
