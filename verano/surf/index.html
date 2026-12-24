@@ -53,7 +53,17 @@
 })();
 </script>
 <style>.ranks,#versus,#b-more,#make,#board{display:none!important}
-#ts-look{margin:.3em 0 .7em;max-width:min(92vw,640px);color:#fff;text-shadow:0 1px 3px #0008}
+/* pantalla de inicio (Juan 2026-12-24: se veía mal): un solo spot, título más chico, nada encimado */
+#spots,#credit,.away,#v-site,#elsewhere{display:none!important}
+#title{padding-top:4.2rem}
+#s-place{font-size:1.05rem}
+#s-name{font-size:clamp(2.2rem,6.4vw,5.2rem)!important;margin-bottom:.1em}
+#s-line{font-size:1rem;margin-bottom:.8rem}
+#title header{align-items:center}
+#ts-volver{position:fixed;top:clamp(1rem,3.4vh,2rem);right:clamp(1.4rem,5vw,4.5rem);z-index:5;color:#ffcf53;font-weight:700;font-size:.95rem;text-decoration:none;text-shadow:0 1px 6px #000a;white-space:nowrap}
+#ts-volver:hover{text-decoration:underline}
+@media (max-width:700px){#ts-volver{position:static;display:block;margin-bottom:.35rem;font-size:.85rem}#title header{display:block}}
+#ts-look{margin:.3em 0 .7em;max-width:min(92vw,980px);color:#fff;text-shadow:0 1px 3px #0008}
 #ts-look>b{display:block;font-size:.85em;font-weight:600;margin-bottom:.35em}
 #ts-look>div{display:flex;gap:.5em;overflow-x:auto;padding:.2em .1em .5em;scroll-snap-type:x proximity}
 #ts-look button{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:.25em;width:5.6em;padding:.35em .2em;border-radius:.7em;border:2px solid #fff3;background:#0006;color:#fff;font:inherit;font-size:.72em;cursor:pointer}
@@ -61,25 +71,23 @@
 #ts-look button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ts-look button.si{border-color:#d4a537;background:#d4a53733;box-shadow:0 0 0 2px #d4a53766}
 #ts-look button:focus-visible{outline:2px solid #fff;outline-offset:2px}</style>
-<style>#ts-volver{margin:0 0 .6em}#ts-volver a{color:#ffcf53;text-decoration:none;font-weight:600;text-shadow:0 1px 3px #0008}</style>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-board" viewBox="0 0 60 196"><path d="M30 3C45 24 55 62 55 106c0 42-9 70-17 86H22C14 176 5 148 5 106 5 62 15 24 30 3Z"/></symbol></svg>
   <canvas id="game" aria-label="Surf Top Secret, juego de surf"></canvas>
   <img id="still" alt="">
-  <script>{ let id = new URLSearchParams(location.search).get('spot'); if (!id) try { id = localStorage.getItem('deferlante.spot'); } catch {} document.getElementById('still').src = `spots/${/^[a-z]+$/.test(id ?? '') ? id : 'tahiti'}.webp`; }</script>
+  <script>{ let id = new URLSearchParams(location.search).get('spot'); if (!id) try { id = localStorage.getItem('deferlante.spot'); } catch {} document.getElementById('still').src = `spots/${/^[a-z]+$/.test(id ?? '') ? id : 'copacabana'}.webp`; }</script>
   <div id="load" aria-hidden="true"></div>
   <section id="wait" aria-live="polite"><h2 id="w-name"></h2><div id="w-bar" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100"></div><p>Tu ola está llegando <b id="w-percent">0 %</b></p><p id="w-tip"></p><button id="w-back" class="plain">Volver</button></section>
   <main id="title">
-    <p id="ts-volver"><a href="../">← Volver a Verano</a></p>
-    <header><h1>Surf Top Secret</h1><p>Dos minutos, figuras variadas y una ola gigante para cerrar.</p></header>
+    <header><a id="ts-volver" href="../">← Volver a Verano</a><h1>Surf Top Secret</h1><p>Dos minutos, figuras variadas y una ola gigante para cerrar.</p></header>
     <p id="s-place"></p>
     <h2 id="s-name"></h2>
     <p id="s-line"></p>
     <p class="go"><button id="start"><svg aria-hidden="true" viewBox="0 0 20 40"><use href="#i-board" width="20" height="40"/></svg>Surfear<i></i></button> <button id="versus"><svg aria-hidden="true" viewBox="0 0 44 40"><use href="#i-board" width="20" height="40" x="-1"/><use href="#i-board" width="20" height="40" x="12"/><use href="#i-board" width="20" height="40" x="25"/></svg>La Serie<small id="g-count" hidden><b></b><span> en el agua</span></small></button> <button class="plain ranks">Rankings</button> <button id="help" class="plain" aria-expanded="false">Controles</button> <span id="record"></span></p>
     <div id="spots" role="radiogroup" aria-label="Elegir un spot"></div>
     <dl class="keys">
-      <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Cambiar de spot, girar, rotar</dd></div>
+      <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Girar y rotar</dd></div>
       <div><dt><kbd>↑</kbd></dt><dd>Bombear, mortal adelante</dd></div>
       <div><dt><kbd>↓</kbd></dt><dd>Frenar, mortal atrás</dd></div>
       <div><dt><kbd>Espacio</kbd></dt><dd>Saltar, kickflip</dd></div>
@@ -140,7 +148,7 @@
       <h2 id="b-title" tabindex="-1">Ranking</h2>
       <p id="b-seasons" role="group" aria-label="Temporada"><button value="2" aria-pressed="true">Temporada 2</button><button value="1" aria-pressed="false">Temporada 1</button></p>
       <p id="b-past" hidden>Temporada terminada, de antes de los monster tricks.</p>
-      <p class="away">El ranking y La Serie se juegan en <a href="https://deferland.freudix.studio" target="_blank" rel="noopener">deferland.freudix.studio</a></p>
+      <p class="away" hidden></p>
       <ol id="b-list" role="list"></ol>
       <p id="b-empty" hidden>Todavía no hay nadie acá. El primer puesto está libre.</p>
       <p id="b-note" role="status"></p>
@@ -157,7 +165,7 @@
     <div class="wait"><canvas id="proof"></canvas><p>Creando el video, <span id="percent">0 %</span></p><progress max="1" value="0"></progress><button id="v-stop" class="plain">Cancelar</button></div>
     <div class="done"><video playsinline loop controls></video>
       <p><button id="v-share">Compartir</button> <a id="v-save" class="button">Descargar</a> <button id="v-turn" class="plain">Rehacer en vertical</button> <button id="v-close" class="plain">Cerrar</button></p>
-      <p id="v-site" class="note" hidden>Acá el video solo se mira. Para guardarlo, jugá en <a href="https://deferland.freudix.studio" target="_blank" rel="noopener">deferland.freudix.studio</a></p></div>
+      <p id="v-site" class="note" hidden></p></div>
   </section>
   <section id="touch">
     <div id="stick"><div id="ring"><i></i></div></div>
@@ -166,7 +174,7 @@
     <button id="t-jump">Salto</button>
     <button id="t-pause" aria-label="Pause"></button>
   </section>
-  <p id="credit">Juego original de <a href="https://freudix.games/" target="_blank" rel="noopener">freudix.games</a> <span aria-hidden="true">🌊</span></p>
+  <p id="credit" hidden></p>
   <section id="pause"><h2>Pausa</h2><button id="resume">Seguir</button><button id="leave" class="plain">Cambiar de spot</button>
     <div class="fingers"><button id="t-restart">Reiniciar</button><button id="t-sound">Silenciar</button></div>
     <p>En el aire, <span class="keys"><kbd>Espacio</kbd></span><b class="fingers">Flip</b> hace un kickflip. Con una dirección: shove-it, superman o varial.<br>Andá derecho hacia la cresta para pasar detrás de la ola.</p>
