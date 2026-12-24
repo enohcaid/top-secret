@@ -71,12 +71,21 @@
     pintarM();
   }
   // los navegadores dejan sonar recién después de un toque: arranca con el primero
+  // El tema queda cargado de entrada (sin sonar): así el primer toque lo hace sonar en el acto. En iPhone, si el
+  // play() llega después de esperar la descarga del catálogo, Safari lo bloquea.
+  (async () => {
+    let sig = null; try { sig = JSON.parse(sessionStorage.getItem(SIGUE) || 'null'); sessionStorage.removeItem(SIGUE); } catch {}
+    const t = await lista().catch(() => []); if (!t.length) return;
+    nTema = sig?.slug ? Math.max(0, t.findIndex(x => x.slug === sig.slug)) : 0;
+    mus.preload = 'auto'; mus.src = t[nTema].voz;
+    if (sig?.t) mus.addEventListener('loadedmetadata', () => { try { mus.currentTime = sig.t; } catch {} }, { once: true });
+    pintarM();
+  })();
   const primerToque = () => {
     removeEventListener('pointerdown', primerToque, true); removeEventListener('keydown', primerToque, true);
     audio();
     if (!musicaOn || !mus.paused) return;
-    let s = null; try { s = JSON.parse(sessionStorage.getItem(SIGUE) || 'null'); sessionStorage.removeItem(SIGUE); } catch {}
-    if (s?.slug) ponerTema(s.slug, s.t || 0); else if (mus.src) mus.play().catch(() => {}); else ponerTema();
+    if (mus.src) mus.play().catch(() => {}); else ponerTema();
   };
   addEventListener('pointerdown', primerToque, true); addEventListener('keydown', primerToque, true);
   // en la ola la música baja para que se oiga el mar y la tabla
