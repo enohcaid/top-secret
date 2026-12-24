@@ -26,7 +26,7 @@ let armado = false;
 // Juegos de la surfista de la orilla (opciones que pidió Juan, 2026-12-23).
 const SURF = [
   ['¡Sí! Me encanta', 'surf/'], // nuestro surf (verano/surf/), con el jugador que estás usando
-  ['Prefiero algo más rápido', 'https://wakefire.vercel.app/?c=fumetto'], // jetski (Wakefire, con permiso del autor 2026-12-24); se adapta en verano/jetski/
+  ['Prefiero algo más rápido', 'https://claude.ai/artifact/WkNYt3WWWHmYmSW2bU8Y1j'], // jetski (Antalya Jet Ski Run, con permiso del autor 2026-12-24); se adapta en verano/jetski/
   // 2026-12-24: Juan pidió ocultar las otras dos hasta adaptarlas (permiso de los autores ya dado):
   // ['Odio la playa', 'https://claude.ai/artifact/RcbnU7bwzvEfy3DLerYxSz'],
   // ['Odio caminar', 'https://wingsuit-simulator.vercel.app/'],
