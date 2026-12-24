@@ -4,6 +4,35 @@
 //   temblor, líneas de velocidad y su nombre que entra de golpe. Después se guarda y la página se recarga con su
 //   piel y pelo (el surfista los toma al cargar).
 // Datos: window.TS_JUGADORES (los arma adaptar.mjs). Se abre sola al entrar; "Cambiar jugador" la vuelve a abrir.
+// ── Volumen (Juan 2026-12-24): dos reguladores, la música de Tacet Sin y los sonidos (los del motor del surf y los de
+// esta selección). Todo AudioContext de la página sale por un nodo de volumen: se envuelve el constructor acá, antes de
+// que cargue el motor (módulo diferido). La preferencia es la misma de Verano (localStorage ts-volumen).
+window.TS_VOL = (() => {
+  const CL = 'ts-volumen', v = { musica: 1, sonidos: 1 }, salidas = new Set(), oyentes = [];
+  try { Object.assign(v, JSON.parse(localStorage.getItem(CL) || '{}')); } catch {}
+  const curva = x => x * x;                       // el oído es logarítmico: con x² la mitad del regulador suena a la mitad
+  const Base = window.AudioContext || window.webkitAudioContext;
+  if (Base) {
+    class Ctx extends Base {
+      get destination() {
+        if (!this._tsVol) { this._tsVol = this.createGain(); this._tsVol.gain.value = curva(v.sonidos); this._tsVol.connect(super.destination); salidas.add(this._tsVol); }
+        return this._tsVol;
+      }
+    }
+    window.AudioContext = Ctx; if (window.webkitAudioContext) window.webkitAudioContext = Ctx;
+  }
+  return {
+    get musica() { return curva(v.musica); },
+    valor: k => v[k],
+    poner(k, x) {
+      v[k] = Math.max(0, Math.min(1, +x)); try { localStorage.setItem(CL, JSON.stringify(v)); } catch {}
+      if (k === 'sonidos') for (const g of salidas) g.gain.setTargetAtTime(curva(v.sonidos), g.context.currentTime, .05);
+      oyentes.forEach(f => f());
+    },
+    alCambiar: f => oyentes.push(f),
+  };
+})();
+
 (() => {
   const J = window.TS_JUGADORES || [];
   if (!J.length) return;
@@ -50,7 +79,7 @@
   };
   const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media', PREF_M = 'tssurf.musica', SIGUE = 'tssurf.tema';
   let musicaOn = true; try { musicaOn = localStorage.getItem(PREF_M) !== '0'; } catch {}
-  const mus = window.TS_MUSICA = new Audio(); mus.preload = 'none'; mus.volume = .4;
+  const mus = window.TS_MUSICA = new Audio(); mus.preload = 'none'; mus.volume = .4 * window.TS_VOL.musica;
   let temas = null, nTema = -1, botonM = null;
   async function lista() {
     if (temas) return temas;
@@ -102,7 +131,8 @@
   };
   EV_TOQUE.forEach(ev => addEventListener(ev, primerToque, true));
   // en la ola la música baja para que se oiga el mar y la tabla
-  setInterval(() => { mus.volume = document.body.classList.contains('playing') ? .22 : .4; }, 500);
+  const volMus = () => { mus.volume = (document.body.classList.contains('playing') ? .22 : .4) * window.TS_VOL.musica; };
+  setInterval(volMus, 500); window.TS_VOL.alCambiar(volMus);
   // ── Pizarra de récords de Verano (Juan 2026-12-24): al terminar la ola, si el puntaje entra en el top 10 de la
   // pizarra "Surf" (Worker /verano-records, la misma de la competencia de Verano), se anota con el nombre de Verano.
   const URL_R = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/verano-records', NOMBRE = 'verano-nombre';
@@ -248,7 +278,23 @@
     botonM.append(el('b', '', '♪'), el('span'));
     botonM.addEventListener('click', e => { e.stopPropagation(); alternarMusica(); });
     botonM.addEventListener('pointerdown', e => e.stopPropagation());
-    document.body.append(botonM); pintarM();
+    // regulador de volumen al lado: abre un panel con Música y Sonidos
+    const caja = el('div'); caja.id = 'ts-audio';
+    const botonV = el('button'); botonV.id = 'ts-volumen'; botonV.type = 'button'; botonV.title = 'Volumen'; botonV.setAttribute('aria-label', 'Volumen'); botonV.setAttribute('aria-expanded', 'false');
+    botonV.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12.5 5.5v13l-5-4H4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+    const panel = el('div'); panel.id = 'ts-vol-panel'; panel.hidden = true;
+    for (const [k, txt] of [['musica', 'Música · Tacet Sin'], ['sonidos', 'Sonidos']]) {
+      const lab = el('label'), r = el('input');
+      r.type = 'range'; r.min = 0; r.max = 100; r.step = 1; r.value = Math.round(window.TS_VOL.valor(k) * 100);
+      r.addEventListener('input', () => window.TS_VOL.poner(k, r.value / 100));
+      if (k === 'sonidos') r.addEventListener('change', () => SFX.mover());   // un tic de muestra al soltar
+      lab.append(el('span', '', txt), r); panel.append(lab);
+    }
+    botonV.addEventListener('click', e => { e.stopPropagation(); panel.hidden = !panel.hidden; botonV.setAttribute('aria-expanded', !panel.hidden); });
+    [botonV, panel].forEach(x => { x.addEventListener('pointerdown', e => e.stopPropagation()); x.addEventListener('click', e => e.stopPropagation()); x.addEventListener('keydown', e => e.stopPropagation()); });
+    addEventListener('pointerdown', e => { if (!caja.contains(e.target)) { panel.hidden = true; botonV.setAttribute('aria-expanded', 'false'); } });
+    caja.append(panel, botonM, botonV);
+    document.body.append(caja); pintarM();
     let recien = false; try { recien = sessionStorage.getItem(RECIEN) === '1'; sessionStorage.removeItem(RECIEN); } catch {}
     if (!recien) abrir();
   });

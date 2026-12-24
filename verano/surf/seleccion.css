@@ -96,14 +96,15 @@ body.ts-sel-abierta #title,body.ts-sel-abierta #ts-volver{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.sel-rayos,.sel-pj,.sel-ok{animation:none!important}}
 
 /* botón de la música de Tacet Sin */
-#ts-musica{position:fixed;left:clamp(.8rem,2vw,1.4rem);bottom:clamp(.8rem,2vh,1.2rem);z-index:60;display:flex;align-items:center;gap:.45em;max-width:min(60vw,320px);
+#ts-audio{position:fixed;left:clamp(.8rem,2vw,1.4rem);bottom:clamp(.8rem,2vh,1.2rem);z-index:60;display:flex;align-items:center;gap:.4em}
+#ts-musica{display:flex;align-items:center;gap:.45em;max-width:min(60vw,320px);
   font:inherit;font-size:.8rem;font-weight:700;color:#000;background:linear-gradient(180deg,#ffe08a,#d4a537);border:0;border-radius:2em;padding:.4em .9em .4em .7em;cursor:pointer;box-shadow:0 2px 10px #0006}
 #ts-musica span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ts-musica b{font-size:1.1em}
 #ts-musica.no{background:#0009;color:#fff;box-shadow:inset 0 0 0 1.5px #fff6}
 #ts-musica.no b{text-decoration:line-through}
-body.ts-sel-abierta #ts-musica{left:auto;bottom:auto;right:clamp(1rem,4vw,3rem);top:calc(clamp(.8rem,3vh,1.6rem) + 2.9rem)}
-.bare #ts-musica{opacity:0;pointer-events:none}
+body.ts-sel-abierta #ts-audio{left:auto;bottom:auto;right:clamp(1rem,4vw,3rem);top:calc(clamp(.8rem,3vh,1.6rem) + 2.9rem)}
+.bare #ts-audio{opacity:0;pointer-events:none}
 
 /* pizarra de récords de Verano dentro del surf */
 #ts-piz{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#0009;color:#fff}
@@ -123,3 +124,14 @@ body.ts-sel-abierta #ts-musica{left:auto;bottom:auto;right:clamp(1rem,4vw,3rem);
 #ts-piz .pz-pie{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.6rem}
 #ts-piz button{font:inherit;font-weight:800;padding:.5em 1.1em;border-radius:2em;border:0;cursor:pointer;background:#ffffff1f;color:#fff}
 #ts-piz .pz-si,#ts-piz .pz-ok{background:linear-gradient(180deg,#ffe08a,#d4a537);color:#000}
+
+/* regulador de volumen (2026-12-24) */
+#ts-volumen{display:grid;place-items:center;width:2.1rem;height:2.1rem;border:0;border-radius:50%;background:linear-gradient(180deg,#ffe08a,#d4a537);color:#000;cursor:pointer;box-shadow:0 2px 10px #0006;padding:0}
+#ts-volumen svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ts-volumen svg path:first-child{fill:currentColor}
+#ts-vol-panel{position:absolute;left:0;bottom:calc(100% + .5rem);display:grid;gap:.7rem;min-width:220px;padding:.8rem 1rem;border-radius:.9rem;background:#000c;backdrop-filter:blur(6px);box-shadow:0 4px 18px #0008,inset 0 0 0 1px #d4a53766;color:#fff;font-size:.78rem;font-weight:700}
+body.ts-sel-abierta #ts-vol-panel{bottom:auto;top:calc(100% + .5rem);left:auto;right:0}
+#ts-vol-panel[hidden]{display:none}
+#ts-vol-panel label{display:grid;gap:.35rem}
+#ts-vol-panel input{width:100%;accent-color:#d4a537;cursor:pointer}
+@media (pointer:coarse){#ts-volumen{width:2.6rem;height:2.6rem}#ts-vol-panel input{height:1.6rem}}

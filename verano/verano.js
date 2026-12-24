@@ -7,7 +7,7 @@ import { LEYENDAS, RIVALES, cartaSecreta } from './rivales.js';
 import { mostrarBrillo } from './brillos.js';
 import { TOTAL as TOTAL_SECRETOS } from './secretos.js';
 import { abrirPistas } from './pistas.js';
-import { audio, efectos, activar, preferencia, escena } from './sonido.js';
+import { audio, efectos, activar, preferencia, escena, volumen, ponerVolumen } from './sonido.js';
 import { cargado } from './mundo.js';
 
 const $ = s => document.querySelector(s);
@@ -188,6 +188,19 @@ function hud(momento) {
   hudMochila();
 }
 $('#hud-sonido').onclick = () => { estado.sonido = !estado.sonido; activar(estado.sonido); pintarSonido(); sonar(660, .12, 990); };
+// Volumen (Juan 2026-12-24): panel con dos reguladores, música de Tacet Sin y sonidos. Mover uno prende el sonido si estaba apagado.
+{
+  const bv = $('#hud-volumen'), pv = $('#hud-vol-panel');
+  const cerrar = () => { pv.hidden = true; bv.setAttribute('aria-expanded', 'false'); };
+  pv.querySelectorAll('input[data-vol]').forEach(r => {
+    r.value = Math.round(volumen(r.dataset.vol) * 100);
+    r.addEventListener('input', () => { ponerVolumen(r.dataset.vol, r.value / 100); if (!estado.sonido && +r.value > 0) prenderSonido(); });
+    if (r.dataset.vol === 'sonidos') r.addEventListener('change', () => sonar(660, .1, 880));   // tic de muestra al soltar
+  });
+  bv.onclick = e => { e.stopPropagation(); pv.hidden = !pv.hidden; bv.setAttribute('aria-expanded', !pv.hidden); };
+  ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'wheel', 'click'].forEach(ev => pv.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
+  document.addEventListener('pointerdown', e => { if (!pv.hidden && !pv.contains(e.target) && e.target !== bv && !bv.contains(e.target)) cerrar(); });
+}
 // Prender el sonido desde el juego (p. ej. al tocar el parlante con el sonido apagado).
 export function prenderSonido() { if (estado.sonido) return; estado.sonido = true; activar(true); pintarSonido(); cartel('Sonido activado', 1400); }
 $('#hud-mochila').onclick = async () => { const { abrirMochila } = await import('./mochila.js'); await abrirMochila({ alAlbum: album }); };

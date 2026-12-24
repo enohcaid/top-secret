@@ -12,22 +12,32 @@ import { cam, ORILLA, alCuadro, mar } from './mundo.js';
 const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media';
 const PREF = 'verano-sonido', RECIENTES = 'verano-temas';
 export const YOUTUBE = 'https://www.youtube.com/@tacetsin/videos'; // su canal (nunca /music: no se publica)
-let ac = null, master, ambBus, ambAten, calmaBus, musBus, efxBus, ruido = null, activo = false, escenaAct = null, capas = [];
+let ac = null, master, sonBus, ambBus, ambAten, calmaBus, musBus, efxBus, ruido = null, activo = false, escenaAct = null, capas = [];
 let tema = null, catalogo = null, alCambiarTema = null;
 
 // Nivel general del ambiente (2026-12-17, Juan: "sigue alto y un poco perturbador"): −5 dB sobre lo medido el 16/12.
 const AMB = .55;
+// Volumen (Juan 2026-12-24): dos reguladores, la música de Tacet Sin (musBus) y los sonidos (ambiente + efectos, sonBus).
+// 0..1 guardado en localStorage ts-volumen (la misma preferencia que el surf); suena con curva x² (el oído es logarítmico).
+const VOL = 'ts-volumen', vol = { musica: 1, sonidos: 1 };
+try { Object.assign(vol, JSON.parse(localStorage.getItem(VOL) || '{}')); } catch {}
+export const volumen = k => vol[k];
+export function ponerVolumen(k, x) {
+  vol[k] = Math.max(0, Math.min(1, +x)); try { localStorage.setItem(VOL, JSON.stringify(vol)); } catch {}
+  if (ac) (k === 'musica' ? musBus : sonBus).gain.setTargetAtTime(vol[k] * vol[k], ac.currentTime, .05);
+}
 export function preferencia() { try { const v = localStorage.getItem(PREF); return v == null ? true : v === '1'; } catch { return true; } }
 export function audio() {
   if (ac) return ac;
   ac = new (window.AudioContext || window.webkitAudioContext)();
   master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+  sonBus = ac.createGain(); sonBus.gain.value = vol.sonidos * vol.sonidos; sonBus.connect(master);
   // ambiente → atenuador (diálogos y jueguitos) → pasa-altos 80 Hz → master
   ambBus = ac.createGain(); ambAten = ac.createGain(); const hpAmb = ac.createBiquadFilter(); hpAmb.type = 'highpass'; hpAmb.frequency.value = 80;
-  ambBus.gain.value = AMB; ambBus.connect(ambAten).connect(hpAmb).connect(master);
+  ambBus.gain.value = AMB; ambBus.connect(ambAten).connect(hpAmb).connect(sonBus);
   calmaBus = ac.createGain(); calmaBus.connect(ambAten);              // la capa de calma: se corre del todo cuando suena un tema
-  musBus = ac.createGain(); musBus.connect(master);
-  efxBus = ac.createGain(); efxBus.gain.value = .9; efxBus.connect(master);
+  musBus = ac.createGain(); musBus.gain.value = vol.musica * vol.musica; musBus.connect(master);
+  efxBus = ac.createGain(); efxBus.gain.value = .9; efxBus.connect(sonBus);
   // ruido rosado (12 s, en bucle: con 4 s se oía la repetición) que alimenta mar, viento y pasos
   const n = ac.sampleRate * 12, b = ac.createBuffer(2, n, ac.sampleRate);
   for (let ch = 0; ch < 2; ch++) {

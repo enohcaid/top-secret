@@ -145,7 +145,7 @@ button.principal{background:var(--oro);color:#101828;border-color:transparent;fo
 }
 @media (max-width:520px){
   #hud{width:94vw;row-gap:4px;column-gap:6px;padding:6px}#hud-momento{display:none}
-  #hud-quien{order:0;margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hud-viaje{order:1}#hud-mochila{order:2}#hud-pistas{order:3}#hud-sonido{order:4}#hud-ayuda{order:5}#hud-mision{order:6;flex-basis:100%;max-width:none!important;text-align:center;font-size:13px}
+  #hud-quien{order:0;margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hud-viaje{order:1}#hud-mochila{order:2}#hud-pistas{order:3}#hud-sonido{order:4}#hud-volumen{order:4}#hud-ayuda{order:5}#hud-mision{order:6;flex-basis:100%;max-width:none!important;text-align:center;font-size:13px}
   .fichas .ficha{font-size:12px}
   .fv-elegir{place-content:start center!important;overflow:auto;padding-top:56px!important}.fv-elegir h2{font-size:26px}.fv-elegir [data-gt] img{height:22vh}.fv-elegir [data-gt]{padding:8px 12px}.fv-elegir p{font-size:14px}
 }
@@ -377,3 +377,11 @@ button,a,.clic,[role=button],.en-cabina,.t-carta,.ficha.brilla,.album .ficha.con
 .s-caja button{margin-top:10px;width:100%;min-height:44px}
 .surf.serie .jueguito-tit{border:1px solid var(--oro)}
 @media (prefers-reduced-motion: reduce){.s-truco{transition:none}}
+
+/* Regulador de volumen (2026-12-24) */
+#hud-vol-panel{position:absolute;right:8px;top:calc(100% + 8px);z-index:30;display:grid;gap:12px;min-width:220px;padding:12px 14px;border-radius:14px;background:#0b0f1ae6;backdrop-filter:blur(6px);box-shadow:0 6px 22px #0009,inset 0 0 0 1px #d4a53766;color:#fff;font-size:13px;font-weight:700}
+#hud-vol-panel[hidden]{display:none}
+#hud-vol-panel label{display:grid;gap:6px}
+#hud-vol-panel input{width:100%;accent-color:var(--oro);cursor:pointer}
+#hud-volumen svg circle{fill:currentColor}
+@media (pointer:coarse){#hud-vol-panel input{height:26px}}
