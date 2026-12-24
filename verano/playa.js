@@ -26,9 +26,10 @@ let armado = false;
 // Juegos de la surfista de la orilla (opciones que pidió Juan, 2026-12-23).
 const SURF = [
   ['¡Sí! Me encanta', 'surf/'], // nuestro surf (verano/surf/), con el jugador que estás usando
-  ['Prefiero los shooters', 'https://wakefire.vercel.app/?c=fumetto'],
-  ['Odio la playa', 'https://claude.ai/artifact/RcbnU7bwzvEfy3DLerYxSz'],
-  ['Odio caminar', 'https://wingsuit-simulator.vercel.app/'],
+  ['Prefiero algo más rápido', 'https://wakefire.vercel.app/?c=fumetto'], // jetski (Wakefire, con permiso del autor 2026-12-24); se adapta en verano/jetski/
+  // 2026-12-24: Juan pidió ocultar las otras dos hasta adaptarlas (permiso de los autores ya dado):
+  // ['Odio la playa', 'https://claude.ai/artifact/RcbnU7bwzvEfy3DLerYxSz'],
+  // ['Odio caminar', 'https://wingsuit-simulator.vercel.app/'],
 ];
 let surfPregunta = null, surfVigia = false;
 const PANO = { panorama: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/panorama-360.webp', linea: 1, vert: .85, giro: 1.6621 }; // ver armar-panorama.mjs
