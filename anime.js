@@ -131,7 +131,7 @@
     'logos/duos/duo-t5-k2-defensa': 'duo-t5-k2-defensa', 'logos/duos/duo-t5-k2-defensa-v2': 'duo-t5-k2-defensa-v2',
     'logos/duos/duo-t5-extremos': 'duo-t5-extremos', 'logos/duos/duo-t5-lateral-medio': 'duo-t5-lateral-medio',
     'logos/duos/duo-t5-medio-ataque-v3': 'duo-t5-medio-ataque-v3', 'logos/duos/duo-t5-arco-lateral-v3': 'duo-t5-arco-lateral-v3', 'logos/duos/solo-juanchyroman-k2-v3': 'solo-reclutamiento',
-    'logos/nosotros/manada-t5-v3': 'manada-t5-v3', 'logos/nosotros/manada-t5-v4': 'manada-t5-v4', 'logos/nosotros/manada-t5-v5': 'manada-t5-v5', 'logos/duos/duo-t5-amigos': 'duo-t5-amigos', 'logos/nosotros/manada-t5-v6': 'manada-t5-v6', 'logos/duos/duo-t5-amigos-pantera': 'duo-t5-amigos-pantera', 'logos/nosotros/manada-t5-v7': 'manada-t5-v7', 'logos/duos/duo-t5-reencuentro': 'duo-t5-reencuentro', 'logos/nosotros/manada-k1': 'manada-t5-v3', 'logos/nosotros/vestuario-kits': 'vestuario-kits',
+    'logos/nosotros/manada-t5-v3': 'manada-t5-v3', 'logos/nosotros/manada-t5-v4': 'manada-t5-v4', 'logos/nosotros/manada-t5-v5': 'manada-t5-v5', 'logos/duos/duo-t5-amigos': 'duo-t5-amigos', 'logos/nosotros/manada-t5-v6': 'manada-t5-v6', 'logos/duos/duo-t5-amigos-pantera': 'duo-t5-amigos-pantera', 'logos/nosotros/manada-t5-v7': 'manada-t5-v7', 'logos/nosotros/manada-t5-v8': 'manada-t5-v8', 'logos/duos/duo-t5-reencuentro': 'duo-t5-reencuentro', 'logos/duos/duo-t5-coordinador': 'duo-t5-coordinador', 'logos/nosotros/manada-k1': 'manada-t5-v3', 'logos/nosotros/vestuario-kits': 'vestuario-kits',
     'logos/nosotros/detalle-k1': 'detalle-k1', 'logos/nosotros/detalle-k2-v3': 'detalle-k2-v3', 'logos/nosotros/detalle-gk': 'detalle-gk',
     'logos/rebrand/badge-metal': 'escudo',
   };

@@ -10,7 +10,7 @@ import { putFile } from './lib/r2.mjs';
 
 const GEN = path.resolve('propuestas/verano/gen'), TMP = path.resolve('_tmp/anime-fotos');
 const NOMBRES = ['hero-t5', 'duo-t5-k2', 'duo-t5-medio-ataque-v2', 'duo-t5-defensa-v2', 'duo-t5-arco-lateral-v2', 'duo-t5-k2-defensa', 'duo-t5-k2-defensa-v2', 'duo-t5-extremos', 'duo-t5-lateral-medio', 'duo-t5-medio-ataque-v3', 'duo-t5-arco-lateral-v3',
-  'solo-reclutamiento', 'manada-t5-v3', 'manada-t5-v4', 'manada-t5-v5', 'duo-t5-amigos', 'manada-t5-v6', 'duo-t5-amigos-pantera', 'manada-t5-v7', 'duo-t5-reencuentro', 'vestuario-kits', 'detalle-k1', 'detalle-k2-v3', 'detalle-gk', 'escudo'];
+  'solo-reclutamiento', 'manada-t5-v3', 'manada-t5-v4', 'manada-t5-v5', 'duo-t5-amigos', 'manada-t5-v6', 'duo-t5-amigos-pantera', 'manada-t5-v7', 'duo-t5-reencuentro', 'duo-t5-coordinador', 'manada-t5-v8', 'vestuario-kits', 'detalle-k1', 'detalle-k2-v3', 'detalle-gk', 'escudo'];
 fs.mkdirSync(TMP, { recursive: true });
 
 const pedidos = process.argv.slice(2).length ? process.argv.slice(2) : NOMBRES;
