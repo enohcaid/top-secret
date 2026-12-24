@@ -94,3 +94,13 @@ body.ts-sel-abierta #title,body.ts-sel-abierta #ts-volver{visibility:hidden}
   .sel-ok{font-size:1rem}
 }
 @media (prefers-reduced-motion:reduce){.sel-rayos,.sel-pj,.sel-ok{animation:none!important}}
+
+/* botón de la música de Tacet Sin */
+#ts-musica{position:fixed;left:clamp(.8rem,2vw,1.4rem);bottom:clamp(.8rem,2vh,1.2rem);z-index:60;display:flex;align-items:center;gap:.45em;max-width:min(60vw,320px);
+  font:inherit;font-size:.8rem;font-weight:700;color:#000;background:linear-gradient(180deg,#ffe08a,#d4a537);border:0;border-radius:2em;padding:.4em .9em .4em .7em;cursor:pointer;box-shadow:0 2px 10px #0006}
+#ts-musica span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ts-musica b{font-size:1.1em}
+#ts-musica.no{background:#0009;color:#fff;box-shadow:inset 0 0 0 1.5px #fff6}
+#ts-musica.no b{text-decoration:line-through}
+body.ts-sel-abierta #ts-musica{left:auto;bottom:auto;right:clamp(1rem,4vw,3rem);top:calc(clamp(.8rem,3vh,1.6rem) + 2.9rem)}
+.bare #ts-musica{opacity:0;pointer-events:none}

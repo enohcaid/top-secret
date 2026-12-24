@@ -12,6 +12,75 @@
   let idx = J.indexOf(yo), abierta = false, confirmando = false;
   const pre = new Map();
   const cargar = j => { if (pre.has(j.gt)) return pre.get(j.gt); const p = Promise.all(j.cuadros.map(src => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(i); i.src = src; }))); pre.set(j.gt, p); return p; };
+  // ── Sonido (Juan 2026-12-24): efectos de la selección, sintetizados, y la música de Tacet Sin (The Shorts) ──
+  let ac = null;
+  const audio = () => { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
+  function tono(f1, f2, dur, { tipo = 'square', vol = .06, t0 = 0 } = {}) {
+    const a = audio(), t = a.currentTime + t0, o = a.createOscillator(), g = a.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+  }
+  function soplo(dur, { vol = .12, desde = 400, hasta = 4000, t0 = 0 } = {}) {
+    const a = audio(), t = a.currentTime + t0, n = Math.round(a.sampleRate * dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = b; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(desde, t); f.frequency.exponentialRampToValueAtTime(hasta, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(f).connect(g).connect(a.destination); src.start(t);
+  }
+  const SFX = {
+    mover: () => { tono(1200, 1700, .05, { vol: .035 }); tono(600, 900, .04, { tipo: 'triangle', vol: .03 }); },
+    abrir: () => { soplo(.35, { vol: .08, desde: 300, hasta: 2500 }); tono(440, 880, .18, { tipo: 'triangle', vol: .05, t0: .1 }); },
+    elegir: () => { tono(523, 1046, .12, { tipo: 'triangle', vol: .07 }); soplo(.4, { vol: .14, desde: 500, hasta: 6000 }); },
+    impacto: () => {
+      tono(160, 38, .55, { tipo: 'sine', vol: .5 }); soplo(.25, { vol: .22, desde: 3000, hasta: 300 });
+      [784, 988, 1175, 1568].forEach((f, k) => tono(f, f * 1.01, .9, { tipo: 'triangle', vol: .035, t0: .06 + k * .05 }));
+    },
+  };
+  const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media', PREF_M = 'tssurf.musica', SIGUE = 'tssurf.tema';
+  let musicaOn = true; try { musicaOn = localStorage.getItem(PREF_M) !== '0'; } catch {}
+  const mus = new Audio(); mus.preload = 'none'; mus.volume = .4;
+  let temas = null, nTema = -1, botonM = null;
+  async function lista() {
+    if (temas) return temas;
+    const c = await (await fetch(MEDIA + '/musica/catalogo.json')).json();
+    temas = c.temas.filter(t => t.album === 'the-shorts' && t.voz);
+    for (let i = temas.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [temas[i], temas[k]] = [temas[k], temas[i]]; }
+    return temas;
+  }
+  async function ponerTema(slug, desde = 0) {
+    const t = await lista().catch(() => []); if (!t.length) return;
+    nTema = slug ? Math.max(0, t.findIndex(x => x.slug === slug)) : (nTema + 1) % t.length;
+    mus.src = t[nTema].voz; mus.currentTime = desde;
+    pintarM();
+    if (musicaOn) mus.play().catch(() => {});
+  }
+  mus.addEventListener('ended', () => ponerTema());
+  function pintarM() {
+    if (!botonM) return;
+    const t = temas?.[nTema];
+    botonM.classList.toggle('no', !musicaOn);
+    botonM.querySelector('span').textContent = musicaOn ? (t ? 'Tacet Sin · ' + t.titulo : 'Tacet Sin') : 'Música apagada';
+    botonM.setAttribute('aria-pressed', musicaOn);
+    botonM.title = musicaOn ? 'Apagar la música' : 'Prender la música de Tacet Sin';
+  }
+  function alternarMusica() {
+    musicaOn = !musicaOn; try { localStorage.setItem(PREF_M, musicaOn ? '1' : '0'); } catch {}
+    if (musicaOn) { if (!mus.src) ponerTema(); else mus.play().catch(() => {}); } else mus.pause();
+    pintarM();
+  }
+  // los navegadores dejan sonar recién después de un toque: arranca con el primero
+  const primerToque = () => {
+    removeEventListener('pointerdown', primerToque, true); removeEventListener('keydown', primerToque, true);
+    audio();
+    if (!musicaOn || !mus.paused) return;
+    let s = null; try { s = JSON.parse(sessionStorage.getItem(SIGUE) || 'null'); sessionStorage.removeItem(SIGUE); } catch {}
+    if (s?.slug) ponerTema(s.slug, s.t || 0); else if (mus.src) mus.play().catch(() => {}); else ponerTema();
+  };
+  addEventListener('pointerdown', primerToque, true); addEventListener('keydown', primerToque, true);
+  // en la ola la música baja para que se oiga el mar y la tabla
+  setInterval(() => { mus.volume = document.body.classList.contains('playing') ? .22 : .4; }, 500);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
   function armar() {
@@ -50,7 +119,7 @@
     R.querySelector('.sel-nombre').textContent = j.nombre;
     R.querySelector('.sel-gt').textContent = j.gt;
     R.querySelector('.sel-grito b').textContent = j.gt;
-    if (!inicial) { R.classList.remove('entra'); void R.offsetWidth; R.classList.add('entra'); }
+    if (!inicial) { SFX.mover(); R.classList.remove('entra'); void R.offsetWidth; R.classList.add('entra'); }
     cargar(j);
     cargar(J[(idx + 1) % J.length]); cargar(J[(idx - 1 + J.length) % J.length]);
   }
@@ -59,13 +128,14 @@
     if (confirmando) return; confirmando = true;
     const j = J[idx], img = R.querySelector('.sel-pj img');
     await cargar(j);
-    R.classList.add('elige');
+    R.classList.add('elige'); SFX.elegir();
     // la animación única: sus 4 dibujos, "en tres" como el animé de TV, y el último se sostiene
     const tiempos = [0, 110, 230, 380];
-    tiempos.forEach((t, k) => setTimeout(() => { img.src = j.cuadros[Math.min(k, j.cuadros.length - 1)]; if (k === tiempos.length - 1) R.classList.add('impacto'); }, t));
+    tiempos.forEach((t, k) => setTimeout(() => { img.src = j.cuadros[Math.min(k, j.cuadros.length - 1)]; if (k === tiempos.length - 1) { R.classList.add('impacto'); SFX.impacto(); } }, t));
     await espera(1900);
     try { localStorage.setItem(CLAVE, j.gt); sessionStorage.setItem(RECIEN, '1'); } catch {}
     if (j.gt === yo.gt) { cerrar(); confirmando = false; R.classList.remove('elige', 'impacto'); return; }
+    try { if (!mus.paused && temas?.[nTema]) sessionStorage.setItem(SIGUE, JSON.stringify({ slug: temas[nTema].slug, t: mus.currentTime })); } catch {}
     R.classList.add('sale');
     await espera(350);
     const u = new URL(location.href); u.searchParams.delete('jugador'); location.replace(u);
@@ -91,9 +161,15 @@
       const b = el('button', 'plain'); b.id = 'ts-cambiar'; b.type = 'button';
       const im = new Image(); im.src = yo.cara; im.alt = '';
       b.append(im, el('span', '', yo.gt));
-      b.addEventListener('click', e => { e.stopPropagation(); abrir(); });
+      b.addEventListener('click', e => { e.stopPropagation(); SFX.abrir(); abrir(); });
       go.append(' ', b);
     }
+    // botón de la música, siempre a mano (en la selección y en la ola)
+    botonM = el('button'); botonM.id = 'ts-musica'; botonM.type = 'button';
+    botonM.append(el('b', '', '♪'), el('span'));
+    botonM.addEventListener('click', e => { e.stopPropagation(); alternarMusica(); });
+    botonM.addEventListener('pointerdown', e => e.stopPropagation());
+    document.body.append(botonM); pintarM();
     let recien = false; try { recien = sessionStorage.getItem(RECIEN) === '1'; sessionStorage.removeItem(RECIEN); } catch {}
     if (!recien) abrir();
   });
