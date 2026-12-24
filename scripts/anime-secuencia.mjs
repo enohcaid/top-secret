@@ -28,6 +28,11 @@ export const GESTOS = {
   fedeavv9: 'abre los dos brazos en cruz y grita festejando un gol',
   'BlackPanther-CG': 'levanta los dos pulgares hacia arriba con los brazos al frente',
   gualichoo: 'se acomoda el afro rubio hacia atrás con las dos manos',
+  // 2026-12-24: los 4 que faltaban (selección de jugador del surf)
+  'zPibu__': 'se acomoda el afro gris hacia atrás con una mano y con la otra señala a la cámara con el índice',
+  Starkhei: 'paso de baile disco: un brazo en diagonal hacia arriba señalando el cielo y el otro cruzado frente al pecho',
+  'Nahuel-Perez-1': 'con la palma abierta hacia la cámara hace el gesto de "alto", la otra mano en la cintura',
+  'TP-MADLIONSYT': 'se señala la sien con dos dedos y sonríe de costado, la otra mano relajada al costado',
 };
 
 const prompt = gt => `Generá UNA imagen ya, sin hacer preguntas. FORMATO: HORIZONTAL 3:2 (1536x1024).
