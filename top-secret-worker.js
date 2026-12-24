@@ -1106,6 +1106,8 @@ export default {
           pase: { max: 200, semilla: [['Daniel Osvaldo9', 22], ['Juan_Martinez4', 19], ['RS32-DaniStone', 17], ['Guiidow', 14], ['fedeavv9', 12], ['gualichoo', 11], ['Huber236', 10], ['menardi__14', 9], ['rivarola90', 8], ['Ivan_Cabj_La12', 6]] },
           // surf (verano/surf/, 2026-12-24): puntaje de una ola; arranca vacía (no hay puntajes del plantel todavía)
           surf: { max: 50000000, semilla: [] },
+          // jetski (topsecret.ar/jetski/, 2026-12-24): puntaje de una vuelta; arranca vacía
+          jetski: { max: 5000000, semilla: [] },
           travesano: { max: 100, semilla: [['fedeavv9', 9], ['Juan_Martinez4', 7], ['BlackPanther-CG', 6], ['gualichoo', 5], ['Daniel Osvaldo9', 5], ['RS32-DaniStone', 4], ['Guiidow', 4], ['rivarola90', 3], ['Cabers14', 3], ['Ivan_Cabj_La12', 2]] },
         };
         let b = {};
