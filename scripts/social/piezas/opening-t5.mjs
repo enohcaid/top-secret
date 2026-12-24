@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// Opening T5 "Los que se quedaron" (Too Far In, Tacet Sin), 2026-12-24. Video musical de presentación del plantel:
+// lo arma propuestas/opening-t5/montar-opening.mjs (clips de Canva + planos por código + placas con nombre, gamertag y número).
+// Es musical: va sin voz en off. 16:9 y 3:09, así que va a YouTube y Facebook (no es un Reel).
+//   node scripts/social/piezas/opening-t5.mjs   → sube el video y carga el lote PENDIENTE en aprobar.html
+import fs from 'fs';
+import path from 'path';
+import { spawnSync } from 'child_process';
+import ffmpeg from 'ffmpeg-static';
+import { ROOT } from '../../lib/env.mjs';
+
+const log = m => console.log(`${new Date().toLocaleTimeString('es-AR')} [opening] ${m}`);
+const VIDEO = path.join(ROOT, 'propuestas/opening-t5/opening-t5.mp4');
+if (!fs.existsSync(VIDEO)) throw new Error('falta ' + VIDEO + ' (correr montar-opening.mjs sin --proxy)');
+
+const { putFile } = await import('../../lib/r2.mjs');
+const { agregarLote } = await import('../lib/aprobaciones.mjs');
+const { revisarPieza } = await import('../../../revisar-textos.js');
+
+// miniatura: el cuadro de TEMPORADA 5 (plano 73), ya diseñado con el título
+const miniatura = path.join(ROOT, 'propuestas/opening-t5/miniatura-opening.jpg');
+const r = spawnSync(ffmpeg, ['-y', '-loglevel', 'error', '-ss', '156.4', '-i', VIDEO, '-frames:v', '1', '-vf', 'scale=1280:720', '-q:v', '2', miniatura]);
+if (r.status !== 0) throw new Error('no salió la miniatura');
+
+const k = 'social/t5/opening-t5.mp4';
+await putFile(VIDEO, k);
+const url = `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/${k}?v=${Date.now().toString(36)}`;
+const link = 'https://topsecret.ar/openingT5/';
+const desc = 'Opening de la Temporada 5 (3:09, 16:9, con Too Far In de Tacet Sin): la noche de las bajas, los 7 que se quedaron, los 8 que llegaron, el kit oficial y el primer gol. Presenta a los 16 con nombre, gamertag y número; zPibu__ aparece en un final secreto después del escudo. Musical, sin voz en off.';
+const base = { decision: 'pendiente', protagonistas: [], descripcion: desc, media: [{ tipo: 'video', url }], local: { video: VIDEO }, miniatura, portada: { local: miniatura } };
+const texto = `Una noche de lluvia se fueron once. Se quedaron siete, llegaron ocho y uno volvió a último momento.\n\nEste es el opening de la Temporada 5 de Top Secret FC: el plantel completo, uno por uno, con Too Far In de Tacet Sin. Mirá hasta después del escudo.\n\n#TopSecretFC #ProClubs #Temporada5`;
+const lote = {
+  id: 'opening-t5', tipo: 'viral', creado: new Date().toISOString(), titulo: 'Opening Temporada 5: Los que se quedaron',
+  piezas: [
+    { ...base, id: 'youtube', red: 'youtube', formato: 'Video (16:9)', metodo: 'youtube', titulo: 'Opening Temporada 5 | Los que se quedaron · Top Secret FC Pro Clubs', texto: texto + `\n\n${link}` },
+    { ...base, id: 'fb-video', red: 'facebook', formato: 'Video (16:9)', metodo: 'fb-video', texto },
+  ],
+};
+let avisos = 0;
+for (const p of lote.piezas) for (const a of revisarPieza(p, lote)) { avisos++; log(`  aviso ${p.id}: ${a.msg}`); }
+if (avisos) throw new Error(`${avisos} avisos del revisor: corregir antes de cargar el lote.`);
+await agregarLote(lote);
+log('Lote cargado PENDIENTE de aprobación: ' + lote.id);
