@@ -25,9 +25,9 @@ if (r.status !== 0) throw new Error('no salió la miniatura');
 const k = 'social/t5/opening-t5.mp4';
 const url = `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/${k}?v=${Date.now().toString(36)}`;
 const link = 'https://topsecret.ar/openingT5/';
-const desc = 'Opening de la Temporada 5 (3:09, 16:9, con Too Far In de Tacet Sin): la noche de las bajas, los 7 que se quedaron, los 8 que llegaron, el kit oficial y el primer gol. Presenta a los 16 con nombre, gamertag y número; zPibu__ aparece en un final secreto después del escudo. Musical, sin voz en off.';
+const desc = 'Opening de la Temporada 5 (3:01, 16:9, con Too Far In de Tacet Sin): la noche de las bajas, los 7 que se quedaron, los 8 que llegaron, el kit oficial y el primer gol. Presenta a los 16 con nombre, gamertag y número. En el final alguien misterioso llega a la sede sin que se le vea la cara y con la última nota se revela que es zPibu__. Todas las imágenes son de ChatGPT animadas. Musical, sin voz en off.';
 const base = { decision: 'pendiente', protagonistas: [], descripcion: desc, media: [{ tipo: 'video', url }], local: { video: VIDEO }, miniatura, portada: { local: miniatura } };
-const texto = `Una noche de lluvia se fueron once. Se quedaron siete, llegaron ocho y uno volvió a último momento.\n\nEste es el opening de la Temporada 5 de Top Secret FC: el plantel completo, uno por uno, con Too Far In de Tacet Sin. Mirá hasta después del escudo.`;
+const texto = `Una noche de lluvia se fueron once. Se quedaron siete, llegaron ocho y uno volvió a último momento.\n\nEste es el opening de la Temporada 5 de Top Secret FC: el plantel completo, uno por uno, con Too Far In de Tacet Sin. Mirá hasta la última nota.`;
 const lote = {
   id: 'opening-t5', tipo: 'viral', creado: new Date().toISOString(), titulo: 'Opening Temporada 5: Los que se quedaron',
   piezas: [
