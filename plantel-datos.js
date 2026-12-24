@@ -4,7 +4,7 @@
 //   render de jugador de campo). Sin conv, el jugador llega a la convocatoria desde Firestore plantel/activo.
 (() => {
 // RENDER_V: subir cuando se regeneren renders de jugadores o fotos editoriales — R2 los cachea un año en el navegador.
-const RENDER_V = '2026-12-18';
+const RENDER_V = '2026-12-24';
 
 const ROSTER_T3 = [
   {key:'Ivan_Cabj_La12', pos:'POR', posn:'Portero',         num:'12', nvl:'—', arq:'—', build:'—', stats:[], total:0, plataforma:'ps'},
@@ -54,6 +54,7 @@ const ROSTER_T4 = [
 // docs/conocimiento/project_t5.md). ROSTER_T4 queda como historial (estadísticas y plantilla de la T4).
 // Sin renders T5 propios por ahora: usan los Frente4/Brazos4/Pose4 del kit T4; fedeavv9 vuelve con los de T3.
 // 2026-12-17 alta de Nahuel-Perez-1: defensa central, #3, PS, Argentina, BOSS (Jefe) nivel 37.
+// 2026-12-24 vuelve zPibu__ (jugó T1–T3, ex coordinador): delantero, #30 (el 19 es de gualichoo), PS, Argentina, TARGET nivel 52.
 // BlackPanther-CG (T3) vuelve el 2026-12-10: delantero, #11, renders *4 nuevos desde la captura de su perfil.
 const ROSTER_T5 = [
   {key:'Ivan_Cabj_La12', nombre:'Iván',   pos:'POR', posn:'Portero',         num:'12', nvl:'70', arq:'Paragoles', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:1, pos:'POR', campo:true}},
@@ -71,6 +72,7 @@ const ROSTER_T5 = [
   {key:'fedeavv9', nombre:'Fede',         pos:'DEL', posn:'Delantero',       num:'9',  nvl:'70', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'pc', conv:{n:13, pos:'DC'}},
   {key:'BlackPanther-CG', nombre:'Pantera',  pos:'DEL', posn:'Extremo izquierdo', num:'7',  nvl:'70', arq:'Objetivo · Runner 57', build:'—', stats:[], total:0, nat:'uy', plataforma:'ps', conv:{n:14, pos:'EI'}},
   {key:'gualichoo', nombre:'Gualicho',        pos:'DEL', posn:'Extremo derecho', num:'19', nvl:'68', arq:'Objetivo', build:'—', stats:[], total:0, plataforma:'ps', conv:{n:15, pos:'ED'}},
+  {key:'zPibu__', nombre:'Pibu',           pos:'DEL', posn:'Delantero',       num:'30', nvl:'52', arq:'Objetivo', build:'—', stats:[], total:0, nat:'ar', plataforma:'ps', conv:{n:16, pos:'DC'}},
 ];
 
 const paraConvocatoria = () => ROSTER_T5.filter(p => p.conv).sort((a, b) => a.conv.n - b.conv.n)
