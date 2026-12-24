@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-24T17:19:50.462Z",
- "listos": 81,
+ "actualizado": "2026-12-24T18:52:38.670Z",
+ "listos": 82,
  "total": 82,
  "planos": [
   {
@@ -575,7 +575,7 @@
    "cam": "Hombro (misterio)",
    "desc": "Desde la vereda de enfrente: la ventana iluminada del vestuario con Juan_Martinez4 frente a la pizarra; en primer plano, el hombro de alguien de cárdigan negro mirando (sin cabeza)",
    "mov": "La figura no se mueve; la luz de la ventana tiembla",
-   "img": "opening-t5/planos/g84-5ed27c7e.webp"
+   "img": "opening-t5/planos/g84-457dd580.webp"
   },
   {
    "id": "g59",
@@ -757,7 +757,8 @@
    "tiempo": "2:49–2:51",
    "cam": "PG (misterio)",
    "desc": "La pared del escudo de la intro, otra noche, sin lluvia: la sombra de alguien con bolso cruza por delante del escudo (sin cabeza)",
-   "mov": "La sombra pasa hacia la derecha"
+   "mov": "La sombra pasa hacia la derecha",
+   "img": "opening-t5/planos/g77-9f7c5829.webp"
   },
   {
    "id": "g80",
@@ -766,7 +767,7 @@
    "cam": "Rasante (misterio)",
    "desc": "Zapatillas negras y un bolso caminando por el pasillo hacia el vestuario; un charco con el farol",
    "mov": "Pisa el charco",
-   "img": "opening-t5/planos/g80-2d6b4240.webp"
+   "img": "opening-t5/planos/g80-97eb315b.webp"
   },
   {
    "id": "g81",
