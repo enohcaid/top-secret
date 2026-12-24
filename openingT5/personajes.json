@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-21T19:11:57.190Z",
- "listas": 45,
- "total": 45,
+ "actualizado": "2026-12-24T23:14:47.288Z",
+ "listas": 48,
+ "total": 48,
  "jugadores": [
   {
    "gt": "Ivan_Cabj_La12",
@@ -420,6 +420,34 @@
      "img": "opening-t5/personajes/gualichoo-informal-8020a500.webp",
      "png": "opening-t5/personajes/gualichoo-informal-8020a500.png",
      "archivo": "gualichoo-informal.png"
+    }
+   ]
+  },
+  {
+   "gt": "zPibu__",
+   "num": "30",
+   "pos": "Delantero",
+   "hojas": [
+    {
+     "ropa": "kit",
+     "nombre": "Kit 1",
+     "img": "opening-t5/personajes/zPibu__-kit-aad41188.webp",
+     "png": "opening-t5/personajes/zPibu__-kit-aad41188.png",
+     "archivo": "zPibu__-kit.png"
+    },
+    {
+     "ropa": "kit2",
+     "nombre": "Kit 2",
+     "img": "opening-t5/personajes/zPibu__-kit2-c11e4166.webp",
+     "png": "opening-t5/personajes/zPibu__-kit2-c11e4166.png",
+     "archivo": "zPibu__-kit2.png"
+    },
+    {
+     "ropa": "informal",
+     "nombre": "Informal",
+     "img": "opening-t5/personajes/zPibu__-informal-7ccd0011.webp",
+     "png": "opening-t5/personajes/zPibu__-informal-7ccd0011.png",
+     "archivo": "zPibu__-informal.png"
     }
    ]
   }
