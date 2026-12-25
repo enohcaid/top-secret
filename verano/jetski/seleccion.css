@@ -150,6 +150,6 @@ body.ride #ts-crono{opacity:1}
 #ts-saltar.aire{background:#d4a537;color:#07101f}
 @media (pointer:coarse){#ts-saltar{display:block}}
 body.ts-sel-abierta #ts-saltar{display:none}
-#ts-ayuda{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 6px #000c;pointer-events:none;opacity:.85}
+#ts-ayuda{position:fixed;left:0;right:0;padding:0 12px;bottom:calc(76px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 6px #000c;pointer-events:none;opacity:.85}
 body.ride #ts-ayuda,body.ts-sel-abierta #ts-ayuda{opacity:0;transition:opacity .6s}
 @media (max-width:700px){#ts-barra{font-size:12px}#ts-barra a,#ts-barra button{height:34px;padding:0 .6rem}#ts-barra #ts-cambiar span{display:none}#ts-crono{top:calc(58px + env(safe-area-inset-top))}}
