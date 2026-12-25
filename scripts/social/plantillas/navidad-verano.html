@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- Navidad + juegos nuevos de Verano (2026-12-25), copia de verano-anuncio.html. Vertical 1080x1920, tomas REALES
+     (Verano: verano-tomas.mjs; surf y jetski: navidad-verano-tomas.mjs, horizontales 640x360). Una toma con banda:true va
+     entera a lo ancho en el medio, sobre su propia imagen desenfocada (no se recorta el juego).
+     datos = { tomas: [{ id, dir, n, desde, en, dur, fx, fy, z0, z1, ancho, alto }], titulos: [{ en, dur, k, h, sub, lugar }],
+               cierre: { en, escudo, url }, fin }. mostrar(0, t): cuadro de cada toma visible + tl.seek(t). -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,800;0,900;1,900&family=Barlow+Condensed:wght@700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<script src="../../../node_modules/gsap/dist/gsap.min.js"></script>
+<style>
+:root{--bg:#070605;--gold:#C9A84C;--gold2:#F1DC97;--text:#F4EFE0;--text2:rgba(244,239,224,.75)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);overflow:hidden}
+#lienzo{position:relative;width:1080px;height:1920px;overflow:hidden;color:var(--text);font-family:Barlow,sans-serif;background:var(--bg)}
+.toma{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.toma img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.toma .fondo{position:absolute;inset:-60px;width:1200px;height:2040px;object-fit:cover;filter:blur(28px) brightness(.5) saturate(.9);transform:none}
+.toma .banda{position:absolute;left:0;top:656px;width:1080px;height:608px;overflow:hidden;border-top:3px solid rgba(241,220,151,.7);border-bottom:3px solid rgba(241,220,151,.7);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.toma .banda img{position:absolute;left:0;top:0;transform-origin:0 0}
+/* viñeta para que el texto se lea sobre el juego */
+#vin{position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(180deg,rgba(7,6,5,.78) 0%,rgba(7,6,5,0) 34%,rgba(7,6,5,0) 70%,rgba(7,6,5,.55) 100%)}
+#corte{position:absolute;left:-20%;width:140%;height:240px;top:840px;background:var(--gold);z-index:8;transform:rotate(-8deg) scaleX(0);transform-origin:0 50%}
+#flash{position:absolute;inset:0;background:#FFF8E2;opacity:0;z-index:9}
+#marco{position:absolute;inset:24px;border:2px solid rgba(241,220,151,.35);border-radius:32px;z-index:10}
+/* títulos */
+.tit{position:absolute;left:70px;right:70px;top:250px;z-index:6;opacity:0}
+.tit.abajo{top:auto;bottom:250px}
+.tit.medio{top:700px}
+.tit .k{display:inline-block;padding:10px 22px;border-radius:999px;background:var(--gold);color:#0B0A07;font:700 30px 'JetBrains Mono';letter-spacing:.16em;text-transform:uppercase}
+.tit h2{font:italic 900 128px/.92 Barlow;letter-spacing:-.025em;margin-top:22px;text-transform:uppercase;
+  color:var(--gold2);-webkit-text-stroke:3px #1A1206;paint-order:stroke fill;text-shadow:0 10px 0 #1A1206,0 18px 40px rgba(0,0,0,.7)}
+.tit h2 .w{display:inline-block}
+.tit .s{font:800 50px/1.15 'Barlow Condensed';color:var(--text);margin-top:18px;text-shadow:0 4px 18px rgba(0,0,0,.95);letter-spacing:.01em}
+.tit .s b{color:var(--gold2)}
+/* cierre */
+#cierre{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;
+  background:radial-gradient(60% 40% at 50% 45%,rgba(26,18,6,.55) 0%,rgba(7,6,5,.92) 70%)}
+#cierre img{height:330px;filter:drop-shadow(0 20px 50px rgba(0,0,0,.7))}
+#cierre .k{font:800 40px 'Barlow Condensed';letter-spacing:.32em;text-transform:uppercase;color:var(--text2);margin-top:40px}
+#cierre h1{font:italic 900 150px/.9 Barlow;letter-spacing:-.03em;text-transform:uppercase;margin-top:16px;color:var(--gold2);-webkit-text-stroke:3px #1A1206;paint-order:stroke fill;text-shadow:0 12px 0 #1A1206}
+#cierre .url{margin-top:56px;padding:30px 52px;border-radius:30px;background:var(--gold);color:#0B0A07;font:900 76px Barlow;letter-spacing:-.01em;box-shadow:0 24px 70px rgba(201,168,76,.45)}
+#cierre .gratis{margin-top:30px;font:800 44px 'Barlow Condensed';color:var(--text);letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div id="lienzo">
+  <div id="tomas"></div>
+  <div id="vin"></div>
+  <div id="titulos"></div>
+  <div id="cierre"><img alt=""><div class="k">Feliz Navidad · Top Secret FC</div><h1>Verano<br>en Río</h1><div class="url"></div><div class="gratis">Surf y jetski · gratis en el celu o la compu</div></div>
+  <div id="corte"></div>
+  <div id="flash"></div>
+  <div id="marco"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const W = 1080, H = 1920;
+let D, tl;
+const pad = i => String(i).padStart(4, '0');
+async function pintar(datos) {
+  D = datos;
+  await document.fonts.ready;
+  $('#tomas').innerHTML = D.tomas.map((x, i) => x.banda ? `<div class="toma" id="t${i}"><img class="fondo" alt=""><div class="banda"><img alt=""></div></div>` : `<div class="toma" id="t${i}"><img alt=""></div>`).join('');
+  $('#titulos').innerHTML = D.titulos.map((x, i) => `<div class="tit ${x.lugar || ''}" id="h${i}">${x.k ? `<span class="k">${x.k}</span>` : ''}<h2>${x.h.split(' ').map(w => `<span class="w">${w}</span>`).join(' ')}</h2>${x.sub ? `<div class="s">${x.sub}</div>` : ''}</div>`).join('');
+  $('#cierre img').src = D.cierre.escudo; await $('#cierre img').decode().catch(() => {});
+  $('#cierre .url').textContent = D.cierre.url;
+  tl = gsap.timeline({ paused: true });
+  // cortes: barra dorada que cruza + destello en cada cambio de toma (salvo la primera)
+  D.tomas.forEach((x, i) => {
+    if (!i || x.suave) return;
+    tl.fromTo('#corte', { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: 0.16, ease: 'power2.in', immediateRender: false }, x.en - 0.16);
+    tl.to('#corte', { scaleX: 0, transformOrigin: '100% 50%', duration: 0.16, ease: 'power2.out' }, x.en);
+    tl.fromTo('#flash', { opacity: 0.35 }, { opacity: 0, duration: 0.3, immediateRender: false }, x.en);
+  });
+  D.titulos.forEach((x, i) => {
+    const h = `#h${i}`;
+    tl.fromTo(h, { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, x.en);
+    tl.fromTo(`${h} .k`, { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'expo.out', immediateRender: false }, x.en);
+    tl.fromTo(`${h} h2 .w`, { y: 90, opacity: 0, rotate: 6 }, { y: 0, opacity: 1, rotate: 0, duration: 0.5, ease: 'back.out(1.8)', stagger: 0.07, immediateRender: false }, x.en + 0.05);
+    tl.fromTo(`${h} .s`, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'expo.out', immediateRender: false }, x.en + 0.35);
+    tl.to(h, { opacity: 0, y: -30, duration: 0.25 }, x.en + x.dur - 0.25);
+  });
+  const c = D.cierre.en;
+  tl.fromTo('#cierre', { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: false }, c);
+  tl.fromTo('#cierre img', { scale: 0.4, opacity: 0, rotate: -12 }, { scale: 1, opacity: 1, rotate: 0, duration: 0.7, ease: 'back.out(1.7)', immediateRender: false }, c + 0.05);
+  tl.fromTo('#cierre .k', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, immediateRender: false }, c + 0.35);
+  tl.fromTo('#cierre h1', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', immediateRender: false }, c + 0.45);
+  tl.fromTo('#cierre .url', { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(2)', immediateRender: false }, c + 0.85);
+  tl.fromTo('#cierre .gratis', { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: false }, c + 1.2);
+  tl.to('#cierre .url', { scale: 1.05, duration: 0.45, yoyo: true, repeat: 3, ease: 'sine.inOut' }, c + 1.6);
+  return 1;
+}
+// Encuadre "cover" de la toma con zoom z (1 = cover) centrado en el foco (fx, fy) de la imagen.
+function encuadre(x, z, W = 1080, H = 1920) {
+  const base = Math.max(W / x.ancho, H / x.alto) * z, w = x.ancho * base, h = x.alto * base;
+  const left = Math.min(0, Math.max(W - w, W / 2 - x.fx * w)), top = Math.min(0, Math.max(H - h, H / 2 - x.fy * h));
+  return `translate(${left}px,${top}px) scale(${base})`;
+}
+async function mostrar(n, t = 0) {
+  tl.seek(t, true);
+  const esperas = [];
+  D.tomas.forEach((x, i) => {
+    const el = $(`#t${i}`), vis = t >= x.en && t < x.en + x.dur + 0.001;
+    el.style.visibility = vis ? 'visible' : 'hidden';
+    if (!vis) return;
+    const k = Math.min(1, (t - x.en) / x.dur), e = k * k * (3 - 2 * k);
+    const f = Math.min(x.n, x.desde + Math.floor((t - x.en) * 30 * (x.vel || 1)));
+    const src = `${x.dir}/${pad(f)}.jpg`, z = x.z0 + (x.z1 - x.z0) * e;
+    const imgs = x.banda ? [el.querySelector('.fondo'), el.querySelector('.banda img')] : [el.firstChild];
+    for (const img of imgs) if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; esperas.push(img.decode().catch(() => {})); }
+    if (x.banda) imgs[1].style.transform = encuadre(x, z, 1080, 608); else imgs[0].style.transform = encuadre(x, z);
+  });
+  await Promise.all(esperas);
+}
+</script>
+</body>
+</html>
