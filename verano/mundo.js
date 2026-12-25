@@ -27,7 +27,9 @@ function medir() { const d = Math.min(tope, devicePixelRatio); W = innerWidth; H
 // suelo: 'arena' (playa con mar) o 'pasto' (cancha de noche). luces: torres de iluminación [{x, z, on}] que iluminan el pasto.
 export function iniciar(canvas, { panorama, linea = .62, vert = .9, giro = 0, suelo = 'arena', luces = [] } = {}) {
   cv = canvas; c = cv.getContext('2d'); P = { linea, vert, giro, suelo, luces };
-  if (panorama) { PANO = img(panorama); PANO.onload = () => { colorMar = muestra(PANO, linea); }; }
+  // 2026-12-25 (bug de zPibu): el panorama viene del Worker (otro origen) y se lee con getImageData; sin crossOrigin el lienzo
+  // quedaba contaminado, tonoCielo tiraba error y el cuadro moría a medias (cielo arriba, negro abajo) al volver de un minijuego.
+  if (panorama) { PANO = Object.assign(new Image(), { crossOrigin: 'anonymous', decoding: 'async', src: panorama }); PANO.onload = () => { colorMar = muestra(PANO, linea); }; }
   medir(); addEventListener('resize', medir);
   if (!corriendo) { corriendo = true; antes = performance.now(); requestAnimationFrame(cuadro); }
   escuchar();
@@ -76,9 +78,12 @@ function aArena(sx, sy) {
 let tonoCache = null;
 function tonoCielo() {
   if (tonoCache?.img === PANO) return tonoCache.k;
+  try {
   const cc = document.createElement('canvas'); cc.width = 64; cc.height = 4; const x = cc.getContext('2d'); x.drawImage(PANO, 0, 0, PANO.naturalWidth, 8, 0, 0, 64, 4);
   const d = x.getImageData(0, 0, 64, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4;
-  tonoCache = { img: PANO, k: `${r / n | 0},${g / n | 0},${b / n | 0}` }; return tonoCache.k;
+  tonoCache = { img: PANO, k: `${r / n | 0},${g / n | 0},${b / n | 0}` };
+  } catch { tonoCache = { img: PANO, k: '111,134,214' }; }
+  return tonoCache.k;
 }
 function cielo(t) {
   if (!PANO?.naturalWidth) { const g = c.createLinearGradient(0, 0, 0, HOR); g.addColorStop(0, '#6f86d6'); g.addColorStop(1, '#f6b47a'); c.fillStyle = g; c.fillRect(0, 0, W, HOR); return; }
@@ -439,10 +444,13 @@ function cuadro(ahora) {
   const crudo = ahora - antes, dt = Math.min(.05, crudo / 1000), t = ahora / 1000; antes = ahora;
   // Calidad automática: si en una tanda de 90 cuadros la mayoría tarda más de 28 ms, se baja la resolución (una vez).
   if (tope > 1 && crudo > 0 && crudo < 500) { muestras++; if (crudo > 28) lentos++; if (muestras === 90) { if (lentos > 45) { tope = 1; medir(); } muestras = lentos = 0; } }
-  mover(dt); c.clearRect(0, 0, W, H); cielo(t);
-  if (P.suelo === 'pasto') { sueloPasto(t); } else { cieloVivo(t); suelo(t); } figuras(t, dt); dibujarGlobos(); guia(t);
-  for (const f of alCuadro) f(t, dt);
+  // El próximo cuadro se pide primero: si algo falla en este, la playa sigue andando (antes un error la congelaba para siempre).
   requestAnimationFrame(cuadro);
+  try {
+    mover(dt); c.clearRect(0, 0, W, H); cielo(t);
+    if (P.suelo === 'pasto') { sueloPasto(t); } else { cieloVivo(t); suelo(t); } figuras(t, dt); dibujarGlobos(); guia(t);
+    for (const f of alCuadro) try { f(t, dt); } catch (e) { console.error(e); }
+  } catch (e) { if (!cuadro.avisado) { cuadro.avisado = true; console.error(e); } }
 }
 // Para animar la cámara (paneos de presentación).
 export function mirarA(o, ms = 900) {
