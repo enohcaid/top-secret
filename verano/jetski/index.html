@@ -1687,7 +1687,7 @@ const WORDS = {
     keys: '← → para manejar · Espacio para saltar', drag: 'Arrastrá para manejar · tocá SALTAR', air: 's en el aire', close: 'Cerca de la roca', vclose: '¡Rozaste la roca!', cave: 'Cueva marina', gap: 'Entre las rocas', falls: 'Por adentro de la cascada', best: 'récord', newBest: '¡Nuevo récord!', soundOn: 'Sonido prendido', soundOff: 'Sonido apagado', other: '', home: 'La corriente te devuelve a la costa',
     rock: ['La roca ni se movió.', 'Los peces vieron todo.', 'Lindo clavado. El jurado te pone un 4.', 'Sigue siendo piedra.', 'Nadar también cuenta.'], boat: ['Al capitán no le causó gracia.', 'Les cortaste la merienda.', 'Es una forma de subir al barco.'],
     cae: ['Te faltó media vuelta.', 'Caíste de cabeza.', 'El truco salió a medias.', 'Mucho giro, poco aterrizaje.'],
-    noGpu: '<b>Este navegador no tiene WebGPU.</b> El jetski abre en una versión actual de Chrome, Edge, Firefox o Safari.', noCard: '<b>La placa de video no está disponible.</b> Prendé la aceleración por hardware en la configuración del navegador y recargá.', lost: '<b>Se cortó la conexión con la placa de video.</b> Recargá para volver a correr.', fail: '<b>El jetski no pudo arrancar.</b> Recargá, o probá con otro navegador.', wait: 'Armando la costa…',
+    noGpu: '<b>Este navegador no puede correr el jetski.</b> Necesita WebGPU: en el celular, Chrome actualizado en Android 12 o más nuevo, o Safari en iPhone con iOS 26; en la compu, Chrome o Edge actualizados.', noCard: '<b>Este equipo no deja usar su placa de video para el jetski.</b> En el celular anda con Chrome actualizado en Android 12 o más nuevo, o con Safari en iPhone con iOS 26. En la compu, prendé la aceleración por hardware del navegador y recargá.', lost: '<b>Se cortó la conexión con la placa de video.</b> Recargá para volver a correr.', fail: '<b>El jetski no pudo arrancar.</b> Recargá, o probá con otro navegador.', wait: 'Armando la costa…',
   },
 };
 const W = k => WORDS[lang][k];
@@ -1860,7 +1860,7 @@ const fmtT = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = t
 function say(k) { const m = $('#msg'); m.innerHTML = W(k); m.dataset.k = k; m.hidden = false; $('#c').hidden = true; document.body.classList.add('stop'); }
 async function boot() {
   document.documentElement.lang = lang; $('#wait').textContent = W('wait'); if (!navigator.gpu) return say('noGpu');
-  const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!ad) return say('noCard');
+  let ad = null; for (const o of [{ powerPreference: 'high-performance' }, {}, { powerPreference: 'low-power' }, { forceFallbackAdapter: true }]) { try { ad = await navigator.gpu.requestAdapter(o); } catch {} if (ad) break; } if (!ad) return say('noCard');
   const dev = await ad.requestDevice({ requiredFeatures: ad.features.has('timestamp-query') ? ['timestamp-query'] : [] }), errs = window.__errs = []; dev.onuncapturederror = e => { if (errs.length < 20) { errs.push(e.error.message); console.error(e.error.message); } };
   dev.lost.then(i => { if (i.reason !== 'destroyed') say('lost'); });
   // start lower on phones and small machines; the loop below adjusts from there
