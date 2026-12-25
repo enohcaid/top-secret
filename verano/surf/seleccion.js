@@ -51,6 +51,10 @@ window.TS_VOL = (() => {
   let idx = J.indexOf(yo), abierta = false, confirmando = false;
   const pre = new Map();
   const cargar = j => { if (pre.has(j.gt)) return pre.get(j.gt); const p = Promise.all(j.cuadros.map(src => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(i); i.src = src; }))); pre.set(j.gt, p); return p; };
+  // Carga (Juan 2026-12-25): todas las imágenes de la selección (caras y dibujos) antes de mostrarla, con un cargador chico
+  let listas = false, todas = null;
+  const fuentes = () => [...new Set(J.flatMap(j => [j.cara, ...j.cuadros]))];
+  const precargar = () => todas ||= Promise.all(fuentes().map(src => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => { precargar.n = (precargar.n || 0) + 1; precargar.al?.(); r(); }; i.src = src; }))).then(() => { listas = true; });
   // ── Sonido (Juan 2026-12-24): efectos de la selección, sintetizados, y la música de Tacet Sin (The Shorts) ──
   let ac = null;
   const audio = () => { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
@@ -226,7 +230,7 @@ window.TS_VOL = (() => {
   }
   const espera = ms => new Promise(r => setTimeout(r, ms));
   async function confirmar() {
-    if (confirmando) return; confirmando = true;
+    if (confirmando || R.hidden) return; confirmando = true;
     const j = J[idx], img = R.querySelector('.sel-pj img');
     await cargar(j);
     R.classList.add('elige'); SFX.elegir();
@@ -257,10 +261,19 @@ window.TS_VOL = (() => {
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmar(); }
   }, true);
   addEventListener('keyup', e => abierta && e.stopImmediatePropagation(), true);
-  function abrir() { abierta = true; R.hidden = false; document.body.classList.add('ts-sel-abierta'); mostrar(idx, true); requestAnimationFrame(() => R.classList.add('ve')); }
+  async function abrir() {
+    abierta = true; document.body.classList.add('ts-sel-abierta');
+    if (!listas) {
+      const c = el('div'); c.id = 'ts-carga'; c.innerHTML = '<span class="ts-carga-giro"></span><b>Cargando jugadores</b><i>0%</i>'; document.body.append(c);
+      const tot = fuentes().length; precargar.al = () => { c.querySelector('i').textContent = Math.round(100 * (precargar.n || 0) / tot) + '%'; }; precargar.al();
+      await precargar(); c.classList.add('fuera'); setTimeout(() => c.remove(), 400);
+      if (!abierta) return;
+    }
+    R.hidden = false; mostrar(idx, true); requestAnimationFrame(() => R.classList.add('ve'));
+  }
   function cerrar() { abierta = false; R.classList.remove('ve'); document.body.classList.remove('ts-sel-abierta'); setTimeout(() => { if (!abierta) R.hidden = true; }, 300); }
   addEventListener('DOMContentLoaded', () => {
-    R = armar(); R.hidden = true;
+    R = armar(); R.hidden = true; precargar();
     // botón en la pantalla de inicio para volver a elegir, con la cara del elegido
     const go = document.querySelector('#title .go');
     if (go) {

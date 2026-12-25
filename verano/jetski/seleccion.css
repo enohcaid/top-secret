@@ -153,3 +153,10 @@ body.ts-sel-abierta #ts-saltar{display:none}
 #ts-ayuda{position:fixed;left:0;right:0;padding:0 12px;bottom:calc(76px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 6px #000c;pointer-events:none;opacity:.85}
 body.ride #ts-ayuda,body.ts-sel-abierta #ts-ayuda{opacity:0;transition:opacity .6s}
 @media (max-width:700px){#ts-barra{font-size:12px}#ts-barra a,#ts-barra button{height:34px;padding:0 .6rem}#ts-barra #ts-cambiar span{display:none}#ts-crono{top:calc(58px + env(safe-area-inset-top))}}
+
+/* cargador de la selección (2026-12-25): hasta que estén todas las imágenes de los jugadores */
+#ts-carga{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;background:#000d;color:#f1dc97;font:700 15px/1 system-ui,sans-serif;letter-spacing:.05em;transition:opacity .4s}
+#ts-carga.fuera{opacity:0;pointer-events:none}
+#ts-carga i{font-style:normal;font-weight:600;font-size:13px;opacity:.75}
+.ts-carga-giro{width:38px;height:38px;border-radius:50%;border:3px solid #f1dc9733;border-top-color:#d4a537;animation:ts-giro .8s linear infinite}
+@keyframes ts-giro{to{transform:rotate(360deg)}}
