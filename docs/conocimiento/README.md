@@ -131,3 +131,4 @@ Formato: cada nota tiene *frontmatter* (`name`, `description`, `type`) y los lin
 - [Verano en Río (/verano)](project_verano.md) — experiencia interactiva: avión = selección de jugador, día/noche con problemas, penales en la playa y tiros libres en el predio; ChatGPT ilustra, Claude programa
 - [Discord TOP SECRET FC](project_discord.md) — bot TSFC, estructura, Wolo Clan intocable, no tocar miembros
 - [Opening T5 — montaje](project_opening_t5_montaje.md) — montar-opening.mjs + edicion.mjs + opening.html: pulso real 81 BPM (B(k)=12.525+0.7406k), placas desde ROSTER_T5, caché por sección, cortes internos de clips
+- [reference_tomas_tiempo_virtual](reference_tomas_tiempo_virtual.md) — grabar surf/jetski/Verano sin GPU y fluidos: swiftshader + reloj virtual + captura CDP
