@@ -21,8 +21,8 @@ const JUGAR = {
   simon: () => simon({ titulo: 'Memoria musical · por el récord', meta: SIN_FIN, record: 'simon' }),
   // el surf es otra página (verano/surf/): se abre en otra pestaña con el jugador que estás usando y anota solo
   surf: () => { window.open('surf/?jugador=' + encodeURIComponent(estado.jugador?.gt || ''), '_blank', 'noopener'); },
-  // el jetski también (topsecret.ar/jetski/, 2026-12-24)
-  jetski: () => { window.open('../jetski/?jugador=' + encodeURIComponent(estado.jugador?.gt || ''), '_blank', 'noopener'); },
+  // el jetski también (verano/jetski/, 2026-12-24)
+  jetski: () => { window.open('jetski/?jugador=' + encodeURIComponent(estado.jugador?.gt || ''), '_blank', 'noopener'); },
 };
 
 export async function abrirCompetencia(juego = 'jueguito') {

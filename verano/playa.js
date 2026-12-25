@@ -26,7 +26,7 @@ let armado = false;
 // Juegos de la surfista de la orilla (opciones que pidió Juan, 2026-12-23).
 const SURF = [
   ['¡Sí! Me encanta', 'surf/'], // nuestro surf (verano/surf/), con el jugador que estás usando
-  ['Prefiero algo más rápido', '../jetski/'], // nuestro jetski (topsecret.ar/jetski/, adaptación de Antalya Jet Ski Run con permiso del autor, 2026-12-24)
+  ['Prefiero algo más rápido', 'jetski/'], // nuestro jetski (topsecret.ar/verano/jetski/, adaptación de Antalya Jet Ski Run con permiso del autor, 2026-12-24)
   // 2026-12-24: Juan pidió ocultar las otras dos hasta adaptarlas (permiso de los autores ya dado):
   // ['Odio la playa', 'https://claude.ai/artifact/RcbnU7bwzvEfy3DLerYxSz'],
   // ['Odio caminar', 'https://wingsuit-simulator.vercel.app/'],
@@ -99,7 +99,7 @@ export async function dia(jugador) {
     s.armada = false;
     hablar('Surfista', '¿Te gusta surfear?', SURF.map(([t]) => [t]), null, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-c60313f999/g-surfista.webp']).then(r => {
       let url = SURF.find(([t]) => t === r)?.[1]; if (!url) return;
-      if (url === 'surf/' || url === '../jetski/') url += '?jugador=' + encodeURIComponent(yo.gt);
+      if (url === 'surf/' || url === 'jetski/') url += '?jugador=' + encodeURIComponent(yo.gt);
       window.open(url, '_blank', 'noopener');
     });
   }); }

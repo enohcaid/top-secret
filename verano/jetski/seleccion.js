@@ -180,7 +180,7 @@ window.TS_VOL = (() => {
   function armar() {
     const raiz = el('section'); raiz.id = 'ts-sel'; raiz.setAttribute('aria-label', 'Elegí tu jugador');
     raiz.innerHTML = `<div class="sel-fondo"><i class="sel-rayos"></i><i class="sel-puntos"></i><i class="sel-tajo"></i></div>
-      <header class="sel-top"><b>ELEGÍ TU JUGADOR</b><span>Jetski · Antalya</span><a class="sel-volver" href="../verano/">← Volver a Verano</a></header>
+      <header class="sel-top"><b>ELEGÍ TU JUGADOR</b><span>Jetski · Antalya</span><a class="sel-volver" href="../">← Volver a Verano</a></header>
       <div class="sel-escena"><span class="sel-num"></span><div class="sel-pj"><img alt=""></div>
         <div class="sel-ficha"><span class="sel-pos"></span><b class="sel-nombre"></b><span class="sel-gt"></span></div></div>
       <div class="sel-pie"><div class="sel-grilla" role="listbox" aria-label="Jugadores"></div>
@@ -257,7 +257,7 @@ window.TS_VOL = (() => {
     R = armar(); R.hidden = true;
     // arriba a la derecha: volver a Verano, cambiar de jugador (con su cara) y la pizarra
     const barra = el('nav'); barra.id = 'ts-barra'; barra.setAttribute('aria-label', 'Jetski Top Secret');
-    const vv = el('a', '', '← Verano'); vv.id = 'ts-volver'; vv.href = '../verano/';
+    const vv = el('a', '', '← Verano'); vv.id = 'ts-volver'; vv.href = '../';
     const b = el('button'); b.id = 'ts-cambiar'; b.type = 'button'; b.title = 'Cambiar de jugador';
     const im = new Image(); im.src = yo.cara; im.alt = '';
     b.append(im, el('span', '', yo.gt));
