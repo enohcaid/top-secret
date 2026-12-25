@@ -14,6 +14,7 @@ export const JUEGOS = {
   guardavidas: { nombre: 'Guardavidas', uno: 'rescate', varios: 'rescates', como: 'Bañistas rescatados hasta que se te escapen tres.' },
   simon: { nombre: 'Memoria musical', uno: 'nota', varios: 'notas', como: 'La secuencia más larga que repetiste sin errar.' },
   surf: { nombre: 'Surf', uno: 'punto', varios: 'puntos', como: 'Puntaje de una ola de dos minutos en Copacabana (sin cámara lenta).' },
+  jetski: { nombre: 'Jetski', uno: 'punto', varios: 'puntos', como: 'Puntaje de una vuelta por la costa de Antalya: trucos, pasadas cerca de las rocas y bonus por tiempo.' },
 };
 const unidad = (j, n) => n === 1 ? JUEGOS[j].uno : JUEGOS[j].varios;
 
