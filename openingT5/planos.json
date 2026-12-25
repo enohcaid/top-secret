@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-24T18:52:38.670Z",
+ "actualizado": "2026-12-25T01:10:29.500Z",
  "listos": 82,
  "total": 82,
  "planos": [
@@ -10,7 +10,8 @@
    "cam": "PG",
    "desc": "La pared de ladrillo de la sede bajo la lluvia, con el escudo del club pintado",
    "mov": "Acercamiento lento; un relámpago revela el escudo",
-   "img": "opening-t5/planos/g01-37078d7c.webp"
+   "img": "opening-t5/planos/g01-37078d7c.webp",
+   "video": "opening-t5/clips/g01-15208f70.mp4"
   },
   {
    "id": "g02",
@@ -39,7 +40,8 @@
    "cam": "Cenital",
    "desc": "La franja de luz debajo de la puerta del vestuario, en el piso mojado",
    "mov": "La franja se achica hasta apagarse en el último golpe",
-   "img": "opening-t5/planos/g04-8e113cc1.webp"
+   "img": "opening-t5/planos/g04-8e113cc1.webp",
+   "video": "opening-t5/clips/g04-dca46754.mp4"
   },
   {
    "id": "g05",
@@ -218,7 +220,8 @@
    "cam": "PG",
    "desc": "La pizarra táctica con 11 fichas cayéndose; en la pared, las sombras de los 7",
    "mov": "Las fichas se despegan y caen una tras otra",
-   "img": "opening-t5/planos/g22-2972000b.webp"
+   "img": "opening-t5/planos/g22-2972000b.webp",
+   "video": "opening-t5/clips/g22-f31ba321.mp4"
   },
   {
    "id": "g23",
@@ -257,7 +260,8 @@
    "cam": "—",
    "desc": "Escudo dorado sobre negro",
    "mov": "Las chispas del tablero arman el escudo. TOP SECRET FC",
-   "img": "opening-t5/planos/g26-dea99d18.webp"
+   "img": "opening-t5/planos/g26-dea99d18.webp",
+   "video": "opening-t5/clips/g26-0bef98b3.mp4"
   },
   {
    "id": "g27",
@@ -466,7 +470,8 @@
    "cam": "PG",
    "desc": "La pizarra táctica, ahora completa",
    "mov": "Las fichas suben del piso y se pegan, clac-clac-clac, en cada golpe; flash",
-   "img": "opening-t5/planos/g48-04232354.webp"
+   "img": "opening-t5/planos/g48-04232354.webp",
+   "video": "opening-t5/clips/g48-130b692c.mp4"
   },
   {
    "id": "g49",
@@ -575,7 +580,8 @@
    "cam": "Hombro (misterio)",
    "desc": "Desde la vereda de enfrente: la ventana iluminada del vestuario con Juan_Martinez4 frente a la pizarra; en primer plano, el hombro de alguien de cárdigan negro mirando (sin cabeza)",
    "mov": "La figura no se mueve; la luz de la ventana tiembla",
-   "img": "opening-t5/planos/g84-457dd580.webp"
+   "img": "opening-t5/planos/g84-457dd580.webp",
+   "video": "opening-t5/clips/g84-77f067ca.mp4"
   },
   {
    "id": "g59",
@@ -584,7 +590,8 @@
    "cam": "Cenital",
    "desc": "Libreta abierta con resultados escritos a mano",
    "mov": "Las páginas pasan solas, cada vez más rápido",
-   "img": "opening-t5/planos/g59-91fbebfa.webp"
+   "img": "opening-t5/planos/g59-91fbebfa.webp",
+   "video": "opening-t5/clips/g59-0dd34b36.mp4"
   },
   {
    "id": "g60",
@@ -593,7 +600,8 @@
    "cam": "PG",
    "desc": "Vitrina del club en la sede a oscuras, con un lugar vacío en el estante principal",
    "mov": "Desplazamiento lateral lento",
-   "img": "opening-t5/planos/g60-f59407be.webp"
+   "img": "opening-t5/planos/g60-f59407be.webp",
+   "video": "opening-t5/clips/g60-17ec2d09.mp4"
   },
   {
    "id": "g61",
@@ -622,7 +630,8 @@
    "cam": "PG desde la tribuna (misterio)",
    "desc": "Tribuna llena con flashes; en el medio, una persona de cárdigan negro quieta de brazos cruzados, la cabeza tapada por una bandera",
    "mov": "Flashes; la bandera flamea",
-   "img": "opening-t5/planos/g63-025506c9.webp"
+   "img": "opening-t5/planos/g63-025506c9.webp",
+   "video": "opening-t5/clips/g63-27adb12d.mp4"
   },
   {
    "id": "g64",
@@ -711,7 +720,8 @@
    "cam": "Picado",
    "desc": "El mismo festejo, en versión dibujo a lápiz",
    "mov": "Se congela y se pinta de dorado. TEMPORADA 5",
-   "img": "opening-t5/planos/g73-4da91a51.webp"
+   "img": "opening-t5/planos/g73-4da91a51.webp",
+   "video": "opening-t5/clips/g73-796fc0e9.mp4"
   },
   {
    "id": "g74",
@@ -740,7 +750,8 @@
    "cam": "Rasante (misterio)",
    "desc": "La pelota se frena contra una zapatilla negra Nike de alguien parado al borde de la cancha, a contraluz (solo la pierna)",
    "mov": "La pelota se frena",
-   "img": "opening-t5/planos/g79-11d22026.webp"
+   "img": "opening-t5/planos/g79-11d22026.webp",
+   "video": "opening-t5/clips/g79-21510dac.mp4"
   },
   {
    "id": "g76",
@@ -749,7 +760,8 @@
    "cam": "PG",
    "desc": "El vestuario del principio con 15 casilleros cerrados y una camiseta negra en cada percha; al final, UN casillero abierto y vacío",
    "mov": "Las luces se apagan de a una, desde el fondo",
-   "img": "opening-t5/planos/g76-2d27db97.webp"
+   "img": "opening-t5/planos/g76-2d27db97.webp",
+   "video": "opening-t5/clips/g76-1121c5aa.mp4"
   },
   {
    "id": "g77",
@@ -758,7 +770,8 @@
    "cam": "PG (misterio)",
    "desc": "La pared del escudo de la intro, otra noche, sin lluvia: la sombra de alguien con bolso cruza por delante del escudo (sin cabeza)",
    "mov": "La sombra pasa hacia la derecha",
-   "img": "opening-t5/planos/g77-9f7c5829.webp"
+   "img": "opening-t5/planos/g77-9f7c5829.webp",
+   "video": "opening-t5/clips/g77-fdcbb506.mp4"
   },
   {
    "id": "g80",
@@ -767,7 +780,8 @@
    "cam": "Rasante (misterio)",
    "desc": "Zapatillas negras y un bolso caminando por el pasillo hacia el vestuario; un charco con el farol",
    "mov": "Pisa el charco",
-   "img": "opening-t5/planos/g80-97eb315b.webp"
+   "img": "opening-t5/planos/g80-97eb315b.webp",
+   "video": "opening-t5/clips/g80-281c7dd1.mp4"
   },
   {
    "id": "g81",
@@ -776,7 +790,8 @@
    "cam": "PD (misterio)",
    "desc": "Una mano con reloj plateado abre la puerta del vestuario; sale luz dorada",
    "mov": "La puerta se abre",
-   "img": "opening-t5/planos/g81-49451d68.webp"
+   "img": "opening-t5/planos/g81-49451d68.webp",
+   "video": "opening-t5/clips/g81-4035befc.mp4"
   },
   {
    "id": "g82",
@@ -785,7 +800,8 @@
    "cam": "Cenital (misterio)",
    "desc": "La franja de luz de la intro vuelve: la puerta se abre y entra la sombra de alguien con bolso",
    "mov": "La luz se ensancha",
-   "img": "opening-t5/planos/g82-540c7126.webp"
+   "img": "opening-t5/planos/g82-540c7126.webp",
+   "video": "opening-t5/clips/g82-b74936cc.mp4"
   },
   {
    "id": "g83",
@@ -794,7 +810,8 @@
    "cam": "PD (misterio)",
    "desc": "Las manos con el reloj cuelgan la camiseta 30 en el casillero vacío",
    "mov": "Cuelga la camiseta",
-   "img": "opening-t5/planos/g83-eff875e1.webp"
+   "img": "opening-t5/planos/g83-eff875e1.webp",
+   "video": "opening-t5/clips/g83-68c09ddd.mp4"
   },
   {
    "id": "g78",
