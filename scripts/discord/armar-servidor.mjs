@@ -54,7 +54,9 @@ const ESTRUCTURA = [
     { name: '🔒directiva', busca: 'directiva', ver: MANDO },
     { name: 'Tribuna', busca: 'tribuna', ver: 'todos', voz: true },
     { name: '📺 Watch Party', busca: 'watchparty', ver: 'todos', voz: true },
+    { name: 'Peloteo', busca: 'peloteo', ver: 'todos', voz: true }, // Juan (2026-12-27)
     { name: '🔒 Juegos Random', busca: 'juegosrandom', ver: PLANTEL, voz: true },
+    { name: '🔒 Peloteo Top Secret', busca: 'peloteotopsecret', ver: PLANTEL.filter(r => r !== 'prueba'), voz: true }, // solo plantel, sin los A prueba
     { name: '🔒 Partido oficial', busca: 'partidooficial', ver: PLANTEL, voz: true },
     { name: '🔒 Entrenamiento', busca: 'entrenamiento', ver: PLANTEL, voz: true },
     { name: '🔒 Reunión privada', busca: 'reunionprivada', ver: MANDO, voz: true },
