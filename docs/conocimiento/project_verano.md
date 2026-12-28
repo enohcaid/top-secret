@@ -328,3 +328,9 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 
 ## Imágenes del Worker y getImageData (2026-12-25)
 Al publicar, `img/` pasa a la URL del Worker (otro origen). Toda imagen que se lea con `getImageData` necesita `crossOrigin = 'anonymous'` **antes** del `src` (el Worker manda `Access-Control-Allow-Origin: *`); si no, el lienzo queda contaminado y tira error. En local no se ve porque ahí es el mismo origen. Pasó con el panorama de `mundo.js`: al volver de cualquier minijuego (penales, futvóley) `tonoCielo` tiraba error y la playa quedaba congelada con el cielo arriba y negro abajo. Además, `cuadro()` ahora pide el próximo cuadro antes de dibujar, así un error no congela la escena.
+- **Uniforme oficial en todo Verano (2026-12-28, Juan: "que no haya nada de uniformes inventados"; "es solo las que no tienen el uniforme oficial y que no tengamos")**: primero se reutiliza, después se genera.
+  - Retratos (`busto-*`): `scripts/busto-camiseta.mjs <gt>` pone la camiseta oficial de un retrato ya hecho sobre la cara vieja con sus 3 bocas (idea de Juan). Alta nueva: medir el cuello en `CUELLO`.
+  - Hojas con el corte bien y solo azules: `scripts/azul-a-negro.mjs`. El resto: `scripts/uniformes-verano.mjs` (edita la hoja vieja). Después `recortar.mjs` (bustos 700, resto 600, RS32 `--verde`) y `limpiar-borde.mjs`.
+  - Selección de surf/jetski: `AnimeDePie` → `AnimeCuerpo` (los `AnimeSeq` tienen el uniforme inventado: no usarlos).
+  - `objeto-camiseta` es la camiseta de **Can You With Us** firmada por nico99: no es la nuestra, no tocarla. Imágenes anteriores en `propuestas/verano/img-antes-uniforme/`.
+  - Pendiente: número viejo en `libre|penal|lugar-` de Huber236 (8→11), RS32-DaniStone (13→8) y BlackPanther-CG (11→7); el uniforme ahí ya es el oficial.

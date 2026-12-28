@@ -24,7 +24,7 @@ const cuerpo = gt => `la ropa pasa a ser el uniforme oficial. ${REF} ${gt === 'I
 const P = {};
 for (const gt of G) {
   P['busto-' + gt] = { src: GEN + `busto-${gt}.png`, kit: gt, texto: editar('tres retratos de BUSTO del mismo jugador', `la camiseta azul pasa a ser la oficial. ${REF} ${gt === 'Ivan_Cabj_La12' ? ARQ : CAMPO}. Si se ven los brazos o la cinta de capitán, como en la hoja oficial.`) };
-  if (gt !== 'Ivan_Cabj_La12') P['entrenar-' + gt] = { src: GEN + `entrenar-${gt}.png`, kit: gt, texto: editar('hoja de animación con tres cuadros del mismo jugador', cuerpo(gt)) };
+  if (gt !== 'Ivan_Cabj_La12') P['entrenar-' + gt] = { src: GEN + `entrenar-${gt}.png`, kit: gt, texto: editar('hoja de animación con tres cuadros del mismo jugador', gt === 'Daniel Osvaldo9' ? cuerpo(gt).replace(/Mangas térmicas[^]*$/, 'MANOS DESCUBIERTAS en los tres cuadros: NINGÚN guante, aunque la hoja oficial los tenga; la única prenda azul es la manga térmica del brazo izquierdo, que termina en la muñeca, igual que en la primera imagen.') : cuerpo(gt)) };
   P['seq-' + gt] = { src: `fuentes/anime-secuencia/${gt}-hoja.png`, kit: gt, texto: editar('hoja de animación con cuatro cuadros del mismo jugador', cuerpo(gt)) };
 }
 P['cameo-huber-mj'] = { src: GEN + 'cameo-huber-mj.png', kit: 'Huber236', texto: editar('tres cuadros de un jugador bailando, con sombrero', `la camiseta y el short pasan a ser los oficiales. ${REF} ${CAMPO}; short negro con panel dorado y el número 11 en blanco en la pierna izquierda del jugador. El sombrero, el guante, las medias blancas y los zapatos negros quedan como están.`) };
