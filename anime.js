@@ -14,6 +14,10 @@
   const CON_ANIME = new Set(['Juan_Martinez4', 'Ivan_Cabj_La12', 'RS32-DaniStone', 'rivarola90', 'Cabers14', 'Huber236',
     'Guiidow', 'menardi__14', 'fedeavv9', 'BlackPanther-CG', 'Daniel Osvaldo9', 'gualichoo', 'Starkhei', 'Nahuel-Perez-1', 'TP-MADLIONSYT', 'zPibu__',
     'cocoymona']);   // cocoymona: arquero de prueba (convocatoria), no es del plantel
+  // Convocatoria: todos con pose propia (Juan, 2026-12-28). Su AnimeCuerpo es de pie y neutro, o repite la pose de otro;
+  // AnimePose.webp sale de AnimeGesto.png (recortado, 900 px de alto).
+  const CON_POSE = new Set(['Nahuel-Perez-1', 'TP-MADLIONSYT', 'zPibu__', 'Starkhei', 'gualichoo', 'Daniel Osvaldo9', 'menardi__14']);
+  const EN_CONVOCATORIA = /\/convocatoria(\.html)?$/i.test(location.pathname);
   const html = document.documentElement;
   const activo = () => html.classList.contains('anime-mode');
 
@@ -145,7 +149,7 @@
     if (!m || !CON_ANIME.has(m[1])) return null;
     const suf = (m[3] || '').toLowerCase();
     // -campo: arquero con la camiseta de jugador (Iván en la cancha de la convocatoria cuando no ataja)
-    const archivo = suf === '-cerca' ? 'Anime' : suf === '-campo' ? 'AnimeCuerpo-campo' : 'AnimeCuerpo';
+    const archivo = suf === '-cerca' ? 'Anime' : suf === '-campo' ? 'AnimeCuerpo-campo' : EN_CONVOCATORIA && CON_POSE.has(m[1]) ? 'AnimePose' : 'AnimeCuerpo';
     return MEDIA + 'Renders/' + encodeURIComponent(m[1]) + '/' + archivo + '.webp?v=' + ANIME_V;
   }
   function cambiar(img) {

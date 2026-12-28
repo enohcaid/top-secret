@@ -201,6 +201,7 @@ Feedback de Juan sobre el piloto: "me gusta, pero está demasiado pequeño, poco
 - Si cambia el arte animé se sube `ANIME_V` (en anime.js) **y además** la versión de `anime.js` (`node scripts/subir-version.mjs anime.js`): si no, el navegador sigue con el anime.js viejo, que pide las URLs viejas.
 - Fichas de la cancha (`.tok-photo`, convocatoria): con `width:auto` la imagen toma su ancho propio y queda pegada a la izquierda; el arte animé es angosto y con el zoom al pecho (`--chest-scale` 2.9) se veía corrido. anime.js fuerza `width:calc(100% - var(--tok-name-w))`. La imagen exportada (`drawPhoto(..., contener)`) dibuja el animé con contain + abajo, igual que la pantalla.
 - `scripts/anime-centrar.mjs` centra la cabeza en `AnimeCuerpo.webp`; con brazo levantado (Juan_Martinez4, menardi__14) el cálculo se corre ~10%.
+- **Poses únicas en la convocatoria (2026-12-28):** con la skin animé, los de `CON_POSE` (anime.js) usan `Renders/<gt>/AnimePose.webp` solo en convocatoria.html; en las demás páginas siguen con `AnimeCuerpo`. Sale de `AnimeGesto.png` con trim y 900 px de alto (Starkhei con 64 px de margen a la derecha para centrar la cabeza). Alta nueva: si su `AnimeCuerpo` es de pie y neutro, crear su `AnimePose`, subirla a R2 y sumarlo a `CON_POSE`.
 - Video animé: los clips de Canva nuevos traen 124 cuadros; `prep.mjs` los estira a 150. Gemini (gratis, las dos cuentas) no hace video: pide plan de Google AI.
 
 ## Sonido inmersivo, mar vivo y lo que vuela/flota (2026-12-16)
