@@ -511,6 +511,8 @@ body.season-4 .page-header{display:none;}
 #player-panel{top:0;right:0;height:100vh;border-left:0;background:linear-gradient(180deg,var(--card2,#1D1910) 0%,var(--bg,#0B0A07) 55%);box-shadow:-40px 0 90px rgba(0,0,0,.55);}
 #player-panel .pp-photo-wrap{height:min(76vh,740px);background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--gold) 18%,transparent),transparent 62%);}
 #player-panel.s4 .pp-photo{object-fit:contain;object-position:50% 100%;transform:none;padding-top:40px;}
+/* poses animé: el selector queda arriba y no tapa los brazos levantados */
+#player-panel.s4 .pp-photo-wrap:has(.pp-picker) .pp-photo.ts-anime-img{padding-top:92px;}
 #player-panel .pp-photo-grad{height:45%;background:linear-gradient(to top,var(--bg,#0B0A07) 8%,transparent 100%);}
 #player-panel .pp-identity{left:28px;right:28px;bottom:22px;}
 #player-panel .pp-badge{border:0;background:none;padding:0;letter-spacing:.3em;}
@@ -1204,22 +1206,25 @@ function buildStage() {
 
 /* ─── SELECTOR DE FOTOS DEL PERFIL ─── */
 // Arranca en "Brazos" y deja elegir cualquier otra foto del jugador; las que no existan se ocultan solas.
+// Con la skin animé se ofrecen las poses animé (anime.js), no las fotos: todas se convertirían en el mismo dibujo.
+const animePoses = (p, season) => season >= 4 && window.tsAnime?.activo() ? tsAnime.poses(renderFolder(p)) : [];
 function buildPhotoPicker(p, season, img) {
   const old = document.getElementById('pp-picker');
   if (old) old.remove();
   if (season < 4) return;
   const f = renderFolder(p);
-  const opts = [
+  const anime = animePoses(p, season);
+  if (anime.length === 1) return; // una sola pose: no hay qué elegir
+  const opts = anime.length ? anime : [
     ['Brazos', `Renders/${f}/Brazos4.png`],
     ['Frente', `Renders/${f}/Frente4.png`],
     ['Pose', `Renders/${f}/Pose4.png`],
     ['Única', `Renders/${f}/Unica4.png`],
-  ];
+  ].map(([label, path]) => [label, mediaUrl(path)]);
   const bar = document.createElement('div');
   bar.id = 'pp-picker';
   bar.className = 'pp-picker';
-  opts.forEach(([label, path], i) => {
-    const url = mediaUrl(path);
+  opts.forEach(([label, url], i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'pp-pick' + (i === 0 ? ' on' : '');
@@ -1259,6 +1264,8 @@ function openPanel(p, card) {
     : season === 3
     ? [pose3Path(p), brazos3Path(p), brazos2Path(p), brazosPath(p)]
     : [brazos2Path(p), brazosPath(p)];
+  const animePrimera = animePoses(p, season)[0];
+  if (animePrimera) { ppFallbacks.unshift(animePrimera[1]); img.classList.add('ts-anime-img'); }
   let ppFi = 0;
   img.onerror = function() {
     ppFi++;
@@ -1353,6 +1360,15 @@ function openPanel(p, card) {
   gsap.from('.pp-kpi', {opacity:0, y:12, duration:0.4, stagger:0.07, delay:0.3, ease:'power2.out'});
 }
 
+// Si se prende o apaga la skin animé con un perfil abierto, se rearma con las fotos que corresponden.
+let _animeAntes = document.documentElement.classList.contains('anime-mode');
+new MutationObserver(() => {
+  const ahora = document.documentElement.classList.contains('anime-mode');
+  if (ahora === _animeAntes) return;
+  _animeAntes = ahora;
+  if (selectedCard && _currentPlayer) openPanel(_currentPlayer, selectedCard);
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
 /* ─── CLOSE PANEL ─── */
 function closePanel(animate = true) {
   const panel    = document.getElementById('player-panel');
@@ -1443,6 +1459,6 @@ renderGrid5('all');
   }, 400);
 })();
 </script>
-<script src="layout.js?v=51"></script>
+<script src="layout.js?v=52"></script>
 </body>
 </html>

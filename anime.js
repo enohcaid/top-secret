@@ -171,7 +171,10 @@
   }
   // Para la imagen y el video de la convocatoria (se dibujan en canvas, no pasan por el observador):
   // tsAnime.activo() y tsAnime.url(src) → la versión animé de un render o foto del sitio (o null).
-  window.tsAnime = { activo, url: animeDe, tiene: gt => CON_ANIME.has(gt), MEDIA, ANIME_V };
+  // tsAnime.poses(gt) → [[rótulo, url]] para el perfil de plantilla.html: primero la misma pose que en la convocatoria.
+  const poses = gt => !CON_ANIME.has(gt) ? [] : (CON_POSE.has(gt) ? [['Pose', 'AnimePose'], ['De pie', 'AnimeCuerpo']] : [['Pose', 'AnimeCuerpo']])
+    .map(([rotulo, archivo]) => [rotulo, MEDIA + 'Renders/' + encodeURIComponent(gt) + '/' + archivo + '.webp?v=' + ANIME_V]);
+  window.tsAnime = { activo, poses, url: animeDe, tiene: gt => CON_ANIME.has(gt), MEDIA, ANIME_V };
 
   const recorrer = raiz => { if (raiz.tagName === 'IMG') cambiar(raiz); else if (raiz.querySelectorAll) raiz.querySelectorAll('img').forEach(cambiar); };
 
