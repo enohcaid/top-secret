@@ -2,22 +2,18 @@
 // Se desbloquea en el navegador de cada uno al terminar el viaje de Verano en Río
 // (localStorage ts_anime = '1'). layout.js carga este archivo solo con el tema
 // 'anime' activo; si el usuario cambia de tema, las imágenes vuelven a las originales.
-// Arte: Renders/<gt>/Anime.webp (busto) y AnimeCuerpo.webp (cuerpo entero), subidos
+// Arte: Renders/<gt>/Anime.webp (busto), AnimeCuerpo.webp (pose única, cuerpo entero) y AnimeDePie.webp, con el uniforme oficial, subidos
 // con scripts/anime-skin.mjs. /media se cachea un año: si cambia el arte, subir ANIME_V.
 (function () {
   if (window.__tsAnime) return;
   window.__tsAnime = true;
 
-  const ANIME_V = '15';
+  const ANIME_V = '16';
   const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
   // Carpetas de Renders/ con arte anime (los del plantel que viajan a Río).
   const CON_ANIME = new Set(['Juan_Martinez4', 'Ivan_Cabj_La12', 'RS32-DaniStone', 'rivarola90', 'Cabers14', 'Huber236',
     'Guiidow', 'menardi__14', 'fedeavv9', 'BlackPanther-CG', 'Daniel Osvaldo9', 'gualichoo', 'Starkhei', 'Nahuel-Perez-1', 'TP-MADLIONSYT', 'zPibu__',
     'cocoymona']);   // cocoymona: arquero de prueba (convocatoria), no es del plantel
-  // Convocatoria: todos con pose propia (Juan, 2026-12-28). Su AnimeCuerpo es de pie y neutro, o repite la pose de otro;
-  // AnimePose.webp sale de AnimeGesto.png (recortado, 900 px de alto).
-  const CON_POSE = new Set(['Nahuel-Perez-1', 'TP-MADLIONSYT', 'zPibu__', 'Starkhei', 'gualichoo', 'Daniel Osvaldo9', 'menardi__14']);
-  const EN_CONVOCATORIA = /\/convocatoria(\.html)?$/i.test(location.pathname);
   const html = document.documentElement;
   const activo = () => html.classList.contains('anime-mode');
 
@@ -149,7 +145,7 @@
     if (!m || !CON_ANIME.has(m[1])) return null;
     const suf = (m[3] || '').toLowerCase();
     // -campo: arquero con la camiseta de jugador (Iván en la cancha de la convocatoria cuando no ataja)
-    const archivo = suf === '-cerca' ? 'Anime' : suf === '-campo' ? 'AnimeCuerpo-campo' : EN_CONVOCATORIA && CON_POSE.has(m[1]) ? 'AnimePose' : 'AnimeCuerpo';
+    const archivo = suf === '-cerca' ? 'Anime' : suf === '-campo' ? 'AnimeCuerpo-campo' : 'AnimeCuerpo';
     return MEDIA + 'Renders/' + encodeURIComponent(m[1]) + '/' + archivo + '.webp?v=' + ANIME_V;
   }
   function cambiar(img) {
@@ -171,8 +167,8 @@
   }
   // Para la imagen y el video de la convocatoria (se dibujan en canvas, no pasan por el observador):
   // tsAnime.activo() y tsAnime.url(src) → la versión animé de un render o foto del sitio (o null).
-  // tsAnime.poses(gt) → [[rótulo, url]] para el perfil de plantilla.html: primero la misma pose que en la convocatoria.
-  const poses = gt => !CON_ANIME.has(gt) ? [] : (CON_POSE.has(gt) ? [['Pose', 'AnimePose'], ['De pie', 'AnimeCuerpo']] : [['Pose', 'AnimeCuerpo']])
+  // tsAnime.poses(gt) → [[rótulo, url]] para el perfil de plantilla.html: la única (la misma de todo el sitio) y la de pie.
+  const poses = gt => !CON_ANIME.has(gt) ? [] : [['Pose', 'AnimeCuerpo'], ...(gt === 'cocoymona' ? [] : [['De pie', 'AnimeDePie']])]
     .map(([rotulo, archivo]) => [rotulo, MEDIA + 'Renders/' + encodeURIComponent(gt) + '/' + archivo + '.webp?v=' + ANIME_V]);
   window.tsAnime = { activo, poses, url: animeDe, tiene: gt => CON_ANIME.has(gt), MEDIA, ANIME_V };
 

@@ -14,7 +14,7 @@
     if (document.getElementById('ts-anime-js')) return;
     const s = document.createElement('script');
     s.id = 'ts-anime-js';
-    s.src = 'anime.js?v=21';
+    s.src = 'anime.js?v=22';
     document.head.appendChild(s);
   }
   const stored = localStorage.getItem(THEME_KEY);
