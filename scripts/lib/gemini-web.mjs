@@ -9,7 +9,9 @@ export const FONDO_MAGENTA = 'FONDO: color MAGENTA puro liso (#FF00FF) en toda l
 // DESACTIVADO 2026-12-18: Google marcó la cuenta fctopsecret@gmail.com por "eludir las protecciones contra el abuso"
 // (uso automatizado de la app web + cambio de cuenta al llegar al límite). No reactivar: si hace falta Gemini, usar la
 // API oficial con clave. quitarMagenta/encuadrarRender siguen sirviendo (son locales).
-export async function generarConGeminiWeb() {
+// Excepción: solo cuando Juan lo pide en el momento (2026-12-28, hojas de Verano), con GEMINI_WEB_OK=1, de a una, con la cuenta abierta y SIN cambiar de cuenta al llegar al límite.
+export async function generarConGeminiWeb(...a) {
+  if (process.env.GEMINI_WEB_OK === '1') return _generarConGeminiWebViejo(...a);
   throw new Error('Gemini web automatizado está desactivado (cuenta marcada por Google 2026-12-18). Usar ChatGPT o la API oficial de Gemini.');
 }
 

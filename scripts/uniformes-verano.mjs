@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
+import { generarConGeminiWeb } from './lib/gemini-web.mjs';
 import { PLAYER_TRAITS, generateImage, currentChatId, deleteChatById } from './generate-image-chatgpt.mjs';
 
 const GEN = 'propuestas/verano/gen/', OUT = GEN + 'oficial/', KIT = gt => `propuestas/opening-t5/personajes/${gt}-kit.png`;
@@ -33,9 +34,10 @@ for (const [gt, de, a] of [['Huber236', 8, 11], ['RS32-DaniStone', 13, 8], ['Bla
   P[`${t}-${gt}`] = { src: GEN + `${t}-${gt}.png`, texto: editar('hoja de animación con tres cuadros del mismo jugador', `el número ${de} pasa a ser el ${a} en TODOS los lugares donde aparece${t === 'libre' ? ' (espalda de la camiseta y short)' : ' (el short)'}, en los tres cuadros: mismo color, tamaño, tipografía y lugar.`) };
 P['ivan-campo'] = { src: 'Renders/Ivan_Cabj_La12/AnimeCuerpo-campo.webp', kit: 'Cabers14', texto: editar('un jugador de cuerpo entero', `la ropa pasa a ser el uniforme oficial. ${REF} (la persona de la hoja es otro: de ahí SOLO la ropa). ${CAMPO}; el short queda negro con el 12 blanco; SIN mangas térmicas: los brazos quedan descubiertos.`) };
 P['u-camiseta-cuadro'] = { src: 'propuestas/verano/sitio/img/u-camiseta-cuadro.webp', kit: 'Cabers14', texto: editar('una camiseta enmarcada en un cuadro de vidrio', `la camiseta del cuadro pasa a ser la oficial. ${REF} ${CAMPO}. Es una camiseta de manga corta colgada, sin persona y lisa, sin el estampado de rayas. El escudo es el del espía con sombrero, SIN círculo alrededor. El marco, los reflejos y el vidrio quedan igual.`) };
-P['objeto-camiseta'] = { src: 'propuestas/verano/sitio/img/objeto-camiseta.webp', kit: 'Cabers14', texto: editar('una camiseta doblada y firmada', `la camiseta doblada pasa a ser la oficial: negra, con la GUARDA dorada con dibujo en el cuello y el vivo dorado corto en los hombros. ${REF} Las firmas quedan igual.`) };
+// objeto-camiseta NO va: es la camiseta de Can You With Us firmada por nico99, no la nuestra.
 
-const lista = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(P);
+const GEM = process.env.GEMINI_WEB_OK === '1', args = process.argv.slice(2); // GEMINI_WEB_OK=1: por Gemini web, solo si Juan lo pide
+const lista = args.length ? args : Object.keys(P);
 if (lista.some(i => !P[i])) { console.error('No existe: ' + lista.filter(i => !P[i])); process.exit(1); }
 const TMP = '_tmp/uniformes-verano'; fs.mkdirSync(TMP, { recursive: true });
 const browser = await chromium.connectOverCDP('http://localhost:9222', { timeout: 30000 });
@@ -53,13 +55,14 @@ for (const id of lista) {
     if (kit) { const a1 = path.resolve(TMP, id + '-uniforme.png'); await sharp(KIT(kit)).flatten({ background: '#fff' }).png().toFile(a1); adj.push(a1); }
     // El original y la salida pueden medir lo mismo (1536x1024): se achica un poco el adjunto para no confundirlos.
     const chico = path.resolve(TMP, id + '-orig.png'), m0 = await sharp(a0).metadata(); await sharp(a0).resize(Math.round(m0.width * .93)).toFile(chico); adj[0] = chico;
+    if (GEM) { fs.writeFileSync(dest, await sharp(await generarConGeminiWeb(page, adj, texto)).png().toBuffer()); const m = await sharp(dest).metadata(); console.log(`OK ${id} ${m.width}x${m.height} · ${Math.round((Date.now() - t0) / 1000)} s`); fallas = 0; hechas++; await page.waitForTimeout(20000); continue; }
     const tam = await Promise.all(adj.map(async p => { const m = await sharp(p).metadata(); return [m.width, m.height]; }));
     const { filename } = await generateImage(page, { id: 'uniforme-' + id }, 'foto', texto, { freshChat: true, excludeSrcs: [], attachments: adj, excludeSizes: tam, verificarAdjuntos: true });
     fs.renameSync(path.resolve('Renders/Daily News', filename), dest);
     const m = await sharp(dest).metadata(); console.log(`OK ${id} ${m.width}x${m.height} · ${Math.round((Date.now() - t0) / 1000)} s`); fallas = 0; hechas++;
   } catch (e) { console.log('FALLÓ', id, e.message.split('\n')[0]); fallas++; }
-  finally { const c = currentChatId(page); if (c) await deleteChatById(page, c).catch(() => {}); for (const f of fs.readdirSync(TMP)) fs.rmSync(path.join(TMP, f), { force: true }); }
-  if (fallas >= 3) { console.log('Tres fallas seguidas: corto.'); break; }
+  finally { const c = !GEM && currentChatId(page); if (c) await deleteChatById(page, c).catch(() => {}); for (const f of fs.readdirSync(TMP)) fs.rmSync(path.join(TMP, f), { force: true }); }
+  if (fallas >= (GEM ? 1 : 3)) { console.log('Fallas seguidas: corto.'); break; }
 }
 console.log(`TERMINADO: ${hechas} hechas, faltan ${lista.filter(i => !fs.existsSync(OUT + i + '.png')).length}`);
 await page.close(); process.exit(0);
