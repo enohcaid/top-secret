@@ -10,8 +10,8 @@ import { cam } from './mundo.js';
 
 // Dibujo de cada objeto (los de la playa vienen en OBJETOS; el resto, acá).
 const IMG = {
-  'pelota-firmada': 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41f0767b30/v-pelota-firmada.webp', 'camiseta-cywu': 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41f0767b30/objeto-camiseta.webp', 'guante-coco': 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41f0767b30/objeto-guante-coco.webp',
-  cargador: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41f0767b30/objeto-cargador.webp', botin: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41f0767b30/objeto-botin.webp', 'pelota-10': 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41f0767b30/objeto-pelota-10.webp', yerba: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-41f0767b30/objeto-yerba.webp',
+  'pelota-firmada': 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-890c61f0db/v-pelota-firmada.webp', 'camiseta-cywu': 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-890c61f0db/objeto-camiseta.webp', 'guante-coco': 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-890c61f0db/objeto-guante-coco.webp',
+  cargador: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-890c61f0db/objeto-cargador.webp', botin: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-890c61f0db/objeto-botin.webp', 'pelota-10': 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-890c61f0db/objeto-pelota-10.webp', yerba: 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-890c61f0db/objeto-yerba.webp',
 };
 const imgDe = o => OBJETOS.find(x => x.id === o.id)?.img || IMG[o.id] || '';
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
