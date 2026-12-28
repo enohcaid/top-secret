@@ -58,6 +58,20 @@ async function _generarConGeminiWebViejo(page, adjuntos, texto, { log = console.
   return page.locator(`img[src="${src}"]`).last().screenshot();
 }
 
+// Para personajes con pelo o ropa magenta (RS32-DaniStone): es fondo SOLO el #FF00FF casi exacto; el pelo no se toca.
+export async function quitarMagentaPuro(entrada) {
+  const { data, info } = await sharp(entrada).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const W = info.width, H = info.height, N = W * H, M = [255, 0, 255], out = Buffer.alloc(N * 4), d = new Float32Array(N);
+  for (let k = 0; k < N; k++) d[k] = Math.hypot(data[k * 3] - 255, data[k * 3 + 1], data[k * 3 + 2] - 255);
+  const cerca = k => { const x = k % W, y = (k - x) / W; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (x + i >= 0 && x + i < W && y + j >= 0 && y + j < H && d[k + j * W + i] < 50) return true; return false; };
+  for (let k = 0; k < N; k++) {
+    const a = d[k] < 50 ? 0 : d[k] < 200 && cerca(k) ? (d[k] - 50) / 150 : 1;
+    for (let c = 0; c < 3; c++) out[k * 4 + c] = a ? Math.max(0, Math.min(255, Math.round((data[k * 3 + c] - (1 - a) * M[c]) / a))) : 0;
+    out[k * 4 + 3] = Math.round(a * 255);
+  }
+  return sharp(out, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
+}
+
 // Fondo magenta → transparente, con el borde sin tinte y recortado al contenido.
 // Solo es fondo el magenta CONECTADO al borde de la imagen (flood fill) o el magenta casi puro: así no se borran ni
 // se apagan los colores rosas propios del jugador (p. ej. los guantes de gualichoo).

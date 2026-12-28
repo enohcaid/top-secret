@@ -331,6 +331,10 @@ Al publicar, `img/` pasa a la URL del Worker (otro origen). Toda imagen que se l
 - **Uniforme oficial en todo Verano (2026-12-28, Juan: "que no haya nada de uniformes inventados"; "es solo las que no tienen el uniforme oficial y que no tengamos")**: primero se reutiliza, después se genera.
   - Retratos (`busto-*`): `scripts/busto-camiseta.mjs <gt>` pone la camiseta oficial de un retrato ya hecho sobre la cara vieja con sus 3 bocas (idea de Juan). Alta nueva: medir el cuello en `CUELLO`.
   - Hojas con el corte bien y solo azules: `scripts/azul-a-negro.mjs`. El resto: `scripts/uniformes-verano.mjs` (edita la hoja vieja). Después `recortar.mjs` (bustos 700, resto 600, RS32 `--verde`) y `limpiar-borde.mjs`.
-  - Selección de surf/jetski: `AnimeDePie` → `AnimeCuerpo` (los `AnimeSeq` tienen el uniforme inventado: no usarlos).
+  - Selección de surf/jetski: `AnimeDePie` → `AnimeCuerpo` (los `AnimeSeq` ya tienen el oficial desde anime-v7).
   - `objeto-camiseta` es la camiseta de **Can You With Us** firmada por nico99: no es la nuestra, no tocarla. Imágenes anteriores en `propuestas/verano/img-antes-uniforme/`.
-  - Pendiente: número viejo en `libre|penal|lugar-` de Huber236 (8→11), RS32-DaniStone (13→8) y BlackPanther-CG (11→7); el uniforme ahí ya es el oficial.
+  - Números de T5 corregidos en `libre|penal|lugar-` de Huber236 (11), RS32-DaniStone (8) y BlackPanther-CG (7). Conjunto del avión en negro y dorado: `scripts/buzo-negro.mjs`. Bustos del sitio (`Anime.webp`): `scripts/anime-bustos-web.mjs`.
+  - **Video del equipo animé = `anime-v7`** (los 16 con el uniforme oficial). Hojas nuevas: `uniformes-verano.mjs seq-<gt>` → copiar a `fuentes/anime-secuencia/<gt>-hoja.png` (las viejas en `uniforme-viejo/`) → `SOLO_CORTE=1 anime-secuencia.mjs` → `VER=anime-vN anime-secuencia-sprites.mjs` → `ANIME_VER`.
+  - Si hay que cambiar algo de lado (la cinta de Juan), espejar cada cuadro ANTES de mandarlo: pedido con palabras, la cinta saltaba de brazo entre cuadros. Revisar además que guantes y muñequeras no aparezcan y desaparezcan.
+  - Pelo magenta (RS32-DaniStone) sobre fondo magenta: usar `quitarMagentaPuro`; `quitarMagenta` lo deja violeta.
+  - No pedir la URL de /media hasta que la hoja sea la definitiva: queda cacheada un año (la v6 se quemó así). Manos que se tocan entre dos figuras: borrar el contacto en la hoja, el corte automático deja restos de dedos.

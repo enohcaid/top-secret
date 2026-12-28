@@ -11,7 +11,7 @@ import path from 'path';
 import sharp from 'sharp';
 import { chromium } from 'playwright';
 import { generateImage, deleteChatById, currentChatId } from './generate-image-chatgpt.mjs';
-import { quitarMagenta } from './lib/gemini-web.mjs';
+import { quitarMagenta, quitarMagentaPuro } from './lib/gemini-web.mjs';
 import { putFile } from './lib/r2.mjs';
 
 // Mismos gestos que la pose animé de cada uno (propuestas/verano/generar.mjs GESTO_ANIME).
@@ -109,7 +109,8 @@ async function soloElDibujo(png) {
 // suelto va con la figura más cercana, y las cuatro se alinean por el centro del torso en un lienzo común.
 // Devuelve false si no encuentra 4 figuras separadas (se tocan) → se usa el corte por columnas.
 async function cortarPorFiguras(gt, hoja) {
-  const png = await quitarMagenta(await sharp(hoja).png().toBuffer(), { recortar: false });
+  const cruda = await sharp(hoja).png().toBuffer();
+  const png = gt === 'RS32-DaniStone' ? await quitarMagentaPuro(cruda) : await quitarMagenta(cruda, { recortar: false }); // el pelo de Dani es magenta
   const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height, pila = new Int32Array(W * H);
   let lab, comp, grandes;
