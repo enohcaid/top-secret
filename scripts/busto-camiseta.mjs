@@ -7,7 +7,8 @@ const GEN = 'propuestas/verano/gen/', W = 1536, H = 1024, C = 512, CS = 640, WS 
 // cuello del jugador en su primer cuadro: izquierda, derecha e y donde el cuello entra en la camiseta (y = punto más alto de la camiseta)
 const CUELLO = { 'Huber236': { x0: 199, x1: 372, y: 551 }, 'TP-MADLIONSYT': { x0: 203, x1: 354, y: 537 }, 'Guiidow': { x0: 200, x1: 372, y: 511 }, 'menardi__14': { x0: 200, x1: 362, y: 534 },
   'zPibu__': { x0: 188, x1: 337, y: 587 }, 'RS32-DaniStone': { x0: 185, x1: 365, y: 567 }, 'Daniel Osvaldo9': { x0: 193, x1: 325, y: 487 }, 'Starkhei': { x0: 196, x1: 352, y: 546 },
-  'fedeavv9': { x0: 173, x1: 358, y: 518 }, 'BlackPanther-CG': { x0: 195, x1: 370, y: 526 }, 'gualichoo': { x0: 172, x1: 330, y: 580, pelo: [335, 600] } }; // pelo: rulos que bajan de esa línea (desde x, hasta y)
+  'fedeavv9': { x0: 173, x1: 358, y: 518 }, 'BlackPanther-CG': { x0: 195, x1: 370, y: 526 }, 'gualichoo': { x0: 172, x1: 330, y: 580, pelo: [335, 600] },
+  'sitio-Huber236': { x0: 194, x1: 350, y: 466, largo: 504 }, 'sitio-zPibu__': { x0: 175, x1: 342, y: 483 } }; // sitio-*: retrato de la skin animé del sitio, con otro look que el de Verano; // pelo: rulos que bajan de esa línea (desde x, hasta y)
 const DON = { gt: 'Nahuel-Perez-1', x0: 189, x1: 353, y: 543, semilla: [270, 590] };
 const leer = async f => (await sharp(f).removeAlpha().raw().toBuffer());
 const esFondo = (r, g, b, verde) => verde ? g - Math.max(r, b) > 60 && g > 120 : Math.min(r, b) - g > 70 && r > 120 && b > 120;
@@ -49,7 +50,8 @@ for (const gt of process.argv.slice(2)) {
     const cx = Math.round((c.x0 + c.x1) / 2) + mx, cy = c.y + my, pj = piel(d, ox, [-45, -25, 0, 25, 45].flatMap(k => [15, 40, 60].map(h => [cx + k, cy + h])), cy - 6);
     const dx = Math.round((c.x0 + c.x1) / 2 - (DON.x0 + DON.x1) / 2 * e) + mx, dy = Math.round(cy - DON.y * e), col = (x, y, v) => { if (x < -M || x >= C + M || y >= H) return; const o = (y * WS + x + i * CS + M) * 3; for (let k = 0; k < 3; k++) out[o + k] = v[k]; };
     const px = (x, y) => { const o = (y * W + x + ox) * 3; return [d[o], d[o + 1], d[o + 2]]; };
-    for (let y = 0; y < cy; y++) for (let x = 0; x < C; x++) { const v = px(x, y); if (!esFondo(...v, verde)) col(x, y, v); }
+    // largo: pelo largo que cae por detrás de la camiseta, hasta esa línea (sin la tela azul vieja ni los reflejos azules)
+    for (let y = 0; y < (c.largo ? c.largo + my : cy); y++) for (let x = 0; x < C; x++) { let v = px(x, y); if (esFondo(...v, verde)) continue; if (c.largo && v[2] > v[0] + 8) { if (y > c.largo + my - 26) continue; const k = Math.min(...v); v = [k + 6, k + 2, k]; } if (c.largo && y > c.largo + my - 26 && v[0] > 95 && (x < c.x0 - 6 || x > c.x1 + 6)) continue; col(x, y, v); }
     if (c.pelo) for (let y = cy; y < c.pelo[1] + my; y++) for (let x = c.pelo[0] + mx; x < C; x++) { const v = px(x, y); if (!esFondo(...v, verde) && v[0] > v[2] + 25) col(x, y, v); }
     // cuello: su piel, estirada hacia abajo hasta la punta de la V
     for (let x = c.x0 + mx - 14; x < c.x1 + mx + 14; x++) { let u = -1; for (let y = cy; y < cy + 140; y++) if (pj[y * C + x]) u = y; if (u < 0) continue;
