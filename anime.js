@@ -8,12 +8,12 @@
   if (window.__tsAnime) return;
   window.__tsAnime = true;
 
-  const ANIME_V = '18';
+  const ANIME_V = '19';
   const MEDIA = 'https://top-secret-proxy.juan-c-m-1985.workers.dev/media/';
   // Carpetas de Renders/ con arte anime (los del plantel que viajan a Río).
   const CON_ANIME = new Set(['Juan_Martinez4', 'Ivan_Cabj_La12', 'RS32-DaniStone', 'rivarola90', 'Cabers14', 'Huber236',
     'Guiidow', 'menardi__14', 'fedeavv9', 'BlackPanther-CG', 'Daniel Osvaldo9', 'gualichoo', 'Starkhei', 'Nahuel-Perez-1', 'TP-MADLIONSYT', 'zPibu__',
-    'cocoymona']);   // cocoymona: arquero de prueba (convocatoria), no es del plantel
+    'cocoymona', 'cansitrGd22_', 'Zurdo-_CABJ12']);   // invitados de la convocatoria, no son del plantel (los dos últimos: su arte de Verano)
   const html = document.documentElement;
   const activo = () => html.classList.contains('anime-mode');
 
@@ -122,7 +122,7 @@
   // ── Imágenes: renders del plantel → arte anime ──
   // Frente4 / Unica4 / Pose4 / Brazos4 (y variantes -sm, -campo, versiones viejas) → cuerpo entero;
   // Frente4-cerca → busto.
-  const RE = /\/media\/Renders\/([^/?#]+)\/(Frente|Unica|Pose|Brazos)\d*(-cerca|-campo|-sm)?\.(png|webp)/i;
+  const RE = /\/media\/Renders\/([^/?#]+)\/(Frente|Unica|Pose|Brazos)\d*(-cerca|-campo|-club|-sm)?\.(png|webp)/i;
   // Fotos colectivas y del club → su versión animé (logos/anime/<nombre>.webp, scripts/anime-fotos.mjs).
   // Cada foto tiene la suya: mismos jugadores, misma composición.
   const FOTOS = {
@@ -168,7 +168,7 @@
   // Para la imagen y el video de la convocatoria (se dibujan en canvas, no pasan por el observador):
   // tsAnime.activo() y tsAnime.url(src) → la versión animé de un render o foto del sitio (o null).
   // tsAnime.poses(gt) → [[rótulo, url]] para el perfil de plantilla.html: la única (la misma de todo el sitio) y la de pie.
-  const poses = gt => !CON_ANIME.has(gt) ? [] : [['Pose', 'AnimeCuerpo'], ...(gt === 'cocoymona' ? [] : [['De pie', 'AnimeDePie']])]
+  const poses = gt => !CON_ANIME.has(gt) ? [] : [['Pose', 'AnimeCuerpo'], ...(['cocoymona', 'cansitrGd22_', 'Zurdo-_CABJ12'].includes(gt) ? [] : [['De pie', 'AnimeDePie']])]
     .map(([rotulo, archivo]) => [rotulo, MEDIA + 'Renders/' + encodeURIComponent(gt) + '/' + archivo + '.webp?v=' + ANIME_V]);
   window.tsAnime = { activo, poses, url: animeDe, tiene: gt => CON_ANIME.has(gt), MEDIA, ANIME_V };
 

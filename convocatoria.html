@@ -601,23 +601,37 @@ const CROP_DATA = {
   'cansitrGd22_':   {iW:121.2,iH:68.1,oX:60.6,oY:13.0},
 };
 
-/* ─── GUEST PLAYER NAMES (per slot, persisted in localStorage) ─── */
-let guestSlotNames = JSON.parse(localStorage.getItem('ts_guest_slot_names') || '{}');
+/* ─── GUEST PLAYER NAMES (por puesto, en lineup.invitados: se guarda con la formación y lo ven todos) ─── */
+const GUEST_LS = 'ts_guest_slot_names';   // hasta el 2026-12-29 los nombres vivían solo en este navegador
+const _nombresViejos = () => { try { return JSON.parse(localStorage.getItem(GUEST_LS) || '{}') || {}; } catch (_) { return {}; } };
+// Los invitados que ya estaban puestos conservan su nombre; se comparten con el próximo guardado.
+function _traerNombresViejos() {
+  if (!EDIT_MODE) return;
+  Object.entries(_nombresViejos()).forEach(([k, n]) => {
+    if (lineup.slots?.[k] === 'Prueba' && n && n !== 'Prueba' && !lineup.invitados?.[k]) lineup.invitados = { ...(lineup.invitados || {}), [k]: n };
+  });
+}
 function setGuestSlotName(slotKey, name) {
-  guestSlotNames[slotKey] = name.trim() || 'Prueba';
-  localStorage.setItem('ts_guest_slot_names', JSON.stringify(guestSlotNames));
+  const viejos = _nombresViejos();
+  if (slotKey in viejos) { delete viejos[slotKey]; localStorage.setItem(GUEST_LS, JSON.stringify(viejos)); }
+  const inv = { ...(lineup.invitados || {}) }, n = name.trim();
+  if (n && n !== 'Prueba') inv[slotKey] = n; else delete inv[slotKey];
+  lineup.invitados = inv;
 }
 function getGuestSlotName(slotKey) {
-  return guestSlotNames[slotKey] || 'Prueba';
+  return (lineup.invitados || {})[slotKey] || 'Prueba';
 }
-/* Jugadores de prueba CON renders propios (Renders/<gt>/Frente4 + arte animé): al elegirlos para el invitado,
-   la ficha muestra sus fotos en vez de la silueta. `puestos`: etiquetas de slot donde se ofrecen. */
+/* Jugadores de prueba CON fotos propias (Renders/<gt>/Frente4-club, con la camiseta de su club actual, + arte animé;
+   se hacen con scripts/invitados-club.mjs): al elegirlos para el invitado, la ficha muestra sus fotos en vez de la silueta. `puestos`: etiquetas de slot donde se ofrecen. */
 const PRUEBAS_CON_FOTO = [
-  { gt: 'cocoymona', puestos: ['POR'], nota: 'Arquero · Octopus 70' },
+  { gt: 'cocoymona', pos: 'POR', puestos: ['POR'], nota: 'Arquero · Argendioses' },
+  // Leyendas: ex jugadores que a veces vienen a jugar. Se ofrecen en todos los puestos; primero los de su puesto natural (`puestos`).
+  { gt: 'cansitrGd22_',  leyenda: true, pos: 'DC',  puestos: ['DC', 'ED', 'EI'], nota: 'Delantero · hoy en Deportivo Madryn' },
+  { gt: 'Zurdo-_CABJ12', leyenda: true, pos: 'DFC', puestos: ['DFC', 'DCD', 'DCI'], nota: 'Defensa central · hoy en Instituto' },
 ];
 function pruebaDe(slotKey) {
   const g = PRUEBAS_CON_FOTO.find(x => x.gt === getGuestSlotName(slotKey));
-  return g ? { name: g.gt, folder: g.gt, pos: 'POR', num: '', isPrueba: true } : null;
+  return g ? { name: g.gt, folder: g.gt, pos: g.pos, num: '', isPrueba: true } : null;
 }
 
 /* ─── FORMATIONS ─── */
@@ -894,7 +908,7 @@ function renderTodayMatchesPanel() {
    abiertas con una versión vieja del script (ver incidente 2026-08-11: una
    pestaña vieja siguió pisando el documento entero varios minutos después
    de un deploy que ya lo arreglaba). */
-const BUILD_VERSION = '2026-11-24T02:30:00-03:00';
+const BUILD_VERSION = '2026-12-29T18:00:00-03:00';
 
 /* ─── STATE ─── */
 // Use GMT-3 (Argentina) for TODAY so midnight resets at 00:00 local time
@@ -991,6 +1005,7 @@ function applyData(rawData) {
     lineup:         JSON.parse(JSON.stringify(baselineSource.lineup || { formation:'4-3-3', slots:{} })),
     resetDate:      baselineSource.resetDate || '',
   };
+  _traerNombresViejos();
   _firestoreLoaded = true;
   return corrected;
 }
@@ -1203,8 +1218,8 @@ function frente3Path(p) { return mediaUrl(`Renders/${p.folder || p.name}/Frente3
 function brazos4Path(p) { return mediaUrl(`Renders/${p.folder || p.name}/Brazos4.png`); }
 // Versiones livianas (~40 KB vs ~1 MB) para la lista y la cancha
 function brazos4Web(p) { return mediaUrl(`Renders/${p.folder || p.name}/Brazos4.webp`); }
-function frente4Web(p) { return mediaUrl(`Renders/${p.folder || p.name}/Frente4.webp`); }
-function frente4Path(p) { return mediaUrl(`Renders/${p.folder || p.name}/Frente4.png`); }
+function frente4Web(p) { return mediaUrl(`Renders/${p.folder || p.name}/Frente4${p.isPrueba ? '-club' : ''}.webp`); }
+function frente4Path(p) { return mediaUrl(`Renders/${p.folder || p.name}/Frente4${p.isPrueba ? '-club' : ''}.png`); }
 // Arqueros con render de kit de jugador (p.campo): se usa cuando están en un puesto que no es GK.
 function frente4Campo(p) { return [mediaUrl(`Renders/${p.folder || p.name}/Frente4-campo.webp`), mediaUrl(`Renders/${p.folder || p.name}/Frente4-campo.png`)]; }
 function svgPath(p)    { return mediaUrl(`Renders/${p.name}.svg`); }
@@ -1448,6 +1463,7 @@ function renderPitch() {
           _ns.addEventListener('click', e => e.stopPropagation());
           _ns.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); _ns.blur(); } });
           _ns.addEventListener('input', () => { setGuestSlotName(s.key, _ns.textContent); lbl.textContent = _ns.textContent || 'Prueba'; });
+          _ns.addEventListener('blur', () => saveState());
         }
         _nm.appendChild(_ns); tok.appendChild(_nm);
       }
@@ -1517,6 +1533,8 @@ function handleSlotClick(key) {
       const existing = lineup.slots[key];
       if (player) { lineup.slots[key] = player; delete lineup.slots[selectedSlotKey]; }
       if (existing) lineup.slots[selectedSlotKey] = existing;
+      const deAca = getGuestSlotName(selectedSlotKey), deAlla = getGuestSlotName(key);   // el nombre del invitado viaja con su ficha
+      setGuestSlotName(key, deAca); setGuestSlotName(selectedSlotKey, deAlla);
       cancelSlotSelect(); saveState(); render();
     }
   } else if (lineup.slots[key]) {
@@ -1572,13 +1590,14 @@ function autoLineup() {
     'CB2':'Cabers14','LB':'Guiidow','RM':'Juan_Martinez4','CM':'RS32-DaniStone',
     'LM':null,'RW':null,'CF':'fedeavv9','LW':null,
   };
+  lineup.invitados = {};
   saveState(); render();
   showToast('Alineación cargada ⚡');
 }
 
 /* ─── CLEAR LINEUP ─── */
 function clearLineup() {
-  lineup.slots = {};
+  lineup.slots = {}; lineup.invitados = {};
   saveState(); render();
   showToast('Formación limpiada');
 }
@@ -1770,20 +1789,30 @@ const _esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/
 let _currentPickerSlotKey = '';
 
 function _pruebasConFoto(slot) {
-  const opciones = PRUEBAS_CON_FOTO.filter(x => slot && x.puestos.includes(slot.l));
-  if (!opciones.length) return null;
+  if (!slot) return null;
+  // Los que ya están en otro puesto no se ofrecen de nuevo
+  const enCancha = new Set(Object.keys(lineup.slots).filter(k => k !== slot.key && PLAYERS.find(p => p.name === lineup.slots[k])?.isGuest).map(getGuestSlotName));
+  const suyo = x => x.puestos.includes(slot.l);
+  const libres = PRUEBAS_CON_FOTO.filter(x => !enCancha.has(x.gt));
+  const grupos = [
+    ['De prueba, con fotos', libres.filter(x => !x.leyenda && suyo(x))],
+    ['Leyendas del club', libres.filter(x => x.leyenda).sort((a, b) => suyo(b) - suyo(a))],
+  ].filter(([, l]) => l.length);
+  if (!grupos.length) return null;
   const box = document.createElement('div');
   box.className = 'pruebas-foto';
-  box.innerHTML = '<div class="pruebas-foto-tit">De prueba, con fotos</div>';
-  opciones.forEach(x => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'prueba-foto-btn';
-    const im = document.createElement('img'); im.alt = ''; im.src = mediaUrl(`Renders/${x.gt}/Frente4.webp`);
-    im.onerror = () => { im.onerror = null; im.src = mediaUrl(`Renders/${x.gt}/Frente4.png`); };
-    const tx = document.createElement('span'); tx.innerHTML = `<b>${_esc(x.gt)}</b><small>${_esc(x.nota)}</small>`;
-    b.append(im, tx);
-    b.addEventListener('click', () => selectRecruitForSlot(_currentPickerSlotKey, x.gt));
-    box.appendChild(b);
+  grupos.forEach(([titulo, opciones]) => {
+    const t = document.createElement('div'); t.className = 'pruebas-foto-tit'; t.textContent = titulo; box.appendChild(t);
+    opciones.forEach(x => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'prueba-foto-btn';
+      const im = document.createElement('img'); im.alt = ''; const quien = { name: x.gt, isPrueba: true }; im.src = frente4Web(quien);
+      im.onerror = () => { im.onerror = null; im.src = frente4Path(quien); };
+      const tx = document.createElement('span'); tx.innerHTML = `<b>${_esc(x.gt)}</b><small>${_esc(x.nota)}</small>`;
+      b.append(im, tx);
+      b.addEventListener('click', () => selectRecruitForSlot(_currentPickerSlotKey, x.gt));
+      box.appendChild(b);
+    });
   });
   return box;
 }
@@ -1796,7 +1825,7 @@ function openRecruitPicker(slotKey) {
   const conFoto = _pruebasConFoto(slot);
   if (!RECLU_COL && !conFoto) return;
 
-  setGuestSlotName(slotKey, '');
+  if (getGuestSlotName(slotKey) !== 'Prueba') { setGuestSlotName(slotKey, ''); saveState(); render(); }
 
   const title = document.getElementById('recruitPickerTitle');
   const list  = document.getElementById('recruitPickerList');
@@ -1972,7 +2001,7 @@ function _buildRecruitCard(d) {
 function selectRecruitForSlot(slotKey, gamertag) {
   setGuestSlotName(slotKey, gamertag);
   closeModal('recruitPickerOverlay');
-  render();
+  saveState(); render();
 }
 
 /* ─── COPY PLAYER LIST ─── */
@@ -2011,7 +2040,8 @@ function copyLineup() {
     const assigned = lineup.slots[s.key];
     if (!assigned) return;
     const label = labels[s.key] || getPosLabel(s.l);
-    lines.push(`${label}: "${assigned}"`);
+    const quien = PLAYERS.find(p => p.name === assigned)?.isGuest ? getGuestSlotName(s.key) : assigned;
+    lines.push(`${label}: "${quien}"`);
   });
   if (!lines.length) { showToast('No hay equipo armado para copiar'); return; }
   navigator.clipboard.writeText(lines.join('\n')).then(() => {
@@ -2535,6 +2565,6 @@ if (!EDIT_MODE) {
 <script src="video-equipo.js?v=12"></script>
 <script src="calendario-share.js?v=6"></script>
 <script src="convocatoria-convocar.js?v=2"></script>
-<script src="layout.js?v=55"></script>
+<script src="layout.js?v=56"></script>
 </body>
 </html>
