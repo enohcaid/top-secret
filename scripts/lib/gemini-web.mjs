@@ -15,8 +15,8 @@ export async function generarConGeminiWeb(...a) {
   throw new Error('Gemini web automatizado está desactivado (cuenta marcada por Google 2026-12-18). Usar ChatGPT o la API oficial de Gemini.');
 }
 
-async function _generarConGeminiWebViejo(page, adjuntos, texto, { log = console.log } = {}) {
-  await page.goto('https://gemini.google.com/app?hl=es-419', { waitUntil: 'domcontentloaded', timeout: 60000 });
+async function _generarConGeminiWebViejo(page, adjuntos, texto, { log = console.log, url = 'https://gemini.google.com/app?hl=es-419' } = {}) {
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
   const ed = page.locator('div.ql-editor[contenteditable="true"]').first();
   await ed.waitFor({ timeout: 60000 });
   if (adjuntos.length) {

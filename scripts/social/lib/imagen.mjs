@@ -58,7 +58,7 @@ const LIMITE = /l[ií]mite|limit|alcanzaste|reached|vuelve a intentar|try again|
 
 // adjuntos + promptCompleto: para piezas que no son "nuestros jugadores con el kit de hoy" (p. ej. camisetas de
 // temporadas viejas con el escudo de esa época): reemplazan los adjuntos y el pedido armados por defecto.
-export async function generarImagen({ id, escena, jugadores = [], vertical = true, horizontal = false, carpeta, kitId = 'titular', adjuntos: propios = null, promptCompleto = null }) {
+export async function generarImagen({ id, escena, jugadores = [], vertical = true, horizontal = false, carpeta, kitId = 'titular', adjuntos: propios = null, promptCompleto = null, excluirAdjuntos = horizontal }) {
   const destino = path.join(carpeta, `${id}.png`);
   if (fs.existsSync(destino)) return destino;
   fs.mkdirSync(carpeta, { recursive: true });
@@ -68,7 +68,8 @@ export async function generarImagen({ id, escena, jugadores = [], vertical = tru
   const page = await pagina();
   const draft = { id: `social-${id}`, date: new Date().toISOString().slice(0, 10) };
   // horizontal: ninguna salida 16:9 mide lo mismo que un adjunto → se descartan esas medidas (el render se tomaba por la imagen)
-  const excludeSizes = horizontal ? await Promise.all(adjuntos.map(async f => { const x = await sharp(f).metadata(); return [x.width, x.height]; })) : [];
+  // excluirAdjuntos: lo mismo para verticales que salen 9:16 seguro (2026-12-30: el render 1024×1536 de un jugador se tomó como resultado)
+  const excludeSizes = excluirAdjuntos ? await Promise.all(adjuntos.map(async f => { const x = await sharp(f).metadata(); return [x.width, x.height]; })) : [];
   let r = await generateImage(page, draft, 'social', promptCompleto || prompt({ escena, jugadores, vertical, horizontal, kit }), { freshChat: true, excludeSrcs: [], attachments: adjuntos, excludeSizes })
     .catch(e => { throw LIMITE.test(e.message) ? new Error('LIMITE_CHATGPT: ' + e.message) : e; });
   let archivo = path.resolve('Renders/Daily News', r.filename);
