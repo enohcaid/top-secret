@@ -1,7 +1,7 @@
 """Efectos de sonido sintetizados del video de fin de año (golpes, barridos, subida y brillo). python efectos-fin.py salida.wav"""
 import sys, numpy as np, wave
 from scipy.signal import butter, sosfilt
-SR, B, D = 44100, 60 / 134, 69 * 60 / 134; L = np.zeros((int(SR * D) + SR, 2)); g = np.random.default_rng(27)
+SR, B, D = 44100, 60 / 134, 73 * 60 / 134; L = np.zeros((int(SR * D) + SR, 2)); g = np.random.default_rng(27)
 def poner(x, t, v=1., pan=0.):
     i = int(max(0, t) * SR); x = x[:len(L) - i] * v; L[i:i + len(x), 0] += x * (1 - max(0, pan)); L[i:i + len(x), 1] += x * (1 + min(0, pan))
 def banda(x, a, b): return sosfilt(butter(2, [a, b], 'band', fs=SR, output='sos'), x)

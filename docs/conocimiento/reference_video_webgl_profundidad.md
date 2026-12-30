@@ -3,7 +3,7 @@ name: reference_video_webgl_profundidad
 description: Video de cierre de año 2026 (versión solo gráfica) — imágenes nuevas animadas en Canva o movidas en 3D por profundidad, transiciones por shader, cuadro por cuadro sin GPU
 ---
 
-Cierre de 2026 (31 s, 1080x1920, 30 fps, sin voz, "Coming Back"). Sirve de base para otra pieza con ese acabado.
+Cierre de 2026 (33 s, 1080x1920, 30 fps, sin voz, "Coming Back"). Sirve de base para otra pieza con ese acabado.
 
 - **Lo que Juan rechazó de la primera versión**: placas de texto y cifras, fotos ya usadas y demasiado Juan_Martinez4. Quiere que la imagen transmita sola; el único texto es "2027" / "FELIZ 2027" dentro de la imagen.
 - **Idea**: una pelota encendida nace como brasa, pasa por el plantel, sube al cielo, estalla en 2027 con el golpe del tema (22,84 s) y termina siendo el 0.
@@ -14,6 +14,6 @@ Cierre de 2026 (31 s, 1080x1920, 30 fps, sin voz, "Coming Back"). Sirve de base 
 - **Gemini web**: anda mejor en modo `/image`, con pedidos cortos y pocos adjuntos. Sirve muy bien para corregir una imagen existente (sacar jugadores de más, cambiar la pelota).
 - **Contar siempre a las personas**: los generadores agregan gente. En los planos grupales contar y borrar los que sobran.
 - **Peso**: el grano infla el archivo; `--unir` recomprime con tope de 12 Mb/s.
-- **El cierre también va animado**: Juan lo sintió estático cuando los últimos planos eran fotos con cámara después de tantos clips. Clips de hasta 15 s. Las barridas y los cuerpos que se cruzan se deforman (Juan lo rechazó): del clip final de 12 s se usa solo desde 7,7 s, con los cinco ya abrazados.
+- **El cierre también va animado**: Juan lo sintió estático cuando los últimos planos eran fotos con cámara después de tantos clips. Clips de hasta 15 s. Las barridas y los cuerpos que se cruzan se deforman y Juan lo rechazó, igual que a los jugadores arrodillados: el plano final volvió a ser la imagen original con cámara, latido de luz y papelitos. Con la cámara muy cerca, profundidad baja (d0 .16): con .55 se estiraban las caras.
 - **Nadie de espaldas en los clips**: el modelo inventa un apellido en la camiseta. Pedir que todos miren a cámara y que nadie tape el cartel.
 - **Portada**: es la foto final sin animar; `--unir` no pisa `portada.jpg` si ya existe.

@@ -8,7 +8,7 @@
 //   node scripts/social/piezas/fin-de-anio.mjs --lote              → sube y carga el lote PENDIENTE
 import fs from 'fs'; import path from 'path'; import { spawn, spawnSync } from 'child_process'; import { chromium } from 'playwright'; import ffmpeg from 'ffmpeg-static';
 import { ROOT } from '../../lib/env.mjs';
-const DIR = path.join(ROOT, 'fuentes/redes/fin-de-anio'), DUR = 69 * 60 / 134, args = process.argv.slice(2);
+const DIR = path.join(ROOT, 'fuentes/redes/fin-de-anio'), DUR = 73 * 60 / 134, args = process.argv.slice(2);
 const MIME = { html: 'text/html', js: 'text/javascript', jpg: 'image/jpeg', png: 'image/png' };
 async function abrir() {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
