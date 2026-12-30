@@ -133,3 +133,4 @@ Formato: cada nota tiene *frontmatter* (`name`, `description`, `type`) y los lin
 - [Opening T5 — montaje](project_opening_t5_montaje.md) — montar-opening.mjs + edicion.mjs + opening.html: pulso real 81 BPM (B(k)=12.525+0.7406k), placas desde ROSTER_T5, caché por sección, cortes internos de clips
 - [reference_tomas_tiempo_virtual](reference_tomas_tiempo_virtual.md) — grabar surf/jetski/Verano sin GPU y fluidos: swiftshader + reloj virtual + captura CDP
 - [Video WebGL con profundidad (cierre de año)](reference_video_webgl_profundidad.md) — fin-de-anio*.mjs: imágenes nuevas + clips de Canva, transiciones por shader, sin textos; qué rechazó Juan
+- [Control de caras](reference_control_de_caras.md) — controlar-caras.py: cuenta gente, avisa caras inventadas y jugadores repetidos en imágenes generadas

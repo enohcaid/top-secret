@@ -8,7 +8,7 @@
 //   node scripts/social/piezas/fin-de-anio.mjs --lote              → sube y carga el lote PENDIENTE
 import fs from 'fs'; import path from 'path'; import { spawn, spawnSync } from 'child_process'; import { chromium } from 'playwright'; import ffmpeg from 'ffmpeg-static';
 import { ROOT } from '../../lib/env.mjs';
-const DIR = path.join(ROOT, 'fuentes/redes/fin-de-anio'), DUR = 35, args = process.argv.slice(2);
+const DIR = path.join(ROOT, 'fuentes/redes/fin-de-anio'), DUR = 69 * 60 / 134, args = process.argv.slice(2);
 const MIME = { html: 'text/html', js: 'text/javascript', jpg: 'image/jpeg', png: 'image/png' };
 async function abrir() {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
@@ -32,7 +32,7 @@ if (args[0] === '--unir') {
   const partes = fs.readdirSync(DIR).filter(f => /^parte-.*mp4$/.test(f)).sort((a, b) => a.split('-')[1] - b.split('-')[1]); console.log(partes.join(' '));
   fs.writeFileSync(DIR + '/partes.txt', partes.map(f => `file '${f}'`).join('\n')); correr('python', ['scripts/social/lib/efectos-fin.py', DIR + '/efectos.wav']);
   // la portada es la foto final sin animar: si ya está, no se pisa con un cuadro del clip
-  if (!fs.existsSync(jpgPortada)) { const { b, p } = await abrir(); fs.writeFileSync(jpgPortada, await foto(p, 33)); await b.close(); }
+  if (!fs.existsSync(jpgPortada)) { const { b, p } = await abrir(); fs.writeFileSync(jpgPortada, await foto(p, 30)); await b.close(); }
   const tmp = DIR + '/sin-portada.mp4';
   correr(ffmpeg, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', DIR + '/partes.txt', '-ss', '41.57', '-t', String(DUR), '-i', musica, '-i', DIR + '/efectos.wav',
     '-filter_complex', `[0:v]format=yuv420p[v];[1:a]aresample=44100,afade=t=in:d=0.03,afade=t=out:st=${DUR - 1}:d=1[m];[m][2:a]amix=inputs=2:normalize=0,alimiter=limit=0.94[a]`,
@@ -46,7 +46,7 @@ const { putFile } = await import('../../lib/r2.mjs'), { agregarLote } = await im
 const tema = infoTema(musica).titulo, key = 'social/fin-de-anio/fin-de-anio-2026.mp4'; await putFile(final, key);
 const uVid = `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/${key}?v=${Date.now().toString(36)}`, uPortada = await subirPortada(jpgPortada, 'social/fin-de-anio/fin-de-anio-2026-portada.jpg');
 const deseo = 'Una luz que encontró uno solo y que hoy llevamos entre todos.\n\nGracias por este año. Que el 2027 los encuentre jugando con los suyos.';
-const P = o => ({ decision: 'pendiente', protagonistas: [], descripcion: `${DUR} s · ${tema} (sin voz ni textos: todo con imágenes nuevas) · una pelota encendida pasa por todo el plantel, sube al cielo, estalla en 2027 y termina siendo el 0 de "FELIZ 2027", la imagen principal`, musica: tema, media: [{ tipo: 'video', url: uVid, vertical: true }], local: { video: final }, portada: { url: uPortada, local: jpgPortada }, ...o });
+const P = o => ({ decision: 'pendiente', protagonistas: [], descripcion: `${Math.round(DUR)} s · ${tema} (sin voz ni textos: todo con imágenes nuevas) · una pelota encendida pasa por todo el plantel, sube al cielo, estalla en 2027 y termina siendo el 0 de "FELIZ 2027", la imagen principal`, musica: tema, media: [{ tipo: 'video', url: uVid, vertical: true }], local: { video: final }, portada: { url: uPortada, local: jpgPortada }, ...o });
 const lote = { id: 'fin-de-anio-2026', tipo: 'viral', creado: new Date().toISOString(), titulo: 'Feliz 2027 (versión solo con imágenes)', piezas: [
   P({ id: 'ig-reel', red: 'instagram', formato: 'Reel', metodo: 'ig-reel', texto: `¡Feliz 2027 de parte de todo Top Secret!\n\n${deseo}\n\n#TopSecretFC #ProClubs #FelizAñoNuevo` }),
   P({ id: 'fb-video', red: 'facebook', formato: 'Reel / video', metodo: 'fb-video', texto: `¡Feliz 2027 de parte de todo Top Secret!\n\n${deseo}\n\nhttps://topsecret.ar/\n\n#TopSecretFC #ProClubs` }),
