@@ -14,3 +14,6 @@ Cierre de 2026 (35 s, 1080x1920, 30 fps, sin voz, "Coming Back"). Sirve de base 
 - **Gemini web**: anda mejor en modo `/image`, con pedidos cortos y pocos adjuntos. Sirve muy bien para corregir una imagen existente (sacar jugadores de más, cambiar la pelota).
 - **Contar siempre a las personas**: los generadores agregan gente. En los planos grupales contar y borrar los que sobran.
 - **Peso**: el grano infla el archivo; `--unir` recomprime con tope de 12 Mb/s.
+- **El cierre también va animado**: Juan lo sintió estático cuando los últimos planos eran fotos con cámara después de tantos clips. Clips de hasta 15 s; el final usa uno de 12 s con acción propia (corren, se deslizan y se abrazan).
+- **Nadie de espaldas en los clips**: el modelo inventa un apellido en la camiseta. Pedir que todos miren a cámara y que nadie tape el cartel.
+- **Portada**: es la foto final sin animar; `--unir` no pisa `portada.jpg` si ya existe.

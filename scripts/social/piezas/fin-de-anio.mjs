@@ -31,7 +31,8 @@ const correr = (c, a) => { const r = spawnSync(c, a, { encoding: 'utf8', cwd: RO
 if (args[0] === '--unir') {
   const partes = fs.readdirSync(DIR).filter(f => /^parte-.*mp4$/.test(f)).sort((a, b) => a.split('-')[1] - b.split('-')[1]); console.log(partes.join(' '));
   fs.writeFileSync(DIR + '/partes.txt', partes.map(f => `file '${f}'`).join('\n')); correr('python', ['scripts/social/lib/efectos-fin.py', DIR + '/efectos.wav']);
-  const { b, p } = await abrir(); fs.writeFileSync(jpgPortada, await foto(p, 33)); await b.close();
+  // la portada es la foto final sin animar: si ya está, no se pisa con un cuadro del clip
+  if (!fs.existsSync(jpgPortada)) { const { b, p } = await abrir(); fs.writeFileSync(jpgPortada, await foto(p, 33)); await b.close(); }
   const tmp = DIR + '/sin-portada.mp4';
   correr(ffmpeg, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', DIR + '/partes.txt', '-ss', '41.57', '-t', String(DUR), '-i', musica, '-i', DIR + '/efectos.wav',
     '-filter_complex', `[0:v]format=yuv420p[v];[1:a]aresample=44100,afade=t=in:d=0.03,afade=t=out:st=${DUR - 1}:d=1[m];[m][2:a]amix=inputs=2:normalize=0,alimiter=limit=0.94[a]`,
