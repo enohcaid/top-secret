@@ -19,7 +19,8 @@
   },
   "nombre_sitio": {
     "Instituto Cantera": "IACC Cantera",
-    "Instituto Senior": "IACC Senior"
+    "Instituto Senior": "IACC Senior",
+    "Ysh Fc": "YSH FC"
   },
   "extras": [
     {
@@ -31,9 +32,15 @@
       "nombre": "SF Drysdale",
       "div": "otra",
       "logo": null
+    },
+    {
+      "nombre": "Noruega eSp",
+      "div": "otra",
+      "logo": "https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/escudos-rivales/noruega-esp.webp"
     }
   ],
   "escudos": {
-    "yshfc": "https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/escudos-rivales/ysh-fc-vpn.webp"
+    "yshfc": "https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/escudos-rivales/ysh-fc-vpn.webp",
+    "noruegaesp": "https://top-secret-proxy.juan-c-m-1985.workers.dev/media/logos/escudos-rivales/noruega-esp.webp"
   }
 }
