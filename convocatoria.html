@@ -552,7 +552,7 @@ html body .pitch .stoken.empty{width:var(--tok-w) !important;height:var(--tok-h)
 <div class="overlay" id="blackOverlay" onclick="if(event.target===this)closeModal('blackOverlay')">
   <div class="modal">
     <h3>⚫ ¿Hasta cuándo?</h3>
-    <p style="font-size:.76rem;color:#8b92aa;margin-bottom:12px">Se marcará ausente hasta esta fecha.</p>
+    <p style="font-size:.76rem;color:#8b92aa;margin-bottom:12px">¿Qué día volvés? Hasta ese día figurás ausente.</p>
     <input type="date" id="blackDateInput" class="modal-input">
     <p style="font-size:.76rem;color:#8b92aa;margin:12px 0 6px">Motivo (obligatorio)</p>
     <input type="text" id="blackMotivoInput" class="modal-input" placeholder="ESCRIBÍ EL MOTIVO..." style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
@@ -750,9 +750,11 @@ try {
   CAL_DOC_CONV = _db.collection('calendario').doc('estado');
   RECLU_COL    = _db.collection('reclutamiento');
   PLANTEL_DOC  = _db.collection('plantel').doc('activo');
-  firebase.auth().signInAnonymously()
-    .then(() => { _authReady = true; })
-    .catch(e => { console.warn('[conv] anonymous sign-in error:', e); });
+  (function entrar(intento) {
+    firebase.auth().signInAnonymously()
+      .then(() => { _authReady = true; })
+      .catch(e => { console.warn('[conv] anonymous sign-in error:', e); setTimeout(() => entrar(intento + 1), Math.min(30000, 2000 * 2 ** intento)); });
+  })(0);
 } catch(e) { console.warn('Firebase init error:', e); }
 
 // Load dynamically promoted players from Firestore and merge into PLAYERS.
@@ -908,7 +910,7 @@ function renderTodayMatchesPanel() {
    abiertas con una versión vieja del script (ver incidente 2026-08-11: una
    pestaña vieja siguió pisando el documento entero varios minutos después
    de un deploy que ya lo arreglaba). */
-const BUILD_VERSION = '2026-12-29T18:00:00-03:00';
+const BUILD_VERSION = '2026-12-29T23:20:00-03:00';
 
 /* ─── STATE ─── */
 // Use GMT-3 (Argentina) for TODAY so midnight resets at 00:00 local time
@@ -944,7 +946,7 @@ let currentPlayer   = null;
 let selectedSlotKey = null;
 let _savedResetDate = '';
 let _firestoreLoaded = false; // guard: never write before first snapshot
-let _baseline = { availability:{}, dailyOverrides:{}, alwaysPresent:[], captain:null, lineup:{formation:'4-3-3',slots:{}}, resetDate:'' }; // last known server state, used to diff on save
+let _baseline = { availability:{}, dailyOverrides:{}, statusEdits:{}, alwaysPresent:[], captain:null, lineup:{formation:'4-3-3',slots:{}}, resetDate:'' }; // last known server state, used to diff on save
 
 /* ─── FIRESTORE BACKUP (convocatoria/backup) ─── */
 let _backup = null; // cargado una vez al inicio, antes del listener principal
@@ -1005,6 +1007,7 @@ function applyData(rawData) {
     lineup:         JSON.parse(JSON.stringify(baselineSource.lineup || { formation:'4-3-3', slots:{} })),
     resetDate:      baselineSource.resetDate || '',
   };
+  _aplicarPendientes();
   _traerNombresViejos();
   _firestoreLoaded = true;
   return corrected;
@@ -1157,6 +1160,113 @@ function saveState(source) {
   _saveBackup();
 }
 
+/* ─── GUARDADO DEL ESTADO DE UN JUGADOR (2026-12-29) ───
+   Reporte: fijos que ponían "varios días / indefinido" volvían solos a azul. El cambio se pintaba y se avisaba como
+   hecho sin esperar al servidor: si el login silencioso no estaba listo, si el canal de Firestore estaba colgado o si
+   cerraban la página enseguida, no se guardaba y el siguiente snapshot traía el estado viejo.
+   Ahora cada cambio queda en _pend (y en localStorage) hasta que el servidor lo confirma: se manda por REST con
+   keepalive (sobrevive al cierre), se reintenta solo y el aviso de éxito sale recién con la confirmación.
+   alwaysPresent se toca con transformaciones de array: nunca se escribe la lista entera. */
+const PEND_KEY = 'ts_conv_pendientes';
+let _pend = {};   // { name: { a, o, f, e, day, msg, ok } } a=availability, o=dailyOverrides, f=fijo, e=statusEdits
+let _pendEnviando = false, _pendTimer = null, _pendIntentos = 0, _tokenRest = null;
+if (EDIT_MODE) try {
+  const guardados = JSON.parse(localStorage.getItem(PEND_KEY) || '{}');
+  // Lo del día solo vale hoy; una baja de varios días sigue valiendo.
+  for (const [n, p] of Object.entries(guardados)) if (p && p.e && (p.day === TODAY || (p.a && p.a.status === 'black' && p.a.returnDate > TODAY))) _pend[n] = p;
+} catch (e) {}
+
+function _guardarPend() {
+  try { localStorage.setItem(PEND_KEY, JSON.stringify(Object.fromEntries(Object.entries(_pend).filter(([, p]) => !p.ok)))); } catch (e) {}
+}
+// Pone los cambios sin confirmar encima de lo que llega del servidor (que puede ser anterior).
+function _aplicarPendientes() {
+  for (const [n, p] of Object.entries(_pend)) {
+    const srv = statusEdits[n];
+    if (srv && srv.at >= p.e.at) { delete _pend[n]; continue; }   // ya llegó, o alguien lo cambió después
+    if (p.a) availability[n] = p.a; else delete availability[n];
+    if (p.o) dailyOverrides[n] = p.o; else delete dailyOverrides[n];
+    alwaysPresent = alwaysPresent.filter(x => x !== n);
+    if (p.f) alwaysPresent.push(n);
+    statusEdits[n] = p.e;
+  }
+  _guardarPend();
+}
+function guardarEstado(name, msg) {
+  if (!EDIT_MODE) return;
+  markEdit(name);
+  _pend[name] = { a: availability[name] || null, o: dailyOverrides[name] || null, f: alwaysPresent.includes(name), e: statusEdits[name], day: TODAY, msg };
+  _guardarPend();
+  _pendIntentos = 0;
+  showToast('Guardando…', '', 15000);
+  _enviarPendientes();
+}
+async function _tokenEscritura() {
+  const u = firebase.auth().currentUser;
+  if (u) {
+    const t = await Promise.race([u.getIdToken().catch(() => null), new Promise(r => setTimeout(() => r(null), 5000))]);
+    if (t) return t;
+  }
+  if (_tokenRest && _tokenRest.vence > Date.now()) return _tokenRest.t;
+  const r = await _fetchCorto('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FB_CONFIG.apiKey,
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' });
+  const d = await r.json();
+  if (!d.idToken) throw new Error('login ' + r.status);
+  _tokenRest = { t: d.idToken, vence: Date.now() + 50 * 60000 };
+  return d.idToken;
+}
+async function _fetchCorto(url, op) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try { return await fetch(url, { ...op, signal: c.signal }); } finally { clearTimeout(t); }
+}
+async function _escribirEstado(name, p) {
+  const fs = o => ({ mapValue: { fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { stringValue: String(v) }])) } });
+  const clave = '`' + name.replace(/[`\\]/g, '\\$&') + '`';
+  const mapa = v => ({ mapValue: { fields: v ? { [name]: fs(v) } : {} } });   // en la máscara y sin valor = se borra
+  const base = 'projects/' + FB_CONFIG.projectId + '/databases/(default)/documents';
+  const lista = { values: [{ stringValue: name }] };
+  const token = await _tokenEscritura();
+  const r = await _fetchCorto('https://firestore.googleapis.com/v1/' + base + ':commit', {
+    method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ writes: [{
+      update: { name: base + '/convocatoria/state', fields: { availability: mapa(p.a), dailyOverrides: mapa(p.o), statusEdits: mapa(p.e) } },
+      updateMask: { fieldPaths: ['availability.' + clave, 'dailyOverrides.' + clave, 'statusEdits.' + clave] },
+      updateTransforms: [{ fieldPath: 'alwaysPresent', [p.f ? 'appendMissingElements' : 'removeAllFromArray']: lista }],
+      currentDocument: { exists: true },
+    }] }),
+  });
+  if (!r.ok) { if (r.status === 401 || r.status === 403) _tokenRest = null; throw new Error('Firestore ' + r.status); }
+}
+async function _enviarPendientes() {
+  if (!EDIT_MODE || _pendEnviando) return;
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+  clearTimeout(_pendTimer);
+  _pendEnviando = true;
+  let fallo = false;
+  try {
+    for (let n; !fallo && (n = Object.keys(_pend).find(k => !_pend[k].ok));) {
+      const p = _pend[n];
+      try {
+        await _escribirEstado(n, p);
+        if (_pend[n] && _pend[n] !== p) continue;   // lo cambió de nuevo mientras se guardaba: va otra vuelta
+        p.ok = true;   // queda en memoria hasta verlo en el snapshot, por si llega uno anterior
+        const poner = (m, v) => { if (v) m[n] = v; else delete m[n]; };
+        poner(_baseline.availability, p.a); poner(_baseline.dailyOverrides, p.o); poner(_baseline.statusEdits, p.e);
+        _baseline.alwaysPresent = _baseline.alwaysPresent.filter(x => x !== n).concat(p.f ? [n] : []);
+        _guardarPend();
+        _pendIntentos = 0;
+        showToast(p.msg || n + ' → guardado');
+        if (_firestoreLoaded && _authReady) _saveBackup();
+      } catch (e) { console.warn('[conv] estado sin guardar:', n, e); fallo = true; }
+    }
+  } finally { _pendEnviando = false; }
+  if (fallo) {
+    showToast('Todavía no se guardó. Revisá tu conexión: se reintenta solo.', 'warn', 6000);
+    _pendTimer = setTimeout(_enviarPendientes, Math.min(30000, 2000 * 2 ** _pendIntentos++));
+  }
+}
+window.addEventListener('online', () => _enviarPendientes());
+
 /* ─── STATUS ─── */
 function getStatus(name) {
   // Vacation (black) check: takes priority for everyone
@@ -1186,7 +1296,9 @@ function getNote(name) {
 // Último cambio de estado: se anota en cada acción del modal de estado (no en vencimientos automáticos).
 function markEdit(name) {
   const st = getStatus(name);
-  statusEdits[name] = { at: new Date().toISOString(), status: alwaysPresent.includes(name) && st === 'green' ? 'always' : st, note: getNote(name) || '' };
+  // Siempre posterior al cambio anterior, aunque el reloj de otro celular esté adelantado (_aplicarPendientes compara fechas).
+  const previo = Date.parse(statusEdits[name]?.at) || 0;
+  statusEdits[name] = { at: new Date(Math.max(Date.now(), previo + 1)).toISOString(), status: alwaysPresent.includes(name) && st === 'green' ? 'always' : st, note: getNote(name) || '' };
 }
 // "hoy 09:33" / "ayer 22:10" / "12/10 18:05" (hora argentina)
 function fmtEdit(name) {
@@ -1604,6 +1716,8 @@ function clearLineup() {
 
 /* ─── STATUS MODAL ─── */
 function openStatusModal(name) {
+  // Sin el estado del servidor no se sabe quién es fijo: marcar acá lo guardaría mal.
+  if (EDIT_MODE && !_baseline.resetDate) { showToast('Conectando… probá de nuevo en unos segundos', 'warn', 4000); return; }
   currentPlayer = name;
   const p = PLAYERS.find(pl => pl.name === name);
   const mph = document.getElementById('mph'); mph.innerHTML = '';
@@ -1695,9 +1809,8 @@ function confirmStatus(status) {
     if (!alwaysPresent.includes(name)) alwaysPresent.push(name);
     delete dailyOverrides[name];  // clear any daily override
     delete availability[name];    // remove from regular availability
-    markEdit(name);
-    saveState();
-    render(); showToast(name + ' → Siempre presente');
+    guardarEstado(name, name + ' → Siempre presente');
+    render();
     return;
   }
 
@@ -1706,9 +1819,8 @@ function confirmStatus(status) {
     delete dailyOverrides[name];
   }
   availability[name] = { status };
-  markEdit(name);
-  saveState();
-  render(); showToast(name + ' → ' + (status === 'green' ? 'Presente (ya no siempre)' : 'Ausente'));
+  guardarEstado(name, name + ' → ' + (status === 'green' ? 'Presente' : 'Ausente'));
+  render();
 }
 
 function saveLateTime() {
@@ -1721,53 +1833,47 @@ function saveLateTime() {
   } else {
     availability[currentPlayer] = { status:'yellow', note };
   }
-  markEdit(currentPlayer);
-  saveState();
+  guardarEstado(currentPlayer, currentPlayer + ' → Tarde (~' + time + ')');
   closeModal('lateOverlay'); render();
-  showToast(currentPlayer + ' → Tarde (~' + time + ')');
 }
 
 function saveBlackDate() {
-  const date = document.getElementById('blackDateInput').value; if (!date) return;
+  const date = document.getElementById('blackDateInput').value;
+  if (!date) { showToast('Elegí la fecha en la que volvés, o tocá Tiempo indefinido', 'warn', 4000); return; }
+  if (date <= TODAY) { showToast('La fecha de vuelta tiene que ser de mañana en adelante. Si es solo por hoy, usá Ausente hoy', 'warn', 5000); return; }
   const motivo = document.getElementById('blackMotivoInput').value.trim();
-  if (!motivo) { document.getElementById('blackMotivoInput').focus(); return; }
+  if (!motivo) { showToast('Falta escribir el motivo', 'warn', 4000); document.getElementById('blackMotivoInput').focus(); return; }
   const d = new Date(date + 'T12:00:00');
   const fmt = d.getDate() + '/' + (d.getMonth() + 1);
   availability[currentPlayer] = { status:'black', returnDate:date, note:'Vuelve '+fmt+' · '+motivo };
   const _apIdx = alwaysPresent.indexOf(currentPlayer);
   if (_apIdx !== -1) alwaysPresent.splice(_apIdx, 1);
   delete dailyOverrides[currentPlayer];
-  markEdit(currentPlayer);
-  saveState();
+  guardarEstado(currentPlayer, currentPlayer + ' → Ausente hasta ' + fmt);
   closeModal('blackOverlay'); render();
-  showToast(currentPlayer + ' → Ausente hasta ' + fmt);
 }
 function saveBlackIndefinite() {
   const motivo = document.getElementById('blackMotivoInput').value.trim();
-  if (!motivo) { document.getElementById('blackMotivoInput').focus(); return; }
+  if (!motivo) { showToast('Falta escribir el motivo', 'warn', 4000); document.getElementById('blackMotivoInput').focus(); return; }
   availability[currentPlayer] = { status:'black', returnDate:'9999-12-31', note:'Indef. · '+motivo };
   const _apIdx = alwaysPresent.indexOf(currentPlayer);
   if (_apIdx !== -1) alwaysPresent.splice(_apIdx, 1);
   delete dailyOverrides[currentPlayer];
-  markEdit(currentPlayer);
-  saveState();
+  guardarEstado(currentPlayer, currentPlayer + ' → Ausente por tiempo indefinido');
   closeModal('blackOverlay'); render();
-  showToast(currentPlayer + ' → Ausente por tiempo indefinido');
 }
 
 function saveRedStatus() {
   const motivo = document.getElementById('redMotivoInput').value.trim();
-  if (!motivo) { document.getElementById('redMotivoInput').focus(); return; }
+  if (!motivo) { showToast('Falta escribir el motivo', 'warn', 4000); document.getElementById('redMotivoInput').focus(); return; }
   const name = currentPlayer;
   if (alwaysPresent.includes(name)) {
     dailyOverrides[name] = { status:'red', note:motivo, day: TODAY };
   } else {
     availability[name] = { status:'red', note:motivo };
   }
-  markEdit(name);
-  saveState();
+  guardarEstado(name, name + ' → Ausente');
   closeModal('motivoOverlay'); render();
-  showToast(name + ' → Ausente');
 }
 
 function clearPlayerStatus() {
@@ -1777,10 +1883,8 @@ function clearPlayerStatus() {
   const idx = alwaysPresent.indexOf(name);
   if (idx !== -1) alwaysPresent.splice(idx, 1);
   delete dailyOverrides[name];
-  markEdit(name);
-  saveState();
+  guardarEstado(name, name + ' → Sin confirmar');
   render();
-  showToast(name + ' → Sin confirmar');
 }
 
 /* ─── RECRUIT PICKER ─── */
@@ -2495,6 +2599,7 @@ if (window.visualViewport) {
    es una sola lectura de documento — normalmente resuelve en pocos cientos
    de ms, así que esta espera es imperceptible en el caso común. */
 _loadBackup().then(() => loadState());
+_enviarPendientes();   // cambios de una visita anterior que no llegaron a guardarse
 renderDateTag();
 Promise.race([_plantelReady, new Promise(r => setTimeout(r, 2000))]).then(render);
 scheduleMidnightReset();
