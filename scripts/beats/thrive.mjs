@@ -57,7 +57,7 @@ const tiempos = {}, cron = (k, t0) => { tiempos[k] = (tiempos[k] || 0) + Math.ro
 // --revisar <slug>: rehace las partes que Juan marcó "a mejorar" en aprobar.html, con su comentario (musica-aprobacion.mjs)
 const REVISAR = opt('--revisar', null);
 // --seguir <slug>: retoma un tema que quedó a medias (desde la etapa que falló), sin rehacer lo que ya salió
-const SEGUIR = opt('--seguir', null);
+let SEGUIR = opt('--seguir', null);
 const ACE = path.join(ROOT, 'fuentes', 'beats', 'ACE-Step-1.5');
 const DIR = path.join(ROOT, 'fuentes', 'beats', 'thrive');
 const REG = path.join(ROOT, 'scripts', 'beats', 'thrive.json');
@@ -71,6 +71,15 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2
 
 const reg = fs.existsSync(REG) ? JSON.parse(fs.readFileSync(REG, 'utf8')) : { temas: [] };
 const guardar = () => fs.writeFileSync(REG, JSON.stringify(reg, null, 2) + '\n');
+// Estación de voces (2026-12-31): el cover lo hace la notebook de Juan (RTX 5070) con estacion-voces.mjs, leyendo esta
+// carpeta por la red. scripts/beats/estacion.json → {"voces": "estacion"} (o "local" para volver a la 1070 de drygan).
+const ESTACION = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/beats/estacion.json'), 'utf8')).voces === 'estacion'; } catch { return false; } })();
+// --terminar: retoma el primer tema cuyas voces ya dejó la estación (lo lanza watch-regen.ps1 cuando aparece voces-lista.json)
+if (argv.includes('--terminar')) {
+  const listo = reg.temas.find(t => t.vocesAfuera && !t.audio && fs.existsSync(path.join(DIR, t.slug, 'voces-lista.json')));
+  if (!listo) { log('Nada para terminar.'); process.exit(0); }
+  SEGUIR = listo.slug; log(`Las voces de "${listo.titulo}" llegaron de la estación: lo termino.`);
+}
 let tema = REVISAR || SEGUIR ? reg.temas.find(t => t.slug === (REVISAR || SEGUIR)) : reg.temas.find(t => (t.id || t.fecha) === ID);
 // `fijo`: queda como salió, no se toca (Juan, 2026-10-26, sobre "Too Far In")
 if (REVISAR) {
@@ -594,10 +603,11 @@ if (!tema.audio) {
   // la GTX 1070 a veces tira "CUDA error: illegal memory access" a mitad del cover (26/10): un segundo intento
   // carril local (Juan, 2026-11-01, "probemos con todo lo aprendido"): fuerza 0,65 (la guía de ACE: 0,5 = "reconocible
   // pero transformado", 0,7–0,9 = respeta la estructura del original; a 0,5 corría la letra y aplanaba los cambios de beat)
-  const cover = (nombre = 'cover') => aceStep(nombre, [...comunes, `task_type = "cover"`, `thinking = true`,
-    `src_audio = ${toml(INSTR)}`, `audio_cover_strength = ${LOCAL ? 0.65 : 0.5}`, `instrumental = false`,
+  const lineasCover = () => [...comunes, `task_type = "cover"`, `thinking = true`,
+    `audio_cover_strength = ${LOCAL ? 0.65 : 0.5}`, `instrumental = false`,
     `caption = ${toml(`${tema.captionInstrumental}${GENEROS[tema.genero] ? `, ${GENEROS[tema.genero].ancla}` : ''}, ${tema.captionVoces}`)}`, `bpm = ${tema.bpm}`, `keyscale = ${toml(tema.tonalidad)}`,
-    `lyrics = ${toml(tema.letra.replace(/[‘’]/g, "'").replace(/[“”]/g, '"'))}`, `duration = ${Math.round(dur(INSTR))}`]);
+    `lyrics = ${toml(tema.letra.replace(/[‘’]/g, "'").replace(/[“”]/g, '"'))}`, `duration = ${Math.round(dur(INSTR))}`];
+  const cover = (nombre = 'cover') => aceStep(nombre, [...lineasCover(), `src_audio = ${toml(INSTR)}`]);
   let voces;
   if (LOCAL && tema.secciones?.length && fs.existsSync(WAV)) {
     // dos pasadas de ACE: el beat solo y después el tema entero cantado sobre ese beat pulido (voces-dos-pasadas.mjs)
@@ -618,6 +628,17 @@ if (!tema.audio) {
       caption: `${tema.captionInstrumental}, hard-hitting trap drums, deep 808 sub bass, crisp bright hi-hats, wide stereo, clean modern trap mix, ${tema.captionVoces}`, bpm: tema.bpm, tonalidad: tema.tonalidad, carpeta, semilla, log });
     voces = r?.salida;
     if (r?.o?.secciones) { tema.oido = r.o; guardar(); }
+  } else if (ESTACION) {
+    // la notebook hace el cover: se le deja el trabajo y este proceso termina; vuelve con --terminar cuando está listo
+    const listo = fs.existsSync(path.join(carpeta, 'cover')) && fs.readdirSync(path.join(carpeta, 'cover')).find(f => f.endsWith('.mp3'));
+    if (listo) voces = path.join(carpeta, 'cover', listo);
+    else {
+      fs.writeFileSync(path.join(carpeta, 'voces-pendiente.json'), JSON.stringify({ slug: tema.slug, titulo: tema.titulo, instrumental: path.basename(INSTR), salida: 'cover', lineas: lineasCover(), creado: new Date().toISOString() }, null, 1));
+      fs.rmSync(path.join(carpeta, 'voces-lista.json'), { force: true });
+      tema.vocesAfuera = new Date().toISOString(); guardar();
+      log(`Voces: esperando a la estación (PCJUAN, estacion-voces.mjs). Al terminar, watch-regen lo retoma solo.`);
+      process.exit(0);
+    }
   } else voces = cover() || (log('  el cover falló, segundo intento…'), cover());
   if (!voces) { log('ERROR: no salió la versión con voz. Se reintenta en la próxima corrida.'); process.exit(1); }
   const final = path.join(DIR, `${tema.slug}.mp3`), d = dur(voces);
@@ -626,6 +647,7 @@ if (!tema.audio) {
   if (df < 115 || df > 160) log(`AVISO: duró ${Math.round(df)} s (fuera de 2:00–2:30)`);
   await putFile(final, `musica/thrive/${tema.slug}.mp3`);
   tema.audio = `musica/thrive/${tema.slug}.mp3?v=${Date.now().toString(36)}`; tema.duracion = Math.round(df); tema.generado = new Date().toISOString(); guardar();
+  if (tema.vocesAfuera) fs.writeFileSync(path.join(carpeta, 'voces-terminado.json'), JSON.stringify({ fecha: tema.generado }));   // watch-regen no lo relanza
   cron('voces', t0);
   log(`✓ "${tema.titulo}" (${mmss(df)}) con voz`);
 

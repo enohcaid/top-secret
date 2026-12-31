@@ -94,6 +94,25 @@ try {
     Log "Error lanzando la produccion de ideas: $_"
 }
 
+# ── PASO V: voces de Thrive hechas por la estación (PCJUAN, estacion-voces.mjs) → drygan termina el tema ──
+# Solo mira archivos (no arranca node si no hay nada). thrive.mjs tiene candado: no se pisa con otra corrida.
+try {
+    $listas = Get-ChildItem -Path (Join-Path $repoRoot 'fuentes\beats\thrive') -Filter 'voces-lista.json' -Recurse -Depth 1 -ErrorAction SilentlyContinue
+    $corriendo = Test-Path (Join-Path $repoRoot 'fuentes\beats\thrive\.corriendo')
+    if ($listas -and -not $corriendo) {
+        foreach ($l in $listas) {
+            $carpeta = Split-Path $l.FullName -Parent
+            if (-not (Test-Path (Join-Path $carpeta 'voces-terminado.json'))) {
+                Start-Process -WindowStyle Hidden -FilePath 'cmd.exe' -WorkingDirectory $repoRoot `
+                    -ArgumentList '/c', 'node scripts\beats\thrive.mjs --terminar >> scripts\thrive.log 2>&1'
+                break
+            }
+        }
+    }
+} catch {
+    Log "Error revisando voces de la estacion: $_"
+}
+
 # ── PASO M: demos de música revisadas en aprobar.html (todo bien → se publica; "a mejorar" → se rehace) ──
 # Sale enseguida si no hay decisiones nuevas (una lectura de KV). Log: scripts\thrive.log
 try {

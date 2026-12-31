@@ -1644,6 +1644,85 @@
       "letraFinal": "[intro - female]\nShh, don't wake the house\n\n[verse - male rap]\nSocks on the hallway, I know which boards complain\nHand on the kettle 'fore it learns to scream\nSentence climbs my throat, I chew it, send it down\nDim my face on a switch, keep the room a dream\nPlates stacked quiet, nothing clinks, nothing's wrong\nCoat on the chair holds the last of my shape\nMouth full of glass but I'm chewing it slow\nSwallow it whole, no one sees the escape\n\n[chorus - male]\nI hush it down, I hush it down\nFold it small, so there's no sound\nSmaller by the inch, the lights stay low\nPeace is loud, but nobody says no\n\n[chorus - female]\nSwallowed words, I let them sink\nQuiet so you hear me think\n\n[chorus - male]\nGone by the breeze, the room stays warm\nGone by the breeze, the room stays warm\nI'm the quiet inside this storm\n\n[verse - male rap]\nName on the mailbox, stickin' gold pill\nChair at the table, say I'm not hungry\nSay I'm none of me, I ate on the way\nVoice down to a hum, like a draft slipping through\nPhone face-down so the light won't wake the night\nI rehearse the whole truth in the shower steam\nFinger on the mirror, watch it fade away\nRoom stays warm, I'm thinning like a dream\n\n[chorus - male]\nI hush it down, I hush it down\nFold it small, so there's no sound\nSmaller by the inch, the lights stay low\nPeace is loud, nobody says no\nEveryone\n\n[chorus - female]\nSwallowed words, I let them sink\nQuiet so you hear me think\n\n[chorus - male]\nGone by the breeze, the room stays warm\nI'm the quiet inside the storm\n\n[bridge - female]\nBut if one word slipped out loud\nSit down love\nWith the ceiling cracking\nShow his bones\nHeavy under\nLike a coin I swallow it, I let it sink like stones\n\n[outro - male]\nSay nothing, say it's hard\nSay nothing",
       "publicado": false,
       "descartado": true
+    },
+    {
+      "fecha": "2026-12-31",
+      "slug": "higher-than-once",
+      "titulo": "Higher Than Once",
+      "concepto": "Alguien que sale cada noche a buscar ese primer subidón que una vez lo voló la cabeza, y aunque en el fondo sabe que nunca vuelve igual, lo sigue persiguiendo hasta que amanece.",
+      "rasgo": "el subidón que hay que perseguir",
+      "voz": "dúo: él rapea grave y ahumado con flow sincopado, ella aparece solo en el hook y el puente, aireada y fantasmal en falsete",
+      "captionInstrumental": "dark trap house, four-on-the-floor kick in drops, offbeat open hats, clap on 2 and 4, half-time trap verses with 1/32 hi-hat rolls, deep sidechained sub bass, gliding 808 slides, filtered chord stabs, dark vocal-chop lead, filter sweeps, hypnotic, 124 BPM, D minor",
+      "captionVoces": "male rapper leading, low smoky voice, tight syncopated flow riding the groove, cool attitude; female voice only on hook and bridge, airy breathy falsetto, haunting, reverb-soaked",
+      "bpm": 124,
+      "tonalidad": "D minor",
+      "duracion": 142,
+      "estructura": [
+        "intro",
+        "verse",
+        "pre-chorus",
+        "chorus",
+        "verse",
+        "chorus",
+        "bridge",
+        "chorus"
+      ],
+      "genero": "house",
+      "secciones": [
+        {
+          "nombre": "intro",
+          "inicio": 0,
+          "fin": 7.74,
+          "compases": 4
+        },
+        {
+          "nombre": "verse",
+          "inicio": 7.74,
+          "fin": 30.97,
+          "compases": 12
+        },
+        {
+          "nombre": "pre-chorus",
+          "inicio": 30.97,
+          "fin": 38.71,
+          "compases": 4
+        },
+        {
+          "nombre": "chorus",
+          "inicio": 38.71,
+          "fin": 54.19,
+          "compases": 8
+        },
+        {
+          "nombre": "verse",
+          "inicio": 54.19,
+          "fin": 77.42,
+          "compases": 12
+        },
+        {
+          "nombre": "chorus",
+          "inicio": 77.42,
+          "fin": 100.65,
+          "compases": 12
+        },
+        {
+          "nombre": "bridge",
+          "inicio": 100.65,
+          "fin": 116.13,
+          "compases": 8
+        },
+        {
+          "nombre": "chorus",
+          "inicio": 116.13,
+          "fin": 139.35,
+          "compases": 12
+        }
+      ],
+      "beat": "\"la llamada que persigue\" — un motivo de chops vocales sintéticos (formantes)",
+      "instrumental": "codigo",
+      "letra": "[intro - male]\nOne more, one more\n\n[verse - male rap]\nSame stamp on my wrist, same door, same neon hum\nKey still turns in my pocket but the lock feels wrong\nI pour the first one slow, I count it like a prayer\nWait for the floor to lift me like that one song\nTwo a.m., the strangers blur, the ceiling goes to gold\nChasing a door I swear stood open, wide and cold\n\n[pre-chorus - female]\nHold the door, the night's not through\nThe room goes slow, the room goes blue\n\n[chorus - female]\nHigher than once, higher than the flame\nNothing comes back the same\nChase the light until it's morning\nChase it till it knows my name\n\n[verse - male rap]\nThird room, new floor, the stairwell hums beneath my feet\nEverybody laughs like they never needed a lock\nI press my palm to the speaker, feel the shake\nThe bass hits soft now, ticking like a clock\nCheap light climbing up the walls, the window turning grey\nI walk out with my shadow, the long way\n\n[chorus - male]\nHigher than once, higher than the flame\nNothing comes back the same\nChase the light until it's morning\nChase it till it knows my name\nDawn on the glass, I'm still on the stair\nHigher than once, higher than anywhere\n\n[bridge - female]\nMorning slides in through the speaker grille\nPale across the empty floor\nMaybe the high was never in the room\nOnly the one who walked through the door\n\n[chorus - male]\nHigher than once, higher than the flame\nNothing comes back the same\nI'll walk it home until it's morning\nStill I call it by name\nRinging in my ears, the sun on my face\nHigher than once, higher than this place",
+      "letraPor": "claude",
+      "vocesAfuera": "2026-12-31T22:05:21.326Z"
     }
   ]
 }
