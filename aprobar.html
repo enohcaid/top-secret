@@ -37,7 +37,11 @@ h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(40px,6vw,
 .lote-cab .meta{color:var(--mid);font-size:14px;margin-top:4px}
 .lote-cab .fecha{display:inline-flex;align-items:center;gap:8px;margin-top:8px;color:var(--mid);font-size:14px}
 .lote-cab .fecha input{font:600 14px Barlow,sans-serif;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 8px;color-scheme:dark}
-.generar{display:flex;justify-content:flex-end;margin:4px 0 8px}
+.generar{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin:4px 0 8px}
+.crear{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-right:auto}
+.crear label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text2);cursor:pointer}
+.crear input{accent-color:var(--gold);width:16px;height:16px}
+.crear-est{font-size:13px;color:var(--mid);flex-basis:100%}
 .lote-cab .acciones{display:flex;gap:10px;flex-wrap:wrap}
 
 .lote{margin-bottom:34px}
@@ -266,7 +270,7 @@ button:disabled{opacity:.4;cursor:default}
 </dialog>
 <div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Portada"><figure><img id="visor-img" alt="Portada de Discards"><figcaption>Tacet Sin · Discards</figcaption></figure><button type="button" aria-label="Cerrar">×</button></div>
 <script src="aprobar-discards.js?v=1"></script>
-<script src="aprobar.js?v=43"></script>
+<script src="aprobar.js?v=44"></script>
 <script src="layout.js?v=56"></script>
 </body>
 </html>

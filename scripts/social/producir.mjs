@@ -13,6 +13,13 @@
 //   node scripts/social/producir.mjs --trabajar <lote> <idea>   → producirla ya, en primer plano
 //
 // No arranca lunes a jueves de 21:00 a 00:45 (vivo): lo aprobado en ese rato espera y empieza después.
+//
+// «Crear contenido» (Juan, 2026-12-31, sin freno): el botón de aprobar.html pide una pieza y «Seguir creando» las pide
+// una atrás de otra hasta desmarcarlo. Si no hay ninguna idea aprobada esperando, el watcher lanza --idear: una sesión
+// de Claude inventa UNA idea (scripts/social/idear-encargo.md) y la deja aprobada en el lote viral-boton-AAAA-MM; el
+// watcher la produce después como cualquier idea aprobada. Orden y estado en KV (`crear_orden` lo escribe la página,
+// `crear_estado` solo esta PC). El candado (.produccion.lock) es el mismo que usa Redes de Juan Martinez
+// (PracticeMCS/scripts/redes/crear.mjs): de a una pieza por vez entre los dos proyectos, alternando si los dos piden.
 // Estados: produciendo · esperando (ChatGPT sin cupo: reintenta a las 3 h) · lista (lote nuevo para aprobar) ·
 // error (reintenta una vez a la hora; después queda para revisar) · manual.
 import fs from 'fs';
@@ -20,7 +27,7 @@ import os from 'os';
 import path from 'path';
 import { spawn, spawnSync } from 'child_process';
 import { ROOT } from '../lib/env.mjs';
-import { leer, actualizarPieza, abrirAprobaciones } from './lib/aprobaciones.mjs';
+import { leer, actualizarPieza, abrirAprobaciones, leerKV, guardarKV, agregarLote } from './lib/aprobaciones.mjs';
 
 const DIR = path.join(ROOT, 'fuentes/redes');
 const LOCK = path.join(DIR, '.produccion.lock');
@@ -33,6 +40,30 @@ fs.mkdirSync(DIR, { recursive: true });
 
 const vivo = pid => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const enCurso = () => { try { const pid = Number(fs.readFileSync(LOCK, 'utf8')); return pid && vivo(pid) ? pid : 0; } catch { return 0; } };
+// Toma el candado de forma atómica (lo comparten las dos producciones); uno de un proceso que ya no existe se libera.
+function tomarLock() {
+  for (let i = 0; i < 2; i++) {
+    try { fs.writeFileSync(LOCK, String(process.pid), { flag: 'wx' }); return true; }
+    catch { const pid = enCurso(); if (pid === process.pid) return true; if (pid) return false; fs.rmSync(LOCK, { force: true }); }
+  }
+  return false;
+}
+// Turnos entre Top Secret ('ts') y Juan Martinez ('jm') cuando los dos tienen el botón pidiendo: { ultimo, quiere: { ts, jm } }
+const TURNO = path.join(DIR, '.produccion-turno.json');
+const leerTurno = () => { try { return JSON.parse(fs.readFileSync(TURNO, 'utf8')); } catch { return {}; } };
+const anotarTurno = cambios => { const t = leerTurno(); fs.writeFileSync(TURNO, JSON.stringify({ ...t, ...cambios, quiere: { ...t.quiere, ...cambios.quiere } })); };
+const BOTON = /^viral-boton-/;
+const finalIdea = p => ['lista', 'manual'].includes(p.produccion?.estado) || (p.produccion?.estado === 'error' && (p.produccion.reintentos || 0) >= 2);
+// Estado para aprobar.html: se escribe al cambiar algo y, como latido, cada 10 minutos (el KV gratis tiene ~1000 escrituras por día).
+async function estadoCrear(cambios = {}, { latido = false } = {}) {
+  const e = await leerKV('crear_estado', {});
+  const nuevo = { ...e, ...cambios };
+  const igual = Object.keys(cambios).every(k => JSON.stringify(e[k]) === JSON.stringify(cambios[k]));
+  if (igual && (!latido || Date.now() - Date.parse(e.visto || 0) < 10 * 60000)) return e;
+  nuevo.visto = new Date().toISOString();
+  await guardarKV('crear_estado', nuevo);
+  return nuevo;
+}
 const fechaDe = l => (l.id.match(/\d{4}-\d{2}-\d{2}/) || [new Date().toISOString().slice(0, 10)])[0];
 // No arrancar una producción (render y ChatGPT, pesados) cerca del vivo: lunes a jueves desde las 21:00 hasta las 00:45.
 function cercaDelVivo(d = new Date()) {
@@ -67,16 +98,54 @@ else if (modo === '--reanudar') { fs.rmSync(PAUSA, { force: true }); log('Reanud
 else if (modo === '--manual') { await actualizarPieza(loteId, ideaId, { produccion: { estado: 'manual', desde: new Date().toISOString() } }); log(`${loteId} · ${ideaId}: manual.`); }
 else if (modo === '--reintentar') { await actualizarPieza(loteId, ideaId, { produccion: null }); log(`${loteId} · ${ideaId}: de nuevo en la cola.`); }
 else if (modo === '--trabajar') await trabajar(loteId, ideaId);
+else if (modo === '--idear') await idear();
 else if (!fs.existsSync(PAUSA) && !enCurso() && !cercaDelVivo()) {
   // Modo watcher: barato (una lectura de KV) y sale enseguida; la producción corre aparte.
   const data = await leer();
   const sig = ideas(data).find(({ p }) => toca(p, Date.now()));
   if (sig) {
     log(`${sig.l.id} · ${sig.p.id}: arranca la producción.`);
-    const out = fs.openSync(LOG, 'a');
-    spawn(process.execPath, [path.join(ROOT, 'scripts/social/producir.mjs'), '--trabajar', sig.l.id, sig.p.id],
-      { cwd: ROOT, detached: true, stdio: ['ignore', out, out], windowsHide: true }).unref();
+    lanzar(['--trabajar', sig.l.id, sig.p.id]);
+  } else await vigilarCrear(data);
+} else if (!fs.existsSync(PAUSA)) {
+  // produciendo (acá o en Redes de Juan Martinez) o en el vivo: solo el latido, para que la página sepa que la PC sigue
+  const o = await leerKV('crear_orden', {}).catch(() => ({}));
+  if (o.seguir || (o.pedidos || 0) > 0) await estadoCrear(enCurso() ? {} : { creando: false, motivo: 'en pausa durante el vivo (sigue a las 00:45)' }, { latido: true }).catch(() => {});
+}
+
+function lanzar(args) {
+  const out = fs.openSync(LOG, 'a');
+  spawn(process.execPath, [path.join(ROOT, 'scripts/social/producir.mjs'), ...args],
+    { cwd: ROOT, detached: true, stdio: ['ignore', out, out], windowsHide: true }).unref();
+}
+
+// ¿Hay que inventar una idea nueva para «Crear contenido»?
+async function vigilarCrear(data) {
+  const orden = await leerKV('crear_orden', {}), est = await leerKV('crear_estado', {});
+  const cola = (orden.pedidos || 0) - (est.atendidos || 0);
+  if (!orden.seguir && cola <= 0) { if (est.creando || est.esperaHasta) await estadoCrear({ creando: false, esperaHasta: null, motivo: null }); return; }
+  const boton = ideas(data).filter(x => BOTON.test(x.l.id));
+  // la idea del botón que todavía no terminó (esperando cupo o un reintento): se espera a que la produzca el paso de arriba
+  const abierta = boton.find(({ p }) => p.decision === 'aprobada' && !finalIdea(p));
+  if (abierta) {
+    const pr = abierta.p.produccion || {};
+    return estadoCrear({ creando: false, titulo: abierta.p.formato, esperaHasta: ['esperando', 'error'].includes(pr.estado) ? pr.reintentarDesde || null : null, motivo: pr.motivo || null }, { latido: true });
   }
+  // las dos últimas fallaron del todo: algo está roto, se espera 3 h para no gastar cupo toda la noche
+  const ult = boton.slice(-2);
+  if (ult.length === 2 && ult.every(({ p }) => p.produccion?.estado === 'error')) {
+    const hasta = Date.parse(ult[1].p.produccion.hasta || 0) + 3 * HORA;
+    if (Date.now() < hasta) return estadoCrear({ creando: false, esperaHasta: new Date(hasta).toISOString(), motivo: `fallaron las dos últimas (${String(ult[1].p.produccion.motivo || '').slice(0, 120)})` }, { latido: true });
+  }
+  if (est.esperaHasta && Date.now() < Date.parse(est.esperaHasta)) return estadoCrear({}, { latido: true });
+  // una pieza tarda una hora o más: no arrancar una nueva si terminaría pegada al vivo
+  if (cercaDelVivo(new Date(Date.now() + 2 * HORA))) return estadoCrear({ creando: false, esperaHasta: null, motivo: null }, { latido: true });
+  // turnos con Redes de Juan Martinez
+  const t = leerTurno(), jm = t.quiere?.jm && Date.now() - Date.parse(t.quiere.jm) < 20 * 60000;
+  anotarTurno({ quiere: { ts: new Date().toISOString() } });
+  if (jm && t.ultimo === 'ts') return estadoCrear({ creando: false, esperaHasta: null, motivo: 'le toca a Juan Martinez' }, { latido: true });
+  log('Crear contenido: arranca una idea nueva.');
+  lanzar(['--idear']);
 }
 
 async function conReintento(fn, veces = 3) {
@@ -89,12 +158,14 @@ async function conReintento(fn, veces = 3) {
 }
 
 async function trabajar(loteId, ideaId) {
-  if (enCurso() && enCurso() !== process.pid) return log('Ya hay una producción en curso.');
-  fs.writeFileSync(LOCK, String(process.pid));
+  if (!tomarLock()) return log('Ya hay una producción en curso.');
+  let deBoton = false;
   try {
     const data = await leer();
     const l = data.lotes.find(x => x.id === loteId), p = l?.piezas.find(x => x.id === ideaId);
     if (!p) throw new Error(`No existe la idea ${loteId} · ${ideaId}`);
+    deBoton = BOTON.test(loteId);
+    if (deBoton) await estadoCrear({ creando: true, titulo: p.formato, desde: new Date().toISOString(), esperaHasta: null, motivo: null }).catch(() => {});
     const previo = p.produccion || {};
     const loteFinal = previo.lote || `viral-${ideaId}-${fechaDe(l)}`;
     await actualizarPieza(loteId, ideaId, { produccion: { ...previo, estado: 'produciendo', desde: new Date().toISOString(), lote: loteFinal, motivo: null } });
@@ -149,5 +220,81 @@ async function trabajar(loteId, ideaId) {
   } catch (e) {
     log(`ERROR ${e.message}`);
     await actualizarPieza(loteId, ideaId, { produccion: { estado: 'error', motivo: e.message.slice(0, 500), reintentos: 2 } }).catch(() => {});
+  } finally {
+    if (deBoton) await estadoCrear({ creando: false }).catch(() => {});
+    fs.rmSync(LOCK, { force: true });
+  }
+}
+
+// Corre una sesión de Claude Code sin supervisión con un encargo. Devuelve el JSON final, o un estado de espera/error.
+function correrClaude(encargo, herramientas, horas = 4) {
+  const correr = () => spawnSync(CLAUDE, ['-p', '--model', 'claude-opus-5-5', '--output-format', 'json', '--permission-mode', 'acceptEdits', '--allowedTools', herramientas], {
+    cwd: ROOT, input: encargo, encoding: 'utf8', timeout: horas * HORA, maxBuffer: 64 * 1024 * 1024, shell: CLAUDE.endsWith('.cmd'), windowsHide: true,
+  });
+  let r = correr();
+  if (/does not support this model|or newer is required|claude update/i.test(`${r.stdout || ''}${r.stderr || ''}`.slice(0, 2000))) {
+    spawnSync(CLAUDE, ['update'], { encoding: 'utf8', timeout: 5 * 60000, shell: CLAUDE.endsWith('.cmd'), windowsHide: true });
+    r = correr();
+  }
+  try {
+    const j = JSON.parse(r.stdout), res = j.result || '';
+    if (j.api_error_status === 429 || (res.length < 400 && /usage limit|out of (extra )?usage|hit your .*limit|limit (will )?reset|rate limit/i.test(res))) return { estado: 'esperando-chatgpt', motivo: `Claude sin cupo: ${res.slice(0, 160)}` };
+    return JSON.parse(res.slice(res.lastIndexOf('{"estado"'), res.lastIndexOf('}') + 1));
+  } catch {
+    return { estado: 'error', motivo: r.error?.code === 'ETIMEDOUT' ? `Pasaron las ${horas} horas sin terminar` : `Claude terminó sin respuesta válida (código ${r.status}): ${(r.stdout || r.stderr || '').slice(-300)}` };
+  }
+}
+
+// «Crear contenido»: inventa UNA idea viral y la deja aprobada en viral-boton-AAAA-MM (la produce el watcher después).
+async function idear() {
+  if (!tomarLock()) return log('Ya hay una producción en curso.');
+  const desde = new Date().toISOString();
+  try {
+    const orden = await leerKV('crear_orden', {}), est = await leerKV('crear_estado', {});
+    const porPedido = (orden.pedidos || 0) > (est.atendidos || 0);
+    if (!porPedido && !orden.seguir) return;
+    anotarTurno({ ultimo: 'ts' });
+    await estadoCrear({ creando: true, titulo: 'una idea nueva', desde, esperaHasta: null, motivo: null });
+    // lo ya hecho, para no repetir: las ideas de los guiones (aprobadas, descartadas o pendientes) y lo producido
+    let data = await leer();
+    const hist = [];
+    for (const l of data.lotes.filter(l => l.tipo === 'viral').sort((a, b) => String(a.creado).localeCompare(String(b.creado)))) {
+      if (l.etapa === 'guion') for (const p of l.piezas) hist.push(`- ${String(l.creado).slice(0, 10)} · ${p.formato}${p.decision === 'descartada' ? ' (DESCARTADA por Juan)' : ''}: ${p.guion?.gancho || ''}`);
+      else if (!l.idea) hist.push(`- ${String(l.creado).slice(0, 10)} · ${l.titulo}`);
+    }
+    const HIST = path.join(DIR, 'boton-historial.json');
+    const previas = (() => { try { return JSON.parse(fs.readFileSync(HIST, 'utf8')); } catch { return []; } })();
+    for (const h of previas) if (!hist.some(x => x.includes(h.formato))) hist.push(`- ${h.fecha} · ${h.formato}: ${h.gancho}`);
+    const hoy = new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'full', timeStyle: 'short' });
+    const encargo = fs.readFileSync(path.join(ROOT, 'scripts/social/idear-encargo.md'), 'utf8')
+      .replaceAll('{{FECHA}}', hoy).replaceAll('{{HISTORIAL}}', hist.slice(-60).join('\n') || '(nada todavía)');
+    log('Crear contenido: inventando una idea…');
+    const fin = correrClaude(encargo, 'Bash Read Glob Grep', 1);
+    if (fin.estado === 'esperando-chatgpt') { log(`Crear contenido: ${fin.motivo}`); return void await estadoCrear({ creando: false, esperaHasta: new Date(Date.now() + 3 * HORA).toISOString(), motivo: fin.motivo }); }
+    const idea = fin.idea, g = idea?.guion;
+    if (fin.estado !== 'idea' || !idea?.formato || !g?.gancho || !Array.isArray(g.escenas) || !g.escenas.length || !g.texto || !g.crear || !Array.isArray(g.redes))
+      throw new Error(fin.motivo || 'la idea vino incompleta');
+    const fecha = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
+    const mesId = `viral-boton-${fecha.slice(0, 7)}`;
+    data = await leer();
+    const usados = new Set(data.lotes.flatMap(l => l.piezas.map(p => p.id)));
+    let id = String(idea.id || 'idea').toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').slice(0, 30) || 'idea';
+    while (usados.has(id)) id = id.replace(/-\d+$/, '') + '-' + Math.floor(Math.random() * 900 + 100);
+    const pieza = { id, red: 'plan', formato: String(idea.formato).slice(0, 120), origen: 'boton', decision: 'aprobada', decididoEn: new Date().toISOString(), texto: '',
+      guion: { cuando: 'Cuando esté lista', redes: g.redes.slice(0, 6), gancho: g.gancho, escenas: g.escenas.slice(0, 10), texto: /#TopSecretFC/.test(g.texto) ? g.texto : `${g.texto} #TopSecretFC`, porque: g.porque || '', crear: g.crear } };
+    const l = data.lotes.find(x => x.id === mesId);
+    if (l) { l.piezas.push(pieza); await guardarKV('aprobaciones', data); }
+    else {
+      const [a, m] = fecha.split('-').map(Number);
+      await agregarLote({ id: mesId, tipo: 'viral', etapa: 'guion', creado: new Date().toISOString(), semanaHasta: new Date(Date.UTC(a, m, 7)).toISOString().slice(0, 10),
+        titulo: 'Creadas con el botón', bajada: 'Ideas que inventó «Crear contenido»: se producen solas y vuelven a "Para aprobar" para el visto bueno final.', piezas: [pieza] });
+    }
+    fs.writeFileSync(HIST, JSON.stringify([...previas, { fecha, id, formato: pieza.formato, gancho: g.gancho }], null, 1));
+    const e2 = await leerKV('crear_estado', {});
+    await estadoCrear({ atendidos: (e2.atendidos || 0) + (porPedido ? 1 : 0), creando: false, titulo: pieza.formato, motivo: null });
+    log(`Crear contenido: idea «${pieza.formato}» (${mesId} · ${id}); se produce en el próximo minuto.`);
+  } catch (e) {
+    log(`Crear contenido: ERROR ${e.message}`);
+    await estadoCrear({ creando: false, esperaHasta: new Date(Date.now() + HORA).toISOString(), motivo: `no salió la idea: ${e.message.slice(0, 160)}` }).catch(() => {});
   } finally { fs.rmSync(LOCK, { force: true }); }
 }

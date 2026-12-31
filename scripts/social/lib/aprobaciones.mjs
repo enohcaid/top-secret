@@ -35,7 +35,13 @@ export async function agregarLote(lote) {
   }
   const data = await leer();
   // los temas descartados (sección Discards) no se podan: quedan hasta que Juan dé la orden (2026-11-09)
-  const guardar = l => l.etapa === 'musica' && (l.estado === 'descartado' || l.descartar);
+  // ni lo que está vivo (2026-12-31, "Crear contenido" sin freno: entran lotes sin parar y la poda se llevaba lo
+  // programado): del último mes, lo pendiente, lo aprobado sin publicar y las ideas aprobadas todavía en producción
+  const mes = Date.now() - 30 * 86400e3;
+  const vivo = l => Date.parse(l.creado) > mes && (l.piezas || []).some(p => p.decision === 'pendiente'
+    || (l.etapa === 'guion' ? p.decision === 'aprobada' && !['lista', 'manual'].includes(p.produccion?.estado) && !(p.produccion?.estado === 'error' && (p.produccion.reintentos || 0) >= 2)
+      : p.decision === 'aprobada' && p.estado !== 'publicado'));
+  const guardar = l => (l.etapa === 'musica' && (l.estado === 'descartado' || l.descartar)) || vivo(l);
   const resto = [lote, ...data.lotes.filter(l => l.id !== lote.id)];
   const fijos = resto.filter(l => l !== lote && guardar(l));
   data.lotes = [...resto.filter(l => !fijos.includes(l)).slice(0, 40), ...fijos];

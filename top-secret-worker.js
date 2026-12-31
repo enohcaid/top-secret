@@ -1538,6 +1538,24 @@ export default {
         return jsonResp({ ok: true, lote: l });
       }
 
+      // ── CREAR CONTENIDO (aprobar.html, Juan 2026-12-31: "un botón de crear contenido, que lo pueda dejar marcado y
+      // crea uno atrás de otro hasta que lo desmarque"). La página escribe solo la orden (`crear_orden`: { seguir,
+      // pedidos }); la PC (scripts/social/producir.mjs) escribe solo el estado (`crear_estado`). Cada uno su clave.
+      if (url.pathname === '/aprobaciones/crear') {
+        const pin = (request.headers.get('Authorization') || '').replace('Bearer ', '').trim();
+        if (!env.ADMIN_PIN || pin !== env.ADMIN_PIN) return jsonResp({ error: 'Unauthorized' }, 401);
+        const orden = (await env.TS_KV.get('crear_orden', 'json')) || { seguir: false, pedidos: 0 };
+        if (request.method === 'POST') {
+          let body = {};
+          try { body = await request.json(); } catch(e) {}
+          if (typeof body.seguir === 'boolean') orden.seguir = body.seguir;
+          if (body.pedir === true) orden.pedidos = (orden.pedidos || 0) + 1;
+          orden.cuando = new Date().toISOString();
+          await env.TS_KV.put('crear_orden', JSON.stringify(orden));
+        }
+        return jsonResp({ orden, estado: (await env.TS_KV.get('crear_estado', 'json')) || null });
+      }
+
       // ── PUBLISHED NOTICIAS (GET /published-noticias) ─────────────────────────
       if (url.pathname === '/published-noticias' && request.method === 'GET') {
         let articles = [];

@@ -240,15 +240,31 @@
     let nuevos;
     try {
       nuevos = (await api('/aprobaciones')).lotes;
+      crear = await api('/aprobaciones/crear').catch(() => crear);
     } catch (e) { if (pin) aviso(e.message); return; }
     // El refresco automático solo redibuja si algo cambió de verdad, y nunca mientras se está editando un texto
     // o reproduciendo un video (redibujar cortaba la reproducción).
-    const firma = JSON.stringify(nuevos);
+    const firma = JSON.stringify([nuevos, crear]);
     if (!forzar && firma === ultimo) return;
     if (!forzar && ['TEXTAREA', 'INPUT'].includes(document.activeElement?.tagName)) return;
     if (!forzar && ([...document.querySelectorAll('video, audio')].some(v => !v.paused && !v.ended) || window.TSDiscards?.sonando())) return;
     lotes = nuevos; ultimo = firma;
     pintar();
+  }
+
+  // Crear contenido (Juan, 2026-12-31): el botón pide una pieza viral; con "Seguir creando" marcado la PC produce una
+  // atrás de otra hasta desmarcarlo (la que está en curso termina). La PC deja su estado en /aprobaciones/crear.
+  let crear = null;
+  const hhmm = iso => new Date(iso).toLocaleTimeString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit' });
+  function crearHtml() {
+    const o = crear?.orden || {}, e = crear?.estado || {}, cola = (o.pedidos || 0) - (e.atendidos || 0), hay = o.seguir || cola > 0;
+    let est = '';
+    if (e.creando) est = `Creando: ${esc(e.titulo || 'una pieza nueva')} (desde las ${hhmm(e.desde)})${!o.seguir && cola <= 0 ? '. Termina esta y para.' : '.'}`;
+    else if (hay && e.esperaHasta && Date.parse(e.esperaHasta) > Date.now()) est = `En espera hasta las ${hhmm(e.esperaHasta)}: ${esc(e.motivo || 'sin cupo')}.`;
+    else if (hay && e.motivo) est = `En espera: ${esc(e.motivo)}.`;
+    else if (hay) est = 'Pedido recibido: arranca en un minuto.';
+    if (hay && e.visto && Date.now() - Date.parse(e.visto) > 20 * 60000) est += ` La PC no responde desde las ${hhmm(e.visto)}: tiene que estar prendida.`;
+    return `<div class="crear"><button data-crear>Crear contenido</button><label><input type="checkbox" data-seguir${o.seguir ? ' checked' : ''}> Seguir creando</label>${est ? `<span class="crear-est">${est}</span>` : ''}</div>`;
   }
 
   // Tres pestañas por ESTADO (pedido de Juan, 2026-10-12): lo que espera su decisión, lo aprobado que todavía no
@@ -289,7 +305,7 @@
     let cuerpo;
     if (pestana === 'aprobar') {
       const g = por.aprobar.filter(l => l.etapa === 'guion'), resto = por.aprobar.filter(l => l.etapa !== 'guion' && l.etapa !== 'musica').sort((a, b) => cuando(a) - cuando(b));
-      cuerpo = '<div class="generar"><button data-generar>Generar noticia</button></div>'
+      cuerpo = `<div class="generar">${crearHtml()}<button data-generar>Generar noticia</button></div>`
         + (g.length ? bloque('Ideas para la próxima semana', 'Primero se aprueba la idea; después se produce y vuelve acá para el visto bueno final.', g, '') : '')
         + bloque('Visto bueno final', 'Piezas ya producidas: revisalas, corregí el texto si hace falta y aprobalas.', resto, g.length ? 'No hay piezas producidas esperando.' : 'Nada para aprobar por ahora.');
     } else if (pestana === 'programadas') {
@@ -364,6 +380,9 @@
       const art = b.closest('.pieza');
       const t = art.querySelector('textarea'), ti = art.querySelector('input.titulo');
       return decidir(art.dataset.lote, [art.dataset.pieza], { decision: b.dataset.accion, texto: t.value, ...(ti ? { titulo: ti.value } : {}) });
+    }
+    if (e.target.closest('button[data-crear]')) {
+      return api('/aprobaciones/crear', { pedir: true }).then(j => { crear = j; aviso('Pedido: la pieza nueva vuelve acá para el visto bueno'); pintar(); }).catch(err => aviso(err.message));
     }
     // Rehacer la noticia del día / generar una: la PC (watch-regen.ps1) la reescribe con el motivo y arma las imágenes
     const rh = e.target.closest('button[data-rehacer], button[data-generar]');
@@ -453,6 +472,11 @@
     else if (e.target.classList.contains('titulo')) decidir(art.dataset.lote, [art.dataset.pieza], { titulo: e.target.value });
   });
 
+  document.addEventListener('change', e => {
+    const c = e.target.closest('input[data-seguir]'); if (!c) return;
+    api('/aprobaciones/crear', { seguir: c.checked }).then(j => { crear = j; aviso(c.checked ? 'Crea una pieza atrás de otra hasta que lo desmarques' : 'Termina la que está haciendo y para'); pintar(); })
+      .catch(err => { c.checked = !c.checked; aviso(err.message); });
+  });
   cargar(true);
   setInterval(cargar, 20000);   // ver el estado de publicación sin recargar
 })();
