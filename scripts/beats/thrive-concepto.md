@@ -6,9 +6,11 @@ Love, passion, feeling, surrender and sacrifice — through the psychology of lo
 Nothing about sport, ever. Sensual and intense is fine; explicit is not.
 
 ## Sound and voices
-**It is TRAP, real trap** (the artist: "it doesn't sound like real trap, too pop"): half-time drums with the snare/clap on beat 3, hi-hats with rolls and triplets, sliding/gliding 808 bass that carries the low end, dark minor sparse melodies (bells, plucks, pianos, choirs, strings as texture), space and menace. Avoid bright pop chord progressions, four-on-the-floor kicks, big shiny synth-pop choruses.
-**The voices: a male RAPPER leads** — he raps the verses (flow, cadence, attitude) — and **the female voice appears only in specific moments** (the hook, a pre-chorus, the bridge, an outro) to create a special mood: melodic, airy, haunting. She never sings whole songs or most of the lines.
-The duet references are about MOOD and the male/female dynamic, not genre: four duets by The Weeknd with female artists: "Lust for Life" (with Lana Del Rey: slow, dreamy, cinematic, vintage strings and wide reverb), "The Abyss" (with Lana Del Rey: dark, hypnotic, cinematic synths, haunting), "Love Me Harder" (with Ariana Grande: R&B-pop, pulsing synths, falsetto, big chorus) and "One of the Girls" (with JENNIE and Lily-Rose Depp: dark seductive synth-pop, 80s drum machine, airy female vocals). So every Thrive song is dark, cinematic, seductive **trap** with a male rapper leading and a female voice for the special moments.
+**Tonight's genre is a FUSION: trap mixed with an electronic style** (the artist, 2026-12-31: "not only trap: mix it with different kinds of electronic music"). The code chose it, rotating, so the album never sounds the same twice:
+{{GENERO}}
+Keep the trap DNA (808, hi-hat rolls, darkness, attitude) AND make the electronic style obvious and central — a listener must hear both. It stays dark and cinematic: never bright pop chord progressions or a shiny pop chorus.
+**The voices: a male RAPPER leads** — he raps the verses (flow, cadence, attitude), adapting his delivery to the genre — and **the female voice appears only in specific moments** (the hook, a pre-chorus, the bridge, an outro) to create a special mood: melodic, airy, haunting. She never sings whole songs or most of the lines.
+The duet references are about MOOD and the male/female dynamic, not genre: four duets by The Weeknd with female artists: "Lust for Life" (with Lana Del Rey: slow, dreamy, cinematic, vintage strings and wide reverb), "The Abyss" (with Lana Del Rey: dark, hypnotic, cinematic synths, haunting), "Love Me Harder" (with Ariana Grande: R&B-pop, pulsing synths, falsetto, big chorus) and "One of the Girls" (with JENNIE and Lily-Rose Depp: dark seductive synth-pop, 80s drum machine, airy female vocals). So every Thrive song is dark, cinematic and seductive — trap fused with tonight's electronic style — with a male rapper leading and a female voice for the special moments.
 - Each song must sound different from the previous ones (vary tempo feel, main instrument, texture, energy, which voice opens).
 - NEVER write real artist or song names in the captions (the model must not imitate anyone): describe the sound.
 
@@ -19,10 +21,10 @@ The duet references are about MOOD and the male/female dynamic, not genre: four 
 - "titulo": song title in English, 1 to 4 words — original: not the name of a well-known film, team, brand or famous song (e.g. "Crimson Tide" was rejected)
 - "concepto": ONE sentence in Spanish (rioplatense) with the human situation of the song, for the music page
 - "rasgo": the psychological trait, in Spanish, 2 to 6 words
-- "caption_instrumental": the sound of the INSTRUMENTAL for ACE-Step, English, comma-separated tags, max ~40 words: it must start with a trap genre (dark trap, melodic trap, cinematic trap, emo trap…) and name the 808 and the hats. No voices.
+- "caption_instrumental": the sound of the INSTRUMENTAL for ACE-Step, English, comma-separated tags, max ~40 words: it must start with the fusion (e.g. "dark trap house", "trap meets drum and bass"), name both the electronic style and "trap", and describe the drums and the bass of the recipe above. No voices.
 - "caption_voces": the VOCALS for ACE-Step, English, max ~25 words: a male rapper leading (flow, timbre), a female voice only on the hook/bridge (timbre, how she sings)
 - "voz": short Spanish description of the duet (e.g. "dúo: él grave y susurrado, ella aireada en falsete")
-- "bpm": integer between 130 and 160 (trap half-time feel: the clap is on beat 3, so 140 feels like 70; never below 128)
+- "bpm": integer inside tonight's genre range ({{BPM_MIN}}–{{BPM_MAX}})
 - "tonalidad": key in this exact format: "D minor", "F# minor", "Bb major"…
 - "duracion": integer seconds between 120 and 150 (the artist, 2026-10-31: songs last 2:00 to 2:30)
-- "estructura": the planned sections in order, as a list of strings from: "intro", "verse", "pre-chorus", "chorus", "bridge", "outro". Short song, few and clearly different parts (typical: intro, verse, chorus, verse, chorus, bridge, chorus)
+- "estructura": the planned sections in order, as a list of strings from: "intro", "verse", "pre-chorus", "chorus", "bridge", "outro" (in electronic terms: a build is a "pre-chorus", a drop is a "chorus", a breakdown is a "bridge"). Short song, few and clearly different parts (typical: intro, verse, chorus, verse, chorus, bridge, chorus)

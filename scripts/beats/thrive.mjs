@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Álbum "Thrive" de Tacet Sin: un tema nuevo por semana, los domingos a las 2:00 (Juan, 2026-10-27; antes, uno por noche). Amor, pasión, entrega y sacrificio
+// Álbum "Thrive" de Tacet Sin: un tema nuevo POR DÍA a las 2:00 (Juan, 2026-12-31; del 27/10 al 25/11 fue uno por semana, y
+// estuvo en pausa hasta el 31/12). Desde el 31/12 cada tema es trap fusionado con un estilo electrónico que el código elige
+// rotando (generos.mjs: house, drum & bass, garage, future bass, darkwave, techno, dubstep, phonk…). Amor, pasión, entrega y sacrificio
 // desde los rasgos psicológicos de querer algo que no siempre nos hace bien; nada deportivo; entre 2:00 y 2:30 (Juan, 2026-10-31; antes 2:30–3:30).
 // Referencias del disco: duetos de The Weeknd con mujeres (Lust for Life, The Abyss, Love Me Harder, One of the Girls) →
 // cada tema es un dúo masculino-femenino, alt-R&B / synth-pop oscuro y cinematográfico con ADN de trap.
@@ -29,6 +31,7 @@ import { pedirJSON, pedirTexto, claude, liberar, guardarEjemplo, ultimoMotor } f
 import { pedirPartitura, leer, criticar, reintentar, guardarPartitura, planCompases } from './partitura.mjs';
 import { armarCatalogo } from './catalogo.mjs';
 import { PAUSADO } from './pausa.mjs';
+import { GENEROS, generoDelDia, textoGenero } from './generos.mjs';
 import { letraFinal } from './letra-final.mjs';
 import { mandarAAprobar } from './musica-aprobacion.mjs';
 import { leer as leerAprobaciones, guardarKV } from '../social/lib/aprobaciones.mjs';
@@ -123,7 +126,7 @@ if (REVISAR) {
   const borrar = (...ks) => ks.forEach(k => delete tema[k]);
   if ('concepto' in FEEDBACK) {
     // concepto nuevo = tema nuevo (otro título y otro beat); el anterior queda como referencia de lo que no
-    reemplaza = { slug: tema.slug, titulo: tema.titulo, concepto: tema.concepto, rasgo: tema.rasgo, version: v };
+    reemplaza = { slug: tema.slug, titulo: tema.titulo, concepto: tema.concepto, rasgo: tema.rasgo, version: v, genero: tema.genero };
     reg.temas.splice(reg.temas.indexOf(tema), 1); tema = null;
   } else {
     if ('beat' in FEEDBACK) { borrar('instrumental', 'secciones', 'beat'); for (const x of ['instrumental.mp3', 'instrumental.wav', 'instrumental-ace', 'instrumental-videos.mp3']) fs.rmSync(path.join(vieja, x), { recursive: true, force: true }); }
@@ -196,8 +199,14 @@ if (!tema && NUEVO) {
   log(`"${tema.titulo}" — ángulo ${tema.angulo} (${en}), voces ${tema.casting}, ${tema.bpm} BPM, ${tema.tonalidad}`);
 }
 if (!tema) {
-  const anteriores = reg.temas.slice(-30).map(t => `- "${t.titulo}" · trait: ${t.rasgo} · ${t.bpm} BPM, ${t.tonalidad} · sound: ${t.captionInstrumental || t.caption}`).join('\n') || '(none yet)';
+  const anteriores = reg.temas.slice(-30).map(t => `- "${t.titulo}" · trait: ${t.rasgo} · ${t.genero ? `genre: ${GENEROS[t.genero]?.nombre || t.genero} · ` : ''}${t.bpm} BPM, ${t.tonalidad} · sound: ${t.captionInstrumental || t.caption}`).join('\n') || '(none yet)';
+  // género del día (2026-12-31): lo elige el código, rotando; una revisión de concepto conserva el del tema que reemplaza
+  // --genero <clave>: elegirlo a mano (pruebas)
+  const genero = GENEROS[opt('--genero', '')] ? opt('--genero') : (reemplaza?.genero && GENEROS[reemplaza.genero]) ? reemplaza.genero : generoDelDia(reg.temas, FECHA);
+  const G = GENEROS[genero];
+  log(`Género del día: ${G.nombre}`);
   const encargo = fs.readFileSync(path.join(ROOT, 'scripts/beats/thrive-concepto.md'), 'utf8').replace('{{FECHA}}', FECHA).replace('{{ANTERIORES}}', anteriores)
+    .replace('{{GENERO}}', textoGenero(G)).replace('{{BPM_MIN}}', G.bpm[0]).replace('{{BPM_MAX}}', G.bpm[1])
     + (reemplaza ? `
 ## This replaces "${reemplaza.titulo}" (${reemplaza.rasgo}: ${reemplaza.concepto}), rejected by the artist
 ${fb('concepto')}` : '');
@@ -206,9 +215,9 @@ ${fb('concepto')}` : '');
   const j = await pedirJSON(encargo, { orden: ['claude', 'local'], tarea: 'thrive-concepto', temperatura: 0.9,
     claves: ['titulo', 'concepto', 'rasgo', 'caption_instrumental', 'caption_voces', 'voz', 'tonalidad', 'estructura'],
     validar: j => {
-      // nunca debajo de 128 (plan del álbum, 2026-11-01): el clap va en el 3 y 74 se siente a 37. Hasta el 08/11 aceptaba 70–140
-      // y rechazaba el 154 de Claude, así que "Crimson Tide" cayó en Gemma a 74 BPM
-      if (!(j.bpm >= 128 && j.bpm <= 168)) return `bpm ${j.bpm}: between 130 and 160 (half-time trap, never below 128)`;
+      // tempo del género del día (generos.mjs). El viejo piso de 128 era para el medio tiempo del trap (el clap en el 3: 74 se
+      // sentía a 37, "Crimson Tide" 08/11); en 4/4 y 2-step el BPM es el tempo que se siente
+      if (!(j.bpm >= G.bpm[0] && j.bpm <= G.bpm[1])) return `bpm ${j.bpm}: tonight's genre (${G.nombre}) goes ${G.bpm[0]}–${G.bpm[1]}`;
       if (!(j.duracion >= 120 && j.duracion <= 150)) return `duración ${j.duracion} (va entre 120 y 150 s)`;
       if (!/^[A-G][#b]? (major|minor)$/.test(String(j.tonalidad).trim())) return `tonalidad "${j.tonalidad}"`;
       if (!Array.isArray(j.estructura) || !j.estructura.includes('chorus')) return 'estructura sin estribillo';
@@ -220,7 +229,8 @@ ${fb('concepto')}` : '');
       // entran como sentimiento, sin nombrar ni describir al otro ni contar la ruptura
       const persona = String(j.concepto).match(/(pareja|novi[oa]|amante|tu ex|su ex|lo dejó|la dejó|ruptura|separaci[oó]n)/i);
       if (persona) return `el concepto cuenta lo que pasó ("${persona[0]}"): en Thrive se dice lo que se siente, sin nombrar al otro ni explicar lo que pasó`;
-      if (!/trap/i.test(j.caption_instrumental)) return 'el sonido no dice trap: tiene que ser trap de verdad';
+      if (!/trap/i.test(j.caption_instrumental)) return 'caption_instrumental must say "trap": it is a fusion, the trap DNA stays';
+      if (!G.palabra.test(j.caption_instrumental)) return `caption_instrumental must name tonight's electronic style (${G.nombre}) so the singing model hears it`;
       if (!/rap/i.test(j.caption_voces)) return 'las voces tienen que tener a un rapero liderando';
       if (reg.temas.some(x => x.titulo.toLowerCase() === String(j.titulo).toLowerCase())) return `título repetido "${j.titulo}"`;
       // nada repetido (Juan, 2026-10-27): ni el título ni el rasgo psicológico de un tema anterior
@@ -230,18 +240,34 @@ ${fb('concepto')}` : '');
   const slug = String(j.titulo).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `thrive-${ID}`;
   tema = { ...(ID !== FECHA ? { id: ID } : {}), ...(LOCAL ? { motor: 'local' } : {}), ...(reemplaza ? { version: reemplaza.version, reemplaza: reemplaza.slug } : {}), fecha: FECHA, slug, titulo: j.titulo.trim(), concepto: j.concepto.trim(), rasgo: j.rasgo.trim(), voz: j.voz.trim(),
     captionInstrumental: j.caption_instrumental.trim(), captionVoces: j.caption_voces.trim(), bpm: Math.round(j.bpm),
-    tonalidad: j.tonalidad.trim(), duracion: Math.round(j.duracion), estructura: j.estructura };
+    tonalidad: j.tonalidad.trim(), duracion: Math.round(j.duracion), estructura: j.estructura, genero };
   reg.temas.push(tema); guardar(); cron('concepto', t0);
   log(`"${tema.titulo}" — ${tema.rasgo} (${tema.bpm} BPM, ${tema.tonalidad}, ${tema.duracion} s)`);
 }
 const carpeta = path.join(DIR, tema.slug);
 fs.mkdirSync(carpeta, { recursive: true });
 
+// Placa de a un trabajo por vez (2026-12-31, caídas de la PC con la GPU: tareas pesadas nunca en paralelo). Antes de ACE o
+// Whisper espera, hasta una hora, a que ningún otro programa esté usando la GPU (p. ej. la tarea de EA de las 5:45).
+// Solo cuentan los procesos de Python (Ollama libera la placa con liberar() antes de ACE).
+function esperarGPU() {
+  const ocupada = () => (spawnSync('nvidia-smi', ['--query-compute-apps=pid,process_name', '--format=csv,noheader'], { encoding: 'utf8' }).stdout || '')
+    // en Windows aparecen todas las apps con ventana (Chrome, explorer…): solo cuentan los Python (Whisper, ACE, modelos)
+    .split('\n').map(l => l.trim()).filter(l => /python/i.test(l));
+  for (let i = 0; i < 120; i++) {
+    const otros = ocupada();
+    if (!otros.length) return;
+    if (i === 0) log(`  la placa está ocupada (${otros.join(' · ')}): espero…`);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30000);
+  }
+  log('  la placa sigue ocupada después de 1 hora: sigo igual');
+}
 // ACE-Step (GTX 1070: float32 —el float16 da NaN— y memoria sin fragmentar, ver generar.mjs)
 function aceStep(nombre, lineas) {
   const salida = path.join(carpeta, nombre);
   const listo = () => fs.existsSync(salida) && fs.readdirSync(salida).find(f => f.endsWith('.mp3'));
   if (listo()) return path.join(salida, listo());
+  esperarGPU();
   fs.rmSync(salida, { recursive: true, force: true }); fs.mkdirSync(salida, { recursive: true });
   const cfg = path.join(salida, '_config.toml');
   fs.writeFileSync(cfg, [...lineas, `batch_size = 1`, `audio_format = "mp3"`, `save_dir = ${toml(salida)}`].join('\n') + '\n');
@@ -357,7 +383,8 @@ if (!fs.existsSync(INSTR)) {
     .replace('{{CONCEPTO}}', `"${tema.titulo}" — ${tema.concepto} (trait: ${tema.rasgo})`).replace('{{CAPTION}}', tema.captionInstrumental)
     .replace('{{ANTERIORES}}', anteriores).replace('{{REGLAS}}', fs.readFileSync(path.join(ROOT, 'docs/conocimiento/feedback_composicion_musical.md'), 'utf8').replace(/^---[\s\S]*?---\n/, ''))
     .replace('{{BPM}}', tema.bpm).replace('{{TONALIDAD}}', tema.tonalidad).replace('{{ESTRUCTURA}}', tema.estructura.join(', ')).replace('{{DURACION}}', tema.duracion)
-    .replace('{{COMPONER}}', fs.readFileSync(path.join(ROOT, 'scripts/beats/componer.py'), 'utf8')).replace('{{EJEMPLO}}', ejemplo);
+    .replace('{{COMPONER}}', fs.readFileSync(path.join(ROOT, 'scripts/beats/componer.py'), 'utf8')).replace('{{EJEMPLO}}', ejemplo)
+    .replace('{{GENERO}}', GENEROS[tema.genero] ? textoGenero(GENEROS[tema.genero]) : '**pure trap** (this song was planned before the fusions): half-time drums, clap on 3, hat rolls, gliding 808.');
   let correcciones = fb('beat'), ok = false;
   for (let i = 1; i <= 3 && !ok; i++) {
     let codigo;
@@ -565,7 +592,7 @@ if (!tema.audio) {
   // pero transformado", 0,7–0,9 = respeta la estructura del original; a 0,5 corría la letra y aplanaba los cambios de beat)
   const cover = (nombre = 'cover') => aceStep(nombre, [...comunes, `task_type = "cover"`, `thinking = true`,
     `src_audio = ${toml(INSTR)}`, `audio_cover_strength = ${LOCAL ? 0.65 : 0.5}`, `instrumental = false`,
-    `caption = ${toml(`${tema.captionInstrumental}, ${tema.captionVoces}`)}`, `bpm = ${tema.bpm}`, `keyscale = ${toml(tema.tonalidad)}`,
+    `caption = ${toml(`${tema.captionInstrumental}${GENEROS[tema.genero] ? `, ${GENEROS[tema.genero].ancla}` : ''}, ${tema.captionVoces}`)}`, `bpm = ${tema.bpm}`, `keyscale = ${toml(tema.tonalidad)}`,
     `lyrics = ${toml(tema.letra.replace(/[‘’]/g, "'").replace(/[“”]/g, '"'))}`, `duration = ${Math.round(dur(INSTR))}`]);
   let voces;
   if (LOCAL && tema.secciones?.length && fs.existsSync(WAV)) {
@@ -612,7 +639,7 @@ log('Letra final (Whisper)…');
 const t0Final = Date.now();
 // carril local: la letra escrita (la final de Gemma copiaba lo que Whisper oía mal: "a fractured musee", 31/10)
 if (NUEVO) { tema.letraFinal = tema.letra; log('  se publica la letra escrita'); }
-else try { tema.letraFinal = await letraFinal(tema, path.join(DIR, `${tema.slug}.mp3`)); }
+else try { esperarGPU(); tema.letraFinal = await letraFinal(tema, path.join(DIR, `${tema.slug}.mp3`)); }
 catch (e) { log(`  no se pudo transcribir (${e.message}); se publica la letra escrita`); tema.letraFinal = tema.letra; tema.letraFinalFallo = true; }
 cron('letraFinal', t0Final);
 guardar();

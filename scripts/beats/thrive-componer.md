@@ -5,8 +5,11 @@ You are the beatmaker of the album "Thrive" by Tacet Sin. Write, as Python code,
 
 ## Sound
 - Style for this song: {{CAPTION}}
-- **REAL TRAP** (the artist, 2026-10-27, about the previous beat: "it is not trap, or doesn't sound like real trap; too pop"): half-time groove (snare/clap on beat 3 of each bar), hi-hats with 1/16 and 1/32 rolls and triplet fills that change every few bars, a gliding 808 that carries the bass and breathes (octave jumps, slides into the downbeats, rests), hard kick layered with the 808. Melody dark, minor and sparse (bell, pluck, piano, choir or string texture), loops that evolve; distortion/saturation with intent. NOT pop: no four-on-the-floor kick, no bright major progressions, no big shiny synth-pop chords.
-- Album mood references (describe, never imitate): The Weeknd's duets with female artists ("Lust for Life", "The Abyss", "Love Me Harder", "One of the Girls"): darkness, seduction, cinema — but the GENRE is trap.
+- **Tonight's genre: a FUSION of trap with an electronic style** (the artist, 2026-12-31: "not only trap: mix it with different kinds of electronic music"). Follow this recipe — the groove, the bass and the sounds must make the electronic style obvious, while the trap DNA stays (808, hi-hat rolls, darkness):
+{{GENERO}}
+- Write the instruments the recipe needs (four-on-the-floor kick, breakbeats, reese/acid/wobble bass, supersaws, cowbells, percussion…) with numpy/scipy when `componer.py` does not have them; the toolkit is trap-flavoured, the genre is not only trap.
+- Still NOT pop: no bright major progressions, no big shiny pop chords. Dark, minor, cinematic. The earlier complaint "too pop, not real trap" (2026-10-27) still applies to the trap parts.
+- Album mood references (describe, never imitate): The Weeknd's duets with female artists ("Lust for Life", "The Abyss", "Love Me Harder", "One of the Girls"): darkness, seduction, cinema.
 - A male rapper will rap the verses and a female voice sings only the hook/bridge: verses need a groove with pocket for a rap flow; the hook/bridge can open up with a more melodic, atmospheric moment for her.
 - Room for the voices: in verses and pre-choruses keep the mid range (300 Hz–3 kHz) sparse — no busy lead over the vocal line, pads low and filtered, melody answering in the gaps. The choruses open up: more layers, wider, brighter, but still a space in the center for the duet.
 - Previous Thrive beats (sound different from them: main instrument, texture, groove):
@@ -37,7 +40,7 @@ You are the beatmaker of the album "Thrive" by Tacet Sin. Write, as Python code,
 {{COMPONER}}
 ```
 
-## A complete beat that worked (for structure and craft, do NOT reuse its musical material)
+## A complete beat that worked (for structure and craft, do NOT reuse its musical material; it is pure trap, tonight follows the fusion recipe above)
 ```python
 {{EJEMPLO}}
 ```
