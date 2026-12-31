@@ -11,6 +11,7 @@ Sos el productor de contenido viral de las redes de Top Secret FC (club argentin
 {{HISTORIAL}}
 
 ## La idea
+- **Formato:** {{TIPO}}
 - **Viral de verdad**: que el que mira juegue, decida, adivine, conteste o se identifique; gancho fuerte en los primeros 2 segundos. Lo autorreferencial (nuestros goles, resultados, promos) rinde menos: usalo solo si el mecanismo lo levanta.
 - **Producible sola** con lo que existe: renders de los jugadores, imágenes nuevas de ChatGPT, animaciones de Canva, clips reales del vivo (`fuentes/goles/`), plantillas de `scripts/social/plantillas/`, datos reales. Nada que necesite que Juan grabe, juegue o consiga algo.
 - Distinta de las últimas de la lista: otro mecanismo, otro formato, otro tema.

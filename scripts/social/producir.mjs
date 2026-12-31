@@ -266,14 +266,18 @@ async function idear() {
     const previas = (() => { try { return JSON.parse(fs.readFileSync(HIST, 'utf8')); } catch { return []; } })();
     for (const h of previas) if (!hist.some(x => x.includes(h.formato))) hist.push(`- ${h.fecha} · ${h.formato}: ${h.gancho}`);
     const hoy = new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'full', timeStyle: 'short' });
+    const tipo = ['video', 'carrusel'].includes(orden.tipo) ? orden.tipo : 'cualquiera';
+    const TIPO = { video: '**Juan pidió un VIDEO vertical** (Reel, TikTok, Short): la idea tiene que ser un video, con sus planos animados con Canva.', carrusel: '**Juan pidió un CARRUSEL** de Instagram (slides para deslizar): la idea tiene que ser un carrusel, y `redes` incluye "Carrusel IG".', cualquiera: 'Elegí vos el formato que mejor le sirva a la idea (video o carrusel).' }[tipo];
     const encargo = fs.readFileSync(path.join(ROOT, 'scripts/social/idear-encargo.md'), 'utf8')
-      .replaceAll('{{FECHA}}', hoy).replaceAll('{{HISTORIAL}}', hist.slice(-60).join('\n') || '(nada todavía)');
+      .replaceAll('{{TIPO}}', TIPO).replaceAll('{{FECHA}}', hoy).replaceAll('{{HISTORIAL}}', hist.slice(-60).join('\n') || '(nada todavía)');
     log('Crear contenido: inventando una idea…');
     const fin = correrClaude(encargo, 'Bash Read Glob Grep', 1);
     if (fin.estado === 'esperando-chatgpt') { log(`Crear contenido: ${fin.motivo}`); return void await estadoCrear({ creando: false, esperaHasta: new Date(Date.now() + 3 * HORA).toISOString(), motivo: fin.motivo }); }
     const idea = fin.idea, g = idea?.guion;
     if (fin.estado !== 'idea' || !idea?.formato || !g?.gancho || !Array.isArray(g.escenas) || !g.escenas.length || !g.texto || !g.crear || !Array.isArray(g.redes))
       throw new Error(fin.motivo || 'la idea vino incompleta');
+    if (tipo === 'carrusel' && !g.redes.some(r => /carrusel/i.test(r))) throw new Error('pedí un carrusel y la idea no lo es');
+    if (tipo === 'video' && !g.redes.some(r => /reel|tiktok|short/i.test(r))) throw new Error('pedí un video y la idea no lo es');
     const fecha = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
     const mesId = `viral-boton-${fecha.slice(0, 7)}`;
     data = await leer();

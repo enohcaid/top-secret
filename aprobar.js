@@ -264,7 +264,8 @@
     else if (hay && e.motivo) est = `En espera: ${esc(e.motivo)}.`;
     else if (hay) est = 'Pedido recibido: arranca en un minuto.';
     if (hay && e.visto && Date.now() - Date.parse(e.visto) > 20 * 60000) est += ` La PC no responde desde las ${hhmm(e.visto)}: tiene que estar prendida.`;
-    return `<div class="crear"><button data-crear>Crear contenido</button><label><input type="checkbox" data-seguir${o.seguir ? ' checked' : ''}> Seguir creando</label>${est ? `<span class="crear-est">${est}</span>` : ''}</div>`;
+    const tipos = [['cualquiera', 'Cualquier formato'], ['video', 'Video (Reel, TikTok, Short)'], ['carrusel', 'Carrusel']];
+    return `<div class="crear"><select data-tipo aria-label="Qué crear">${tipos.map(([v, t]) => `<option value="${v}"${(o.tipo || 'cualquiera') === v ? ' selected' : ''}>${t}</option>`).join('')}</select><button data-crear>Crear contenido</button><label><input type="checkbox" data-seguir${o.seguir ? ' checked' : ''}> Seguir creando</label>${est ? `<span class="crear-est">${est}</span>` : ''}</div>`;
   }
 
   // Tres pestañas por ESTADO (pedido de Juan, 2026-10-12): lo que espera su decisión, lo aprobado que todavía no
@@ -382,7 +383,7 @@
       return decidir(art.dataset.lote, [art.dataset.pieza], { decision: b.dataset.accion, texto: t.value, ...(ti ? { titulo: ti.value } : {}) });
     }
     if (e.target.closest('button[data-crear]')) {
-      return api('/aprobaciones/crear', { pedir: true }).then(j => { crear = j; aviso('Pedido: la pieza nueva vuelve acá para el visto bueno'); pintar(); }).catch(err => aviso(err.message));
+      return api('/aprobaciones/crear', { pedir: true, tipo: document.querySelector('select[data-tipo]')?.value }).then(j => { crear = j; aviso('Pedido: la pieza nueva vuelve acá para el visto bueno'); pintar(); }).catch(err => aviso(err.message));
     }
     // Rehacer la noticia del día / generar una: la PC (watch-regen.ps1) la reescribe con el motivo y arma las imágenes
     const rh = e.target.closest('button[data-rehacer], button[data-generar]');
@@ -473,6 +474,8 @@
   });
 
   document.addEventListener('change', e => {
+    const t = e.target.closest('select[data-tipo]');
+    if (t) return api('/aprobaciones/crear', { tipo: t.value }).then(j => { crear = j; aviso('Lo próximo que cree va a ser: ' + t.selectedOptions[0].text); pintar(); }).catch(err => aviso(err.message));
     const c = e.target.closest('input[data-seguir]'); if (!c) return;
     api('/aprobaciones/crear', { seguir: c.checked }).then(j => { crear = j; aviso(c.checked ? 'Crea una pieza atrás de otra hasta que lo desmarques' : 'Termina la que está haciendo y para'); pintar(); })
       .catch(err => { c.checked = !c.checked; aviso(err.message); });

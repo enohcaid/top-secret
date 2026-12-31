@@ -1550,6 +1550,7 @@ export default {
           try { body = await request.json(); } catch(e) {}
           if (typeof body.seguir === 'boolean') orden.seguir = body.seguir;
           if (body.pedir === true) orden.pedidos = (orden.pedidos || 0) + 1;
+          if (['cualquiera', 'video', 'carrusel'].includes(body.tipo)) orden.tipo = body.tipo;   // qué crear (Juan, 2026-12-31: "permitime seleccionar el tipo")
           orden.cuando = new Date().toISOString();
           await env.TS_KV.put('crear_orden', JSON.stringify(orden));
         }
