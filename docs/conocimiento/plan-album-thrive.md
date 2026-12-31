@@ -74,3 +74,12 @@ Por ahora todo esto vive solo en el carril local, `thrive.mjs --local`: el proce
 "ACE no está respetando nada" (descartó el tema). La próxima vez se prueban dos caminos:
 1. **Trabajar con lo que produce ACE**: aceptar su salida como materia prima y producir encima nosotros (cortar, reordenar, reforzar 808/batería por código).
 2. **Que ACE obedezca con órdenes más cortas**: pedidos chicos (por sección o una sola cosa por pasada) y después producir nosotros el resultado.
+
+## Desde el 2026-12-31: un tema por día, trap × electrónica
+Juan: "armá un sistema que genere un tema por día para Thrive, que no solo sea trap, que se mezcle con música electrónica de diferentes tipos".
+- **Fusión del día:** cada tema mezcla el ADN del trap (808, hats con redobles, oscuridad, rapero liderando) con un estilo electrónico. El código lo elige rotando, sin repetir los últimos 6, desde `scripts/beats/generos.mjs`: house, drum & bass, UK garage, future bass, darkwave, techno, dubstep, phonk, jersey club, afro house, hyperpop y breakbeat. Cada género trae su receta de batería, bajo y sonidos, su rango de BPM y un "ancla" que se suma a la descripción de ACE, para que el cover no lo devuelva a trap puro.
+- **Tempo por género:** el piso de 128 BPM era para el medio tiempo del trap. En 4/4 o 2-step el BPM es el tempo que se siente (house 122–128, darkwave 100–118, DnB 170–176). No volver a 128–168.
+- **Estructura:** siguen las mismas secciones. Un build es un `pre-chorus`, un drop es un `chorus` y un breakdown es un `bridge`.
+- **Lo que no cambia:** 2:00–2:30, letras en inglés con rima, nada de deporte, el concepto del álbum, las variaciones dentro de la estructura y nada pop.
+- **Corre:** tarea `TopSecretFC-Thrive`, todos los días a las 2:00 con reintento a las 5:00. Antes de usar ACE o Whisper espera a que ningún otro Python esté usando la placa. Cada tema queda pendiente en aprobar.html y solo pasa a /music si Juan lo aprueba.
+- **Prueba a mano:** `node scripts/beats/thrive.mjs --fecha AAAA-MM-DD --genero house`.

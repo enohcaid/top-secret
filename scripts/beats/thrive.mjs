@@ -222,7 +222,10 @@ ${fb('concepto')}` : '');
       if (!/^[A-G][#b]? (major|minor)$/.test(String(j.tonalidad).trim())) return `tonalidad "${j.tonalidad}"`;
       if (!Array.isArray(j.estructura) || !j.estructura.includes('chorus')) return 'estructura sin estribillo';
       const t = `${j.titulo}\n${j.caption_instrumental}\n${j.caption_voces}`;
-      if (DEPORTE.test(t)) return 'palabra deportiva';
+      // en la descripción del SONIDO, "kick" es el bombo, "club"/"jersey club" son estilos y "pitched" es un efecto
+      // (2026-12-31: con la electrónica, "four-on-the-floor kick" rechazaba todos los conceptos)
+      const sonido = `${j.caption_instrumental}\n${j.caption_voces}`.replace(/\b(kicks?|club|jersey|pitch(?:ed)?|field)\b/gi, '');
+      if (DEPORTE.test(j.titulo) || DEPORTE.test(sonido)) return `sport word (${(String(j.titulo).match(DEPORTE) || sonido.match(DEPORTE))[0]}): nothing about sport, ever`;
       if (CASTELLANO.test(t)) return 'castellano en título o sonido';
       if (/weeknd|lana|ariana|jennie|lily-rose|del rey|grande/i.test(t)) return 'nombra artistas reales en el sonido';
       // Juan, 2026-10-27 (aclarado 2026-11-01: "hablar de lo que siento sin explicar lo que pasó"): el amor y el desamor
