@@ -114,6 +114,9 @@ function dropYPulso(mp3) {
   for (let i = 1300; i < en.length - 300; i += 5) { const q = media(i, i + 200) / media(i - 200, i); if (q > mejor) { mejor = q; drop = i; } }
   // el golpe exacto: el mayor salto de energía en ±0,35 s
   let pico = -1; for (let i = drop - 35; i <= drop + 35; i++) if (flujo[i] > pico) { pico = flujo[i]; drop = i; }
+  // …y su arranque: la energía pega el salto antes del mayor escalón (con el pico solo, el frenazo quedaba 0,1 s tarde)
+  const piso = media(drop - 40, drop - 20), lleno = media(drop, drop + 10);
+  while (drop > 0 && en[drop - 1] > piso + (lleno - piso) * .15) drop--;
   // el pulso del tema (pulso() de lib/espectro) afinado a lo que mejor calza con los golpes de los 13 s anteriores
   // (buscando en todo el rango salía 2/3 del pulso real)
   const base = pulso(mp3, 15).beat;
@@ -125,7 +128,23 @@ function dropYPulso(mp3) {
   return { drop: drop / 100, beat, salto: mejor };
 }
 const { drop, beat: B, salto } = dropYPulso(musica);
-const FRENAZO = 13, musicaDesde = drop - FRENAZO;
+const FRENAZO = 13;
+// Calibración: decodificado con -ss (como lo hace video()) el golpe sale ~0,09 s antes que en el decodificado entero; se
+// mide dónde cae de verdad y se corre el arranque del tema para que pegue justo en el frenazo
+function golpeDesde(desde) {
+  const r = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-ss', desde.toFixed(3), '-t', String(FRENAZO + 1), '-i', musica, '-ac', '1', '-ar', '11025', '-f', 's16le', '-'], { maxBuffer: 256 << 20 });
+  const pcm = new Int16Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.length >> 1), M = 22, en = [];
+  for (let i = 0; i + M <= pcm.length; i += M) { let q = 0; for (let j = 0; j < M; j++) q += Math.abs(pcm[i + j]); en.push(q / M); }
+  // el mayor escalón (10 ms contra los 30 ms de antes) cerca del frenazo, y de ahí para atrás hasta el piso del silencio previo
+  const a = Math.round((FRENAZO - .4) * 500), b = Math.round((FRENAZO + .4) * 500), m = (i, j) => { let q = 0; for (let k = i; k < j; k++) q += en[k] || 0; return q / (j - i); };
+  let k = a, mejor = -1; for (let i = a; i < b; i++) { const d = m(i, i + 5) - m(i - 15, i); if (d > mejor) { mejor = d; k = i; } }
+  const piso = Math.min(...en.slice(k - 50, k)), lleno = m(k, k + 5);
+  while (k > a && en[k - 1] > piso + (lleno - piso) * .15) k--;
+  return k / 500;
+}
+let musicaDesde = drop - FRENAZO;
+musicaDesde += golpeDesde(musicaDesde) - FRENAZO;
+log(`Golpe del tema en el video: ${golpeDesde(musicaDesde).toFixed(3)} s (frenazo ${FRENAZO} s)`);
 // cada carta dura un cuarto de pulso si da entre 0,12 y 0,25 s; si no, medio pulso
 const SUB = B / 4 >= .12 ? B / 4 : B / 2;
 const CORTES = Math.floor((FRENAZO - 2) / SUB + 1e-6), GANCHO = FRENAZO - CORTES * SUB;
@@ -235,7 +254,7 @@ const lote = {
       titulo: 'Pausá el video: tu 2027 en Pro Clubs | EA FC',
       texto: `16 cartas, una por jugador de Top Secret, del arquero Ivan_Cabj_La12 al extremo gualichoo. Pausá y fijate cuál te tocó para 2027. #Shorts #ProClubs #EAFC` }),
     P({ id: 'x-video', red: 'x', formato: 'Video · Pausá el video', metodo: 'x-video',
-      texto: `Pausá el video y fijate tu 2027 en Clubs Pro. Hay una carta por jugador, de Guiidow a BlackPanther-CG. ¿Cuál te tocó? #TopSecretFC` }),
+      texto: `Pausá el video y fijate tu 2027 en Clubs Pro. Una carta por jugador, con Guiidow, BlackPanther-CG y todo el plantel. ¿Cuál te tocó? #TopSecretFC` }),
   ],
 };
 let avisos = 0;
