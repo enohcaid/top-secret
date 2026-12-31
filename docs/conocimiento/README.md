@@ -134,3 +134,4 @@ Formato: cada nota tiene *frontmatter* (`name`, `description`, `type`) y los lin
 - [reference_tomas_tiempo_virtual](reference_tomas_tiempo_virtual.md) — grabar surf/jetski/Verano sin GPU y fluidos: swiftshader + reloj virtual + captura CDP
 - [Video WebGL con profundidad (cierre de año)](reference_video_webgl_profundidad.md) — fin-de-anio*.mjs: imágenes nuevas + clips de Canva, transiciones por shader, sin textos; qué rechazó Juan
 - [Control de caras](reference_control_de_caras.md) — controlar-caras.py: cuenta gente, avisa caras inventadas y jugadores repetidos en imágenes generadas
+- [Crear contenido](project_crear_contenido.md) — botón + «Seguir creando» en aprobar.html y en Redes de JM: --idear, viral-boton-AAAA-MM, candado compartido .produccion.lock, turnos
