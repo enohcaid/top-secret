@@ -1,0 +1,240 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@700&display=block" rel="stylesheet">
+<style>html,body{margin:0;background:#000}#lienzo{display:block;width:1080px;height:1920px}</style></head>
+<body><canvas id="lienzo" width="1080" height="1920"></canvas>
+<script>
+// "Pausá el video: tu 2027 en Clubs Pro". Gancho con tipografía cinética y las cartas pasando desenfocadas detrás; después
+// una carta por corte (al pulso del tema), con una transición distinta en cada uno (glitch, franja, zoom, estroboscopio)
+// y un destello de otro color; frenazo en el drop sobre la carta tapada con el "?". Cada carta se arma una sola vez en
+// pintar() (lienzos aparte) y mostrar(n, t) solo compone: es determinístico y no espera nada.
+//   d.cartas: [{ gt, num, pose, recorte: [x, y, w, h] (px del render), prediccion }]
+//   d.T: { gancho, sub, cortes, frenazo, fin, pulsos: [segundos] } · d.orden / d.trans / d.color: un valor por corte
+const W = 1080, H = 1920, ORO = '#e9c67a', ORO2 = '#f6e2a8';
+const C = { x: 50, y: 185, w: 980, h: 1700 };          // la carta (marco dorado)
+const F = { x: 78, y: 262, w: 924, h: 740 };           // ventana de la foto, dentro de la carta
+const c = document.getElementById('lienzo'), x = c.getContext('2d');
+let D, img = {}, cartas = [], borrosas = [], tapada, tapadaBorrosa, ruido = [];
+const sat = v => Math.max(0, Math.min(1, v));
+const sale = v => 1 - Math.pow(1 - sat(v), 3);
+const carga = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+function azar(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const lienzo = (w = W, h = H) => { const n = document.createElement('canvas'); n.width = w; n.height = h; return n; };
+const COLORES = ['#ffd27a', '#ff3d8b', '#38e1ff', '#ff4b2b', '#b4ff3a', '#9b5cff', '#ff9a1f', '#ffffff'];
+
+function fuente(g, peso, px, fam = 'Barlow Condensed') { g.font = `${peso} ${px}px '${fam}'`; }
+// Parte la predicción en líneas que entren en `ancho` con el tamaño más grande posible (máx. 3 líneas) y las empareja
+// (nada de una palabra sola en la última línea)
+function partir(g, s, ancho, max = 150, min = 80) {
+  const pal = s.toUpperCase().split(' ');
+  const envolver = a => {
+    const lineas = []; let cur = '';
+    for (const p of pal) { const prueba = cur ? cur + ' ' + p : p; if (g.measureText(prueba).width <= a) cur = prueba; else { if (cur) lineas.push(cur); cur = p; } }
+    if (cur) lineas.push(cur);
+    return lineas;
+  };
+  for (let px = max; px >= min; px -= 4) {
+    fuente(g, 800, px);
+    const lineas = envolver(ancho);
+    if (lineas.length > 3 || !lineas.every(l => g.measureText(l).width <= ancho)) continue;
+    let a = ancho; while (a > 200 && envolver(a - 10).length === lineas.length) a -= 10;
+    return { px, lineas: envolver(a) };
+  }
+  return { px: min, lineas: [s.toUpperCase()] };
+}
+function marco(g, n, total) {
+  // fondo de la carta, doble filete dorado y esquineros (estética del expediente)
+  const fondo = g.createLinearGradient(0, C.y, 0, C.y + C.h); fondo.addColorStop(0, '#0d0a06'); fondo.addColorStop(1, '#050403');
+  g.fillStyle = fondo; g.beginPath(); g.roundRect(C.x, C.y, C.w, C.h, 26); g.fill();
+  g.strokeStyle = ORO; g.lineWidth = 4; g.beginPath(); g.roundRect(C.x, C.y, C.w, C.h, 26); g.stroke();
+  g.strokeStyle = 'rgba(233,198,122,.45)'; g.lineWidth = 2; g.beginPath(); g.roundRect(C.x + 14, C.y + 14, C.w - 28, C.h - 28, 18); g.stroke();
+  g.strokeStyle = ORO2; g.lineWidth = 7;
+  for (const [ax, ay, sx, sy] of [[C.x + 8, C.y + 8, 1, 1], [C.x + C.w - 8, C.y + 8, -1, 1], [C.x + 8, C.y + C.h - 8, 1, -1], [C.x + C.w - 8, C.y + C.h - 8, -1, -1]]) {
+    g.beginPath(); g.moveTo(ax, ay + sy * 70); g.lineTo(ax, ay); g.lineTo(ax + sx * 70, ay); g.stroke();
+  }
+  fuente(g, 700, 26, 'JetBrains Mono'); g.fillStyle = ORO; g.textBaseline = 'middle';
+  g.letterSpacing = '5px'; g.textAlign = 'left'; g.fillText('EXPEDIENTE 2027', F.x + 4, C.y + 42);
+  g.textAlign = 'right'; g.fillText(n ? `Nº ${String(n).padStart(2, '0')}/${total}` : 'Nº ??/' + total, F.x + F.w - 4, C.y + 42);
+  g.letterSpacing = '0px';
+}
+function ventana(g) {
+  // la foto: el vestuario con los fuegos, oscurecido, recortado a la ventana de la carta
+  g.save(); g.beginPath(); g.roundRect(F.x, F.y, F.w, F.h, 14); g.clip();
+  const f = img.fondo, k = Math.max(F.w / f.naturalWidth, F.h / f.naturalHeight) * 1.25, w = f.naturalWidth * k, h = f.naturalHeight * k;
+  g.drawImage(f, F.x + (F.w - w) / 2, F.y + F.h * .22 - h * .4, w, h);
+  g.fillStyle = 'rgba(5,4,3,.28)'; g.fillRect(F.x, F.y, F.w, F.h);
+}
+function pie(g) {
+  // filete, y abajo el club (zona que en las redes puede tapar la interfaz: nada importante)
+  g.fillStyle = ORO; g.fillRect(F.x, F.y + F.h + 18, F.w, 3);
+  const e = img.escudo, eh = 92, ew = eh * e.naturalWidth / e.naturalHeight, yE = C.y + C.h - 190;
+  g.drawImage(e, W / 2 - ew / 2, yE, ew, eh);
+  fuente(g, 700, 30, 'JetBrains Mono'); g.fillStyle = ORO; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = '8px';
+  g.fillText('TOP SECRET FC', W / 2 + 4, yE + eh + 40); g.letterSpacing = '0px';
+}
+function armarCarta(d, i) {
+  const n = lienzo(), g = n.getContext('2d');
+  marco(g, i + 1, D.cartas.length); ventana(g);
+  const im = img.poses[i], [rx, ry, rw, rh] = d.recorte, k = Math.max(F.w / rw, F.h / rh);
+  // el render recortado de la cabeza a la cintura, centrado en la cara; abajo se funde con la carta
+  g.drawImage(im, rx + rw / 2 - F.w / k / 2, ry, F.w / k, F.h / k, F.x, F.y, F.w, F.h);
+  const sombra = g.createLinearGradient(0, F.y + F.h * .72, 0, F.y + F.h); sombra.addColorStop(0, 'rgba(6,5,4,0)'); sombra.addColorStop(1, 'rgba(6,5,4,.85)');
+  g.fillStyle = sombra; g.fillRect(F.x, F.y, F.w, F.h);
+  g.restore();
+  g.strokeStyle = 'rgba(233,198,122,.7)'; g.lineWidth = 2; g.beginPath(); g.roundRect(F.x, F.y, F.w, F.h, 14); g.stroke();
+  pie(g);
+  // la predicción, grande; arriba el rótulo y abajo el gamertag chico
+  // el bloque (rótulo + predicción + gamertag) centrado entre la foto y el escudo
+  const { px, lineas } = d.partido, alto = px * .96, bloque = 56 + lineas.length * alto + 60;
+  const arriba = F.y + F.h + 30 + Math.max(0, (C.y + C.h - 215 - (F.y + F.h + 30) - bloque) / 2), y0 = arriba + 56 + px * .8;
+  fuente(g, 700, 30, 'JetBrains Mono'); g.fillStyle = ORO; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.letterSpacing = '7px';
+  g.fillText('EN 2027…', W / 2 + 3, arriba + 30); g.letterSpacing = '0px';
+  fuente(g, 800, px); g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 18;
+  lineas.forEach((l, j) => { g.fillStyle = j === lineas.length - 1 ? ORO2 : '#fff'; g.fillText(l, W / 2, y0 + j * alto); });
+  g.shadowBlur = 0;
+  fuente(g, 600, 40); g.fillStyle = 'rgba(246,226,168,.85)'; g.letterSpacing = '1px';
+  g.fillText(`${d.gt}  ·  #${d.num}`, W / 2, y0 + (lineas.length - 1) * alto + 72); g.letterSpacing = '0px';
+  return n;
+}
+function armarTapada() {
+  const n = lienzo(), g = n.getContext('2d');
+  marco(g, 0, D.cartas.length);
+  g.save(); g.beginPath(); g.roundRect(F.x, F.y, F.w, F.h, 14); g.clip();
+  const r = g.createRadialGradient(W / 2, F.y + F.h / 2, 40, W / 2, F.y + F.h / 2, 620); r.addColorStop(0, '#5a3f12'); r.addColorStop(.5, '#1c1408'); r.addColorStop(1, '#070504');
+  g.fillStyle = r; g.fillRect(F.x, F.y, F.w, F.h);
+  // trama del dorso de la carta
+  g.strokeStyle = 'rgba(233,198,122,.12)'; g.lineWidth = 2;
+  for (let k = -F.h; k < F.w; k += 46) { g.beginPath(); g.moveTo(F.x + k, F.y); g.lineTo(F.x + k + F.h, F.y + F.h); g.stroke(); g.beginPath(); g.moveTo(F.x + k + F.h, F.y); g.lineTo(F.x + k, F.y + F.h); g.stroke(); }
+  g.restore();
+  g.strokeStyle = 'rgba(233,198,122,.7)'; g.lineWidth = 2; g.beginPath(); g.roundRect(F.x, F.y, F.w, F.h, 14); g.stroke();
+  fuente(g, 800, 620); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = ORO; g.shadowColor = 'rgba(255,200,110,.55)'; g.shadowBlur = 60;
+  g.fillText('?', W / 2, F.y + F.h / 2 + 220); g.shadowBlur = 0;
+  g.fillStyle = ORO; g.fillRect(F.x, F.y + F.h + 18, F.w, 3);
+  fuente(g, 800, 140); g.fillStyle = '#fff'; g.fillText('¿QUÉ TE TOCÓ?', W / 2, F.y + F.h + 175);
+  fuente(g, 800, 118); g.fillStyle = ORO2; g.fillText('COMENTALO.', W / 2, F.y + F.h + 295);
+  // el escudo y "Feliz 2027", grandes
+  const e = img.escudo, eh = 150, ew = eh * e.naturalWidth / e.naturalHeight, yE = F.y + F.h + 350;
+  g.drawImage(e, W / 2 - ew / 2, yE, ew, eh);
+  fuente(g, 800, 84); g.fillStyle = ORO; g.letterSpacing = '6px'; g.fillText('FELIZ 2027', W / 2 + 3, yE + eh + 92); g.letterSpacing = '0px';
+  return n;
+}
+function borrosa(n) { const b = lienzo(W / 4, H / 4), g = b.getContext('2d'); g.filter = 'blur(5px)'; g.drawImage(n, 0, 0, W / 4, H / 4); return b; }
+
+async function pintar(d) {
+  D = d;
+  await Promise.all(["800 132px 'Barlow Condensed'", "700 100px 'Barlow Condensed'", "600 40px 'Barlow Condensed'", "700 30px 'JetBrains Mono'"].map(f => document.fonts.load(f)));
+  await document.fonts.ready;
+  img.fondo = await carga(d.fondo); img.escudo = await carga(d.escudo);
+  img.poses = await Promise.all(d.cartas.map(k => carga(k.pose)));
+  const g = c.getContext('2d');
+  d.cartas.forEach(k => { k.partido = partir(g, k.prediccion, F.w - 70); });
+  cartas = d.cartas.map(armarCarta); borrosas = cartas.map(borrosa);
+  tapada = armarTapada(); tapadaBorrosa = borrosa(tapada);
+  for (let k = 0; k < 3; k++) {
+    const n = lienzo(540, 960), q = n.getContext('2d'), id = q.createImageData(540, 960), r = azar(31 + k);
+    for (let i = 0; i < id.data.length; i += 4) { const v = r() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+    q.putImageData(id, 0, 0); ruido.push(n);
+  }
+  return 1;
+}
+
+function texto(s, px, y, { peso = 800, color = '#fff', alfa = 1, esc = 1, ancho = 980, sep = 0, xc = W / 2 } = {}) {
+  if (alfa <= 0) return;
+  x.save(); x.globalAlpha = alfa; fuente(x, peso, px); x.letterSpacing = sep + 'px';
+  const m = x.measureText(s).width; if (m > ancho) { px *= ancho / m; fuente(x, peso, px); }
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = color; x.shadowColor = 'rgba(0,0,0,.9)'; x.shadowBlur = 30;
+  x.translate(xc, y); x.scale(esc, esc); x.fillText(s, 0, 0); x.restore();
+}
+const golpe = (u, a = .35, k = 9) => u < 0 ? 0 : a * Math.exp(-u * k);
+const tiembla = (u, f) => u < 0 ? [0, 0] : [Math.sin(u * 97) * f * Math.exp(-u * 10), Math.cos(u * 83) * f * Math.exp(-u * 10)];
+// último pulso del tema antes de t (o -1)
+const ultimoPulso = t => { let p = -1; for (const b of D.T.pulsos) if (b <= t) p = b; return p; };
+
+// Transiciones: solo los primeros 1–2 cuadros de cada carta; el resto queda quieto para que se lea al pausar
+function transicion(tipo, u, color, src) {
+  const f = 1 / 60;
+  if (tipo === 0) {            // glitch: franjas horizontales corridas y canales separados
+    if (u >= 2 * f) return false;
+    const r = azar(Math.floor(u * 600) + 7), q = 1 - u / (2 * f);
+    x.drawImage(src, 0, 0);
+    for (let k = 0; k < 14; k++) { const y = r() * H, h = 20 + r() * 110, dx = (r() - .5) * 180 * q; x.drawImage(src, 0, y, W, h, dx, y, W, h); }
+    x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = .5 * q; x.fillStyle = color; x.fillRect(0, 0, W, H); x.restore();
+    return true;
+  }
+  if (tipo === 1) {            // franja: barra diagonal de luz que cruza la carta
+    if (u >= 2 * f) return false;
+    x.drawImage(src, 0, 0);
+    const p = u / (2 * f), bx = -300 + p * (W + 600);
+    x.save(); x.globalCompositeOperation = 'screen'; x.translate(bx, H / 2); x.rotate(-.35);
+    const gr = x.createLinearGradient(-220, 0, 220, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.5, color); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = gr; x.fillRect(-220, -H, 440, 2 * H); x.restore();
+    return true;
+  }
+  if (tipo === 2) {            // zoom: entra grande y asienta
+    if (u >= 2 * f) return false;
+    const e = 1.14 - .1 * (u / f);
+    x.save(); x.translate(W / 2, H / 2); x.scale(e, e); x.drawImage(src, -W / 2, -H / 2); x.restore();
+    x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = .35; x.fillStyle = color; x.fillRect(0, 0, W, H); x.restore();
+    return true;
+  }
+  // estroboscopio: un cuadro de color pleno y uno invertido
+  if (u >= 2 * f) return false;
+  if (u < f) { x.fillStyle = color; x.fillRect(0, 0, W, H); x.globalAlpha = .3; x.drawImage(src, 0, 0); x.globalAlpha = 1; }
+  else { x.drawImage(src, 0, 0); x.save(); x.globalCompositeOperation = 'difference'; x.fillStyle = color; x.globalAlpha = .8; x.fillRect(0, 0, W, H); x.restore(); }
+  return true;
+}
+
+function fondoNegro(t) {
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none';
+  x.fillStyle = '#050403'; x.fillRect(0, 0, W, H);
+}
+function grano(t) {
+  x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = .07; const k = Math.floor(t * 24);
+  x.drawImage(ruido[k % 3], -(k * 37 % 40), 0, W + 40, H); x.restore();
+}
+
+function mostrar(n, t) {
+  const T = D.T;
+  fondoNegro(t);
+  if (t < T.gancho) {
+    // ── Gancho: el texto entra de golpe; detrás ya pasan las cartas, desenfocadas ──
+    const k = Math.floor(t / T.sub), b = borrosas[D.orden[(k * 5) % D.orden.length]];
+    x.globalAlpha = .9; x.drawImage(b, -40, -70, W + 80, H + 140); x.globalAlpha = 1;
+    x.fillStyle = 'rgba(5,4,3,.55)'; x.fillRect(0, 0, W, H);
+    const p = ultimoPulso(t), u = p < 0 ? t : t - p, [dx, dy] = tiembla(p < 0 ? -1 : u, 22);
+    x.save(); x.translate(dx, dy);
+    const e1 = 1 + golpe(t, .45, 14) + golpe(u, .06, 12);
+    texto('PAUSÁ', 300, 760, { color: ORO, esc: e1, sep: 2 });
+    texto('EL VIDEO YA.', 172, 935, { esc: e1 });
+    const t2 = T.pulsos.find(v => v > .7) ?? 1, u2 = t - t2;
+    if (u2 >= 0) {
+      const e2 = 1 + golpe(u2, .5, 14);
+      texto('Lo que te toque es', 100, 1120, { peso: 700, esc: e2, alfa: sat(u2 / .05) });
+      texto('TU 2027 EN CLUBS PRO', 128, 1250, { color: ORO2, esc: e2, alfa: sat(u2 / .05) });
+    }
+    x.restore();
+    if (p >= 0) { x.save(); x.globalCompositeOperation = 'screen'; x.fillStyle = `rgba(255,210,130,${golpe(u, .4, 16)})`; x.fillRect(0, 0, W, H); x.restore(); }
+    // el arranque viene del negro del final (empalma el loop)
+    x.save(); x.globalCompositeOperation = 'screen'; x.fillStyle = `rgba(255,214,150,${golpe(t, .55, 18)})`; x.fillRect(0, 0, W, H); x.restore();
+  } else if (t < T.frenazo) {
+    // ── Las cartas: una por corte ──
+    const k = Math.min(T.cortes - 1, Math.floor((t - T.gancho) / T.sub + 1e-6)), u = t - (T.gancho + k * T.sub);
+    const src = cartas[D.orden[k]], color = COLORES[D.color[k]];
+    const [dx, dy] = tiembla(u < 2 / 60 ? u : -1, 26);
+    x.save(); x.translate(dx, dy);
+    if (!transicion(D.trans[k], u, color, src)) x.drawImage(src, 0, 0);
+    x.restore();
+  } else {
+    // ── Frenazo en el drop: la carta tapada ──
+    const u = t - T.frenazo, e = 1 + golpe(u, .16, 7), [dx, dy] = tiembla(u, 40);
+    x.save(); x.translate(W / 2 + dx, H / 2 + dy); x.scale(e, e); x.drawImage(tapada, -W / 2, -H / 2); x.restore();
+    // el "?" respira con los pulsos que siguen
+    const p = ultimoPulso(t), v = p >= T.frenazo ? t - p : 9;
+    if (v < .5) { x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = golpe(v, .5, 8); x.drawImage(tapada, F.x, F.y, F.w, F.h, F.x, F.y, F.w, F.h); x.restore(); }
+    x.save(); x.globalCompositeOperation = 'screen'; x.fillStyle = `rgba(255,224,160,${golpe(u, .95, 6)})`; x.fillRect(0, 0, W, H); x.restore();
+    // los últimos cuadros vuelven al negro del arranque: el video se repite solo
+    const f = sat((t - (T.fin - .22)) / .2); if (f > 0) { x.fillStyle = `rgba(5,4,3,${f})`; x.fillRect(0, 0, W, H); }
+  }
+  grano(t);
+}
+</script></body></html>
