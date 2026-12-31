@@ -278,7 +278,8 @@ function aceStep(nombre, lineas) {
   fs.rmSync(path.join(ACE, 'instruction.txt'), { force: true });
   spawnSync('python', ['-m', 'uv', 'run', 'python', 'cli.py', '--config', cfg, '--log-level', 'WARNING'], {
     cwd: ACE, stdio: ['pipe', 'ignore', 'inherit'], input: '\n'.repeat(3), timeout: 3 * 3600000,
-    env: { ...process.env, ACESTEP_DTYPE: 'float32', PYTORCH_CUDA_ALLOC_CONF: 'expandable_segments:True', ACESTEP_FREE_DIT_BEFORE_VAE: '1', PYTHONIOENCODING: 'utf-8', PATH: `${path.dirname(ffmpegPath)}${path.delimiter}${process.env.PATH}` },
+    // ACESTEP_GENERATION_TIMEOUT: ACE corta a los 600 s por defecto y en la 1070 un tema de 2:20 tarda más (31/12)
+    env: { ...process.env, ACESTEP_GENERATION_TIMEOUT: '5400', ACESTEP_DTYPE: 'float32', PYTORCH_CUDA_ALLOC_CONF: 'expandable_segments:True', ACESTEP_FREE_DIT_BEFORE_VAE: '1', PYTHONIOENCODING: 'utf-8', PATH: `${path.dirname(ffmpegPath)}${path.delimiter}${process.env.PATH}` },
   });
   fs.rmSync(path.join(ACE, 'instruction.txt'), { force: true });
   log(`  ACE-Step (${nombre}) terminó en ${Math.round((Date.now() - t0) / 60000)} min`);
