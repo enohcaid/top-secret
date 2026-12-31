@@ -95,19 +95,14 @@ try {
 }
 
 # ── PASO V: voces de Thrive hechas por la estación (PCJUAN, estacion-voces.mjs) → drygan termina el tema ──
-# Solo mira archivos (no arranca node si no hay nada). thrive.mjs tiene candado: no se pisa con otra corrida.
+# El trabajo y el cover viajan por R2. Solo si hay un tema esperando (voces-afuera.json) y cada 5 minutos: thrive.mjs
+# --terminar mira R2 y, si el cover ya está, lo baja y termina el tema. thrive.mjs tiene candado: no se pisa con otra corrida.
 try {
-    $listas = Get-ChildItem -Path (Join-Path $repoRoot 'fuentes\beats\thrive') -Filter 'voces-lista.json' -Recurse -Depth 1 -ErrorAction SilentlyContinue
+    $afuera = Get-ChildItem -Path (Join-Path $repoRoot 'fuentes\beats\thrive') -Filter 'voces-afuera.json' -Recurse -Depth 1 -ErrorAction SilentlyContinue
     $corriendo = Test-Path (Join-Path $repoRoot 'fuentes\beats\thrive\.corriendo')
-    if ($listas -and -not $corriendo) {
-        foreach ($l in $listas) {
-            $carpeta = Split-Path $l.FullName -Parent
-            if (-not (Test-Path (Join-Path $carpeta 'voces-terminado.json'))) {
-                Start-Process -WindowStyle Hidden -FilePath 'cmd.exe' -WorkingDirectory $repoRoot `
-                    -ArgumentList '/c', 'node scripts\beats\thrive.mjs --terminar >> scripts\thrive.log 2>&1'
-                break
-            }
-        }
+    if ($afuera -and -not $corriendo -and ((Get-Date).Minute % 5 -eq 0)) {
+        Start-Process -WindowStyle Hidden -FilePath 'cmd.exe' -WorkingDirectory $repoRoot `
+            -ArgumentList '/c', 'node scripts\beats\thrive.mjs --terminar >> scripts\thrive.log 2>&1'
     }
 } catch {
     Log "Error revisando voces de la estacion: $_"

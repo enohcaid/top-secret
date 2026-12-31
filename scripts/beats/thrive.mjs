@@ -26,7 +26,7 @@ import path from 'path';
 import { spawn, spawnSync } from 'child_process';
 import ffmpegPath from 'ffmpeg-static';
 import { ROOT, loadEnv } from '../lib/env.mjs';
-import { putFile } from '../lib/r2.mjs';
+import { putFile, putBuffer, getFile, list, del } from '../lib/r2.mjs';
 import { pedirJSON, pedirTexto, claude, liberar, guardarEjemplo, ultimoMotor } from '../lib/ia.mjs';
 import { pedirPartitura, leer, criticar, reintentar, guardarPartitura, planCompases } from './partitura.mjs';
 import { armarCatalogo } from './catalogo.mjs';
@@ -71,12 +71,17 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2
 
 const reg = fs.existsSync(REG) ? JSON.parse(fs.readFileSync(REG, 'utf8')) : { temas: [] };
 const guardar = () => fs.writeFileSync(REG, JSON.stringify(reg, null, 2) + '\n');
-// Estación de voces (2026-12-31): el cover lo hace la notebook de Juan (RTX 5070) con estacion-voces.mjs, leyendo esta
-// carpeta por la red. scripts/beats/estacion.json → {"voces": "estacion"} (o "local" para volver a la 1070 de drygan).
+// Estación de voces (2026-12-31): el cover lo hace la notebook de Juan (RTX 5070) con estacion-voces.mjs desde su clon del
+// repo; el trabajo y el cover viajan por R2 (_fuentes/thrive-voces/<slug>/). scripts/beats/estacion.json → {"voces": "estacion"}
+// (o "local" para volver a la 1070 de drygan). Mientras espera, la carpeta del tema tiene voces-afuera.json (lo mira watch-regen).
 const ESTACION = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/beats/estacion.json'), 'utf8')).voces === 'estacion'; } catch { return false; } })();
-// --terminar: retoma el primer tema cuyas voces ya dejó la estación (lo lanza watch-regen.ps1 cuando aparece voces-lista.json)
+// --terminar: retoma el primer tema cuyo cover ya subió la estación (listo.json en R2); lo lanza watch-regen.ps1 cada 5 min
 if (argv.includes('--terminar')) {
-  const listo = reg.temas.find(t => t.vocesAfuera && !t.audio && fs.existsSync(path.join(DIR, t.slug, 'voces-lista.json')));
+  let listo = null;
+  for (const t of reg.temas.filter(t => t.vocesAfuera && !t.audio)) {
+    const pref = `_fuentes/thrive-voces/${t.slug}/`;
+    if ((await list(pref)).some(o => o.key === pref + 'listo.json')) { listo = t; break; }
+  }
   if (!listo) { log('Nada para terminar.'); process.exit(0); }
   SEGUIR = listo.slug; log(`Las voces de "${listo.titulo}" llegaron de la estación: lo termino.`);
 }
@@ -630,13 +635,20 @@ if (!tema.audio) {
     if (r?.o?.secciones) { tema.oido = r.o; guardar(); }
   } else if (ESTACION) {
     // la notebook hace el cover: se le deja el trabajo y este proceso termina; vuelve con --terminar cuando está listo
-    const listo = fs.existsSync(path.join(carpeta, 'cover')) && fs.readdirSync(path.join(carpeta, 'cover')).find(f => f.endsWith('.mp3'));
-    if (listo) voces = path.join(carpeta, 'cover', listo);
+    // el trabajo viaja por R2 (_fuentes/ es privado), nada de carpetas compartidas (Juan: "el drive Z se rompe")
+    const PREF = `_fuentes/thrive-voces/${tema.slug}/`, COVER = path.join(carpeta, 'cover', 'cover-estacion.mp3');
+    if (!fs.existsSync(COVER) && (await list(PREF)).some(o => o.key === PREF + 'listo.json')) {
+      fs.mkdirSync(path.dirname(COVER), { recursive: true });
+      await getFile(PREF + 'cover.mp3', COVER);
+      log('  cover bajado de la estación');
+    }
+    if (fs.existsSync(COVER)) voces = COVER;
     else {
-      fs.writeFileSync(path.join(carpeta, 'voces-pendiente.json'), JSON.stringify({ slug: tema.slug, titulo: tema.titulo, instrumental: path.basename(INSTR), salida: 'cover', lineas: lineasCover(), creado: new Date().toISOString() }, null, 1));
-      fs.rmSync(path.join(carpeta, 'voces-lista.json'), { force: true });
+      await putFile(INSTR, PREF + 'instrumental.mp3', 'audio/mpeg');
+      await putBuffer(Buffer.from(JSON.stringify({ slug: tema.slug, titulo: tema.titulo, lineas: lineasCover(), creado: new Date().toISOString() }, null, 1)), PREF + 'trabajo.json', 'application/json');
       tema.vocesAfuera = new Date().toISOString(); guardar();
-      log(`Voces: esperando a la estación (PCJUAN, estacion-voces.mjs). Al terminar, watch-regen lo retoma solo.`);
+      fs.writeFileSync(path.join(carpeta, 'voces-afuera.json'), JSON.stringify({ desde: tema.vocesAfuera }));
+      log(`Voces: trabajo subido a R2, esperando a la estación (PCJUAN, estacion-voces.mjs). watch-regen lo retoma solo.`);
       process.exit(0);
     }
   } else voces = cover() || (log('  el cover falló, segundo intento…'), cover());
@@ -647,7 +659,10 @@ if (!tema.audio) {
   if (df < 115 || df > 160) log(`AVISO: duró ${Math.round(df)} s (fuera de 2:00–2:30)`);
   await putFile(final, `musica/thrive/${tema.slug}.mp3`);
   tema.audio = `musica/thrive/${tema.slug}.mp3?v=${Date.now().toString(36)}`; tema.duracion = Math.round(df); tema.generado = new Date().toISOString(); guardar();
-  if (tema.vocesAfuera) fs.writeFileSync(path.join(carpeta, 'voces-terminado.json'), JSON.stringify({ fecha: tema.generado }));   // watch-regen no lo relanza
+  if (tema.vocesAfuera) {   // limpia el trabajo de R2 (el tema ya tiene audio: --terminar no lo vuelve a tomar)
+    for (const o of await list(`_fuentes/thrive-voces/${tema.slug}/`)) await del(o.key).catch(() => {});
+    fs.rmSync(path.join(carpeta, 'voces-afuera.json'), { force: true });
+  }
   cron('voces', t0);
   log(`✓ "${tema.titulo}" (${mmss(df)}) con voz`);
 
