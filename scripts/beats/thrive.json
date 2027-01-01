@@ -1781,7 +1781,8 @@
       "audio": "musica/thrive/drift.mp3?v=mycgt8b8",
       "origen": "pcjuan",
       "generado": "2027-01-01T04:03:23.654Z",
-      "publicado": false
+      "publicado": false,
+      "descartado": true
     },
     {
       "fecha": "2027-01-01",
