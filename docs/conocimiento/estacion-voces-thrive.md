@@ -55,3 +55,17 @@ Si la notebook no corre la estación, los temas quedan esperando voces; no se pi
 - Si el cover falla dos veces, el tema queda pendiente para la próxima corrida.
 - Otra carpeta de ACE: `--ace <carpeta>` o la variable `ACE_DIR`.
 - Para hacer las voces en drygan otra vez, poner `"voces": "local"` en `scripts/beats/estacion.json`.
+
+## Temas enteros hechos en PCJUAN (desde 2027-01-01)
+Opus, desde la notebook, también hace temas completos con ACE (text2music) y los manda a aprobar. Reglas:
+
+**La notebook:**
+- Sube el audio a `musica/thrive/<slug>.mp3` (con `?v=` en la ruta que guarda) y la ficha a `_fuentes/temas-pcjuan/<slug>/tema.json`.
+  - La ficha lleva los mismos campos que un tema de `thrive.json`: slug, titulo, concepto, rasgo, voz, captionVoces, beat, bpm, tonalidad, duracion, genero, instrumental "ace", letra, version y audio.
+  - Además lleva `conceptoEn`, el concepto en inglés que muestra /music.
+- Crea el lote con `agregarLote` (o el `--demo`).
+- **Nunca** edita, commitea ni pushea `thrive.json`, `conceptos-en.json` ni el catálogo. Los commitea drygan todas las noches y al aprobar, y dos PCs editándolos se pisan.
+
+**drygan (`musica-aprobacion.mjs`, cada minuto):**
+- Si hay un lote de música cuyo tema no está en su `thrive.json`, baja el `tema.json`, lo agrega con `origen: "pcjuan"` y commitea. Así la aprobación lo encuentra y lo publica.
+- Si una parte sale "a mejorar", no lanza `thrive.mjs --revisar`, que es para beats por código. Deja el pedido en `_fuentes/temas-pcjuan/<slug>/revision.json` para que la notebook lo rehaga y suba la versión siguiente con el mismo slug.
