@@ -15,6 +15,7 @@ import fs from 'fs';
 import path from 'path';
 import { spawn, spawnSync } from 'child_process';
 import { ROOT } from '../lib/env.mjs';
+import { getFile, putBuffer } from '../lib/r2.mjs';
 import { leer, guardarKV, agregarLote } from '../social/lib/aprobaciones.mjs';
 import { guardarEjemplo } from '../lib/ia.mjs';
 import { armarCatalogo, MEDIA } from './catalogo.mjs';
@@ -60,10 +61,41 @@ export async function mandarAAprobar(t, comentarios = {}) {   // comentarios: te
   log(`"${t.titulo}" (versión ${t.version || 1}) en aprobar.html`);
 }
 
+// Temas hechos en PCJUAN (Juan, 2027-01-01: "que la otra PC las publique"). La notebook sube el audio a
+// musica/thrive/<slug>.mp3, su ficha a _fuentes/temas-pcjuan/<slug>/tema.json y el lote a aprobar.html, pero NO toca
+// thrive.json (drygan lo commitea todas las noches y al aprobar: dos PCs editándolo se pisan). drygan incorpora acá el
+// tema que falta en su registro, así la aprobación lo encuentra y lo publica.
+const PCJUAN = '_fuentes/temas-pcjuan/';
+async function importarDePCJUAN(slug) {
+  const tmp = path.join(ROOT, 'fuentes', 'beats', 'thrive', `_pcjuan-${slug}.json`);
+  try { fs.mkdirSync(path.dirname(tmp), { recursive: true }); await getFile(`${PCJUAN}${slug}/tema.json`, tmp); } catch { return null; }
+  const f = JSON.parse(fs.readFileSync(tmp, 'utf8')); fs.rmSync(tmp, { force: true });
+  if (f.slug !== slug || !f.audio || !f.letra) { log(`tema.json de "${slug}" (PCJUAN) incompleto: falta audio o letra`); return null; }
+  const { conceptoEn, ...t } = f;
+  const reg = leerReg();
+  if (reg.temas.some(x => x.slug === slug)) return reg.temas.find(x => x.slug === slug);
+  const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
+  const tema = { fecha: hoy, ...t, origen: 'pcjuan', generado: t.generado || new Date().toISOString(), publicado: false };
+  reg.temas.push(tema); guardarReg(reg);
+  const archivos = ['scripts/beats/thrive.json'];
+  if (conceptoEn) {
+    const CEN = path.join(ROOT, 'scripts', 'beats', 'conceptos-en.json'), en = JSON.parse(fs.readFileSync(CEN, 'utf8'));
+    if (!en[slug]) { en[slug] = conceptoEn; fs.writeFileSync(CEN, JSON.stringify(en, null, 2) + '\n'); archivos.push('scripts/beats/conceptos-en.json'); }
+  }
+  git('add', ...archivos); git('commit', '-m', `feat: Thrive — "${tema.titulo}" (hecho en PCJUAN) a aprobar\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`); git('push', '-q');
+  log(`"${tema.titulo}" incorporado desde PCJUAN`);
+  return tema;
+}
+
 // Decisiones tomadas en aprobar.html → publicar o rehacer
 export async function procesar() {
   const data = await leer();
   let cambio = false;
+  // temas de PCJUAN que drygan todavía no tiene (una lectura de R2 por tema faltante, solo la primera vez)
+  const reg0 = leerReg();
+  for (const l of data.lotes.filter(l => l.etapa === 'musica' && !l.estado && l.tema?.slug && !reg0.temas.some(t => t.slug === l.tema.slug))) {
+    await importarDePCJUAN(l.tema.slug);
+  }
   for (const l of data.lotes.filter(l => l.etapa === 'musica' && !l.estado)) {
     // "Descartar tema" (Juan, 2026-11-09): no se rehace ni va a /music; queda en aprobar, sección Discards
     if (l.descartar) {
@@ -89,6 +121,15 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`); git('push', '-q');
       await armarCatalogo({ log });
       git('add', 'scripts/beats/thrive.json'); git('commit', '-m', `feat: Thrive — "${t.titulo}" aprobado y publicado\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`); git('push', '-q');
       l.estado = 'publicado'; log(`"${t.titulo}" aprobado: publicado en topsecret.ar/music`);
+    } else if (t.origen === 'pcjuan') {
+      // lo hizo ACE entero en la notebook: thrive.mjs --revisar no sirve (es para beats por código). El pedido queda en
+      // R2 para que la notebook lo rehaga y suba la versión siguiente con el mismo slug.
+      const revision = Object.fromEntries(mejorar.map(p => [p.id, p.texto || '']));
+      await putBuffer(Buffer.from(JSON.stringify({ slug: t.slug, version: t.version || 1, revision, fecha: new Date().toISOString() }, null, 1)), `${PCJUAN}${t.slug}/revision.json`, 'application/json');
+      t.revision = revision; guardarReg(reg);
+      git('add', 'scripts/beats/thrive.json'); git('commit', '-m', `fix: Thrive — "${t.titulo}" a mejorar en PCJUAN\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`); git('push', '-q');
+      l.estado = 'revisando'; l.revisandoDesde = new Date().toISOString();
+      log(`"${t.titulo}" (PCJUAN): a mejorar ${mejorar.map(p => p.id).join(', ')} → pedido en ${PCJUAN}${t.slug}/revision.json`);
     } else {
       t.revision = Object.fromEntries(mejorar.map(p => [p.id, p.texto || '']));
       guardarReg(reg);
