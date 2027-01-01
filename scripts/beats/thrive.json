@@ -1782,6 +1782,27 @@
       "origen": "pcjuan",
       "generado": "2027-01-01T04:03:23.654Z",
       "publicado": false
+    },
+    {
+      "fecha": "2027-01-01",
+      "slug": "whats-left",
+      "titulo": "What's Left",
+      "bpm": 98,
+      "tonalidad": "G minor",
+      "duracion": 185,
+      "concepto": "El después de una ruptura, cuando se baila para no pensar: el trap es la casa vacía y las fotos; la cumbia es salir a la calle y dejar que el teclado llore por uno.",
+      "rasgo": "bailar lo que duele",
+      "voz": "dúo: él rapea con voz áspera; ella canta el hook melódico con autotune",
+      "captionVoces": "male rapper with raspy voice, female melodic autotune hook, crowd chants",
+      "beat": "trap melancólico que desemboca en cumbia villera y RKT: güira, teclado cumbiero con vibrato, bajo de cumbia, timbales y congas; cierra con solo de teclado",
+      "letra": "[Intro]\n(What's left of me...)\n\n[Verse 1 - male rap, trap]\nYour jacket's still hanging where you left it by the door\nHalf a bottle on the table and your lipstick on the floor\nFriends keep calling, come outside, forget her for a while\nI just scroll through all our photos and I fake a little smile\nRain on the window, same song on repeat\nEvery street in this city got your name underneath\n\n[Pre-Chorus - female]\nIf I can't forget you\nThen I'll dance it away\n\n[Chorus - female, trap]\nWhat's left of me, what's left of you\nA broken heart and a dancing shoe\nTurn it up until I can't feel\nWhat's left of me is all that's real\n\n[Break - cumbia keyboard intro]\n(Turn it up!)\n\n[Verse 2 - male, cumbia]\nNow the guira's shaking and the whole block's on the floor\nEverybody's got somebody they are dancing to ignore\nThrow my hands up to the ceiling, let the keyboard cry for me\nEvery step I take tonight is one more step to being free\n\n[Chorus - male and female, cumbia]\nWhat's left of me, what's left of you\nA broken heart and a dancing shoe\nTurn it up until I can't feel\nWhat's left of me is all that's real\n\n[Bridge - female, cumbia]\nSad songs sound better when you dance\nSad songs sound better when you dance\n\n[Final Chorus - male and female, cumbia]\nWhat's left of me, what's left of you\nA broken heart and a dancing shoe\n(Dance it away, dance it away)\n\n[Outro - cumbia instrumental, keyboard solo]\n",
+      "instrumental": "ace",
+      "genero": "trap",
+      "version": 1,
+      "audio": "musica/thrive/whats-left.mp3?v=mycgt6g2",
+      "origen": "pcjuan",
+      "generado": "2027-01-01T04:03:32.614Z",
+      "publicado": false
     }
   ]
 }
