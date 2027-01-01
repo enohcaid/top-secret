@@ -89,7 +89,7 @@ export async function dia(jugador) {
     clic: () => { RV.evento('hablo-' + g); return hablar(g === 'vendedor' ? 'Vendedor' : 'Bañista', CHARLA_GENTE[g]); },
   }));
   // Pedido de Juan (2026-12-23): al llegar al agua, una surfista pregunta si te gusta surfear; cada respuesta abre otro
-  // juego en una pestaña nueva (juegos de terceros: solo se enlazan, no se copian). Una vez por visita a la playa; vuelve a
+  // juego. Una vez por visita a la playa; vuelve a
   // preguntar si te alejás de la orilla y volvés.
   surfPregunta = { armada: true };
   if (!surfVigia) { surfVigia = true; alCuadro.push(() => {
@@ -100,7 +100,7 @@ export async function dia(jugador) {
     hablar('Surfista', '¿Te gusta surfear?', SURF.map(([t]) => [t]), null, ['https://top-secret-proxy.juan-c-m-1985.workers.dev/media/verano/img-890c61f0db/g-surfista.webp']).then(r => {
       let url = SURF.find(([t]) => t === r)?.[1]; if (!url) return;
       if (url === 'surf/' || url === 'jetski/') url += '?jugador=' + encodeURIComponent(yo.gt);
-      window.open(url, '_blank', 'noopener');
+      location.href = url; // en la misma pestaña (Juan, 2027-01-01); la partida se guarda sola al salir
     });
   }); }
 

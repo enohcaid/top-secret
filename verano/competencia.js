@@ -19,10 +19,10 @@ const JUGAR = {
   pase: () => pase({ titulo: 'Pase al hueco · por el récord', meta: SIN_FIN, vidas: 3, record: 'pase' }),
   guardavidas: () => guardavidas({ titulo: 'Guardavidas · por el récord', meta: SIN_FIN, vidas: 3, record: 'guardavidas' }),
   simon: () => simon({ titulo: 'Memoria musical · por el récord', meta: SIN_FIN, record: 'simon' }),
-  // el surf es otra página (verano/surf/): se abre en otra pestaña con el jugador que estás usando y anota solo
-  surf: () => { window.open('surf/?jugador=' + encodeURIComponent(estado.jugador?.gt || ''), '_blank', 'noopener'); },
+  // el surf es otra página (verano/surf/): se abre en la misma pestaña (Juan, 2027-01-01) con el jugador que estás usando y anota solo
+  surf: () => { location.href = 'surf/?jugador=' + encodeURIComponent(estado.jugador?.gt || ''); },
   // el jetski también (verano/jetski/, 2026-12-24)
-  jetski: () => { window.open('jetski/?jugador=' + encodeURIComponent(estado.jugador?.gt || ''), '_blank', 'noopener'); },
+  jetski: () => { location.href = 'jetski/?jugador=' + encodeURIComponent(estado.jugador?.gt || ''); },
 };
 
 export async function abrirCompetencia(juego = 'jueguito') {
