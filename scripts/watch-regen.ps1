@@ -100,7 +100,10 @@ try {
 try {
     $afuera = Get-ChildItem -Path (Join-Path $repoRoot 'fuentes\beats\thrive') -Filter 'voces-afuera.json' -Recurse -Depth 1 -ErrorAction SilentlyContinue
     $corriendo = Test-Path (Join-Path $repoRoot 'fuentes\beats\thrive\.corriendo')
-    if ($afuera -and -not $corriendo -and ((Get-Date).Minute % 5 -eq 0)) {
+    $marca = Join-Path $repoRoot 'fuentes\beats\thrive\.ultimo-terminar'
+    $toca = -not (Test-Path $marca) -or ((Get-Date) - (Get-Item $marca).LastWriteTime).TotalMinutes -ge 5
+    if ($afuera -and -not $corriendo -and $toca) {
+        Set-Content -Path $marca -Value (Get-Date -Format o) -Encoding utf8
         Start-Process -WindowStyle Hidden -FilePath 'cmd.exe' -WorkingDirectory $repoRoot `
             -ArgumentList '/c', 'node scripts\beats\thrive.mjs --terminar >> scripts\thrive.log 2>&1'
     }
