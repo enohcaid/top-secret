@@ -80,8 +80,9 @@ const reintentable = p => p.estado === 'error' && conReintento(p) && ahora >= Da
 const republicada = p => p.republicarEn && ahora - Date.parse(p.republicarEn) < 36 * 3600000;
 const enVentana = (l, p) => ahora - Date.parse(l.publicarA) < 36 * 3600000 || republicada(p);
 const trabada = p => p.estado === 'publicando' && ahora - Date.parse(p.desde || 0) > 15 * 60000;
+// `manual` (2027-01-02): piezas aprobadas que se publican a mano, paso a paso (p. ej. YouTube en colaboración).
 const cola = ESTADO ? [] : data.lotes.filter(l => l.publicarA && Date.parse(l.publicarA) <= ahora)
-  .flatMap(l => l.piezas.filter(p => p.decision === 'aprobada' && enVentana(l, p) && (!p.estado || reintentable(p) || trabada(p))).map(p => ({ l, p })));
+  .flatMap(l => l.piezas.filter(p => p.decision === 'aprobada' && !p.manual && enVentana(l, p) && (!p.estado || reintentable(p) || trabada(p))).map(p => ({ l, p })));
 
 function correr(script, args) {
   const r = spawnSync(process.execPath, [path.join(ROOT, script), ...args], { cwd: ROOT, encoding: 'utf8', timeout: 20 * 60000 });
