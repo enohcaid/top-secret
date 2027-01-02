@@ -39,8 +39,9 @@ const lote = {
     { ...base, id: 'fb-video', red: 'facebook', formato: 'Video (16:9)', metodo: 'fb-video', texto: texto + '\n\n#TopSecretFC #ProClubs' },
   ],
 };
+// El título de YouTube lo eligió Juan sin "Pro Clubs" (va en la descripción): ese aviso no frena.
 let avisos = 0;
-for (const p of lote.piezas) for (const a of revisarPieza(p, lote).filter(a => !(p.manual && /sin "Pro Clubs"/.test(a.msg)))) {  // título de YouTube elegido por Juan; "Pro Clubs" va en la descripción avisos++; log(`  aviso ${p.id}: ${a.msg}`); }
+for (const p of lote.piezas) for (const a of revisarPieza(p, lote).filter(a => !(p.manual && /sin "Pro Clubs"/.test(a.msg)))) { avisos++; log(`  aviso ${p.id}: ${a.msg}`); }
 if (avisos) throw new Error(`${avisos} avisos del revisor: corregir antes de cargar el lote.`);
 await putFile(VIDEO, k);
 log('video subido a R2: ' + k);
