@@ -18,6 +18,8 @@ Serve over HTTP (ES modules break on `file://`): `python -m http.server 8000`.
 | Working from another PC, ChatGPT via Chrome CDP | `docs/trabajar-desde-otra-pc.md` |
 | Anything else learned on the job | grep `docs/conocimiento/README.md` (index), open only the note |
 
+**Two PCs.** Work that needs more hardware than drygan (local AI video/voice/upscaling, Blender) goes to the PCJUAN queue, never into git: `docs/conocimiento/cola-pcjuan.md`. **If this machine is not drygan** (check `hostname`), at the start of a chat run `git pull` and `node scripts/cola-pcjuan.mjs`, and tell Juan what is pending.
+
 Large files (`calendario.html`, `convocatoria.html`, `seed_matches.js`, `noticias-data.js`, `top-secret-worker.js`): grep and read ranges, never whole. When you learn something durable, add a note to `docs/conocimiento/` (not only local memory).
 
 ## Non-negotiables
