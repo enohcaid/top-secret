@@ -1,23 +1,44 @@
 <!DOCTYPE html>
-<!-- Marco transparente del opening T5 en vertical (scripts/social/piezas/opening-t5-vertical.mjs). -->
+<!-- Entrada del videoclip "Too Far In" para Instagram y TikTok (scripts/social/piezas/opening-t5-vertical.mjs).
+     Los primeros segundos se ven derechos y avisan "Girá el celular"; después la imagen gira 90° y llena la pantalla.
+     window.pinta(t, url) dibuja el segundo t con ese cuadro del opening. GIRO = [empieza, termina]. -->
 <html lang="es"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;800&family=Bebas+Neue&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Bebas+Neue&display=block" rel="stylesheet">
 <style>
-html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
-.t{position:absolute;left:0;right:0;text-align:center}
+html,body{margin:0;width:1080px;height:1920px;background:#000;overflow:hidden}
+#l{position:relative;width:1080px;height:1920px;overflow:hidden}
+#fondo{position:absolute;left:50%;top:50%;height:1920px;transform:translate(-50%,-50%) scale(1.15);filter:blur(34px) brightness(.42) saturate(.9)}
+#video{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center}
+.t{position:absolute;left:0;right:0;text-align:center;color:#fff}
 .oro{background:linear-gradient(180deg,#fff1c4,#f2cf74 35%,#c8922e 70%,#f6dc8f);-webkit-background-clip:text;background-clip:text;color:transparent}
-#kicker{top:170px;font:600 30px/1 Barlow,sans-serif;letter-spacing:.42em;padding-left:.42em;color:#e9d29a;text-shadow:0 2px 12px #000}
-#titulo{top:212px;font:400 132px/1 'Bebas Neue',sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 6px 30px #000c}
-#sub{top:490px;font:800 44px/1 Barlow,sans-serif;letter-spacing:.02em;filter:drop-shadow(0 3px 10px #000)}
-#linea{position:absolute;top:568px;left:50%;width:260px;margin-left:-130px;height:2px;background:linear-gradient(90deg,transparent,#d9ac52,transparent)}
-#escudo{position:absolute;left:50%;top:1330px;height:150px;transform:translateX(-50%);filter:drop-shadow(0 6px 18px #000)}
-#cancion{top:1500px;font:600 30px/1.3 Barlow,sans-serif;color:#efe3c2;letter-spacing:.06em;text-shadow:0 2px 10px #000}
-#cancion b{font-weight:800;color:#f2cf74}
-</style></head><body>
-<div class="t" id="kicker">TOP SECRET FC</div>
-<div class="t" id="titulo">OPENING<br>TEMPORADA 5</div>
-<div class="t oro" id="sub">Los que se quedaron</div>
-<div id="linea"></div>
-<img id="escudo" src="">
-<div class="t" id="cancion">Música: <b>Too Far In</b> · Tacet Sin</div>
-</body></html>
+#kicker{top:262px;font:700 32px/1 Barlow,sans-serif;letter-spacing:.34em;padding-left:.34em;color:#e9d29a;text-shadow:0 2px 12px #000}
+#titulo{top:312px;font:400 200px/1 'Bebas Neue',sans-serif;letter-spacing:.04em;text-shadow:0 6px 30px #000c}
+#sub{top:524px;font:800 50px/1 Barlow,sans-serif;letter-spacing:.06em;filter:drop-shadow(0 3px 10px #000)}
+#aviso{top:1318px;height:200px;display:flex;align-items:center;justify-content:center;gap:54px;text-align:left}
+#celu{width:96px;height:172px;border:8px solid #f2cf74;border-radius:20px;box-sizing:border-box;position:relative;box-shadow:0 4px 24px #000a}
+#celu::after{content:"";position:absolute;right:10px;top:50%;width:6px;height:34px;margin-top:-17px;border-radius:3px;background:#f2cf74;opacity:0}
+#aviso b{display:block;font:400 92px/1 'Bebas Neue',sans-serif;letter-spacing:.04em;text-shadow:0 4px 20px #000}
+#aviso span{font:600 34px/1.2 Barlow,sans-serif;color:#efe3c2;text-shadow:0 2px 10px #000}
+</style></head><body><div id="l">
+<img id="fondo"><div id="textos">
+<div class="t" id="kicker">VIDEOCLIP OFICIAL</div>
+<div class="t" id="titulo">TOO FAR IN</div>
+<div class="t oro" id="sub">TACET SIN × TOP SECRET FC</div>
+<div class="t" id="aviso"><div id="celu"></div><div><b>GIRÁ EL CELULAR</b><span>y miralo en pantalla completa</span></div></div>
+</div><img id="video"></div>
+<script>
+const $ = s => document.querySelector(s), P = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+const suave = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, sale = k => 1 - (1 - k) ** 3;
+const GIRO = [2.55, 3.45];
+window.pinta = async (t, url) => {
+  const v = $('#video'), f = $('#fondo'); v.src = f.src = url; await Promise.all([v.decode(), f.decode()]);
+  const k = suave(P(t, ...GIRO));
+  // derecho: 1080 de ancho · girado: 1920 de largo. Gira en sentido horario: se ve bien con el celular acostado a la izquierda.
+  v.style.transform = `translate(-50%,-50%) rotate(${90 * k}deg) scale(${.5625 + .4375 * k})`;
+  const e = sale(P(t, .1, .5)), fuera = 1 - P(t, GIRO[0], GIRO[0] + .3);
+  $('#textos').style.opacity = e * fuera;
+  // el celular del ícono se acuesta dos veces, hacia la izquierda, igual que tiene que hacer la mano
+  const c = t < 1.55 ? suave(P(t, .8, 1.35)) : suave(P(t, 1.85, 2.4));
+  $('#celu').style.transform = `rotate(${-90 * c}deg)`;
+};
+</script></body></html>

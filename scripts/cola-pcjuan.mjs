@@ -48,10 +48,15 @@ function revisarArchivos(fs_) {
   if (new Set(nombres).size !== nombres.length) throw new Error('Hay dos archivos con el mismo nombre');
   return nombres;
 }
+// De a 5 a la vez: uno por uno, 700 MB tardaban una eternidad.
+async function deACinco(cosas, fn) {
+  const cola = [...cosas];
+  await Promise.all(Array.from({ length: 5 }, async () => { while (cola.length) await fn(cola.shift()); }));
+}
 async function traer(sub) {
   const out = [];
-  for (const o of await list(clave(sub) + '/')) { const f = carpeta(sub, path.basename(o.key)); await getFile(o.key, f); out.push(f); }
-  return out;
+  await deACinco(await list(clave(sub) + '/'), async o => { const f = carpeta(sub, path.basename(o.key)); await getFile(o.key, f); out.push(f); });
+  return out.sort();
 }
 
 const ORDENES = {
@@ -67,7 +72,7 @@ const ORDENES = {
     if (await leerPedido(id)) throw new Error(`Ya existe "${id}"`);
     const ent = op.entrada || [], nombres = revisarArchivos([...ent, uno('encargo')]).slice(0, ent.length);
     await putFile(uno('encargo'), clave('encargo.md'), 'text/plain; charset=utf-8');
-    for (const f of ent) await putFile(f, clave('entrada', path.basename(f)));
+    await deACinco(ent, f => putFile(f, clave('entrada', path.basename(f))));
     // pedido.json va último: recién ahí el trabajo aparece en la cola, ya completo.
     await guardar({ id, titulo: uno('titulo'), proyecto: uno('proyecto'), estado: 'pendiente', creado: ahora(), desde: os.hostname(), entrada: nombres });
     console.log(`En la cola: ${id}. En PCJUAN alcanza con abrir Claude en top-secret y decirle "hacé la cola".`);
@@ -85,7 +90,7 @@ const ORDENES = {
     if (!uno('nota')) throw new Error('Falta --nota: qué se hizo, con qué versión y cuánto tardó');
     const fuentes = op.archivos || (fs.existsSync(carpeta('salida')) ? fs.readdirSync(carpeta('salida')).map(f => carpeta('salida', f)) : []);
     const salida = revisarArchivos(fuentes);
-    for (const f of fuentes) await putFile(f, clave('salida', path.basename(f)));
+    await deACinco(fuentes, f => putFile(f, clave('salida', path.basename(f))));
     await guardar({ ...p, estado: 'listo', terminado: ahora(), nota: uno('nota'), salida });
     console.log(`Entregado ${id}: ${salida.length} archivo(s)`);
   },

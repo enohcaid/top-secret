@@ -1,83 +1,84 @@
 #!/usr/bin/env node
-// Opening T5 en vertical para Instagram (Reel) y TikTok, sin rehacer el video (pedido de Juan, 2026-12-25):
-// el 16:9 entero (las placas de nombre van pegadas al borde izquierdo, así que no se recorta) sobre el mismo video
-// desenfocado, con título arriba y escudo + canción abajo. Portada propia con un cuadro del opening.
-//   node scripts/social/piezas/opening-t5-vertical.mjs [--sin-lote | --solo-lote]   → render + lote PENDIENTE en aprobar.html
+// Videoclip "Too Far In" de Tacet Sin = opening de la Temporada 5 = presentación del plantel, para Instagram y TikTok.
+// Juan (2027-01-02): "que se pueda girar la pantalla y aparezca en pantalla completa". El archivo es vertical (1080x1920):
+// arranca derecho con "Girá el celular" y a los 2,5 s la imagen gira 90° y llena la pantalla. Así funciona en las dos apps
+// sin depender de sus botones. Hasta el 2027-01-02 era el 16:9 chico sobre fondo desenfocado (1080x608).
+//   1) node propuestas/opening-t5/montar-opening.mjs --social   → opening-t5-social.mp4 (placas lejos del texto de las apps)
+//   2) node scripts/social/piezas/opening-t5-vertical.mjs [--sin-lote | --solo-lote | --cuadros 0.5,2.9]
 import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
 import ffmpeg from 'ffmpeg-static';
 import { chromium } from 'playwright';
 import { ROOT } from '../../lib/env.mjs';
+import { portada, subirPortada } from '../lib/portada.mjs';
 
 const log = m => console.log(`${new Date().toLocaleTimeString('es-AR')} [opening-vertical] ${m}`);
+const FPS = 30, CORTE = 110;            // cuadros de la entrada; el giro termina en 3,45 s
 const DIR = path.join(ROOT, 'propuestas/opening-t5');
-const VIDEO = path.join(DIR, 'opening-t5.mp4');
-const MARCO_HTML = path.join(ROOT, 'scripts/social/plantillas/opening-vertical.html');
-const marco = path.join(DIR, 'vertical-marco.png'), mudo = path.join(DIR, 'opening-t5-vertical-sin-portada.mp4');
-const final = path.join(DIR, 'opening-t5-vertical.mp4');
-if (!fs.existsSync(VIDEO)) throw new Error('falta ' + VIDEO);
-const soloLote = process.argv.includes('--solo-lote');
-const { portada, conPortada, subirPortada } = await import('../lib/portada.mjs');
-const jpgPortada = path.join(DIR, 'vertical-portada.jpg');
-if (soloLote && !fs.existsSync(final)) throw new Error('--solo-lote: falta ' + final);
-if (!soloLote) {
+const args = process.argv.slice(2), cuadros = args.includes('--cuadros') ? args[args.indexOf('--cuadros') + 1].split(',').map(Number) : null;
+const VIDEO = path.join(DIR, 'opening-t5-social.mp4');
+const final = path.join(DIR, 'opening-t5-vertical.mp4'), jpgPortada = path.join(DIR, 'vertical-portada.jpg');
+const fuente = cuadros && !fs.existsSync(VIDEO) ? path.join(DIR, 'opening-t5.mp4') : VIDEO;
+const ff = a => { const r = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', ...a], { encoding: 'utf8' }); if (r.status !== 0) throw new Error('ffmpeg: ' + r.stderr.slice(-600)); };
 
-// 1) marco transparente (título, escudo, canción)
-{
-  const b = await chromium.launch({ headless: true, args: ['--disable-gpu'] });
+if (!args.includes('--solo-lote')) {
+  if (!fs.existsSync(fuente)) throw new Error('falta ' + fuente);
+  const tmp = path.join(DIR, 'tmp-vertical'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp);
+  // 1) entrada: cuadros del opening + textos + giro
+  ff(['-i', fuente, '-frames:v', String(CORTE), '-q:v', '1', path.join(tmp, 'o%04d.jpg')]);
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--disable-gpu'] });
   try {
     const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
-    await p.goto('file:///' + MARCO_HTML.replace(/\\/g, '/'), { waitUntil: 'networkidle' });
-    await p.evaluate(src => { document.getElementById('escudo').src = src; }, 'file:///' + path.join(ROOT, 'logos/rebrand/Clean logo Dorado.png').replace(/\\/g, '/'));
+    await p.goto('file:///' + path.join(ROOT, 'scripts/social/plantillas/opening-vertical.html').replace(/\\/g, '/'), { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
-    await p.evaluate(() => Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))));
-    await p.waitForTimeout(300);
-    await p.screenshot({ path: marco, omitBackground: true });
+    for (const n of cuadros ? cuadros.map(t => Math.round(t * FPS)) : Array.from({ length: CORTE }, (_, i) => i)) {
+      const id = String(n + 1).padStart(4, '0');
+      await p.evaluate(([t, u]) => window.pinta(t, u), [n / FPS, 'file:///' + path.join(tmp, `o${id}.jpg`).replace(/\\/g, '/')]);
+      await p.screenshot({ path: path.join(tmp, `v${id}.png`) });
+    }
   } finally { await b.close(); }
+  if (cuadros) { log('cuadros en ' + tmp); process.exit(0); }
+
+  // 2) portada: el capitán con el plantel al atardecer (1:02)
+  const cuadro = path.join(DIR, 'vertical-cuadro.jpg');
+  ff(['-ss', '62', '-i', fuente, '-frames:v', '1', '-q:v', '2', cuadro]);
+  await portada({ imagen: cuadro, kicker: 'TACET SIN · VIDEOCLIP OFICIAL', titulo: 'Too Far In:\n*opening Temporada 5.*', foco: '42% 45%' }, jpgPortada);
+
+  // 3) todo en UNA compresión: portada (2 cuadros) + entrada + resto girado. La canción sale del mp3 original.
+  log('render (4 hilos, unos minutos)…');
+  const { FIN_TEMA } = await import('file:///' + path.join(DIR, 'montaje/edicion.mjs').replace(/\\/g, '/'));
+  const rgb = 'scale=1080:1920:in_range=full:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd,setsar=1,format=yuv420p', pre = 2 / FPS;
+  ff(['-loop', '1', '-framerate', String(FPS), '-t', String(pre), '-i', jpgPortada, '-framerate', String(FPS), '-i', path.join(tmp, 'v%04d.png'), '-i', fuente, '-i', path.join(DIR, 'too-far-in.mp3'),
+    '-filter_complex', `[0:v]${rgb}[a];[1:v]${rgb}[b];[2:v]trim=start_frame=${CORTE},setpts=PTS-STARTPTS,transpose=1,setsar=1,format=yuv420p[c];[a][b][c]concat=n=3:v=1:a=0[v];`
+      + `[3:a]atrim=0:${FIN_TEMA},afade=t=out:st=${(FIN_TEMA - .4).toFixed(2)}:d=0.4,adelay=${Math.round(pre * 1000)}:all=1[s]`,
+    '-map', '[v]', '-map', '[s]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-maxrate', '11M', '-bufsize', '22M', '-threads', '4', '-r', String(FPS),
+    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', final]);
+  const mb = fs.statSync(final).size / 1048576;
+  if (mb > 290) throw new Error(`pesa ${mb.toFixed(0)} MB: Instagram acepta hasta 300`);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  log(`Listo: ${final} (${mb.toFixed(0)} MB)`);
 }
+if (args.includes('--sin-lote')) process.exit(0);
 
-// 2) video vertical: fondo = el mismo video desenfocado y oscurecido; adelante el 16:9 a lo ancho (1080x608)
-log('render vertical (4 hilos, puede tardar unos minutos)…');
-const fc = '[0:v]split[a][b];[a]scale=-2:1920,crop=1080:1920,scale=270:480,boxblur=8:2,scale=1080:1920,eq=brightness=-0.22:saturation=0.85[bg];'
-  + '[b]scale=1080:608[fg];[bg][fg]overlay=0:656[v];[v][1:v]overlay=0:0,format=yuv420p[vo]';
-let r = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-i', VIDEO, '-i', marco, '-filter_complex', fc, '-map', '[vo]', '-map', '0:a',
-  '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-threads', '4', '-r', '30', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-  '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', mudo], { encoding: 'utf8' });
-if (r.status !== 0) throw new Error('ffmpeg: ' + r.stderr.slice(-400));
-
-// 3) portada propia: el capitán con el plantel al atardecer (cuadro del opening, 1:02)
-const cuadro = path.join(DIR, 'vertical-cuadro.jpg');
-r = spawnSync(ffmpeg, ['-y', '-loglevel', 'error', '-ss', '62', '-i', VIDEO, '-frames:v', '1', '-q:v', '2', cuadro]);
-if (r.status !== 0) throw new Error('no salió el cuadro de la portada');
-await portada({ imagen: cuadro, kicker: 'TOP SECRET FC · OPENING', titulo: 'Temporada 5:\n*los que se quedaron.*', foco: '42% 45%' }, path.join(DIR, 'vertical-portada.jpg'));
-conPortada(mudo, jpgPortada, final);
-fs.rmSync(mudo, { force: true });
-log('Listo: ' + final);
-}
-if (process.argv.includes('--sin-lote')) process.exit(0);
-
-// 4) lote PENDIENTE: Instagram (Reel) y TikTok; YouTube y Facebook ya tienen el 16:9 en el lote opening-t5
+// 4) lote PENDIENTE: Instagram (Reel) y TikTok; YouTube y Facebook llevan el 16:9 (lote opening-t5)
 const { putFile } = await import('../../lib/r2.mjs');
 const { agregarLote } = await import('../lib/aprobaciones.mjs');
 const { revisarPieza } = await import('../../../revisar-textos.js');
 const key = 'social/t5/opening-t5-vertical.mp4';
-await putFile(final, key);
-const uVid = `https://top-secret-proxy.juan-c-m-1985.workers.dev/media/${key}?v=${Date.now().toString(36)}`;
-const uPortada = await subirPortada(jpgPortada, 'social/t5/opening-t5-vertical-portada.jpg');
-const desc = 'Opening de la Temporada 5 en vertical (3:01, 9:16) para Reel y TikTok: el mismo video 16:9 entero, sobre su versión desenfocada, con el título arriba y el escudo y la canción (Too Far In, Tacet Sin) abajo. No se rehízo nada. Portada propia: el capitán con el plantel al atardecer.';
-const P = o => ({ decision: 'pendiente', protagonistas: [], descripcion: desc, media: [{ tipo: 'video', url: uVid, vertical: true }], local: { video: final }, portada: { url: uPortada, local: jpgPortada }, ...o });
-const lote = {
-  id: 'opening-t5-vertical', tipo: 'viral', creado: new Date().toISOString(), titulo: 'Opening Temporada 5 en vertical (Reel y TikTok)',
-  piezas: [
-    P({ id: 'ig-reel', red: 'instagram', formato: 'Reel', metodo: 'ig-reel',
-      texto: 'Una noche de lluvia se fueron once. Se quedaron siete, llegaron ocho y uno volvió a último momento.\n\nEl opening de la Temporada 5 de Top Secret FC: el plantel completo, uno por uno, con Too Far In de Tacet Sin. Mirá hasta la última nota.\n\n#TopSecretFC #ProClubs #Temporada5' }),
-    P({ id: 'tiktok', red: 'tiktok', formato: 'Video', metodo: 'tiktok',
-      texto: 'Se fueron once, se quedaron siete, llegaron ocho y uno volvió a último momento. Opening de la Temporada 5, mirá hasta la última nota. #TopSecretFC #ProClubs #Temporada5' }),
-  ],
-};
+const desc = 'Videoclip oficial de Too Far In (Tacet Sin), opening de la Temporada 5 y presentación del plantel (3:01). Arranca derecho con el aviso "Girá el celular" y a los 2,5 segundos la imagen gira y llena toda la pantalla. Las placas de los jugadores están corridas para que no las tape el texto de la app.';
+const P = (o, uVid, uPortada) => ({ decision: 'pendiente', protagonistas: [], descripcion: desc, media: [{ tipo: 'video', url: uVid, vertical: true }], local: { video: final }, portada: { url: uPortada, local: jpgPortada }, ...o });
+const TEXTOS = [
+  { id: 'ig-reel', red: 'instagram', formato: 'Reel', metodo: 'ig-reel',
+    texto: 'Girá el celular: Too Far In, el videoclip del nuevo tema de Tacet Sin, es el opening de la Temporada 5 de Top Secret FC.\n\nTambién es la presentación del plantel, uno por uno. Una noche de lluvia se fueron once. Se quedaron siete, llegaron ocho y uno volvió a último momento.\n\nMiralo hasta la última nota y contanos qué presentación te gustó más.\n\n#TopSecretFC #ProClubs #TacetSin' },
+  { id: 'tiktok', red: 'tiktok', formato: 'Video', metodo: 'tiktok',
+    texto: 'Girá el celular: Too Far In, el videoclip del nuevo tema de Tacet Sin, es el opening de la Temporada 5 y presenta a los 16 del plantel. Mirá hasta la última nota. #TopSecretFC #ProClubs #TacetSin' },
+];
+const armar = (v, j) => ({ id: 'opening-t5-vertical', tipo: 'viral', creado: new Date().toISOString(), titulo: 'Too Far In: videoclip y opening Temporada 5, para girar el celular (Reel y TikTok)', piezas: TEXTOS.map(t => P(t, v, j)) });
+const prueba = armar('', '');
 let avisos = 0;
-for (const p of lote.piezas) for (const a of revisarPieza(p, lote)) { avisos++; log(`  aviso ${p.id}: ${a.msg}`); }
+for (const p of prueba.piezas) for (const a of revisarPieza(p, prueba)) { avisos++; log(`  aviso ${p.id}: ${a.msg}`); }
 if (avisos) throw new Error(`${avisos} avisos del revisor: corregir antes de cargar el lote.`);
-await agregarLote(lote);
-log('Lote cargado PENDIENTE de aprobación: ' + lote.id);
+await putFile(final, key);
+await agregarLote(armar(`https://top-secret-proxy.juan-c-m-1985.workers.dev/media/${key}?v=${Date.now().toString(36)}`, await subirPortada(jpgPortada, 'social/t5/opening-t5-vertical-portada.jpg')));
+log('Lote cargado PENDIENTE de aprobación: opening-t5-vertical');
