@@ -40,9 +40,9 @@ if (!args.includes('--solo-lote')) {
   } finally { await b.close(); }
   if (cuadros) { log('cuadros en ' + tmp); process.exit(0); }
 
-  // 2) portada: el capitán con el plantel al atardecer (1:02)
+  // 2) portada: el capitán con el plantel al atardecer (65,5 s: antes se le cortaba el pelo)
   const cuadro = path.join(DIR, 'vertical-cuadro.jpg');
-  ff(['-ss', '62', '-i', fuente, '-frames:v', '1', '-q:v', '2', cuadro]);
+  ff(['-ss', '65.5', '-i', fuente, '-frames:v', '1', '-q:v', '2', cuadro]);
   await portada({ imagen: cuadro, kicker: 'TACET SIN · VIDEOCLIP OFICIAL', titulo: 'Too Far In:\n*opening Temporada 5.*', foco: '42% 45%' }, jpgPortada);
 
   // 3) todo en UNA compresión: portada (2 cuadros) + entrada + resto girado. La canción sale del mp3 original.
